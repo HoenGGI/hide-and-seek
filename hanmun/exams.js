@@ -31,7 +31,6 @@ const EXAM_INFO = {
     hanmun: {
       name: '한문', mark: '漢', color: 'jade',
       range: ['14. 삶을 이끈 한마디', '15. 할아버지와 걷는 눈길', '18. 바보 온달과 평강 공주', '19. 김만덕의 나눔'], material: '학습지 1장',
-      tip: '18과 바보 온달과 평강 공주는 아직 앱에 없습니다. 교과서와 학습지로 따로 공부해 주십시오.',
     },
     math: {
       name: '수학', mark: '수', color: 'violet',
