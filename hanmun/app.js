@@ -721,7 +721,7 @@ function footState(state, res) {
       ${CUR.say ? `<button class="spk mini" data-say="${esc(CUR.say)}" aria-label="읽어 주기">${icon('speaker', 18)}</button>` : ''}</div>
       <div class="fbans"><span>정답</span> ${hzWrap(CUR.answerText)}</div>
       ${res && res.exp ? `<div class="fbexp">${hzWrap(res.exp)}</div>` : ''}
-      <div class="fbexp">이 문제는 레슨 끝에 다시 나옵니다.</div>`;
+      <div class="fbexp">이 문제는 다시 나오지 않습니다.</div>`;
     btn.textContent = '계속'; btn.disabled = false; btn.className = 'btn wide sky';
   }
 }
@@ -764,7 +764,7 @@ function onLessonClick(ev) {
   const spk = t.closest('[data-say]'); if (spk) { tts.say(spk.dataset.say, !!spk.dataset.slow); if (spk.classList.contains('tchar') || spk.classList.contains('rcell')) { spk.classList.remove('pop'); void spk.offsetWidth; spk.classList.add('pop'); } return; }
   const retry = t.closest('[data-qretry]');
   if (retry && LS) {
-    const ex = LS.log.filter(l => !l.ok).map(l => freshEx(l.e));
+    const ex = LS.log.filter(l => !l.ok && !l.skip).map(l => freshEx(l.e));
     closeLesson(); startLesson({ mode: 'practice', title: '퀴즈 오답 다시 풀기', ex }); return;
   }
   const hint = t.closest('.hc.hint'); if (hint && LS && LS.mode !== 'quiz') { showTip(hint); return; }
@@ -850,7 +850,7 @@ function finishEx(ok) {
   footState(ok ? 'ok' : 'no', { exp: e.exp });
   if (e.say && e.type !== 'match') setTimeout(() => tts.say(e.say), ok ? 380 : 500);
 }
-// 모르는 문제 건너뛰기: 정답을 보여 주고, 레슨 끝에 다시 내고 오답 노트에 넣는다
+// 건너뛰기: 정답만 보여 주고 넘어간다 (다시 내지 않고, 틀린 것으로 치지 않으며, 오답 노트에도 넣지 않음)
 function skipEx() {
   if (!LS || !CUR || CUR.state.done || CUR.type === 'teach') return;
   const e = CUR, box = lessonEl(); e.state.done = true;
@@ -859,9 +859,7 @@ function skipEx() {
   if (e.type === 'tiles') $$('.tile', box).forEach(b => b.disabled = true);
   if (e.type === 'type') { const inp = $('input.typein', box); inp.readOnly = true; inp.blur(); }
   if (e.type === 'match') $$('.mt', box).forEach(b => b.disabled = true);
-  LS.wrong++; LS.combo = 0; LS.skipped = (LS.skipped || 0) + 1;
-  if (e.key) { S.wrong[e.key] = (S.wrong[e.key] || 0) + 1; LS.missed.add(e.key); }
-  LS.q.push(freshEx(e));
+  LS.combo = 0; LS.skipped = (LS.skipped || 0) + 1;
   save(); sfx.tap(); buzz(15);
   footState('skip', { exp: e.exp });
   if (e.say && e.type !== 'match') setTimeout(() => tts.say(e.say), 400);
@@ -944,8 +942,8 @@ function quizRecord(skip) {
   const e = CUR; e.state.done = true;
   const ok = !skip && judge();
   const mi = skip ? { mine: '(건너뜀)', d: '' } : mineInfo(e);
-  LS.log.push({ e, ok, mine: mi.mine, d: mi.d });
-  if (ok) LS.right++; else { LS.wrong++; if (e.key) S.wrong[e.key] = (S.wrong[e.key] || 0) + 1; }
+  LS.log.push({ e, ok, skip: !!skip, mine: mi.mine, d: mi.d });
+  if (ok) LS.right++; else { LS.wrong++; if (e.key && !skip) S.wrong[e.key] = (S.wrong[e.key] || 0) + 1; }
   LS.solved++; save(); sfx.tap(); buzz(10);
   LS.i++;
   if (LS.i >= LS.q.length) finishQuiz(); else renderEx();
@@ -970,7 +968,7 @@ function finishQuiz() {
   sfx.done(); buzz(40);
   CUR = null;
   const msg = score === 100 ? '만점' : score >= 90 ? '거의 다 맞혔습니다' : score >= 70 ? '꽤 맞혔습니다' : score >= 50 ? '절반은 넘었습니다' : '요약을 한 번 더 보고 풀어 보십시오';
-  const wrongN = n - right;
+  const wrongN = LS.log.filter(l => !l.ok && !l.skip).length;
   $('.lhead', lessonEl()).classList.add('dim');
   $('.lin', lessonEl()).innerHTML = `<div class="qres">
     <div class="qtop"><div class="qscore" style="--p:${score}"><div class="qsin"><b>${score}</b><small>점</small></div>
@@ -1008,7 +1006,7 @@ function finishLesson() {
     <div class="dstats"><div class="ds gold"><small>획득 XP</small><b>${icon('bolt', 20)} ${xp}</b></div>
     <div class="ds jade"><small>정확도</small><b>${icon('target', 20)} ${acc}%</b></div>
     <div class="ds sky"><small>걸린 시간</small><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b></div></div>
-    ${LS.missed.size ? `<p class="dnote">${LS.skipped ? '틀리거나 건너뛴' : '틀린'} ${LS.missed.size}개는 <b>복습 → 오답 노트</b>에 모아 두었습니다.</p>` : ''}</div>`;
+    ${LS.missed.size ? `<p class="dnote">틀린 ${LS.missed.size}개는 <b>복습 → 오답 노트</b>에 모아 두었습니다.</p>` : ''}</div>`;
   if (!reduceMotion()) confetti();
   setTimeout(() => sfx.stamp(), 520);
   const foot = $('.lfoot', lessonEl()); foot.className = 'lfoot';
@@ -1398,7 +1396,7 @@ function renderProfile() {
     <button class="btn ghost wide danger" data-act="reset">처음부터 다시 하기</button>
     ${NATIVE ? '' : `<h2 class="sect">안드로이드 앱</h2><p class="plead">휴대폰에 앱으로 설치하면 인터넷 없이도 공부할 수 있습니다.</p>
     <a class="btn wide" href="otilingo.apk" download>안드로이드 앱(APK) 받기</a>`}
-    <p class="about">오티링고 v1.35</p></div>`;
+    <p class="about">오티링고 v1.36</p></div>`;
 }
 function exportCode() {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
