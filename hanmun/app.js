@@ -721,7 +721,7 @@ function footState(state, res) {
       ${CUR.say ? `<button class="spk mini" data-say="${esc(CUR.say)}" aria-label="읽어 주기">${icon('speaker', 18)}</button>` : ''}</div>
       <div class="fbans"><span>정답</span> ${hzWrap(CUR.answerText)}</div>
       ${res && res.exp ? `<div class="fbexp">${hzWrap(res.exp)}</div>` : ''}
-      <div class="fbexp">이 문제는 다시 나오지 않습니다.</div>`;
+      <div class="fbexp">${res && res.cleared ? '오답 노트에서 지웠습니다. 다시 나오지 않습니다.' : '이 문제는 다시 나오지 않습니다.'}</div>`;
     btn.textContent = '계속'; btn.disabled = false; btn.className = 'btn wide sky';
   }
 }
@@ -860,8 +860,11 @@ function skipEx() {
   if (e.type === 'type') { const inp = $('input.typein', box); inp.readOnly = true; inp.blur(); }
   if (e.type === 'match') $$('.mt', box).forEach(b => b.disabled = true);
   LS.combo = 0; LS.skipped = (LS.skipped || 0) + 1;
+  // 복습(오답 노트 등)에서 건너뛰면 오답 노트에서도 지운다
+  const cleared = LS.mode === 'practice' && e.key && S.wrong[e.key];
+  if (cleared) { delete S.wrong[e.key]; LS.cleared = (LS.cleared || 0) + 1; }
   save(); sfx.tap(); buzz(15);
-  footState('skip', { exp: e.exp });
+  footState('skip', { exp: e.exp, cleared });
   if (e.say && e.type !== 'match') setTimeout(() => tts.say(e.say), 400);
 }
 function nextEx() {
@@ -989,7 +992,7 @@ function finishQuiz() {
 function finishLesson() {
   const secs = Math.round((Date.now() - LS.t0) / 1000);
   const acc = LS.right + LS.wrong ? Math.round(LS.right / (LS.right + LS.wrong) * 100) : 100;
-  const perfect = LS.wrong === 0;
+  const perfect = LS.wrong === 0 && !LS.skipped;
   let xp = LS.mode === 'exam' ? 20 : LS.mode === 'review' ? 15 : LS.mode === 'practice' ? 8 : 10;
   if (perfect) xp += 5;
   const { first, wasGoal } = award(xp);
@@ -1396,7 +1399,7 @@ function renderProfile() {
     <button class="btn ghost wide danger" data-act="reset">처음부터 다시 하기</button>
     ${NATIVE ? '' : `<h2 class="sect">안드로이드 앱</h2><p class="plead">휴대폰에 앱으로 설치하면 인터넷 없이도 공부할 수 있습니다.</p>
     <a class="btn wide" href="otilingo.apk" download>안드로이드 앱(APK) 받기</a>`}
-    <p class="about">오티링고 v1.36</p></div>`;
+    <p class="about">오티링고 v1.37</p></div>`;
 }
 function exportCode() {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
