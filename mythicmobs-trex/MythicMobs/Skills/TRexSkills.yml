@@ -1,0 +1,28 @@
+# 티라노사우루스 스킬
+
+# 포효: 멈춰 서서 울부짖고, 주변 플레이어를 느리고 약하게 만든다
+TRex_Roar:
+  Cooldown: 20
+  Conditions:
+  - targetwithin{d=14} true
+  Skills:
+  - state{mid=trex;s=roar;li=2;lo=4} @self
+  - potion{type=SLOWNESS;duration=44;level=10} @self      # 포효하는 동안 제자리
+  - delay 8
+  - sound{s=entity.ravager.roar;v=3;p=0.5} @self
+  - sound{s=entity.ender_dragon.growl;v=1.5;p=0.7} @self
+  - effect:particlering{p=cloud;r=4;points=24;a=1;y=0.5} @self
+  - potion{type=SLOWNESS;duration=60;level=1} @PlayersInRadius{r=12}
+  - potion{type=WEAKNESS;duration=60;level=0} @PlayersInRadius{r=12}
+
+# 꼬리치기: 가까이 붙은 플레이어를 꼬리로 쓸어 날린다 (tailswipe 애니메이션 0.6초 = 12틱에 맞음)
+TRex_TailSwipe:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=7} true
+  Skills:
+  - state{mid=trex;s=tailswipe;li=1;lo=2} @self
+  - delay 12
+  - sound{s=entity.player.attack.sweep;v=2;p=0.5} @self
+  - damage{a=10} @PlayersInRadius{r=6}
+  - throw{velocity=10;velocityY=4} @PlayersInRadius{r=6}

@@ -1,0 +1,47 @@
+# 티라노사우루스 (MythicMobs 5 + ModelEngine 4)
+# 플레이어를 보면 먼저 덤비는 보스급 몹.
+# 소환: /mm mobs spawn TRex
+TRex:
+  Type: RAVAGER               # 크고 적대적인 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&2티라노사우루스'
+  Health: 300
+  Damage: 16
+  Armor: 8
+  Options:
+    MovementSpeed: 0.26
+    KnockbackResistance: 1
+    FollowRange: 32
+    Silent: true              # 라바저 기본 소리 끄기
+    PreventOtherDrops: true
+    Despawn: false
+  BossBar:
+    Enabled: true
+    Title: '&2티라노사우루스'
+    Range: 40
+    Color: GREEN
+    Style: SOLID
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  AIGoalSelectors:
+  - clear
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 애니메이션은 ModelEngine 이 알아서 재생)
+  - model{mid=trex} @self ~onSpawn
+  - model{mid=trex} @self ~onLoad
+  # 근접 공격할 때 물기 애니메이션
+  - state{mid=trex;s=attack;li=1;lo=2} @self ~onAttack
+  - sound{s=entity.ravager.attack;v=1.5;p=0.6} @self ~onAttack
+  - sound{s=entity.ravager.hurt;v=1.5;p=0.5} @self ~onDamaged 0.4
+  # 특수 공격
+  - skill{s=TRex_Roar} @self ~onTimer:60
+  - skill{s=TRex_TailSwipe} @self ~onTimer:40
+  - sound{s=entity.ender_dragon.growl;v=2;p=0.6} @self ~onDeath
+  Drops:
+  - bone 4to8 1
+  - leather 2to5 1
