@@ -1,0 +1,28 @@
+# 코끼리 스킬
+
+# 내려찍기: 앞발을 들고 울부짖은 뒤 쿵 (attack 애니메이션 0.75초 = 15틱에 땅을 찍음)
+Elephant_Stomp:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=5} true
+  Skills:
+  - state{mid=elephant;s=attack;li=0;lo=2} @self
+  - sound{s=entity.ravager.roar;v=2;p=0.6} @self
+  - delay 15
+  - sound{s=entity.generic.explode;v=1;p=0.6} @self
+  - effect:particles{p=cloud;a=60;hs=3;vs=0.2;s=0.1;y=0.2} @self
+  - damage{a=8} @PlayersInRadius{r=5}
+  - throw{velocity=6;velocityY=6} @PlayersInRadius{r=5}
+
+# 돌진: 멀리 있는 상대에게 달려든다
+Elephant_Charge:
+  Cooldown: 15
+  Conditions:
+  - targetwithin{d=16} true
+  - targetwithin{d=6} false
+  Skills:
+  - sound{s=entity.ravager.roar;v=2;p=0.8} @self
+  - lunge{velocity=1.6;velocityY=0.2} @target
+  - delay 10
+  - damage{a=6} @PlayersInRadius{r=3}
+  - throw{velocity=4;velocityY=3} @PlayersInRadius{r=3}

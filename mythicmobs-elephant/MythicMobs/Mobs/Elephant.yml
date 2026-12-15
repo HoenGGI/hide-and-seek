@@ -1,0 +1,39 @@
+# 코끼리 (MythicMobs 5 + ModelEngine 4)
+# 평소엔 얌전히 돌아다니고, 맞으면 반격하는 중립 몹.
+# 소환: /mm mobs spawn Elephant
+Elephant:
+  Type: IRON_GOLEM            # 크고 근접 공격이 되며 해에 타지 않는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&7코끼리'
+  Health: 150
+  Damage: 10
+  Armor: 6
+  Options:
+    MovementSpeed: 0.22
+    KnockbackResistance: 0.9
+    FollowRange: 24
+    Silent: true              # 철골렘 소리 끄기
+    PreventOtherDrops: true   # 철괴, 양귀비 안 떨어뜨리기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  AIGoalSelectors:
+  - clear
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 애니메이션은 ModelEngine 이 알아서 재생)
+  - model{mid=elephant} @self ~onSpawn
+  - model{mid=elephant} @self ~onLoad
+  # 근접 공격할 때 앞발 들기 애니메이션
+  - state{mid=elephant;s=attack;li=2;lo=2} @self ~onAttack
+  - sound{s=entity.ravager.roar;v=1.5;p=0.7} @self ~onDamaged 0.3
+  # 특수 공격
+  - skill{s=Elephant_Stomp} @self ~onTimer:40
+  - skill{s=Elephant_Charge} @self ~onTimer:60
+  - sound{s=entity.ravager.death;v=2;p=0.5} @self ~onDeath
+  Drops:
+  - leather 3to6 1
+  - bone 1to3 0.6
