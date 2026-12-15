@@ -1,6 +1,7 @@
 # 코끼리 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
 
-# 내려찍기: 앞발을 들고 울부짖은 뒤 쿵 (attack 애니메이션 0.75초 = 15틱에 땅을 찍음)
+# 내려찍기: 앞발을 들고 울부짖은 뒤 쿵 (attack 0.75초 = 15틱에 땅을 찍음)
 Elephant_Stomp:
   Cooldown: 10
   Conditions:
@@ -14,15 +15,73 @@ Elephant_Stomp:
   - damage{a=8} @PlayersInRadius{r=5}
   - throw{velocity=6;velocityY=6} @PlayersInRadius{r=5}
 
-# 돌진: 멀리 있는 상대에게 달려든다
+# 돌진: 귀를 젖히고 달려든다 (run 애니메이션)
 Elephant_Charge:
   Cooldown: 15
   Conditions:
   - targetwithin{d=16} true
   - targetwithin{d=6} false
   Skills:
+  - state{mid=elephant;s=run;li=2;lo=4} @self
   - sound{s=entity.ravager.roar;v=2;p=0.8} @self
   - lunge{velocity=1.6;velocityY=0.2} @target
   - delay 10
   - damage{a=6} @PlayersInRadius{r=3}
   - throw{velocity=4;velocityY=3} @PlayersInRadius{r=3}
+  - delay 6
+  - state{mid=elephant;s=run;r=true} @self
+
+# 물 뿜기: 코로 물을 빨아들였다가 상대에게 세 번 뿜는다 (spray 0.8초 = 16틱에 발사)
+Elephant_Spray:
+  Cooldown: 14
+  Conditions:
+  - targetwithin{d=10} true
+  - targetwithin{d=3} false
+  Skills:
+  - state{mid=elephant;s=spray;li=1;lo=3} @self
+  - potion{type=SLOWNESS;duration=36;level=10} @self      # 뿜는 동안 제자리
+  - delay 16
+  - sound{s=entity.player.splash;v=1.5;p=0.8} @self
+  - projectile{onTick=Elephant_Spray-Tick;onHit=Elephant_Spray-Hit;v=14;i=1;hR=1;vR=1;md=10;syo=2.2;sE=false} @target
+  - delay 4
+  - projectile{onTick=Elephant_Spray-Tick;onHit=Elephant_Spray-Hit;v=14;i=1;hR=1;vR=1;md=10;syo=2.2;sE=false} @target
+  - delay 4
+  - projectile{onTick=Elephant_Spray-Tick;onHit=Elephant_Spray-Hit;v=14;i=1;hR=1;vR=1;md=10;syo=2.2;sE=false} @target
+
+Elephant_Spray-Tick:
+  Skills:
+  - effect:particles{p=splash;a=10;hs=0.3;vs=0.3} @origin
+  - effect:particles{p=falling_water;a=3;hs=0.2;vs=0.2} @origin
+
+Elephant_Spray-Hit:
+  Skills:
+  - damage{a=3}
+  - throw{velocity=6;velocityY=2}
+  - potion{type=SLOWNESS;duration=40;level=1}
+
+# 울부짖기: 뒷발로 일어서서 울부짖고 잠시 단단해진다 (맞을 때 가끔)
+Elephant_Trumpet:
+  Cooldown: 20
+  Skills:
+  - state{mid=elephant;s=trumpet;li=2;lo=4} @self
+  - potion{type=SLOWNESS;duration=40;level=10} @self
+  - delay 10
+  - sound{s=entity.ravager.roar;v=3;p=1.1} @self
+  - sound{s=block.note_block.didgeridoo;v=2;p=0.6} @self
+  - effect:particles{p=note;a=6;hs=1;vs=0.5;y=3.5} @self
+  - potion{type=RESISTANCE;duration=100;level=1} @self
+  - throw{velocity=5;velocityY=2} @PlayersInRadius{r=4}
+
+# 풀 뜯기: 주변에 상대가 없을 때만
+Elephant_Graze:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=24} false
+  Skills:
+  - state{mid=elephant;s=graze;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=52;level=10} @self
+  - delay 18
+  - effect:particles{p=block;m=grass_block;a=12;hs=0.3;vs=0.1;y=0.2} @forward{f=2}
+  - sound{s=block.grass.break;v=1;p=0.8} @self
+  - delay 18
+  - sound{s=entity.generic.eat;v=1;p=0.6} @self

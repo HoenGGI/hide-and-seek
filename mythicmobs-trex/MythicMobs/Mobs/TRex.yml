@@ -31,16 +31,22 @@ TRex:
   - lookatplayers
   - randomlookaround
   Skills:
-  # 모델 입히기 (idle, walk, death 애니메이션은 ModelEngine 이 알아서 재생)
+  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
   - model{mid=trex} @self ~onSpawn
   - model{mid=trex} @self ~onLoad
-  # 근접 공격할 때 물기 애니메이션
+  - skill{s=TRex_Spawn} @self ~onSpawn
+  # 근접 공격(물기) / 맞았을 때
   - state{mid=trex;s=attack;li=1;lo=2} @self ~onAttack
   - sound{s=entity.ravager.attack;v=1.5;p=0.6} @self ~onAttack
+  - state{mid=trex;s=hurt;li=0;lo=2} @self ~onDamaged
   - sound{s=entity.ravager.hurt;v=1.5;p=0.5} @self ~onDamaged 0.4
-  # 특수 공격
+  # 특수 공격 (전투 중)
   - skill{s=TRex_Roar} @self ~onTimer:60
   - skill{s=TRex_TailSwipe} @self ~onTimer:40
+  - skill{s=TRex_Stomp} @self ~onTimer:50
+  - skill{s=TRex_Charge} @self ~onTimer:80
+  # 평화로울 때 가끔 냄새 맡기
+  - skill{s=TRex_Sniff} @self ~onTimer:160 0.5
   - sound{s=entity.ender_dragon.growl;v=2;p=0.6} @self ~onDeath
   Drops:
   - bone 4to8 1

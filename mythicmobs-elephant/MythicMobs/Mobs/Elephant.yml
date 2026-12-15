@@ -1,5 +1,5 @@
 # 코끼리 (MythicMobs 5 + ModelEngine 4)
-# 평소엔 얌전히 돌아다니고, 맞으면 반격하는 중립 몹.
+# 평소엔 풀을 뜯으며 얌전히 돌아다니고, 맞으면 반격하는 중립 몹.
 # 소환: /mm mobs spawn Elephant
 Elephant:
   Type: IRON_GOLEM            # 크고 근접 공격이 되며 해에 타지 않는 바탕 몹. 모델이 덮어써서 안 보임
@@ -24,15 +24,22 @@ Elephant:
   - lookatplayers
   - randomlookaround
   Skills:
-  # 모델 입히기 (idle, walk, death 애니메이션은 ModelEngine 이 알아서 재생)
+  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
   - model{mid=elephant} @self ~onSpawn
   - model{mid=elephant} @self ~onLoad
-  # 근접 공격할 때 앞발 들기 애니메이션
+  - state{mid=elephant;s=spawn;li=0;lo=3} @self ~onSpawn
+  - sound{s=entity.ravager.roar;v=1;p=1.2} @self ~onSpawn
+  # 근접 공격 / 맞았을 때
   - state{mid=elephant;s=attack;li=2;lo=2} @self ~onAttack
+  - state{mid=elephant;s=hurt;li=0;lo=2} @self ~onDamaged
   - sound{s=entity.ravager.roar;v=1.5;p=0.7} @self ~onDamaged 0.3
-  # 특수 공격
+  # 특수 공격 (전투 중)
   - skill{s=Elephant_Stomp} @self ~onTimer:40
   - skill{s=Elephant_Charge} @self ~onTimer:60
+  - skill{s=Elephant_Spray} @self ~onTimer:80
+  - skill{s=Elephant_Trumpet} @self ~onDamaged 0.12
+  # 평화로울 때 가끔 풀 뜯기
+  - skill{s=Elephant_Graze} @self ~onTimer:200 0.5
   - sound{s=entity.ravager.death;v=2;p=0.5} @self ~onDeath
   Drops:
   - leather 3to6 1

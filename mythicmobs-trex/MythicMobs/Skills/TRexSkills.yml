@@ -1,4 +1,13 @@
 # 티라노사우루스 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 등장: 웅크렸다 일어나며 포효
+TRex_Spawn:
+  Skills:
+  - state{mid=trex;s=spawn;li=0;lo=4} @self
+  - potion{type=SLOWNESS;duration=40;level=10} @self
+  - delay 18
+  - sound{s=entity.ravager.roar;v=3;p=0.5} @self
 
 # 포효: 멈춰 서서 울부짖고, 주변 플레이어를 느리고 약하게 만든다
 TRex_Roar:
@@ -15,7 +24,7 @@ TRex_Roar:
   - potion{type=SLOWNESS;duration=60;level=1} @PlayersInRadius{r=12}
   - potion{type=WEAKNESS;duration=60;level=0} @PlayersInRadius{r=12}
 
-# 꼬리치기: 가까이 붙은 플레이어를 꼬리로 쓸어 날린다 (tailswipe 애니메이션 0.6초 = 12틱에 맞음)
+# 꼬리치기: 가까이 붙은 플레이어를 꼬리로 쓸어 날린다 (tailswipe 0.6초 = 12틱에 맞음)
 TRex_TailSwipe:
   Cooldown: 8
   Conditions:
@@ -26,3 +35,47 @@ TRex_TailSwipe:
   - sound{s=entity.player.attack.sweep;v=2;p=0.5} @self
   - damage{a=10} @PlayersInRadius{r=6}
   - throw{velocity=10;velocityY=4} @PlayersInRadius{r=6}
+
+# 발 구르기: 발을 높이 들었다 쾅! 퍼져 나가는 충격파 (stomp 0.85초 = 17틱에 쾅)
+TRex_Stomp:
+  Cooldown: 14
+  Conditions:
+  - targetwithin{d=7} true
+  Skills:
+  - state{mid=trex;s=stomp;li=1;lo=3} @self
+  - delay 17
+  - sound{s=entity.generic.explode;v=1.5;p=0.5} @self
+  - sound{s=entity.ravager.step;v=2;p=0.5} @self
+  - effect:particlering{p=cloud;r=2;points=16;a=1;y=0.2} @self
+  - damage{a=8} @PlayersInRadius{r=7}
+  - throw{velocity=2;velocityY=8} @PlayersInRadius{r=7}
+  - delay 2
+  - effect:particlering{p=cloud;r=4;points=24;a=1;y=0.2} @self
+  - delay 2
+  - effect:particlering{p=cloud;r=6;points=32;a=1;y=0.2} @self
+
+# 돌진: 몸을 숙이고 빠르게 달려든다 (run 애니메이션)
+TRex_Charge:
+  Cooldown: 18
+  Conditions:
+  - targetwithin{d=20} true
+  - targetwithin{d=8} false
+  Skills:
+  - state{mid=trex;s=run;li=2;lo=4} @self
+  - sound{s=entity.ravager.roar;v=2;p=0.8} @self
+  - potion{type=SPEED;duration=50;level=3} @self
+  - delay 50
+  - state{mid=trex;s=run;r=true} @self
+
+# 냄새 맡기: 주변에 상대가 없을 때만
+TRex_Sniff:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=32} false
+  Skills:
+  - state{mid=trex;s=sniff;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=52;level=10} @self
+  - delay 14
+  - sound{s=entity.sniffer.sniffing;v=1;p=0.5} @self
+  - delay 10
+  - sound{s=entity.sniffer.sniffing;v=1;p=0.6} @self
