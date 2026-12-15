@@ -5,6 +5,8 @@ Blockbench 모델(`.bbmodel`)을 코드로 만드는 스크립트입니다. Pyth
 ```bash
 python3 mythicmobs-tools/elephant.py   # -> mythicmobs-elephant/elephant.bbmodel, elephant.png
 python3 mythicmobs-tools/trex.py       # -> mythicmobs-trex/trex.bbmodel, trex.png
+python3 mythicmobs-tools/shark.py      # -> mythicmobs-shark/shark.bbmodel, shark.png
+python3 mythicmobs-tools/bluewhale.py  # -> mythicmobs-bluewhale/bluewhale.bbmodel, bluewhale.png
 ```
 
 - `bbmodel_lib.py`: 공통 라이브러리. 큐브, 뼈, 박스 UV 텍스처 배치, 애니메이션 저장을 담당합니다.

@@ -1,0 +1,36 @@
+# 상어 (MythicMobs 5 + ModelEngine 4)
+# 물속에서 플레이어를 보면 쫓아와 무는 적대 몹. 물 밖에서는 오래 못 버틴다.
+# 소환: 물속에서 /mm mobs spawn Shark
+Shark:
+  Type: DOLPHIN               # 헤엄, 숨쉬러 떠오르기, 물 위 점프, 물기 AI 를 그대로 쓴다. 모델이 덮어써서 안 보임
+  Display: '&9상어'
+  Health: 80
+  Damage: 9
+  Armor: 2
+  Options:
+    MovementSpeed: 1.4
+    KnockbackResistance: 0.5
+    FollowRange: 28
+    Silent: true              # 돌고래 소리 끄기
+    PreventOtherDrops: true
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players                   # 플레이어를 먼저 노린다
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
+  - model{mid=shark} @self ~onSpawn
+  - model{mid=shark} @self ~onLoad
+  - state{mid=shark;s=spawn;li=0;lo=3} @self ~onSpawn
+  # 물기 / 맞았을 때
+  - state{mid=shark;s=attack;li=1;lo=2} @self ~onAttack
+  - sound{s=entity.guardian.attack;v=1;p=1.6} @self ~onAttack
+  - state{mid=shark;s=hurt;li=0;lo=2} @self ~onDamaged
+  # 특수 공격
+  - skill{s=Shark_Frenzy} @self ~onTimer:50
+  - skill{s=Shark_Lunge} @self ~onTimer:70
+  - sound{s=entity.guardian.death;v=1.5;p=0.6} @self ~onDeath
+  Drops:
+  - cod 1to3 1
+  - bone 1to2 0.6
+  - prismarine_shard 1to2 0.3

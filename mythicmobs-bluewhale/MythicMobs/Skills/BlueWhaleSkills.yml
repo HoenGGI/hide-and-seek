@@ -1,0 +1,67 @@
+# 대왕고래 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 꼬리 내려치기: 꼬리를 높이 들었다가 철썩 (attack 1초 = 20틱에 맞음)
+Whale_TailSlap:
+  Cooldown: 4
+  Skills:
+  - state{mid=bluewhale;s=attack;li=2;lo=4} @self
+  - delay 20
+  - sound{s=entity.generic.splash;v=3;p=0.5} @self
+  - effect:particles{p=splash;a=120;hs=5;vs=1;y=1} @self
+  - damage{a=10} @PlayersInRadius{r=8}
+  - throw{velocity=8;velocityY=5} @PlayersInRadius{r=8}
+
+# 삼키기: 입을 크게 벌려 앞의 플레이어를 빨아들이고 꿀꺽 (feed 2초 = 40틱에 닫힘)
+Whale_Gulp:
+  Cooldown: 20
+  Conditions:
+  - targetwithin{d=14} true
+  Skills:
+  - state{mid=bluewhale;s=feed;li=2;lo=4} @self
+  - sound{s=entity.elder_guardian.ambient;v=2;p=0.5} @self
+  - delay 12
+  - pull{velocity=4} @PlayersInRadius{r=12}
+  - effect:particles{p=bubble;a=60;hs=4;vs=2;y=1} @self
+  - delay 14
+  - pull{velocity=4} @PlayersInRadius{r=12}
+  - delay 14
+  - sound{s=entity.generic.eat;v=3;p=0.5} @self
+  - damage{a=12} @PlayersInRadius{r=5}
+  - potion{type=BLINDNESS;duration=40;level=0} @PlayersInRadius{r=5}
+
+# 점프: 물 밖으로 솟구쳐 옆으로 철퍼덕! (breach 2.4초 = 48틱에 착수)
+Whale_Breach:
+  Cooldown: 40
+  Conditions:
+  - targetwithin{d=24} true
+  Skills:
+  - state{mid=bluewhale;s=breach;li=2;lo=6} @self
+  - sound{s=entity.dolphin.jump;v=3;p=0.5} @self
+  - delay 48
+  - sound{s=entity.generic.explode;v=2;p=0.6} @self
+  - sound{s=entity.generic.splash;v=4;p=0.4} @self
+  - effect:particles{p=splash;a=300;hs=8;vs=2;y=1} @self
+  - effect:particlering{p=cloud;r=8;points=40;a=1;y=0.5} @self
+  - damage{a=16} @PlayersInRadius{r=10}
+  - throw{velocity=10;velocityY=8} @PlayersInRadius{r=10}
+
+# 물 뿜기: 수면에서 숨구멍으로 물기둥 (spout 1초 = 20틱에 뿜음). 체력 회복
+Whale_Spout:
+  Cooldown: 30
+  Skills:
+  - state{mid=bluewhale;s=spout;li=4;lo=6} @self
+  - delay 20
+  - sound{s=entity.player.splash.high_speed;v=2;p=0.5} @self
+  - effect:particles{p=splash;a=80;hs=0.4;vs=3;y=6} @self
+  - effect:particles{p=cloud;a=20;hs=0.5;vs=2;y=7;s=0.05} @self
+  - heal{a=30} @self
+
+# 고래 노래: 낮고 긴 울음 (애니메이션 없음, 소리와 음표)
+Whale_Song:
+  Cooldown: 20
+  Skills:
+  - sound{s=entity.elder_guardian.ambient;v=4;p=0.5} @self
+  - effect:particles{p=note;a=8;hs=3;vs=1;y=3} @self
+  - delay 30
+  - sound{s=block.note_block.didgeridoo;v=3;p=0.5} @self

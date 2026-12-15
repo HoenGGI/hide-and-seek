@@ -1,0 +1,43 @@
+# 대왕고래 (MythicMobs 5 + ModelEngine 4)
+# 넓은 바다를 천천히 헤엄치는 거대한 중립 몹. 공격받으면 반격한다.
+# 소환: 깊고 넓은 바다에서 /mm mobs spawn BlueWhale
+BlueWhale:
+  Type: DOLPHIN               # 헤엄, 숨쉬러 떠오르기, 물 위 점프, 반격 AI 를 그대로 쓴다. 모델이 덮어써서 안 보임
+  Display: '&b대왕고래'
+  Health: 600
+  Damage: 14
+  Armor: 10
+  Options:
+    MovementSpeed: 0.8
+    KnockbackResistance: 1
+    FollowRange: 32
+    Silent: true
+    PreventOtherDrops: true
+    Despawn: false
+  BossBar:
+    Enabled: true
+    Title: '&b대왕고래'
+    Range: 64
+    Color: BLUE
+    Style: SOLID
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
+  - model{mid=bluewhale} @self ~onSpawn
+  - model{mid=bluewhale} @self ~onLoad
+  - state{mid=bluewhale;s=spawn;li=0;lo=6} @self ~onSpawn
+  - skill{s=Whale_Song} @self ~onSpawn
+  # 근접 공격 = 꼬리 내려치기 / 맞았을 때
+  - skill{s=Whale_TailSlap} @self ~onAttack
+  - state{mid=bluewhale;s=hurt;li=0;lo=3} @self ~onDamaged
+  # 특수 공격 (싸우는 중)
+  - skill{s=Whale_Gulp} @self ~onTimer:100
+  - skill{s=Whale_Breach} @self ~onTimer:200
+  # 평화로울 때
+  - skill{s=Whale_Spout} @self ~onTimer:300 0.6
+  - skill{s=Whale_Song} @self ~onTimer:400 0.4
+  - sound{s=entity.elder_guardian.death;v=3;p=0.5} @self ~onDeath
+  Drops:
+  - cod 10to20 1
+  - prismarine_crystals 4to8 1
+  - nautilus_shell 1 0.3
+  - heart_of_the_sea 1 0.05

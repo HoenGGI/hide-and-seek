@@ -1,0 +1,34 @@
+# 상어 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 물고 흔들기: 덥석 물고 몸을 비틀어 세 번 물어뜯는다. 출혈(시듦)
+Shark_Frenzy:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=3} true
+  Skills:
+  - state{mid=shark;s=thrash;li=1;lo=2} @self
+  - sound{s=entity.guardian.attack;v=1.5;p=1.4} @self
+  - delay 6
+  - damage{a=4} @target
+  - effect:particles{p=block;m=redstone_block;a=15;hs=0.4;vs=0.4;y=0.8} @target
+  - delay 6
+  - damage{a=4} @target
+  - delay 6
+  - damage{a=4} @target
+  - potion{type=WITHER;duration=60;level=0} @target
+
+# 뛰어올라 덮치기: 멀리 있는 상대에게 솟구쳐 달려든다 (보트 위 플레이어도 노림)
+Shark_Lunge:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=14} true
+  - targetwithin{d=4} false
+  Skills:
+  - state{mid=shark;s=breach;li=1;lo=2} @self
+  - sound{s=entity.dolphin.jump;v=1.5;p=0.6} @self
+  - lunge{velocity=1.8;velocityY=0.5} @target
+  - delay 12
+  - effect:particles{p=splash;a=40;hs=1;vs=0.5} @self
+  - sound{s=entity.generic.splash;v=1.5;p=0.8} @self
+  - damage{a=7} @PlayersInRadius{r=2.5}
