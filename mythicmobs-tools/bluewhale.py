@@ -12,42 +12,57 @@ from bbmodel_lib import Model, Z, S, keys, wave, rx, ry, rz, py  # noqa: E402
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mythicmobs-bluewhale")
 
 M = Model("bluewhale", (512, 256), {
-    "hi":      [(114, 132, 154), (110, 128, 150)],
-    "top":     [(93, 111, 133), (90, 108, 130)],
-    "mid":     (84, 101, 121),
-    "mottle":  [(124, 142, 162), (118, 136, 156)],
-    "lo":      (74, 89, 107),
-    "belly":   [(152, 164, 174), (148, 160, 170)],
-    "pleat":   (118, 128, 140),
-    "baleen":  (50, 50, 54),
+    "hi":       (116, 134, 156),
+    "top":      (94, 112, 134),
+    "shade":    (80, 96, 116),
+    "spot":     (126, 144, 164),
+    "spot2":    (140, 156, 174),
+    "belly":    (160, 170, 180),
+    "belly_sh": (140, 150, 162),
+    "pleat":    (124, 134, 146),
+    "baleen":   (50, 50, 54),
     "baleen_l": (82, 80, 82),
-    "tongue":  [(198, 130, 138), (190, 122, 130)],
-    "eye":     (20, 22, 26),
-    "white":   (216, 222, 226),
-    "hitbox":  (200, 40, 40),
+    "tongue":   (196, 128, 136),
+    "eye":      (20, 22, 26),
+    "eye_hi":   (236, 238, 240),
+    "white":    (216, 222, 226),
+    "hitbox":   (200, 40, 40),
 }, seed=47)
 
 
 # ---------------------------------------------------------------- 칠하기 규칙
+# 바닐라 몹처럼: 무작위 잡티 없이 단색 + 정해진 자리의 음영.
+# 대왕고래 얼룩은 4x4 칸마다 많아야 하나씩, 2x1 / 2x2 크기의 밝은 반점으로 드문드문.
+def spot(x, y):
+    cx, cy = x // 4, y // 4
+    hsh = ((cx * 73856093) ^ (cy * 19349663)) & 0xFFFF
+    if hsh % 5 >= 2:
+        return None
+    ox, oy = (hsh >> 3) % 3, (hsh >> 5) % 3
+    sh = 2 if hsh % 7 == 0 else 1
+    if ox <= x % 4 < ox + 2 and oy <= y % 4 < oy + sh:
+        return "spot2" if hsh % 3 == 0 else "spot"
+    return None
+
+
 def mottled(x, y):
-    """대왕고래 특유의 얼룩: 규칙적인 듯 흩어진 밝은 점."""
-    if (x * 7 + y * 13) % 23 == 0 or (x * 5 + y * 11) % 29 == 0:
-        return "mottle"
-    return "mid" if M.chance(0.04) else "top"
+    return spot(x, y) or "top"
 
 
 def side(belly_rows=4):
     def fn(x, y, w, h):
-        if y >= h - belly_rows:
-            return "pleat" if y == h - belly_rows else "belly"
+        if belly_rows and y >= h - belly_rows:
+            return "belly_sh" if y == h - 1 else "belly"
         if y == 0:
             return "hi"
+        if y == h - belly_rows - 1:
+            return "shade"
         return mottled(x, y)
     return fn
 
 
 def top(x, y, w, h):
-    return "hi" if (x * 7 + y * 13) % 23 == 0 else mottled(x, y)
+    return mottled(x, y)
 
 
 def pleats(x, y, w, h):
@@ -57,10 +72,16 @@ def pleats(x, y, w, h):
 def head_side(front_left):
     def fn(x, y, w, h):
         xx = x if front_left else w - 1 - x               # xx 0 = 앞쪽
-        if y == h - 4 and xx in (w - 6, w - 5):
-            return "eye"                                   # 입꼬리 뒤 작은 눈
-        if y == h - 1:
-            return "baleen"                                # 입선
+        if y in (h - 5, h - 4) and xx in (w - 6, w - 5):  # 2x2 눈 + 하이라이트
+            return "eye_hi" if (y == h - 5 and xx == w - 6) else "eye"
+        if xx < w - 10:
+            if y == h - 1:
+                return "baleen"                            # 입선
+        elif xx < w - 6:
+            if y == h - 2:
+                return "baleen"                            # 입꼬리가 눈 쪽으로 살짝 올라감
+            if y == h - 1:
+                return "shade"
         if y == 0:
             return "hi"
         return mottled(x, y)
@@ -80,7 +101,11 @@ def jaw_top(x, y, w, h):
 def jaw_side(x, y, w, h):
     if y == 0:
         return "baleen"
-    return "pleat" if y >= h - 2 else mottled(x, y)
+    if y >= h - 3:
+        return "belly_sh" if y == h - 1 else "belly"
+    if y == h - 4:
+        return "shade"
+    return mottled(x, y)
 
 
 def blowhole(x, y, w, h):
@@ -96,7 +121,7 @@ def flipper_under(x, y, w, h):
 
 
 def fluke_top(x, y, w, h):
-    return "lo" if y == h - 1 else mottled(x, y)
+    return "shade" if y == h - 1 else mottled(x, y)
 
 
 def fluke_under(x, y, w, h):

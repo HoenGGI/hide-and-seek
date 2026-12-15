@@ -101,7 +101,7 @@
     }
    },
    "type": "cube",
-   "uuid": "d4aa4604-3700-4414-a1fb-7c768cbfc6d6"
+   "uuid": "b56e1bdd-1fbf-4cec-8be6-f42fe6c06c07"
   },
   {
    "name": "head",
@@ -184,7 +184,7 @@
     }
    },
    "type": "cube",
-   "uuid": "ae2d3751-32b0-46c6-aba0-fd81d09a4320"
+   "uuid": "cf35fd2b-88c3-498c-a6d3-5ad4eccbdb9a"
   },
   {
    "name": "snout",
@@ -267,7 +267,7 @@
     }
    },
    "type": "cube",
-   "uuid": "a2663d89-1b6a-4a91-b1c0-06d4645cafb7"
+   "uuid": "4b20f95a-395a-433c-ac74-d98672ab9a34"
   },
   {
    "name": "jaw",
@@ -350,7 +350,7 @@
     }
    },
    "type": "cube",
-   "uuid": "9703f426-5258-430b-981f-1e1959434a0a"
+   "uuid": "4ccbd7c5-db51-4f10-becc-f90d77a56476"
   },
   {
    "name": "fin_dorsal0",
@@ -433,7 +433,7 @@
     }
    },
    "type": "cube",
-   "uuid": "9b16d32a-fe4a-4ba2-a072-7af3b2a355f4"
+   "uuid": "3e55516d-d903-491e-8717-6dbf0d0e694b"
   },
   {
    "name": "fin_dorsal1",
@@ -516,7 +516,7 @@
     }
    },
    "type": "cube",
-   "uuid": "68dd0c4f-b744-4d40-9f08-3cf4d5ba48a7"
+   "uuid": "1bf12ef1-484f-44c1-9362-3e39fd3111eb"
   },
   {
    "name": "fin_dorsal2",
@@ -599,7 +599,7 @@
     }
    },
    "type": "cube",
-   "uuid": "c00416af-8119-4f38-a506-6853f0eaf5bb"
+   "uuid": "4c067f18-1879-4c02-b5b2-fdcc481056a0"
   },
   {
    "name": "fin_l",
@@ -682,7 +682,7 @@
     }
    },
    "type": "cube",
-   "uuid": "d05ac142-5028-4bab-8fbb-70abb403330d"
+   "uuid": "2aa1fcfa-5a69-4dc3-926f-d52afe28e3bf"
   },
   {
    "name": "fin_r",
@@ -765,7 +765,7 @@
     }
    },
    "type": "cube",
-   "uuid": "4a7ac936-216b-4e32-bb46-a7d10f2b743e"
+   "uuid": "c4e22971-f264-4dc9-8156-c018c73e87d4"
   },
   {
    "name": "tail1",
@@ -848,7 +848,7 @@
     }
    },
    "type": "cube",
-   "uuid": "64332d71-e929-44f4-9232-4c173bd486d7"
+   "uuid": "cdbce214-42a6-447f-96aa-08a3f4397130"
   },
   {
    "name": "fin_dorsal2",
@@ -931,7 +931,7 @@
     }
    },
    "type": "cube",
-   "uuid": "2b8e3605-8dfa-4f9a-af62-3c64d0326658"
+   "uuid": "8421efb3-fb9d-46d9-99c8-001a360fb39e"
   },
   {
    "name": "fin_anal",
@@ -1014,7 +1014,7 @@
     }
    },
    "type": "cube",
-   "uuid": "394f80a1-dc28-432d-af8b-db8835209217"
+   "uuid": "713b6190-7740-4968-92b2-f5c8f4aebed7"
   },
   {
    "name": "tail2",
@@ -1097,7 +1097,7 @@
     }
    },
    "type": "cube",
-   "uuid": "d8c29b1a-8516-4452-b5c8-b645d9f7e804"
+   "uuid": "432f455f-5422-4bb0-8914-1f9a73634ad0"
   },
   {
    "name": "tail_fin0",
@@ -1180,7 +1180,7 @@
     }
    },
    "type": "cube",
-   "uuid": "6c648558-5a4b-4425-b1a5-91f3f2f717b7"
+   "uuid": "680371ef-8c47-4034-906c-a00e260b133d"
   },
   {
    "name": "tail_fin1",
@@ -1263,7 +1263,7 @@
     }
    },
    "type": "cube",
-   "uuid": "22f03efc-e74c-4cf3-bacb-9cbed37c0e0f"
+   "uuid": "e05b6b96-ee5b-420b-8cf1-69871163eabd"
   },
   {
    "name": "tail_fin2",
@@ -1346,7 +1346,7 @@
     }
    },
    "type": "cube",
-   "uuid": "a68d4bff-1e66-4643-84d5-76cd55cc5bc9"
+   "uuid": "4dcc0e0b-438f-45e7-91b6-6ec202e96bc9"
   },
   {
    "name": "tail_fin3",
@@ -1429,7 +1429,7 @@
     }
    },
    "type": "cube",
-   "uuid": "46277db1-3531-47f6-a398-0cbacc96257b"
+   "uuid": "d5128480-cc10-4050-bf35-cb992eb0419b"
   },
   {
    "name": "tail_fin4",
@@ -1512,7 +1512,7 @@
     }
    },
    "type": "cube",
-   "uuid": "c7964a5b-d4dc-4121-83c0-454ec6fbae25"
+   "uuid": "749a7560-f160-44a9-9516-a4043d42815a"
   },
   {
    "name": "hitbox",
@@ -1595,7 +1595,7 @@
     }
    },
    "type": "cube",
-   "uuid": "0277c084-4b7d-44b2-b212-6a5c13f71789"
+   "uuid": "09491b90-59fa-4f98-a162-4730c13e0a1e"
   }
  ],
  "outliner": [
@@ -1612,7 +1612,7 @@
     0
    ],
    "color": 0,
-   "uuid": "9c954bcf-f5c7-4351-ba85-cd3ca3d513f6",
+   "uuid": "8b34e92f-e382-48ed-ad24-b338f9f5f370",
    "export": true,
    "mirror_uv": false,
    "isOpen": true,
@@ -1633,7 +1633,7 @@
       0
      ],
      "color": 0,
-     "uuid": "12080813-5f83-4354-8564-0e015e406706",
+     "uuid": "2e6aa23e-8f0e-4e48-8a25-15a3a6f52d9b",
      "export": true,
      "mirror_uv": false,
      "isOpen": true,
@@ -1641,7 +1641,7 @@
      "visibility": true,
      "autouv": 0,
      "children": [
-      "d4aa4604-3700-4414-a1fb-7c768cbfc6d6",
+      "b56e1bdd-1fbf-4cec-8be6-f42fe6c06c07",
       {
        "name": "h_head",
        "origin": [
@@ -1655,7 +1655,7 @@
         0
        ],
        "color": 0,
-       "uuid": "925bf2ab-7dbf-44ef-926a-26674dce5bbe",
+       "uuid": "3209cdaa-5365-428a-9ba7-6e71704ad3e2",
        "export": true,
        "mirror_uv": false,
        "isOpen": true,
@@ -1663,8 +1663,8 @@
        "visibility": true,
        "autouv": 0,
        "children": [
-        "ae2d3751-32b0-46c6-aba0-fd81d09a4320",
-        "a2663d89-1b6a-4a91-b1c0-06d4645cafb7",
+        "cf35fd2b-88c3-498c-a6d3-5ad4eccbdb9a",
+        "4b20f95a-395a-433c-ac74-d98672ab9a34",
         {
          "name": "jaw",
          "origin": [
@@ -1678,7 +1678,7 @@
           0
          ],
          "color": 0,
-         "uuid": "c72f5fc7-3955-4132-afa2-8b91a93379bb",
+         "uuid": "f845de81-eb36-422f-a4d2-c8b231a2a114",
          "export": true,
          "mirror_uv": false,
          "isOpen": true,
@@ -1686,7 +1686,7 @@
          "visibility": true,
          "autouv": 0,
          "children": [
-          "9703f426-5258-430b-981f-1e1959434a0a"
+          "4ccbd7c5-db51-4f10-becc-f90d77a56476"
          ]
         }
        ]
@@ -1704,7 +1704,7 @@
         0
        ],
        "color": 0,
-       "uuid": "8a1470b3-dedc-4a65-ac4b-d9e07d13c216",
+       "uuid": "8dbd7ddd-d7b5-4673-ace6-e8b5d2463956",
        "export": true,
        "mirror_uv": false,
        "isOpen": true,
@@ -1712,9 +1712,9 @@
        "visibility": true,
        "autouv": 0,
        "children": [
-        "9b16d32a-fe4a-4ba2-a072-7af3b2a355f4",
-        "68dd0c4f-b744-4d40-9f08-3cf4d5ba48a7",
-        "c00416af-8119-4f38-a506-6853f0eaf5bb"
+        "3e55516d-d903-491e-8717-6dbf0d0e694b",
+        "1bf12ef1-484f-44c1-9362-3e39fd3111eb",
+        "4c067f18-1879-4c02-b5b2-fdcc481056a0"
        ]
       },
       {
@@ -1730,7 +1730,7 @@
         25
        ],
        "color": 0,
-       "uuid": "ce3d5875-902d-459f-86bc-1a8f03362093",
+       "uuid": "6065ba8a-2cfe-4d5b-ba50-00df9873c374",
        "export": true,
        "mirror_uv": false,
        "isOpen": true,
@@ -1738,7 +1738,7 @@
        "visibility": true,
        "autouv": 0,
        "children": [
-        "d05ac142-5028-4bab-8fbb-70abb403330d"
+        "2aa1fcfa-5a69-4dc3-926f-d52afe28e3bf"
        ]
       },
       {
@@ -1754,7 +1754,7 @@
         -25
        ],
        "color": 0,
-       "uuid": "8bcb83f9-ac5b-4970-9724-ffbb4fb84e27",
+       "uuid": "3cfdf08d-7825-4f5f-9516-ff221c573eea",
        "export": true,
        "mirror_uv": false,
        "isOpen": true,
@@ -1762,7 +1762,7 @@
        "visibility": true,
        "autouv": 0,
        "children": [
-        "4a7ac936-216b-4e32-bb46-a7d10f2b743e"
+        "c4e22971-f264-4dc9-8156-c018c73e87d4"
        ]
       },
       {
@@ -1778,7 +1778,7 @@
         0
        ],
        "color": 0,
-       "uuid": "9b43b53f-77f6-4449-8c09-2bbcbd50515d",
+       "uuid": "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50",
        "export": true,
        "mirror_uv": false,
        "isOpen": true,
@@ -1786,9 +1786,9 @@
        "visibility": true,
        "autouv": 0,
        "children": [
-        "64332d71-e929-44f4-9232-4c173bd486d7",
-        "2b8e3605-8dfa-4f9a-af62-3c64d0326658",
-        "394f80a1-dc28-432d-af8b-db8835209217",
+        "cdbce214-42a6-447f-96aa-08a3f4397130",
+        "8421efb3-fb9d-46d9-99c8-001a360fb39e",
+        "713b6190-7740-4968-92b2-f5c8f4aebed7",
         {
          "name": "tail2",
          "origin": [
@@ -1802,7 +1802,7 @@
           0
          ],
          "color": 0,
-         "uuid": "58f7ca99-bd6f-45da-9512-43a34ef6aaf7",
+         "uuid": "df21a3aa-cd82-45c3-8130-8892579a2d4d",
          "export": true,
          "mirror_uv": false,
          "isOpen": true,
@@ -1810,7 +1810,7 @@
          "visibility": true,
          "autouv": 0,
          "children": [
-          "d8c29b1a-8516-4452-b5c8-b645d9f7e804",
+          "432f455f-5422-4bb0-8914-1f9a73634ad0",
           {
            "name": "tail_fin",
            "origin": [
@@ -1824,7 +1824,7 @@
             0
            ],
            "color": 0,
-           "uuid": "7c0e5279-7c0f-41f7-a650-ba3a17fef37b",
+           "uuid": "263486e1-1f09-46de-9b46-f283f4869086",
            "export": true,
            "mirror_uv": false,
            "isOpen": true,
@@ -1832,11 +1832,11 @@
            "visibility": true,
            "autouv": 0,
            "children": [
-            "6c648558-5a4b-4425-b1a5-91f3f2f717b7",
-            "22f03efc-e74c-4cf3-bacb-9cbed37c0e0f",
-            "a68d4bff-1e66-4643-84d5-76cd55cc5bc9",
-            "46277db1-3531-47f6-a398-0cbacc96257b",
-            "c7964a5b-d4dc-4121-83c0-454ec6fbae25"
+            "680371ef-8c47-4034-906c-a00e260b133d",
+            "e05b6b96-ee5b-420b-8cf1-69871163eabd",
+            "4dcc0e0b-438f-45e7-91b6-6ec202e96bc9",
+            "d5128480-cc10-4050-bf35-cb992eb0419b",
+            "749a7560-f160-44a9-9516-a4043d42815a"
            ]
           }
          ]
@@ -1860,7 +1860,7 @@
     0
    ],
    "color": 0,
-   "uuid": "63c4f41a-f5d6-400e-a565-9a9117ae2224",
+   "uuid": "bbff8d61-389d-48c1-bebd-c2eb794626ba",
    "export": true,
    "mirror_uv": false,
    "isOpen": true,
@@ -1868,7 +1868,7 @@
    "visibility": true,
    "autouv": 0,
    "children": [
-    "0277c084-4b7d-44b2-b212-6a5c13f71789"
+    "09491b90-59fa-4f98-a162-4730c13e0a1e"
    ]
   }
  ],
@@ -1893,14 +1893,14 @@
    "visible": true,
    "internal": true,
    "saved": false,
-   "uuid": "7ef0f388-c64d-4c74-9b3f-6c31c1e1f5b8",
+   "uuid": "140606d2-d3d2-40e4-9d80-95b6ba9a2772",
    "relative_path": "",
-   "source": "data:image/png;base64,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"
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEkUlEQVR4nO3dMYgbRxSA4ZERKY4QX2EOkyqEwxwuUpgUKVSlSHWFOVKZgA0x5lDhwhwKhkCuMMGIYIILY4zdGVeHq8ONwZWKK0JKczbH4coYnQrZhaqAUimJFWn2zc7Ozsy+/wMh0K12V6untzOzb+daJpDtn36dlnlf9/JFc3btjNN73g1H5qvz51tltlc1189955eu6Xc2TW+wL3re/XNQ6ecMdtAIAJmzz5+ZrzfOiZb99uEds7KyWunnPFXlyuCuN9gXL9vvbFa+fQIgMpcv1SVYpAiAyMgAypEBlCMDKEcGUI4MoBwZQDkygHKxM0C78jU2zM+/PSw1pC3116Ur5kC47MG9Pef9ubVz1Tp0TAAUGJ0MY+9CUJwCPNy+2TV7j+5Wtr69R3fN7ZvdytYnQQB4WF/fyGKdNpwCPHz/4/Wk1ydBBlCODFDgw/tx7F0IigAo8Putndi74OXJ/b7175wClCMDFHg3HBljjHn6w7V/XrMVbh69eeu0/vUvPrcWgc5sPX5QzQea0wo90pW7opG03LWbPtIFO9oAynkFwPGrlwufqxBy3fgXGUA5AkA5AkC51qXtHt1Aiyf3+43uBraGoyEBYLF2Zq3RAcApQDkCQDkCQDkCQLn27GoXdFrawpVOdSKd46bquW0mk/FUst2txw8Kp5wJPcXM7Irr8dFrY4xf17LMumzv8Q4AyRw3Iea22b3QmUq2e/TmLQFgeY93G0Byu1KIe9pibbdpvCuC+p3NwgzQG+yb3ZVV302V2q5rhU5TLCr0+XL93P/+RgZoqNHJUPTwDgDJQQ5xV2us7ebiw/ux6BG9JrBszd1kMp6+uHrDuswfh6+z7QX4fi/S45ptTWDT2wB1fS+Fp4BFd8akcLcMbYBqFPYCPju9KnqtbqlkAJdUvagVvszsdBFatjeG9Ab7pqgNMBsJDClUqq6rEKWdQjovI5UMkLt27Jsfi25eXCaVDJC7U5+ufGLufbdl5p8XvbboWbKM7bmsVMYBpP1t14cauxc60/8+JpOx6NllWZd1zh7D0VD0iH38fEUveMz9IOZeNBq9F5BqQYrrv63JlTV6pTUB3csXRRsrO9yayn4s4rJvoYekyww5UxOoHAGgXPQ2APxICz+WXR0kADLne82AAMic7zUDawCkMiKVyn40EbeHz3H9RaXUDSyj3fT732FHN1A5AkA5AkA5zv9zYpfJu/KdypZxgDm5lsmXxSlAOQJAOQJAOdoAc7QNO9MLmJNbjaJvTSKnAOUIAOVoA8xJtUo5lI/OH1XMZrXs8uiiy6ExqmBd3hNj2YONjakxxnxzeFhL+4xTgHKcAhJT1y9/pu1bVdo0oY5Hqse5XddMFLEsu7q3bLYO6cWgUOutWzYlYbbLtLapV1wPfKiRwFRHGLNpA9T1C5L+IKTFoK7rrRu9AOWyyQBlaUvprhofAKFSb6op3ZX4Q8SulSvbW2nKFxWKOAPE7sbwRYZBI1A5cQZoSqMHHxOn1diVMrnPxpUqcQbQdp0cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiOZvwEWBSHRq2wsAAAAASUVORK5CYII="
   }
  ],
  "animations": [
   {
-   "uuid": "2e56a8be-daee-44e0-87d9-ce1ddc2c8919",
+   "uuid": "25286aab-2b08-445d-bba7-aecd7cb9a425",
    "name": "idle",
    "loop": "loop",
    "override": false,
@@ -1912,7 +1912,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -1925,7 +1925,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "fa9fb323-e39e-4c33-a4ce-282a81e0c670",
+       "uuid": "ff81124e-c0cc-4e3d-84bd-90b20040e9e2",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -1939,7 +1939,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "abafc8b9-43da-4488-9c7e-094daa5e3ec0",
+       "uuid": "944fd2c2-4f8a-4cfe-98e7-1d351d895e7f",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -1953,7 +1953,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8886d95c-b70b-4c14-a006-bb690b565f8a",
+       "uuid": "42f77cda-511c-4af0-8b86-f3453d9c17b9",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -1967,7 +1967,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "71882419-edbd-41a7-8342-75c9d6d0cf3a",
+       "uuid": "dd1e7389-2d03-4369-90a4-5203cf776738",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -1981,7 +1981,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "32f41af0-8cac-470f-946f-931083f35e6c",
+       "uuid": "0a4e932f-379a-4ed2-9d42-5b11802c8baf",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -1995,7 +1995,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5aca4604-f166-427a-ace7-37adaaf5ae17",
+       "uuid": "a89b39b5-72e9-4491-b20b-2a5af2619f08",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2009,7 +2009,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5ed0b8bf-2777-4604-9765-324365c6a272",
+       "uuid": "919bbc45-e555-461c-b24d-1b6afe84a51a",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2023,7 +2023,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "806b6331-910b-41cf-904b-b31c11a12661",
+       "uuid": "847236fd-6dd1-486e-8fda-965d5fa280f3",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2037,14 +2037,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e8d91ffc-8699-4160-9a09-0346c9c7ecfd",
+       "uuid": "6d794dbf-1df6-4ff1-a2bc-e35d4d233040",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "58f7ca99-bd6f-45da-9512-43a34ef6aaf7": {
+    "df21a3aa-cd82-45c3-8130-8892579a2d4d": {
      "name": "tail2",
      "type": "bone",
      "keyframes": [
@@ -2057,7 +2057,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6cd6c1b9-767c-424d-bf18-451907ed6c4e",
+       "uuid": "7da14871-db60-49d4-b023-369209d20dba",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2071,7 +2071,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1ad70c33-0113-40b2-af96-7c0df678ca84",
+       "uuid": "faba7e24-76e4-4b98-94b5-3635e00e2866",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2085,7 +2085,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1965e30e-ae3f-450e-9ba2-171ac79463b3",
+       "uuid": "50258f2d-812b-4389-8cde-f8eb4e8257ea",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2099,7 +2099,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "063340d1-ba27-46c7-a5f3-1a6a1efc06fb",
+       "uuid": "53646c61-11d2-45f5-b7b5-761c5b12d4a7",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2113,7 +2113,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a5dbc368-8435-44fe-b847-f4da7a1994a5",
+       "uuid": "e1fd1cdb-7ede-43b0-a138-56e0705c16ba",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2127,7 +2127,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "80c66a68-563c-4e77-b7cc-d6e6d178f814",
+       "uuid": "e10c295f-3066-438b-8039-24b68b37dd0f",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2141,7 +2141,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "65bee895-0b99-4c3d-8478-e41391f6e1e8",
+       "uuid": "25dcbddc-8bca-4ce3-9838-a3f52798765b",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2155,7 +2155,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a07eec93-c856-4060-b92b-dd8dfed2bfdb",
+       "uuid": "17c8d30a-005b-4318-9894-b0f613080d41",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2169,14 +2169,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "01408f4d-994b-4a53-8816-ee18c89475b7",
+       "uuid": "91e913db-d185-4c41-9b3e-95e5ab3c1734",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "7c0e5279-7c0f-41f7-a650-ba3a17fef37b": {
+    "263486e1-1f09-46de-9b46-f283f4869086": {
      "name": "tail_fin",
      "type": "bone",
      "keyframes": [
@@ -2189,7 +2189,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d56c9a84-00ae-4d72-a39a-5019adab86b9",
+       "uuid": "2c230003-df18-4922-ab41-d8a9bcfc0ad8",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2203,7 +2203,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "896366a5-5418-4979-aed8-1c53b7a28613",
+       "uuid": "b13a1bc9-4d23-47df-99ee-25c8f5415623",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2217,7 +2217,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0bb0471f-772d-4097-abe9-7ab8693131b9",
+       "uuid": "6b604a69-4101-46b9-9621-ef24fdb6d4ce",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2231,7 +2231,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "86c21469-cd38-4b9c-9e99-6da4d7831f84",
+       "uuid": "27c5f296-57b0-4c9f-ad40-78f7a217b9f2",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2245,7 +2245,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e5e5c459-36d1-466d-9fdb-e3468aa377ea",
+       "uuid": "6f8ee332-f553-4fc0-adac-2b3b1704f045",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2259,7 +2259,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8cb5dc79-cccf-4030-8a34-f2d988494f2a",
+       "uuid": "63cda22b-eff0-4013-ae38-612974e14ffb",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2273,7 +2273,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9bf90bf6-8f1e-4de8-9f3c-69442e497d1c",
+       "uuid": "1b68d7c8-018e-4181-9795-a7fea5ea45fb",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2287,7 +2287,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3dab6b1a-21e6-4e4f-84ce-03433e62fc19",
+       "uuid": "df796779-77a3-4b1c-b74d-e0f3c8781b66",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2301,14 +2301,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0de86fa7-5ebd-4bc5-aad4-ea66a1643bf3",
+       "uuid": "6034230a-ae21-481c-b17e-2bb32858597a",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "12080813-5f83-4354-8564-0e015e406706": {
+    "2e6aa23e-8f0e-4e48-8a25-15a3a6f52d9b": {
      "name": "body",
      "type": "bone",
      "keyframes": [
@@ -2321,7 +2321,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ee476814-e332-43f1-82a3-910fa7788159",
+       "uuid": "bd51e805-8098-4f22-97fa-dcd211420009",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2335,7 +2335,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5f98a99c-9b5f-4c33-9852-bc9fe2fec96b",
+       "uuid": "51ed00dd-6a7f-46dc-9d33-1f508509af9f",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2349,7 +2349,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "77e1ca26-e530-4ac0-910b-b188c6e2e7d3",
+       "uuid": "70f45876-a5dd-4da1-89eb-1d7df8ee5019",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2363,7 +2363,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ce4a2e47-a31f-4a7a-9a94-544094f9c8ca",
+       "uuid": "3c37aa3e-981f-429b-82c1-880cea5f44be",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2377,7 +2377,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f095278c-2959-4d6a-94f6-49671aa9ed83",
+       "uuid": "f0775c8b-4e06-4a26-97d8-2fbfc021426a",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2391,7 +2391,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a433c241-13ff-4981-af12-a84d7db066a5",
+       "uuid": "42f49fbc-4e61-4833-a8ce-3eed5852b124",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2405,7 +2405,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "cee17210-2979-4432-a8df-13f61efd90f8",
+       "uuid": "43053c25-3a99-44bc-8e2d-ab617cbd2a71",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2419,7 +2419,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a55d1ae9-c991-43c2-a9be-0523f9167766",
+       "uuid": "5f469cf5-40af-42fb-b40e-f8d8ef150f58",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2433,7 +2433,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "35a059af-e8a9-4c24-8c0d-fbc8232e074c",
+       "uuid": "774dc4c1-4515-4717-832c-43bc2c3d7c58",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2447,7 +2447,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5ea9fb4c-9ba9-48fb-9668-afb24cc4012b",
+       "uuid": "acb192c1-5199-4460-a098-dba6330ad5ba",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2461,7 +2461,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8d87256e-e1c8-49dc-ba6a-869586001bdb",
+       "uuid": "857a218f-1761-412f-94ac-e7fb9db1a8a2",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2475,7 +2475,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0c94b365-7c50-4426-87c0-51b437312876",
+       "uuid": "d6652df4-8f88-479a-99e9-062bc50cd2b6",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2489,7 +2489,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "341d55db-b73e-4cbc-a89d-48bc8fca482d",
+       "uuid": "03dfdbe6-5f20-4c50-9543-b15ec903fd91",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2503,7 +2503,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "12ae9c89-5cb9-48a1-947a-ad915c580115",
+       "uuid": "4e3d61ad-c06f-4a08-a935-dbc510fe0927",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2517,7 +2517,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d3e9ae18-6dfa-4434-9b4a-b65d83b41604",
+       "uuid": "7038f6eb-3011-4330-9b03-632ae253441a",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2531,7 +2531,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1ee43614-35e7-4fc6-ac94-2973a284b091",
+       "uuid": "89c30367-6d7f-4ac5-9d69-bf62ea848b9a",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2545,7 +2545,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "40f1988c-885b-4edc-bcd4-e0625e885c9c",
+       "uuid": "fad722b1-795b-4af6-8760-12e36e524ce5",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2559,14 +2559,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "df18cd2f-d753-4e15-8248-eef55e4bcdcf",
+       "uuid": "4958b55e-c41a-4d1b-8268-37404fa8d63a",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "925bf2ab-7dbf-44ef-926a-26674dce5bbe": {
+    "3209cdaa-5365-428a-9ba7-6e71704ad3e2": {
      "name": "h_head",
      "type": "bone",
      "keyframes": [
@@ -2579,7 +2579,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "54025bc3-c081-4db3-847c-6d0237728ff6",
+       "uuid": "a8d6a689-792f-4d64-9c4e-5c8d0abc3981",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2593,7 +2593,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6137af19-7d95-46ae-b961-8f7c051e8d9b",
+       "uuid": "b9744689-1157-47c1-b115-d6458d293932",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2607,7 +2607,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "585cef2c-1171-45f1-9761-5c3dd2d3d835",
+       "uuid": "6b082ec1-38ff-4d69-9a05-e6624a5cfa67",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2621,7 +2621,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b376a7fb-8d6f-47da-878c-cfcfbf1848b8",
+       "uuid": "74fe0a28-d703-493f-8274-77cfdb11dc32",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2635,7 +2635,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b320696f-166a-4983-ae15-2d597aa5504a",
+       "uuid": "9f244430-5092-43f8-929e-48c7a368adc8",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2649,7 +2649,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "aed704d5-64db-46d5-aa67-aebe50d67c84",
+       "uuid": "169a2993-9b8e-4111-a6b5-6f3572ba7028",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2663,7 +2663,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ac02027d-f1e1-4d63-8681-4448ec37e7e9",
+       "uuid": "7431056b-00b2-44e3-82dc-38835af367e0",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2677,7 +2677,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "af67406b-92d0-46b6-ad6e-8ac45da34a80",
+       "uuid": "b56a8313-054c-4455-8bfe-41b71c6b43a1",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2691,14 +2691,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "115cca20-337a-4424-986c-44e9d5e0e828",
+       "uuid": "968ef11f-6788-41f3-baff-733d8e6df89e",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "ce3d5875-902d-459f-86bc-1a8f03362093": {
+    "6065ba8a-2cfe-4d5b-ba50-00df9873c374": {
      "name": "fin_l",
      "type": "bone",
      "keyframes": [
@@ -2711,7 +2711,7 @@
          "z": "-4.0"
         }
        ],
-       "uuid": "59c3a3a3-9f1a-4957-95e8-e593e6c2a62b",
+       "uuid": "70a83b8c-ea08-4b94-aabf-b64a34c88a2b",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2725,7 +2725,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "fd4ed7a8-6865-45d1-9711-914f38aacf9a",
+       "uuid": "49c75d08-a469-4843-b962-bc61d8fde651",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2739,7 +2739,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "095ebc1c-d416-4587-a0fd-89a2732c83be",
+       "uuid": "b7c82cc6-80d1-4bc1-866e-904902d0dd45",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2753,7 +2753,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "38cd9c64-bcf2-4c12-82a5-9b8e6b88fb41",
+       "uuid": "d05b7feb-0340-42ec-b480-e5c7f0666ad7",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2767,7 +2767,7 @@
          "z": "4.0"
         }
        ],
-       "uuid": "ad9260aa-a1b8-4bd7-9f97-0ef8b6045ea4",
+       "uuid": "76e8a6d9-33c2-4710-9fc8-b081c483b0f0",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2781,7 +2781,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "356a08bd-9521-411f-9408-cc00b16942e1",
+       "uuid": "3fe07fe8-4565-4f02-932d-cc5f5827f085",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2795,7 +2795,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d5c5e71c-1a1f-4dfa-94b6-9d5e7d9de56e",
+       "uuid": "3912b742-1a2f-4c54-b4c9-37054bc3f1f2",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2809,7 +2809,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "d8c2cc14-2aed-47bb-b745-86e1414077b5",
+       "uuid": "dc298331-e730-455a-8b9d-9bc24e44208c",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2823,14 +2823,14 @@
          "z": "-4.0"
         }
        ],
-       "uuid": "3c592012-00f1-4985-bac4-22f958b7d3c9",
+       "uuid": "2d85cb42-9163-4a4a-835a-f2851db19b26",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "8bcb83f9-ac5b-4970-9724-ffbb4fb84e27": {
+    "3cfdf08d-7825-4f5f-9516-ff221c573eea": {
      "name": "fin_r",
      "type": "bone",
      "keyframes": [
@@ -2843,7 +2843,7 @@
          "z": "4.0"
         }
        ],
-       "uuid": "e0c20370-8128-43e2-81d8-134614a98f24",
+       "uuid": "a3f008dd-0149-48f4-a9cf-65974f0b2419",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2857,7 +2857,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "5305cb2e-808b-4b4b-93d8-27df067e1343",
+       "uuid": "3c7cde2b-5bb4-4e9d-b84a-4fa338a1f473",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2871,7 +2871,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "74b93f47-4fe7-4e7a-908a-67bde12a2768",
+       "uuid": "80911bb3-8b53-407a-9680-5106652b6a89",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2885,7 +2885,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "cc6865b3-6e67-4167-b882-b5baeac95d70",
+       "uuid": "7b89ed32-edb7-479a-9fba-52e654a34562",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2899,7 +2899,7 @@
          "z": "-4.0"
         }
        ],
-       "uuid": "b8c3ae4d-f9c9-4df9-9c65-96ad045e2009",
+       "uuid": "fe5f0d61-21ea-42fe-bd7c-6349cac04fbb",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2913,7 +2913,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "e78632b5-8294-4f72-95ef-5cb0f5ec7fa8",
+       "uuid": "68777f8e-1f99-4230-8b23-e4c04f9e6217",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2927,7 +2927,7 @@
          "z": "-0.0"
         }
        ],
-       "uuid": "f4539122-7e17-4988-bd9c-ad13757131bf",
+       "uuid": "1b34fb58-becb-4268-bfe1-f0297edd8a38",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2941,7 +2941,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "c1263282-5851-4763-8ae3-07262e97f215",
+       "uuid": "93c3ae24-14f3-4c3f-aa20-896c4836b4c6",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2955,14 +2955,14 @@
          "z": "4.0"
         }
        ],
-       "uuid": "2815bc27-c666-4b2f-8fc8-7412315c376f",
+       "uuid": "6e516b41-d3ac-4ed7-a9cb-55afc549623f",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "c72f5fc7-3955-4132-afa2-8b91a93379bb": {
+    "f845de81-eb36-422f-a4d2-c8b231a2a114": {
      "name": "jaw",
      "type": "bone",
      "keyframes": [
@@ -2975,7 +2975,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a66c7e02-4724-4cb2-91db-f82aa1b83af7",
+       "uuid": "6b77fdcc-f1d6-4a04-9d4f-639e4636425b",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -2989,7 +2989,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4cbcfcf1-a6c4-4e3c-884f-ef5fb3dd310e",
+       "uuid": "57da2da5-08ab-43fe-8ffb-34ed124c9c10",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3003,7 +3003,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "25b210fa-85b9-4d68-87f4-26469b3b980f",
+       "uuid": "a5fa8435-4afb-47e3-b50c-0c817a0fc820",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3017,7 +3017,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "86e4875b-b779-46ff-8345-858e01eabd07",
+       "uuid": "dbe68518-fced-42a5-9419-00cbefc431b0",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3031,7 +3031,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "930eba88-8c6a-47ac-9cc1-2b38be768ac1",
+       "uuid": "5594fee2-4625-45bc-963e-4d26565d40f2",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3045,7 +3045,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3044d939-e7c5-40fe-b479-dcbb8702f585",
+       "uuid": "87168e67-032c-4775-a8d0-a3ee1a62f030",
        "time": 1.5,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3059,7 +3059,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9236e99e-89e6-4fa3-893d-fcea30f4086d",
+       "uuid": "a47f2588-b0e7-4738-97a5-0e5112f6119c",
        "time": 1.8,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3073,7 +3073,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d84da2c9-d8ef-47a6-8638-61361f6d0db3",
+       "uuid": "d02dde41-6575-4f9b-ba43-08bfc903d831",
        "time": 2.1,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3087,7 +3087,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5fae4777-bd92-4e1f-a252-cdb4f5e0a577",
+       "uuid": "46322d9e-e228-4b81-9c88-ddacefd75fcb",
        "time": 2.4,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3097,7 +3097,7 @@
    }
   },
   {
-   "uuid": "44da97c5-519a-4a2f-8ed9-1cc0399d1b40",
+   "uuid": "2690cf10-0bbb-454f-b8b8-da3522d94a01",
    "name": "walk",
    "loop": "loop",
    "override": false,
@@ -3109,7 +3109,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -3122,7 +3122,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "05bed403-9701-417c-a867-67edb8849282",
+       "uuid": "6c3b4b22-65a7-4e61-be7a-c4977152efd9",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3136,7 +3136,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e04be6f3-6698-4a65-896f-bddb09161e1c",
+       "uuid": "ee40ec54-aed4-47a4-9632-7e5e153e8a77",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3150,7 +3150,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "424116a3-7a5c-4571-8eb1-bf1fe9dd972e",
+       "uuid": "0049cb9d-dabb-4d92-89d4-7d87515128c1",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3164,7 +3164,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7adbfc0f-aa9b-4a46-ba1f-20befec3e62b",
+       "uuid": "78f71c5d-830b-469d-8873-9df04cdc0294",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3178,7 +3178,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "fe8c56fc-2da5-439d-b531-7163a548e32e",
+       "uuid": "9b66b4f7-903f-4702-ad15-1160dd554084",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3192,7 +3192,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7c184a54-1962-471d-a82f-502084b3a312",
+       "uuid": "2a11da1b-3b87-47db-a615-b0862109ed3e",
        "time": 0.75,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3206,7 +3206,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "99f62f90-eea2-4fc3-8acf-20b406e99ae5",
+       "uuid": "fd9a3f4d-b0ac-4678-b879-846037087c14",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3220,7 +3220,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "34468e6e-08db-4c9f-be04-8fcd7fe5c687",
+       "uuid": "58b288f9-4871-4f22-90bb-d541a333a35e",
        "time": 1.05,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3234,14 +3234,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "17ad7476-d532-445b-8d76-13af9ef13a4d",
+       "uuid": "4ca02c14-ea60-4f80-ac12-85fa7e702d36",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "58f7ca99-bd6f-45da-9512-43a34ef6aaf7": {
+    "df21a3aa-cd82-45c3-8130-8892579a2d4d": {
      "name": "tail2",
      "type": "bone",
      "keyframes": [
@@ -3254,7 +3254,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "61a48e11-d85e-4acb-a997-597c2e2c8e8f",
+       "uuid": "b8f3b6db-c416-4279-a477-4cf64235ca31",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3268,7 +3268,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3be305fb-35e4-42d9-81c8-57681409812d",
+       "uuid": "cb2efe48-7522-4d73-b242-d2bc640aa357",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3282,7 +3282,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9ba4baca-fca0-4402-a6bc-810c1b055268",
+       "uuid": "37284d7f-82b5-4248-a084-a38a8c1de939",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3296,7 +3296,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "436152fd-db97-413d-a3aa-f2a517390911",
+       "uuid": "20b0b40b-2edc-42ff-a7a6-10716cd65ee6",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3310,7 +3310,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6d5ffcbe-f3a2-4ac8-9776-e7c3d6977477",
+       "uuid": "7c66f773-38e2-42e9-8a8e-22ae9f16430f",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3324,7 +3324,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e7b74e82-7eeb-4ab3-ba04-7b55bca1d2b3",
+       "uuid": "4a0b7dd9-7031-494d-8bbb-bebd956ad803",
        "time": 0.75,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3338,7 +3338,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9a193c91-197e-49c9-bfe5-65ae0b70c96e",
+       "uuid": "cec6b520-a38f-41eb-bc88-4be1d1b1da40",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3352,7 +3352,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d2c5feec-ca28-46a5-a86c-f222b0ad4b7b",
+       "uuid": "ca305e0f-36f0-45d6-9ed1-dc86483eda70",
        "time": 1.05,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3366,14 +3366,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d391fb2d-b114-411b-b0ff-4692e4dd163b",
+       "uuid": "cd383442-c219-4aa8-b4c8-7009a15a6637",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "7c0e5279-7c0f-41f7-a650-ba3a17fef37b": {
+    "263486e1-1f09-46de-9b46-f283f4869086": {
      "name": "tail_fin",
      "type": "bone",
      "keyframes": [
@@ -3386,7 +3386,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f356c5c0-a88a-4527-b78a-59214a9007df",
+       "uuid": "b120b6e2-ecf4-4484-9a16-1e6ac6f83135",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3400,7 +3400,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d213642d-3ab8-44f6-b6bb-389f0f32dbaa",
+       "uuid": "0fd924bf-ab03-444d-ab22-190f7a33f089",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3414,7 +3414,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0656c0d5-daf9-42a0-acbb-f038a567c81d",
+       "uuid": "8a2ad591-167f-4628-8e4a-56b78dd54b16",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3428,7 +3428,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1f7eb7c0-543f-4a97-ba6b-7a7c22dc0409",
+       "uuid": "e569a87f-1786-4bda-ad0e-8be1ba5897af",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3442,7 +3442,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d32b681e-3998-4932-b4a5-fe8129281031",
+       "uuid": "7946f89e-dd1d-4992-acfd-20dccba46aef",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3456,7 +3456,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4acf4459-ebcc-4224-a919-61ed127bff3b",
+       "uuid": "8add8a63-d309-4e9c-ba91-1644e4e38fde",
        "time": 0.75,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3470,7 +3470,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ab56175e-42c9-4c3f-9b31-1b1e96380e9f",
+       "uuid": "dd964cb0-616b-4885-b963-ebd808532c2c",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3484,7 +3484,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4464a455-e50f-4d7e-91d4-9e7bb76c4ec8",
+       "uuid": "072e8b63-5a49-4d95-a56c-c9a0e3ec7995",
        "time": 1.05,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3498,14 +3498,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "35fa3785-3fca-46b6-baab-c8ebea4fd771",
+       "uuid": "afbc11ec-1ca9-4be3-8ed0-521c00e124f2",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "12080813-5f83-4354-8564-0e015e406706": {
+    "2e6aa23e-8f0e-4e48-8a25-15a3a6f52d9b": {
      "name": "body",
      "type": "bone",
      "keyframes": [
@@ -3518,7 +3518,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "90dd87cd-5b12-443d-935f-8f86a3bd375b",
+       "uuid": "5b82b180-f1de-40c2-a03c-e972097f4653",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3532,7 +3532,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "612c27b8-0317-4f19-8ee9-ec4ba6e53bd4",
+       "uuid": "9f3c878c-03dd-48e8-a22d-1349c2cca52a",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3546,7 +3546,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1881c866-ca76-406f-ac11-d95ddf8a3523",
+       "uuid": "5afa0a10-ee45-4f22-8792-c78557de54c1",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3560,7 +3560,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a8003696-2806-4f34-95c1-b654826e3bf7",
+       "uuid": "16a54495-5ccb-4d7b-b31b-3ca3af432af5",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3574,7 +3574,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "80ac930e-df70-49c5-a2d2-b26628f22116",
+       "uuid": "958f0005-64d7-4c8b-b72d-a461ead49b24",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3588,7 +3588,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9a370771-62cf-46d7-a2cb-b9365a989d2e",
+       "uuid": "329a6903-fe2a-4ce2-97c2-f5ac4cb6978b",
        "time": 0.75,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3602,7 +3602,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a79c8458-5c32-4db7-88f0-802ff0fc50f5",
+       "uuid": "24c65917-754c-4fbf-8fba-10ecace3ff15",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3616,7 +3616,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e57c1ece-d94d-4c0c-8433-a85cc2c077ff",
+       "uuid": "5e7efabb-8c88-4380-b43e-8287b49f5e2e",
        "time": 1.05,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3630,14 +3630,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0b3a8759-b269-4df4-8df5-107c1cae65bd",
+       "uuid": "ad9d6dd4-e54f-4013-a6ef-0c6c680679a5",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "925bf2ab-7dbf-44ef-926a-26674dce5bbe": {
+    "3209cdaa-5365-428a-9ba7-6e71704ad3e2": {
      "name": "h_head",
      "type": "bone",
      "keyframes": [
@@ -3650,7 +3650,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "16608304-89a6-48f6-82a1-b27231e99d52",
+       "uuid": "585a2769-0be8-4319-8f1a-99bc899c7b97",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3664,7 +3664,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1143c8f5-2ba9-4867-8099-54eb01244ba9",
+       "uuid": "24bd4dc2-e5af-4d20-b520-315bab0a9836",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3678,7 +3678,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4c3a28f9-0012-4322-a618-bfd9932b0143",
+       "uuid": "01988db1-69e8-4739-a3a9-3b7b7c423e78",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3692,7 +3692,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7ab475fe-9e5a-426c-ba20-e28c48ce10f4",
+       "uuid": "651307fe-2bbf-49bf-acd5-da1db00d0f0b",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3706,7 +3706,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "aecf14ca-f26e-46c6-b05d-64ab18f2d287",
+       "uuid": "949e92d8-b389-45d7-98db-8e739af04f40",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3720,7 +3720,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3f8f283f-5a13-4f89-9a0f-9871123d3afc",
+       "uuid": "5cab7534-cfed-45a2-bad9-2780c9f6fb1a",
        "time": 0.75,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3734,7 +3734,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f1ead3e0-0166-4f6b-9fb1-e17a0ab15c08",
+       "uuid": "7eb75978-b4bd-4f66-ae28-8d09df0ceb32",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3748,7 +3748,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6ab8d17c-a975-44b1-8cee-3d7314c3a2ea",
+       "uuid": "0c914b25-6e7a-474f-8051-525594056dc7",
        "time": 1.05,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3762,14 +3762,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3bf9e543-991e-48d6-b87a-bf94d4b05555",
+       "uuid": "64fa1c8c-b73c-4133-b8b5-2607809ddffc",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "ce3d5875-902d-459f-86bc-1a8f03362093": {
+    "6065ba8a-2cfe-4d5b-ba50-00df9873c374": {
      "name": "fin_l",
      "type": "bone",
      "keyframes": [
@@ -3782,7 +3782,7 @@
          "z": "-4.0"
         }
        ],
-       "uuid": "352eb7d2-460b-4328-a726-57efb5309134",
+       "uuid": "39ddc1da-7f60-496d-b86e-f5369c92b324",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3796,7 +3796,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "b42ac48a-efc9-4412-84ef-d1e22c3a64fe",
+       "uuid": "10fe98ea-04eb-4516-8a04-2c9c1ed94891",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3810,7 +3810,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7112c9ee-5c4b-45db-a53b-e4909d371d7f",
+       "uuid": "7096d17e-18a1-45dd-9075-06efd6fb2bbf",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3824,7 +3824,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "101e09ea-1e3c-4cad-941f-9b46654839b4",
+       "uuid": "020380c3-5df0-4491-b375-ce033a8e9959",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3838,7 +3838,7 @@
          "z": "4.0"
         }
        ],
-       "uuid": "21a37125-3200-4b21-b142-52d7270d971b",
+       "uuid": "ce13976c-d5b6-43f9-831d-6998550ec384",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3852,7 +3852,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "78149963-f2ee-4628-9eb9-a5b10c5e079b",
+       "uuid": "783b23f8-631f-4c8e-9a2e-d1a7fc716470",
        "time": 0.75,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3866,7 +3866,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1bf9b620-1a22-4eca-a764-e4e21cec8d6e",
+       "uuid": "9e3e432f-2f15-465e-8c73-a6cf1f4205a4",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3880,7 +3880,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "97420428-7979-43b6-b9e0-078c24064016",
+       "uuid": "1064904c-b6fc-4664-884e-78294253f51f",
        "time": 1.05,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3894,14 +3894,14 @@
          "z": "-4.0"
         }
        ],
-       "uuid": "38364b03-c4e8-4472-aef3-937d2b106536",
+       "uuid": "29fc5572-d1d3-4a0f-93b0-d451e707b7bd",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "8bcb83f9-ac5b-4970-9724-ffbb4fb84e27": {
+    "3cfdf08d-7825-4f5f-9516-ff221c573eea": {
      "name": "fin_r",
      "type": "bone",
      "keyframes": [
@@ -3914,7 +3914,7 @@
          "z": "4.0"
         }
        ],
-       "uuid": "dfc91359-0271-41bf-96fd-5d361391d5c8",
+       "uuid": "681568ab-c8e9-422e-8113-b4080f7ef5de",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3928,7 +3928,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "36981c54-f343-4667-9b1e-f3f124b515f1",
+       "uuid": "7cc3a4e7-7f9b-404a-82cd-2452d76d4737",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3942,7 +3942,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "bedb21b9-7926-4e09-a3e5-9edc575f7682",
+       "uuid": "42d61c3d-fbd1-45de-99e1-104638722903",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3956,7 +3956,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "0afddc3a-f336-436d-8ee2-5d7fdceabb46",
+       "uuid": "c7357903-35a0-4931-9f0a-9ff72a6955e9",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3970,7 +3970,7 @@
          "z": "-4.0"
         }
        ],
-       "uuid": "26552dfc-e76c-408f-b21b-e6c75d04d5dd",
+       "uuid": "4589c542-f227-458e-8688-58736f807326",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3984,7 +3984,7 @@
          "z": "-2.828"
         }
        ],
-       "uuid": "276968a9-f0eb-46ce-abea-64600611cff3",
+       "uuid": "01884da0-3ae1-4272-98a5-1beaf5a24144",
        "time": 0.75,
        "color": -1,
        "interpolation": "catmullrom"
@@ -3998,7 +3998,7 @@
          "z": "-0.0"
         }
        ],
-       "uuid": "c7381a41-04a9-4c6e-bc95-142ca64da277",
+       "uuid": "ee767c48-86fd-4203-8a75-6a17661e32a5",
        "time": 0.9,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4012,7 +4012,7 @@
          "z": "2.828"
         }
        ],
-       "uuid": "8cd79325-d848-450d-aa38-362647a5d246",
+       "uuid": "0648d80d-c568-42be-bb63-9a3a2f8fac05",
        "time": 1.05,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4026,7 +4026,7 @@
          "z": "4.0"
         }
        ],
-       "uuid": "a44e672f-5bce-4892-a2b1-d217c8e3bc9a",
+       "uuid": "951c75af-136a-4aad-8a1e-027b8a53f247",
        "time": 1.2,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4036,7 +4036,7 @@
    }
   },
   {
-   "uuid": "f3a04fdf-83f8-4592-811a-1aa322a685ce",
+   "uuid": "17585a51-a92f-402d-908e-818b6181bcda",
    "name": "run",
    "loop": "loop",
    "override": false,
@@ -4048,7 +4048,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -4061,7 +4061,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "73990eaa-1c65-4e93-b610-7f15a717bce3",
+       "uuid": "7f76c4a1-eb77-4904-8309-4fcbfc369c83",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4075,7 +4075,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "80a8af3c-7db5-4c73-9b7d-a828c2bf402a",
+       "uuid": "13b7c544-e236-4207-a812-f326e6adf07a",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4089,7 +4089,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1e4171e8-3352-4c02-b5d4-32ee302366d4",
+       "uuid": "358fea15-708a-4ccc-84bf-450d013018dd",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4103,7 +4103,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "bd119ad3-d602-4cd7-8229-7ccc84fb3b70",
+       "uuid": "d933c2f7-999c-49fa-a972-df2873182a59",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4117,7 +4117,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "515012ec-2fe9-491f-8ed4-63a471b083a0",
+       "uuid": "3bcaadef-a5d8-41f4-b3ad-de6c9a1b5938",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4131,7 +4131,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "2e8d67cd-ff38-439b-bc16-54c2e9e02800",
+       "uuid": "ef486658-3822-4a13-a844-826a22e8e8cd",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4145,7 +4145,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "435b8fed-4fd5-49b2-a897-391b76a58de6",
+       "uuid": "c61f578c-3a5c-40d5-9a95-5cc1f78588fb",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4159,7 +4159,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "bd72768f-7eed-4bb1-b59e-7446e974e8d7",
+       "uuid": "b8888b36-a38e-409a-ad64-82a6eabe0ee8",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4173,14 +4173,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "48bf8196-d33d-49b2-b257-9a8b2da83c42",
+       "uuid": "cd00f798-dffd-4bda-b26a-1804cf778741",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "58f7ca99-bd6f-45da-9512-43a34ef6aaf7": {
+    "df21a3aa-cd82-45c3-8130-8892579a2d4d": {
      "name": "tail2",
      "type": "bone",
      "keyframes": [
@@ -4193,7 +4193,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f9903ace-e871-4869-ade3-79d9c1b9041a",
+       "uuid": "bc2ca06b-97e9-4edd-83cc-587ff48a996f",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4207,7 +4207,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8184544e-1400-46ee-982f-95567b6d5dd3",
+       "uuid": "5ac72cc6-f4f1-4f0c-8822-92ff10a8ffa8",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4221,7 +4221,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "77ea4970-6fef-4bda-be81-9fac72519078",
+       "uuid": "29962f40-7ddc-4754-8140-06034e2c063c",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4235,7 +4235,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "53f9a61f-9111-4ae1-b73f-683bc9e17b10",
+       "uuid": "128fb220-70bc-4e3e-b5c6-7c2e9b44c465",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4249,7 +4249,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "788685bf-af4e-460b-b815-792bfaf97a27",
+       "uuid": "6822278b-82c2-42f2-bcf6-5d4317045221",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4263,7 +4263,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "78ddfd77-bd96-48ac-b992-30e6b01c21af",
+       "uuid": "2fa57c3e-af3a-4f59-8742-fbaaf18d9ac1",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4277,7 +4277,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "2edde620-912c-484d-9b60-50ba46aa4482",
+       "uuid": "1aab5fe7-705f-4e65-884e-1abd550cc83e",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4291,7 +4291,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b09391aa-f5cf-43a4-a8df-6b96ceed787a",
+       "uuid": "dbd8535e-763c-4b59-961e-927989837344",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4305,14 +4305,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a3c7ac21-b529-4c97-a9dc-7008271b9c85",
+       "uuid": "74ffd9a7-17fb-467a-a8ac-e066d86038a3",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "7c0e5279-7c0f-41f7-a650-ba3a17fef37b": {
+    "263486e1-1f09-46de-9b46-f283f4869086": {
      "name": "tail_fin",
      "type": "bone",
      "keyframes": [
@@ -4325,7 +4325,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ec7328ad-e271-47bd-9154-babbcb0d590f",
+       "uuid": "18d5f255-28e3-4308-a9e4-566f4a6ce034",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4339,7 +4339,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "851729e0-dd01-453b-9180-9a34426803ff",
+       "uuid": "d8873ee9-affb-4797-9296-84d023d5fc8d",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4353,7 +4353,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9e31dbf4-be2f-4e8a-80e1-c9e274ccf0bb",
+       "uuid": "7116704a-2acb-4a91-bb13-02cecf674caa",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4367,7 +4367,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "730898ea-fbe2-4ba5-baef-8e19964feaf9",
+       "uuid": "f02c38df-196b-4b83-9442-438ea1140ca3",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4381,7 +4381,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "dbac2b7a-6444-4acf-a4dc-59c3a86a7ff7",
+       "uuid": "32700fd6-e7bb-4e74-a739-c1f4b86f40c0",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4395,7 +4395,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c4ac0ab7-8ffd-4abb-b927-7f44d984aac2",
+       "uuid": "0be1e660-000f-48f2-a440-b8073fb4bed8",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4409,7 +4409,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "25a073d6-4ab1-46b2-ab2d-65281d70be15",
+       "uuid": "b5346ec7-2f2a-4629-99c2-cd5af9ff7504",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4423,7 +4423,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "968b428a-3424-4d70-a5cd-3936c601eaa0",
+       "uuid": "5e2447e6-9c53-4b4f-b4a5-5e08294a95f3",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4437,14 +4437,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "31328e5b-0174-4c2a-86f9-4d08385068f5",
+       "uuid": "02919fe9-778e-4556-9916-53b27537d33d",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "12080813-5f83-4354-8564-0e015e406706": {
+    "2e6aa23e-8f0e-4e48-8a25-15a3a6f52d9b": {
      "name": "body",
      "type": "bone",
      "keyframes": [
@@ -4457,7 +4457,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "148cd3d5-24bd-4d2b-8a1c-8b25ec7dcd38",
+       "uuid": "f318bb6f-851d-4915-bdd8-ac547353c120",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4471,7 +4471,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b1fd45f8-bcdf-4ba5-8251-988eedb317a5",
+       "uuid": "f41fc214-0d06-4157-b5d5-320c5e76278b",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4485,7 +4485,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a7e52cbd-27cf-43c1-ba51-d4d19a194a84",
+       "uuid": "1db96f5c-1238-4fd6-a52a-291fd4011e8e",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4499,7 +4499,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f97a5adc-47ef-4e97-89c0-94d514fec4ee",
+       "uuid": "2f3f51e9-ee41-4331-aa8a-2123abbcd5eb",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4513,7 +4513,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d6d8bd97-e776-4e12-8fb1-44951e8672a7",
+       "uuid": "81c06309-9b9c-48ef-84bd-8261f4924ebf",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4527,7 +4527,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "66aa5b35-9fe5-4abe-8db4-a660e543c22a",
+       "uuid": "588d1438-8635-4a70-bcd2-3fba22ca1ffb",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4541,7 +4541,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a910c30a-71d9-43dc-ac18-2a9981660e86",
+       "uuid": "86f9729e-9545-438d-bc61-9b47cf094395",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4555,7 +4555,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d41cb4e3-3f1e-43ae-ab66-a46ce3bf4844",
+       "uuid": "718c893d-16c6-4ec5-9f42-f0a5f060f280",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4569,14 +4569,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9ea89f48-187d-4fbf-8139-0a30e03734e9",
+       "uuid": "fa53cb1b-fc6c-48f6-b4b8-6c0df8a64515",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "925bf2ab-7dbf-44ef-926a-26674dce5bbe": {
+    "3209cdaa-5365-428a-9ba7-6e71704ad3e2": {
      "name": "h_head",
      "type": "bone",
      "keyframes": [
@@ -4589,7 +4589,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "90c5b89b-de92-4718-99db-a617f2219079",
+       "uuid": "93bde603-ccde-497b-bc89-c83aeb0cd61d",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4603,7 +4603,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9542006f-d894-45fe-9cad-e2b87d227425",
+       "uuid": "6b25e08d-eda4-4d2e-afc6-8f2380da2df8",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4617,7 +4617,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c2fbaab6-20df-425e-945f-5d8586dbb716",
+       "uuid": "87fa3965-476e-434b-9fc7-f68d6315c0a5",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4631,7 +4631,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d40b40b8-f32c-4ba2-bd48-c5fd73e05d13",
+       "uuid": "f481f5ec-b18b-4cb2-9714-01edb3d9ffb3",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4645,7 +4645,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "833f173d-e7f9-462b-b06b-1daef28e1090",
+       "uuid": "d7c3ed2d-0a91-4c94-b2a0-a2ccbd15b68f",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4659,7 +4659,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0d8f3218-0e00-41dc-b395-6e5a5ff216aa",
+       "uuid": "3d5a547c-1d51-4654-a8f8-cc4c9266007d",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4673,7 +4673,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "90a792d1-7043-4e7f-b6cb-3a0f3462dae8",
+       "uuid": "b0e975d5-27bf-4ccc-9d70-8d0390f8a97b",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4687,7 +4687,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4ca009ca-14cb-43c8-be98-ddcc209f0234",
+       "uuid": "9bb1fac5-4c26-4487-a016-bd7110929a9e",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4701,14 +4701,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "133538a9-7432-4a3f-bb9c-4c4175bff352",
+       "uuid": "7e705be5-274c-4f8f-a1d0-bd7b57f8a16f",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "ce3d5875-902d-459f-86bc-1a8f03362093": {
+    "6065ba8a-2cfe-4d5b-ba50-00df9873c374": {
      "name": "fin_l",
      "type": "bone",
      "keyframes": [
@@ -4721,7 +4721,7 @@
          "z": "-10.0"
         }
        ],
-       "uuid": "17cf2699-e18f-4efd-9e15-95c74159b48e",
+       "uuid": "79198e11-5801-40d5-906b-1bdfb1a037d7",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4735,7 +4735,7 @@
          "z": "-7.879"
         }
        ],
-       "uuid": "fe0c8fe2-4ee6-49fe-8053-c3d4fd14269f",
+       "uuid": "6ae65870-ac5b-40ca-abbe-b86b0f596c75",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4749,7 +4749,7 @@
          "z": "-7.0"
         }
        ],
-       "uuid": "f4fbd27f-5ecb-4859-aab7-775d7599641b",
+       "uuid": "87df23d8-f267-4ba9-85f7-e8dab56a2177",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4763,7 +4763,7 @@
          "z": "-7.879"
         }
        ],
-       "uuid": "25372b6f-1595-4892-a769-238a114624a9",
+       "uuid": "47645fb0-64c3-4a9a-9267-8df2db40e147",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4777,7 +4777,7 @@
          "z": "-10.0"
         }
        ],
-       "uuid": "63e461bb-dab1-4b75-8cd7-63d7eac6f630",
+       "uuid": "6fe21401-d52c-4a6a-8926-cb541c708ace",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4791,7 +4791,7 @@
          "z": "-12.121"
         }
        ],
-       "uuid": "30159071-ed77-4e65-ab1b-8a6aed3864c3",
+       "uuid": "b5105e3e-042b-43d0-87bd-b6e3c8624abd",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4805,7 +4805,7 @@
          "z": "-13.0"
         }
        ],
-       "uuid": "5bd1319b-6035-4aaa-a45a-235dce85a6f5",
+       "uuid": "6d9e429a-035f-468a-8a0b-0514dcc63b81",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4819,7 +4819,7 @@
          "z": "-12.121"
         }
        ],
-       "uuid": "fd662d20-e5bf-42ac-9bea-9a3b2a24ed97",
+       "uuid": "2c086a11-c892-4c28-b331-9448f400e6d8",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4833,14 +4833,14 @@
          "z": "-10.0"
         }
        ],
-       "uuid": "94e6fe1b-bf2a-42ff-87a4-c1be76533d86",
+       "uuid": "669c3e3e-f752-425a-ad56-70e29ac7afcc",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "8bcb83f9-ac5b-4970-9724-ffbb4fb84e27": {
+    "3cfdf08d-7825-4f5f-9516-ff221c573eea": {
      "name": "fin_r",
      "type": "bone",
      "keyframes": [
@@ -4853,7 +4853,7 @@
          "z": "10.0"
         }
        ],
-       "uuid": "2f1cce57-45c7-4b43-a9da-376956fc8fdd",
+       "uuid": "87287dc1-9a68-4345-a507-aa5942fa666d",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4867,7 +4867,7 @@
          "z": "7.879"
         }
        ],
-       "uuid": "bdf461c2-d703-47d5-a3a3-1ec753787afc",
+       "uuid": "011a52ef-b366-4db0-8970-316b98d098d6",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4881,7 +4881,7 @@
          "z": "7.0"
         }
        ],
-       "uuid": "f69d66bc-4332-4aec-90d5-6ff48a81038a",
+       "uuid": "b34ba43b-e353-4cee-9ff9-80bd4efb07bd",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4895,7 +4895,7 @@
          "z": "7.879"
         }
        ],
-       "uuid": "65b73133-769b-4535-b26f-639916f139bf",
+       "uuid": "1ac55835-9679-4251-b72f-092f6ad51d4a",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4909,7 +4909,7 @@
          "z": "10.0"
         }
        ],
-       "uuid": "4f57ee2c-b3e2-430a-892f-47ee94f62c09",
+       "uuid": "514ee2dc-8dae-4235-8659-52119c331ad3",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4923,7 +4923,7 @@
          "z": "12.121"
         }
        ],
-       "uuid": "0430b33b-936b-431a-91ac-67561e15806a",
+       "uuid": "07f769b4-7623-4d84-aa9c-cdb9e30d7ed7",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4937,7 +4937,7 @@
          "z": "13.0"
         }
        ],
-       "uuid": "a84ebce1-3260-4ebb-9dce-1b5cb3130d4a",
+       "uuid": "3ca04e81-e2dd-417a-85dd-7765c03a1ef5",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4951,7 +4951,7 @@
          "z": "12.121"
         }
        ],
-       "uuid": "d6767fd5-609f-4be0-82a1-d5347aebcb04",
+       "uuid": "3e59a278-3378-465d-a999-f592dee432f7",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4965,14 +4965,14 @@
          "z": "10.0"
         }
        ],
-       "uuid": "50375530-7d88-426e-ac6b-6bb07267fc9f",
+       "uuid": "cac0ae4c-8e4f-4028-bd05-fc8952deb01d",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
       }
      ]
     },
-    "c72f5fc7-3955-4132-afa2-8b91a93379bb": {
+    "f845de81-eb36-422f-a4d2-c8b231a2a114": {
      "name": "jaw",
      "type": "bone",
      "keyframes": [
@@ -4985,7 +4985,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d416287e-0724-4d57-a8a8-3f17481ee639",
+       "uuid": "3c1e5e65-ecd3-4ea8-a7e8-290c51c44d8e",
        "time": 0.0,
        "color": -1,
        "interpolation": "catmullrom"
@@ -4999,7 +4999,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3bb3b980-cef9-4190-8c74-c8ac5c2e8979",
+       "uuid": "6662fb41-2006-461c-a54d-f43a462bf508",
        "time": 0.075,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5013,7 +5013,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4448c254-1d0d-41e3-8653-dbf5cb6456e3",
+       "uuid": "d8e13803-045e-4f55-af2e-a1b834976f80",
        "time": 0.15,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5027,7 +5027,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "da72f89f-c37d-4fb4-9b39-63010e443db0",
+       "uuid": "47d0fddf-5f8f-4bde-8d82-717ad5e30353",
        "time": 0.225,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5041,7 +5041,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "21f3b302-ed48-42ec-ab2e-767021310b7b",
+       "uuid": "6793b8e5-c58c-40d0-9da6-e4fb854dc3e5",
        "time": 0.3,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5055,7 +5055,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "458c990e-8a20-4bcc-b813-dc74a3cefdb2",
+       "uuid": "9ee192a7-4e40-4fc8-8275-cd15470200ec",
        "time": 0.375,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5069,7 +5069,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "04481803-405a-431d-8b26-993ab01787e5",
+       "uuid": "d6e8a9c8-d840-4430-9441-3df0a699e6f1",
        "time": 0.45,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5083,7 +5083,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "713d6d7a-ea9d-469c-95aa-17e2f8d1de9d",
+       "uuid": "aec0c807-652f-45a5-8c6f-866403f351df",
        "time": 0.525,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5097,7 +5097,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6627d467-5fc0-4c27-a237-8755fa6b4687",
+       "uuid": "21b62cd7-f8b6-4aac-b7a2-3946db0667ea",
        "time": 0.6,
        "color": -1,
        "interpolation": "catmullrom"
@@ -5107,7 +5107,7 @@
    }
   },
   {
-   "uuid": "50760526-1cbb-4f42-a065-fa0e04aac1a6",
+   "uuid": "10d0c3a4-7cf3-4a05-af6b-1bd3757e9edb",
    "name": "attack",
    "loop": "once",
    "override": false,
@@ -5119,7 +5119,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "925bf2ab-7dbf-44ef-926a-26674dce5bbe": {
+    "3209cdaa-5365-428a-9ba7-6e71704ad3e2": {
      "name": "h_head",
      "type": "bone",
      "keyframes": [
@@ -5132,7 +5132,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "190dca58-76d3-4d9b-865f-cd718196448f",
+       "uuid": "dbff5fa8-e95b-4ffc-a07b-1d565d86611b",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5146,7 +5146,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1ce47593-3bf6-4ff6-a3db-1cfbcbfde80c",
+       "uuid": "5d3c25d2-c568-4408-84dd-c50c52b9e52b",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -5160,7 +5160,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a78b57ef-cf9a-44a5-af10-727a18208e0c",
+       "uuid": "41e7cbce-a611-4088-a69c-dda392fdb949",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -5174,7 +5174,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d3e0e603-f857-4386-a431-2b660d05777f",
+       "uuid": "44f6825c-4b57-44ab-ad77-d078affa0bb8",
        "time": 0.55,
        "color": -1,
        "interpolation": "linear"
@@ -5188,14 +5188,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9c591b01-d37c-4110-8dc6-c26288795c94",
+       "uuid": "2565f0d1-a913-429a-95fc-ed3075648ca1",
        "time": 0.8,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "c72f5fc7-3955-4132-afa2-8b91a93379bb": {
+    "f845de81-eb36-422f-a4d2-c8b231a2a114": {
      "name": "jaw",
      "type": "bone",
      "keyframes": [
@@ -5208,7 +5208,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "fefd94ed-9a90-4f9a-9605-fd6861b73bbd",
+       "uuid": "0f4444ef-07b8-43dc-a3a6-5888f11b74c9",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5222,7 +5222,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6eba2101-7951-4ce1-9679-51d73113a2aa",
+       "uuid": "961a93e3-50c1-4bf7-bed8-ed3b7d8ad213",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -5236,7 +5236,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c0d4c998-eb15-4fa9-bbc1-fada19ef8691",
+       "uuid": "6ec3281f-8f55-45de-bfa4-35fecc0d563e",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -5250,7 +5250,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7d80b37b-8c2f-4137-a5b4-6f87571ac714",
+       "uuid": "4d06e133-6bbe-4247-a051-111c0e61f3bd",
        "time": 0.55,
        "color": -1,
        "interpolation": "linear"
@@ -5264,14 +5264,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "456b226b-0a77-40c9-9a5a-3940afcaebb0",
+       "uuid": "d1019f51-4379-449f-9a59-a312272b734e",
        "time": 0.8,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "12080813-5f83-4354-8564-0e015e406706": {
+    "2e6aa23e-8f0e-4e48-8a25-15a3a6f52d9b": {
      "name": "body",
      "type": "bone",
      "keyframes": [
@@ -5284,7 +5284,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1da8a2c7-4ff9-403e-8cef-3df3f074cd2c",
+       "uuid": "2722e88c-f987-4ae0-9754-048df5caffb9",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5298,7 +5298,7 @@
          "z": "1.0"
         }
        ],
-       "uuid": "e0d7a29e-5f85-4699-8fc9-c5f200fcaefd",
+       "uuid": "7b467633-57ad-4abf-ac94-4a4ea5a2b5da",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -5312,7 +5312,7 @@
          "z": "-6.0"
         }
        ],
-       "uuid": "ba573c8e-d8d6-4c15-be79-5a3ba3983cd5",
+       "uuid": "38655525-4f3e-43ce-a06a-3e30fb85e445",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -5326,7 +5326,7 @@
          "z": "-5.0"
         }
        ],
-       "uuid": "75462641-2486-4c56-b149-8ccf094c3b62",
+       "uuid": "6be88f90-1de8-4822-bb9d-20366e30a9af",
        "time": 0.55,
        "color": -1,
        "interpolation": "linear"
@@ -5340,14 +5340,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "cc4525f9-9cdc-4871-b112-2c4204983a6a",
+       "uuid": "59d03d3f-dd8a-47ed-a39f-da7e80966ffe",
        "time": 0.8,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -5360,7 +5360,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "756d650e-33c8-4354-83f2-5f236836e8bb",
+       "uuid": "ba0c7151-c380-4292-8d64-f8d7d00a073b",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5374,7 +5374,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "39473667-9165-46d8-8a9c-10bd0583b246",
+       "uuid": "80d64825-93b2-45bf-9fb4-413304b3aca1",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -5388,7 +5388,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b36ec1ba-fae2-4241-8b9b-a8a94131333b",
+       "uuid": "79744c75-d264-4a41-ad87-ddb416e9a186",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -5402,7 +5402,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "81d01433-85e4-44dc-98a7-877b5dedefdd",
+       "uuid": "22ba3acf-bd2a-4483-a297-95b253e66968",
        "time": 0.55,
        "color": -1,
        "interpolation": "linear"
@@ -5416,7 +5416,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3e370565-926f-4ac3-8a3b-85401b50df87",
+       "uuid": "efd7814f-c702-4549-b1d5-003d23ce53c4",
        "time": 0.8,
        "color": -1,
        "interpolation": "linear"
@@ -5426,7 +5426,7 @@
    }
   },
   {
-   "uuid": "62c367c2-9dcd-42ae-8f1c-2c90ae35b044",
+   "uuid": "a8dc833f-8aed-4351-9820-7033ddfc6c36",
    "name": "thrash",
    "loop": "once",
    "override": false,
@@ -5438,7 +5438,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "c72f5fc7-3955-4132-afa2-8b91a93379bb": {
+    "f845de81-eb36-422f-a4d2-c8b231a2a114": {
      "name": "jaw",
      "type": "bone",
      "keyframes": [
@@ -5451,7 +5451,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "83dca871-ca77-4b6f-8907-04f41ffa1c4c",
+       "uuid": "cf84ecda-156a-45d0-a815-f1d1795396a8",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5465,7 +5465,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f36b4dd7-b88b-4d4c-b44e-b3b589784564",
+       "uuid": "865f1424-a0ef-4249-8840-d5890bd3a362",
        "time": 0.15,
        "color": -1,
        "interpolation": "linear"
@@ -5479,7 +5479,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "bbaeb02b-b26c-421d-a5d5-d481b1c5405b",
+       "uuid": "3a731c14-5207-4300-abe0-d6127b9fba9d",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -5493,7 +5493,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c58403b6-6a4a-459e-b12f-a5d61330ef23",
+       "uuid": "7b2a53bd-a655-4927-ad07-d4c837553e61",
        "time": 0.45,
        "color": -1,
        "interpolation": "linear"
@@ -5507,7 +5507,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9831d2d4-c8c7-45b1-aba8-5a4fc09f413a",
+       "uuid": "7fc0759e-14a4-4bd4-82ec-b13450fa6f0f",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -5521,7 +5521,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "2d02cf75-5772-4252-9df9-c161b16002a5",
+       "uuid": "5b4a7db8-20ae-44a2-a2f4-adabdf443256",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -5535,7 +5535,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b47b2e03-6baf-4efd-81a4-2ad8c0c67fce",
+       "uuid": "a25a4c15-cc11-495b-9021-1f03631f11db",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -5549,7 +5549,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5a52d6e3-3605-4f73-bf1c-d39f0d844244",
+       "uuid": "ec0d7370-1aff-45e2-93f8-cce860e6cc7a",
        "time": 1.05,
        "color": -1,
        "interpolation": "linear"
@@ -5563,14 +5563,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "93f1aef8-f4ea-4a5e-b8af-aa8375ea7732",
+       "uuid": "6151e26f-a304-44a0-ab5a-506031fe969d",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "12080813-5f83-4354-8564-0e015e406706": {
+    "2e6aa23e-8f0e-4e48-8a25-15a3a6f52d9b": {
      "name": "body",
      "type": "bone",
      "keyframes": [
@@ -5583,7 +5583,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b81209b5-298c-4c9b-b735-36e8439edf47",
+       "uuid": "7d9cb436-9806-4781-b653-d239855176df",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5597,7 +5597,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "638390fc-5740-4aa6-8610-af1d89e9b7fc",
+       "uuid": "e5f22d48-2250-4f78-a58b-5b05b41c5121",
        "time": 0.15,
        "color": -1,
        "interpolation": "linear"
@@ -5611,7 +5611,7 @@
          "z": "25.0"
         }
        ],
-       "uuid": "1fb4667e-cc65-4583-a4d1-8ba755a861bc",
+       "uuid": "e03b918d-9128-45df-bb64-d6417705a1ef",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -5625,7 +5625,7 @@
          "z": "-25.0"
         }
        ],
-       "uuid": "28e4ad98-0066-4a7a-a5ec-cb90372e9d64",
+       "uuid": "3c4bad75-cc9a-4ef1-9365-d0e75e9fb348",
        "time": 0.45,
        "color": -1,
        "interpolation": "linear"
@@ -5639,7 +5639,7 @@
          "z": "25.0"
         }
        ],
-       "uuid": "ccb88d89-60c8-460d-9465-9b4cb6a758b0",
+       "uuid": "1caa7e29-407e-49d5-8df1-425b50c27f0f",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -5653,7 +5653,7 @@
          "z": "-25.0"
         }
        ],
-       "uuid": "9326553e-7aae-479d-ba9c-6a7651bd7f3d",
+       "uuid": "599bb502-1bc4-4dd0-ac9c-45c98e8b2be6",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -5667,7 +5667,7 @@
          "z": "15.0"
         }
        ],
-       "uuid": "05fa8074-8694-4695-8989-a19549be152d",
+       "uuid": "ebf12027-9686-46c1-a593-4a52c716a143",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -5681,7 +5681,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c4140908-f909-454d-a41f-0497c88bc1ed",
+       "uuid": "163608c9-1ee9-4b8a-9baf-2eb418d4106f",
        "time": 1.05,
        "color": -1,
        "interpolation": "linear"
@@ -5695,14 +5695,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e817f121-5f20-4c75-ac7e-fe9aaf86430b",
+       "uuid": "b7f5c98b-fb05-4bf5-bf27-e1f2aca5d5b9",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "925bf2ab-7dbf-44ef-926a-26674dce5bbe": {
+    "3209cdaa-5365-428a-9ba7-6e71704ad3e2": {
      "name": "h_head",
      "type": "bone",
      "keyframes": [
@@ -5715,7 +5715,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "36d6a5c2-1c73-43c8-a5f6-663583bb2a76",
+       "uuid": "67981b85-6567-4850-bca4-ba2076318842",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5729,7 +5729,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e0d89a17-ff23-4e88-b93b-a7d1a119494b",
+       "uuid": "ad95930c-a6fe-4d58-89a3-e3065561d0e2",
        "time": 0.15,
        "color": -1,
        "interpolation": "linear"
@@ -5743,7 +5743,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "69c89930-55e5-457c-bff8-120105a40a55",
+       "uuid": "0a9d75cc-d883-4033-b251-9f56c0c69ced",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -5757,7 +5757,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7c242d6a-e207-45d6-a233-29ebeec63995",
+       "uuid": "4dfaeb50-08d5-43f7-89c8-2b6c2b9a7183",
        "time": 0.45,
        "color": -1,
        "interpolation": "linear"
@@ -5771,7 +5771,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "71a0a9ce-1df8-4b9c-806c-e9fcc60dd517",
+       "uuid": "3da6c236-32e6-4a59-a5f6-953bc5499972",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -5785,7 +5785,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a7527e4e-46d5-43d2-9a5a-b5c5bd3c6985",
+       "uuid": "e56ed9d9-a858-483c-b36f-ed2d3d830abf",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -5799,7 +5799,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ab6340cb-be5e-48da-b190-faec7a863f45",
+       "uuid": "37abbca6-0f85-43bf-b9e5-0aeda33de869",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -5813,7 +5813,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1d176bd9-033f-4413-ab3f-7e0c44637328",
+       "uuid": "ea5a44cb-06d5-4e88-bd90-295270c42d78",
        "time": 1.05,
        "color": -1,
        "interpolation": "linear"
@@ -5827,14 +5827,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e156df89-bc15-48bd-959c-b047e1512598",
+       "uuid": "a4051b09-380c-47be-923b-40cf3c0ba6e7",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -5847,7 +5847,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7ac8b936-4ede-4b00-886a-5017c4b750ee",
+       "uuid": "b88f3f36-5375-44b8-bb81-b5014c35dd56",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5861,7 +5861,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "2870616e-f232-4edd-aae0-62fb3c44aabe",
+       "uuid": "550e3df5-0f5d-4a9a-a211-e1227e7757e3",
        "time": 0.15,
        "color": -1,
        "interpolation": "linear"
@@ -5875,7 +5875,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "91376dbe-7124-4520-b71d-560b5d53b0d0",
+       "uuid": "d5d7ee5b-4b88-4afc-ba22-1d057ada26d8",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -5889,7 +5889,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "796e8083-699b-45fe-9d94-29a4cb2ad014",
+       "uuid": "94ea77c4-52c0-499e-b4c4-5d207aa2ce73",
        "time": 0.45,
        "color": -1,
        "interpolation": "linear"
@@ -5903,7 +5903,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a3e4c522-d045-437f-9b0c-985c8e3a28f7",
+       "uuid": "1cd37d79-844c-455d-9e34-42144bfdf52e",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -5917,7 +5917,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8299c6d1-9afa-4f8f-8ac9-d97d93f55f74",
+       "uuid": "3344d5d6-2bb5-402f-a363-4c72a5624f9c",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -5931,7 +5931,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8c90fde5-90f1-4d2a-8b7d-1ddb77858898",
+       "uuid": "b6115bd3-4381-4fb5-a64e-5ece90a05651",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -5945,7 +5945,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "09fa839f-432e-405d-8ee3-172b46dd795a",
+       "uuid": "a2214506-2ef7-4aef-8704-b4ba2425ada3",
        "time": 1.05,
        "color": -1,
        "interpolation": "linear"
@@ -5959,14 +5959,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "38b77fba-2882-47e5-93ae-ebeee6b3c705",
+       "uuid": "f9663d43-90ca-47cd-92cc-e48112ab392f",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "58f7ca99-bd6f-45da-9512-43a34ef6aaf7": {
+    "df21a3aa-cd82-45c3-8130-8892579a2d4d": {
      "name": "tail2",
      "type": "bone",
      "keyframes": [
@@ -5979,7 +5979,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e73f5f3f-6213-40c0-8f9d-d7829a5be2d2",
+       "uuid": "44903a42-9e19-44bb-8e78-1d9e6de271c3",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -5993,7 +5993,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "69b878d9-c697-4c57-bf4b-a28ecaf06e8a",
+       "uuid": "7ad8f20c-6752-49fd-bdd4-208cc4b22d3a",
        "time": 0.15,
        "color": -1,
        "interpolation": "linear"
@@ -6007,7 +6007,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "fece281d-e058-4c82-bbf6-f8ef2caf7db8",
+       "uuid": "6e12a710-8a7a-46aa-8ea3-1c6ef4c3b5b7",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -6021,7 +6021,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "693030d6-32ab-43dd-b09e-167d5387c2ec",
+       "uuid": "3c751f5a-5e50-4533-a455-9b49169d141c",
        "time": 0.45,
        "color": -1,
        "interpolation": "linear"
@@ -6035,7 +6035,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "fdbb0704-f241-4aaf-9df3-16210faab120",
+       "uuid": "ee417727-0afe-4d48-adc1-6b48df963a12",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -6049,7 +6049,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "143a53db-78f2-41c0-bb1f-7838766491ad",
+       "uuid": "2afd3a7e-9ca6-412a-b51b-feb1d7159194",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6063,7 +6063,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a23390b7-ea95-4094-bd27-a24a2b4f8cac",
+       "uuid": "042fab7c-8ac3-42fd-867f-b0672e4384b6",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -6077,7 +6077,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a80af065-ab01-4e00-8867-13c2199b40e8",
+       "uuid": "3c4ab082-6adf-4e4e-82ee-539a7f0d633c",
        "time": 1.05,
        "color": -1,
        "interpolation": "linear"
@@ -6091,7 +6091,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4edb0176-b416-4008-944c-ff21b6e39ce1",
+       "uuid": "a8c4ffba-4142-428a-8c82-ab11c26daa40",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -6101,7 +6101,7 @@
    }
   },
   {
-   "uuid": "910f0a93-a49f-43b5-8764-145803743c97",
+   "uuid": "cd5b885a-055c-4c5d-bf54-860106554f41",
    "name": "breach",
    "loop": "once",
    "override": false,
@@ -6113,7 +6113,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "9c954bcf-f5c7-4351-ba85-cd3ca3d513f6": {
+    "8b34e92f-e382-48ed-ad24-b338f9f5f370": {
      "name": "root",
      "type": "bone",
      "keyframes": [
@@ -6126,7 +6126,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "04b80dbd-43ab-40a9-ba5e-c1f0b2a8bbb8",
+       "uuid": "a421fc10-032d-4acd-9306-e0536139b0ba",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6140,7 +6140,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5b1c700d-2c45-4c04-8801-85c828cc22d3",
+       "uuid": "14bad52a-49a3-402e-b588-698dc7fdd3de",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6154,7 +6154,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ab951063-4add-4d12-bdc6-62be1d3f3760",
+       "uuid": "f217cd79-94a9-430d-a330-f627fcc85337",
        "time": 0.5,
        "color": -1,
        "interpolation": "linear"
@@ -6168,7 +6168,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "bc3bed0e-6038-490e-b8ed-faca1c197c3d",
+       "uuid": "6fd80fc3-4533-4897-8b48-36b102ee1ff8",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6182,7 +6182,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "cde50951-75de-4cb0-b5ce-88a25429f34b",
+       "uuid": "229abb84-2e22-4349-bada-410f4d0a1056",
        "time": 1.0,
        "color": -1,
        "interpolation": "linear"
@@ -6196,7 +6196,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0b7b6196-6da5-46a3-867e-8bd1b9ff07e1",
+       "uuid": "49d94df3-3889-4dfc-af62-e70e3949a142",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -6210,7 +6210,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5da7fb23-bfab-46ac-b605-7c03d81320ac",
+       "uuid": "ddde4e08-12ff-4c97-bce8-362d1f015122",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6224,7 +6224,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "678ec406-155b-4a71-9474-3ef46fa52b59",
+       "uuid": "9ae0e0c9-9bdc-42cc-8e80-8f2507a88049",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6238,7 +6238,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6a0c7684-0935-4c01-82df-edae829e6d0e",
+       "uuid": "b7e8f134-bcc2-44c3-bc5d-a8de348f18cb",
        "time": 0.5,
        "color": -1,
        "interpolation": "linear"
@@ -6252,7 +6252,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "06f0628b-c65e-4f07-9db6-7a38126984e2",
+       "uuid": "41e79d62-a2d1-4b05-a565-0db8d35eaa20",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6266,7 +6266,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3a64b21f-5231-4839-a51e-a226dc5c85f3",
+       "uuid": "961f62e0-5c86-447a-88ad-b4b047bf656a",
        "time": 1.0,
        "color": -1,
        "interpolation": "linear"
@@ -6280,14 +6280,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4cf19284-859e-433e-8e44-1c6fac7f63fe",
+       "uuid": "b4091977-0d5b-4a65-acc4-d37dcfa16bcc",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "c72f5fc7-3955-4132-afa2-8b91a93379bb": {
+    "f845de81-eb36-422f-a4d2-c8b231a2a114": {
      "name": "jaw",
      "type": "bone",
      "keyframes": [
@@ -6300,7 +6300,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3ef7d107-c917-4ef0-823a-9ce2f4a1b0b3",
+       "uuid": "10128006-b4b2-44ff-94bc-cfd533f9ebf5",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6314,7 +6314,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "fe0d2448-b69f-48bc-82a6-60732e149413",
+       "uuid": "047ba178-7f5f-48c3-b132-0f63de3dad61",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6328,7 +6328,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f2511102-b72b-4fc4-9412-9af81a557ee6",
+       "uuid": "868e64f3-b558-46fd-a9f2-89aaba027d6e",
        "time": 0.5,
        "color": -1,
        "interpolation": "linear"
@@ -6342,7 +6342,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8af016c4-cf78-47f6-874e-d846d9673a23",
+       "uuid": "bbd36310-ae06-4dfe-bdd0-58b5172ea49b",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6356,7 +6356,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5ea3be1b-2989-4ea3-9943-ea442c2e6297",
+       "uuid": "23bd76cb-43d6-4edd-ae2c-af2bd983a7d8",
        "time": 1.0,
        "color": -1,
        "interpolation": "linear"
@@ -6370,14 +6370,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ba13d44d-14f4-4bea-9d25-6a49892dcab1",
+       "uuid": "f599c3a8-f27b-49db-b12f-acd0fc1e92d5",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -6390,7 +6390,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b0ce9a38-1589-4d1e-a2db-6f79c9f05ae9",
+       "uuid": "44b0782a-7de7-49b0-b0ca-2d04a7950df0",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6404,7 +6404,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "df2c4205-5fe4-4d13-8847-843dc9f34db6",
+       "uuid": "0bc3cfb9-43ff-4bcb-b264-d83b4405bd78",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6418,7 +6418,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b03c8931-7ecb-4b29-8a10-ae0a0032be2e",
+       "uuid": "6ea8ec25-5f5e-4c09-a93a-0ad2b4cc5f2b",
        "time": 0.5,
        "color": -1,
        "interpolation": "linear"
@@ -6432,7 +6432,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "a70d05c8-dfa0-4b28-848d-d7ef9f854070",
+       "uuid": "51f25d16-1066-4ede-a566-3f6b26086e12",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6446,7 +6446,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c46396b6-9add-46b7-8290-995969e74044",
+       "uuid": "25693f0c-25db-452a-9d5f-33600ee232e9",
        "time": 1.0,
        "color": -1,
        "interpolation": "linear"
@@ -6460,14 +6460,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6bf02876-595b-4fe9-8ce8-0553ee6aab2d",
+       "uuid": "e4a57933-ef9e-4a6e-9af9-0e37822bf97a",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "58f7ca99-bd6f-45da-9512-43a34ef6aaf7": {
+    "df21a3aa-cd82-45c3-8130-8892579a2d4d": {
      "name": "tail2",
      "type": "bone",
      "keyframes": [
@@ -6480,7 +6480,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "39c7af69-db7e-489d-9fd5-54615ef61c57",
+       "uuid": "0eaa3694-e527-4378-bf56-a430fbf44a0b",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6494,7 +6494,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7f32d9c2-f61e-454d-a2e2-08586f8e27ff",
+       "uuid": "61b1254c-ae2a-4255-849d-b62d58438b46",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6508,7 +6508,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "1581ee7e-9784-4ee0-a987-e4404825426f",
+       "uuid": "a3d75ea7-ab1e-455b-9668-3e4a2fbd4c27",
        "time": 0.5,
        "color": -1,
        "interpolation": "linear"
@@ -6522,7 +6522,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "249bca63-85c3-4dba-9533-fae43ee2c202",
+       "uuid": "239e3731-85f7-4d16-aedf-fe94698d6405",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6536,7 +6536,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "4dd6b918-0f4d-41d2-b53b-7670aa119f40",
+       "uuid": "93c8d950-0e05-4830-8e64-092c5c73a913",
        "time": 1.0,
        "color": -1,
        "interpolation": "linear"
@@ -6550,14 +6550,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5b72cc6b-d5d6-4845-9298-85973c706a4d",
+       "uuid": "e3ba0366-dc81-4850-a11f-7e644c6c4993",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "ce3d5875-902d-459f-86bc-1a8f03362093": {
+    "6065ba8a-2cfe-4d5b-ba50-00df9873c374": {
      "name": "fin_l",
      "type": "bone",
      "keyframes": [
@@ -6570,7 +6570,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6703807e-66a3-48dc-9bad-8972ce4865f8",
+       "uuid": "7325d983-c076-4e3e-b7dd-2d2cfa54044a",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6584,7 +6584,7 @@
          "z": "-20.0"
         }
        ],
-       "uuid": "365d996f-dab8-4924-9402-339af29618a2",
+       "uuid": "12a3f24d-b8d0-452c-9355-f9d6dcc2becb",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6598,7 +6598,7 @@
          "z": "-25.0"
         }
        ],
-       "uuid": "a941b879-fbcc-42f2-b424-a2ff1930c8e1",
+       "uuid": "c776efb9-ffe4-40ff-ac52-340a1600cc37",
        "time": 0.5,
        "color": -1,
        "interpolation": "linear"
@@ -6612,7 +6612,7 @@
          "z": "-10.0"
         }
        ],
-       "uuid": "416db850-a15d-4250-95b9-fb0f858b0dc6",
+       "uuid": "a783bda8-c69c-49c6-b9a3-1a435b492ce8",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6626,7 +6626,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "674ba640-fc12-406d-b760-7f4c0472bcfb",
+       "uuid": "cde68954-b8f5-4824-8838-1dc18321c932",
        "time": 1.0,
        "color": -1,
        "interpolation": "linear"
@@ -6640,14 +6640,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f6280077-5461-4222-9d0f-7c275198c3e2",
+       "uuid": "d92b261b-fbf9-434b-bd53-6fe3358022cd",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "8bcb83f9-ac5b-4970-9724-ffbb4fb84e27": {
+    "3cfdf08d-7825-4f5f-9516-ff221c573eea": {
      "name": "fin_r",
      "type": "bone",
      "keyframes": [
@@ -6660,7 +6660,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c58f43ed-7a78-416e-bcc8-29ecd655dc67",
+       "uuid": "00d85cf9-d402-49e5-b73e-9904fc8c0b12",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6674,7 +6674,7 @@
          "z": "20.0"
         }
        ],
-       "uuid": "cf8cdcad-fd36-4e8b-881e-8e725c6d3c3a",
+       "uuid": "a174b5b6-f147-4ecc-87c3-a2e463f167a4",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6688,7 +6688,7 @@
          "z": "25.0"
         }
        ],
-       "uuid": "19e9b774-ceb7-42f9-a904-fa88af8f48d4",
+       "uuid": "e747984a-9db2-40f6-b8f5-a2884c15715f",
        "time": 0.5,
        "color": -1,
        "interpolation": "linear"
@@ -6702,7 +6702,7 @@
          "z": "10.0"
         }
        ],
-       "uuid": "087a1df9-69d5-4c11-8fc9-bc03a69d47b5",
+       "uuid": "38c0e411-d204-4ec7-bf4a-e428e6cf0ded",
        "time": 0.75,
        "color": -1,
        "interpolation": "linear"
@@ -6716,7 +6716,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "43f24ff8-654c-4d9e-96d2-3147b1aa09d9",
+       "uuid": "136fef85-8ba9-4ba9-8957-0e2ae8d03aa3",
        "time": 1.0,
        "color": -1,
        "interpolation": "linear"
@@ -6730,7 +6730,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0ccc773d-7a43-471e-85d2-7b28f8c6fa6d",
+       "uuid": "21a5f08e-03e3-4315-b191-bbf8c4d4e271",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -6740,7 +6740,7 @@
    }
   },
   {
-   "uuid": "bf230bd4-2d80-4439-8954-40320d236c4c",
+   "uuid": "93378219-7e95-4455-9337-2c7c00d838c0",
    "name": "hurt",
    "loop": "once",
    "override": false,
@@ -6752,7 +6752,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "12080813-5f83-4354-8564-0e015e406706": {
+    "2e6aa23e-8f0e-4e48-8a25-15a3a6f52d9b": {
      "name": "body",
      "type": "bone",
      "keyframes": [
@@ -6765,7 +6765,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "e21daedf-b4fa-485e-80d5-6c4cdff70b5d",
+       "uuid": "e022d776-ac4b-4b56-9595-5e45a8fa91c8",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6779,7 +6779,7 @@
          "z": "-10.0"
         }
        ],
-       "uuid": "5c02bc81-6a57-4451-8bb6-a6201dfb72bd",
+       "uuid": "ac77eb98-accc-420f-8155-8f713d9d3912",
        "time": 0.1,
        "color": -1,
        "interpolation": "linear"
@@ -6793,7 +6793,7 @@
          "z": "4.0"
         }
        ],
-       "uuid": "586be93f-c8f7-4934-b6d6-70b07c2983ad",
+       "uuid": "d1344d33-f311-4372-9e1e-33050ef2fa1c",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6807,14 +6807,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "695390a0-005f-4b94-aa58-f51dcfb0ba7b",
+       "uuid": "082c0d0c-9a45-4db7-a5d8-8c4620ae6c66",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "925bf2ab-7dbf-44ef-926a-26674dce5bbe": {
+    "3209cdaa-5365-428a-9ba7-6e71704ad3e2": {
      "name": "h_head",
      "type": "bone",
      "keyframes": [
@@ -6827,7 +6827,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5bdba627-ea59-485c-a81b-55980216b7f0",
+       "uuid": "4cdf3a07-cb7a-4503-9109-8f71957cfa6e",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6841,7 +6841,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "58a35a40-e068-4473-8fe1-d4ce28fa023c",
+       "uuid": "798b389e-55f7-4acd-b64c-c1f437ac827c",
        "time": 0.1,
        "color": -1,
        "interpolation": "linear"
@@ -6855,7 +6855,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c81cce9f-5321-471d-8bde-c74880a446d0",
+       "uuid": "3506e3eb-4ae4-45ea-bf70-df3940946ee2",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6869,14 +6869,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "36b91ce2-34a2-4f59-8439-211aefd41e9c",
+       "uuid": "5a80ddac-11c4-465e-9837-76c68001318c",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -6889,7 +6889,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7a6bb696-7729-4c2d-ac9b-558cbeb7bf6b",
+       "uuid": "87ced9df-a531-4ab0-a541-e904e62533c7",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6903,7 +6903,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "92ff1de8-711c-4251-9b97-44c8ea96b1ed",
+       "uuid": "4cd7ff43-d589-4362-b0f0-d0cc7fa2feee",
        "time": 0.1,
        "color": -1,
        "interpolation": "linear"
@@ -6917,7 +6917,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3f2a195b-e9f4-4929-bb9a-dfef58ae41ac",
+       "uuid": "208b627f-efd9-4a99-9001-84ec1a2067df",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6931,14 +6931,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "2e418a29-2bcb-4e84-990d-1ba5e8447e76",
+       "uuid": "f0ead4c6-5808-4f3b-9f6e-3f4a159e3809",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "c72f5fc7-3955-4132-afa2-8b91a93379bb": {
+    "f845de81-eb36-422f-a4d2-c8b231a2a114": {
      "name": "jaw",
      "type": "bone",
      "keyframes": [
@@ -6951,7 +6951,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "69cec431-3f1b-427d-b075-91baf0180235",
+       "uuid": "50da5e07-da48-43ca-a199-3801ed5df331",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -6965,7 +6965,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "eb9f772c-49e8-4786-9564-26e4c665fdaa",
+       "uuid": "497b4b9d-0131-4e2c-ba61-46cb5c332bc2",
        "time": 0.1,
        "color": -1,
        "interpolation": "linear"
@@ -6979,7 +6979,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "7aee120b-527c-4361-90ca-e98118173650",
+       "uuid": "0477d18c-c522-4f0a-937d-3cce5ae3b664",
        "time": 0.25,
        "color": -1,
        "interpolation": "linear"
@@ -6993,7 +6993,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "34b05bbd-0cc9-4da0-b5cb-d2254fafba23",
+       "uuid": "c7acfbd1-e84f-4d0e-87ce-f6d983d4b046",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -7003,7 +7003,7 @@
    }
   },
   {
-   "uuid": "c34dfaba-4511-4d13-aa1e-b70142c882eb",
+   "uuid": "b29d0db5-96d5-4b39-b220-0e86cb5bf96c",
    "name": "spawn",
    "loop": "once",
    "override": false,
@@ -7015,7 +7015,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "9c954bcf-f5c7-4351-ba85-cd3ca3d513f6": {
+    "8b34e92f-e382-48ed-ad24-b338f9f5f370": {
      "name": "root",
      "type": "bone",
      "keyframes": [
@@ -7028,7 +7028,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9b85c919-e614-4848-82dd-1d86533f0def",
+       "uuid": "1902f851-71e5-4f21-82a9-4a289eed1da4",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7042,7 +7042,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "46e72369-61e5-48a5-bb27-e28bd89ea851",
+       "uuid": "a5b40424-6b44-4bcf-a926-792fecc08cb9",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -7056,7 +7056,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c9054bb5-3b71-4088-a96a-0295e1d15049",
+       "uuid": "e2461840-a2b9-4244-9efb-4019173e3ce9",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -7070,7 +7070,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ad798c94-4600-4855-a449-7895b6df9c53",
+       "uuid": "e99d3029-f11a-4ea4-8053-c5942ee24ccf",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -7084,7 +7084,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "8f8fbd57-9dc8-403e-868c-bc88743db1b1",
+       "uuid": "02e2626f-656f-4a84-b9eb-1703070199cf",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7098,7 +7098,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "956587e3-7f53-4f8d-9c17-8b5ff680b769",
+       "uuid": "2cf52a60-250f-4769-b90e-52a15014a5f1",
        "time": 1.5,
        "color": -1,
        "interpolation": "linear"
@@ -7112,7 +7112,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ba7c5a35-af21-4719-a310-b0fe6100eaf3",
+       "uuid": "3400c489-ea58-442c-bab4-2c9520a5b50d",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7126,7 +7126,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0e6b79d6-e9c2-4577-8af8-a0757f664576",
+       "uuid": "e8f8d3f7-a6e2-4d5c-ae10-d178ed47cf20",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -7140,7 +7140,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f511f075-58ee-412c-937e-7e92e3b0f35f",
+       "uuid": "9fe67d0f-d590-4aaa-90ba-aee06f82c856",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -7154,7 +7154,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5d5cb948-34e1-4182-99b4-aeea6b252236",
+       "uuid": "58cdac9e-86af-49d0-9682-3992306b38ce",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -7168,7 +7168,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "54447d29-3009-4856-962f-7661e629b1c6",
+       "uuid": "c2392055-51c6-4adb-a939-56a110793314",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7182,14 +7182,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "d80b79c4-bd5a-443c-aefb-f84f11a79a45",
+       "uuid": "e6f2d5d9-0f90-454a-aecb-284b5a1b2f9a",
        "time": 1.5,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -7202,7 +7202,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "0b725861-8028-46eb-b28b-3196bf8885e1",
+       "uuid": "35ece9c3-98e7-49bc-872d-60d3c1345c53",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7216,7 +7216,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "aa1ac052-b2d1-4b10-8939-f157d839431a",
+       "uuid": "6bac1ad8-342a-4f64-8f3c-bd4e428132bd",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -7230,7 +7230,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "fa010ae7-3619-4d79-bda5-a96a8fd0f0c4",
+       "uuid": "27771ffa-a336-47d8-a22f-af0785e3e858",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -7244,7 +7244,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "775585b5-38b6-4c91-b8e5-c28fd1132374",
+       "uuid": "ecf11300-d5d8-465b-9d3f-52d86dca86b5",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -7258,7 +7258,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ce79fa2c-09d7-4226-91ad-f25f64b66f7c",
+       "uuid": "a2bd48c9-441f-4689-b784-e86877228929",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7272,14 +7272,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9b0be433-cb7c-4b60-ad03-8190c5e1ce73",
+       "uuid": "abcb8640-7f74-43da-9728-ba90693ccf7f",
        "time": 1.5,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "58f7ca99-bd6f-45da-9512-43a34ef6aaf7": {
+    "df21a3aa-cd82-45c3-8130-8892579a2d4d": {
      "name": "tail2",
      "type": "bone",
      "keyframes": [
@@ -7292,7 +7292,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "f3556343-9ff7-44b0-a3fd-465098928550",
+       "uuid": "e9cb4c97-cf9f-4dd4-8c01-83f770a4e2af",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7306,7 +7306,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "c60c26fd-8873-458f-b891-7024b684e56a",
+       "uuid": "bc1aef7c-b698-4e00-943d-c3347be27f05",
        "time": 0.3,
        "color": -1,
        "interpolation": "linear"
@@ -7320,7 +7320,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9f13104a-5fd0-410e-aa06-f71500c44286",
+       "uuid": "682ea166-c54c-4ca8-9349-a08f959f4446",
        "time": 0.6,
        "color": -1,
        "interpolation": "linear"
@@ -7334,7 +7334,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3436e8ec-52cb-4689-b4ae-d3cc05032b8d",
+       "uuid": "e0971cdd-a6e4-40f1-aafe-552758add736",
        "time": 0.9,
        "color": -1,
        "interpolation": "linear"
@@ -7348,7 +7348,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "6797a4e1-2e67-4365-a331-7b274042638a",
+       "uuid": "25786603-befd-49ff-b84c-fd2e5a1c7427",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7362,7 +7362,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "97623d58-4a98-41e1-b1cc-5131c522a3bc",
+       "uuid": "b6f757c9-1b53-4e24-98f2-e4539fa971ec",
        "time": 1.5,
        "color": -1,
        "interpolation": "linear"
@@ -7372,7 +7372,7 @@
    }
   },
   {
-   "uuid": "08d3b9d3-d056-40f8-8da1-d182203e460c",
+   "uuid": "bcce4838-8a85-4968-b99d-51fa6e820b48",
    "name": "death",
    "loop": "hold",
    "override": false,
@@ -7384,7 +7384,7 @@
    "start_delay": "",
    "loop_delay": "",
    "animators": {
-    "9c954bcf-f5c7-4351-ba85-cd3ca3d513f6": {
+    "8b34e92f-e382-48ed-ad24-b338f9f5f370": {
      "name": "root",
      "type": "bone",
      "keyframes": [
@@ -7397,7 +7397,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "60880805-f54e-42f5-b27a-fa3272d71399",
+       "uuid": "46070d54-1616-4d43-b182-11daaa064614",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7411,7 +7411,7 @@
          "z": "20.0"
         }
        ],
-       "uuid": "89bf46c0-eb69-45e4-874f-22791bc4b806",
+       "uuid": "e85a899a-e4f7-42b8-8a88-fc7c6157a92d",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -7425,7 +7425,7 @@
          "z": "150.0"
         }
        ],
-       "uuid": "d0dd8290-668d-437a-b041-9ad97d87f163",
+       "uuid": "6ba1c636-5978-45bb-8ba5-3ee1a6dc7866",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7439,7 +7439,7 @@
          "z": "180.0"
         }
        ],
-       "uuid": "d98e21ce-9e2f-4da4-a6b4-986902998625",
+       "uuid": "3e53bcd6-4173-4b64-9596-b1280a111429",
        "time": 1.6,
        "color": -1,
        "interpolation": "linear"
@@ -7453,7 +7453,7 @@
          "z": "180.0"
         }
        ],
-       "uuid": "3d9dada4-4094-4431-a93b-79008f6110bf",
+       "uuid": "f1571ba7-f450-426e-85f9-f7a0e46375ac",
        "time": 2.0,
        "color": -1,
        "interpolation": "linear"
@@ -7467,7 +7467,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5a01be56-a279-4a11-bbbb-45e3a09b10cf",
+       "uuid": "b29d46f4-bce5-44ac-a415-b84aadfe2e02",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7481,7 +7481,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "b9c12613-db40-44e3-a8c2-8e654de505b7",
+       "uuid": "e167b479-e7eb-4210-8d40-dcf914af5971",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -7495,7 +7495,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "752304f0-67a8-4d30-951d-5e8368641662",
+       "uuid": "509cfb51-07b0-4938-af0f-beedcb5e398f",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7509,7 +7509,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "70f5a865-1211-4749-bf91-e6b5c86054e9",
+       "uuid": "697e44e8-ebf3-4d05-84dc-6b790b285adb",
        "time": 1.6,
        "color": -1,
        "interpolation": "linear"
@@ -7523,14 +7523,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5a0d29f6-e8a7-40e3-bcd5-f0329f2e9961",
+       "uuid": "da48abed-162e-4643-9265-b7aa796d9cb9",
        "time": 2.0,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "c72f5fc7-3955-4132-afa2-8b91a93379bb": {
+    "f845de81-eb36-422f-a4d2-c8b231a2a114": {
      "name": "jaw",
      "type": "bone",
      "keyframes": [
@@ -7543,7 +7543,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "102d605a-3a95-4e44-93be-785551e4374c",
+       "uuid": "d12c0f09-d082-4b18-8c0d-fac769b50855",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7557,7 +7557,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "78ed4bd7-11c8-4162-a98f-641a12573d73",
+       "uuid": "8917d3d2-327f-45af-980f-b9f5e1a151c1",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -7571,7 +7571,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "ba8ce4e3-35fe-4d69-b6bc-a7573a8308a9",
+       "uuid": "7fa57202-0f7e-4e87-83b4-042eea7fab45",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7585,7 +7585,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "901bc15e-4bc9-483c-9528-fa459da1eeb4",
+       "uuid": "e142fcd1-02df-42fd-9090-713b4b71ee41",
        "time": 1.6,
        "color": -1,
        "interpolation": "linear"
@@ -7599,14 +7599,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "352ff13f-3f94-410b-83ab-1500fba9df37",
+       "uuid": "37a72ab7-bad5-408c-911b-f4b1b1602bae",
        "time": 2.0,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "9b43b53f-77f6-4449-8c09-2bbcbd50515d": {
+    "6bd94430-9ea1-4d99-8033-9d2bbe3ffd50": {
      "name": "tail1",
      "type": "bone",
      "keyframes": [
@@ -7619,7 +7619,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "88e67c64-6207-4320-9bc2-37fb43d44613",
+       "uuid": "e1d9f2b0-2f18-4d25-ab6f-4897195a6b3b",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7633,7 +7633,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "dc527702-4d34-4210-9624-9f657a89c600",
+       "uuid": "4e6921ec-fcd8-40c8-a272-8ee35acd7d63",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -7647,7 +7647,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "10609b55-bf4d-4f65-9b3d-9d9040f2103d",
+       "uuid": "4c8349ce-e473-4ea0-879a-851830b39e2f",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7661,7 +7661,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "9f81f1bd-ea40-418c-b76a-13bcd0c78742",
+       "uuid": "3ab87237-66b2-4b87-88b8-abb8f9b846f3",
        "time": 1.6,
        "color": -1,
        "interpolation": "linear"
@@ -7675,14 +7675,14 @@
          "z": "0.0"
         }
        ],
-       "uuid": "14367a0a-cb99-462c-a6da-107f61f1d83a",
+       "uuid": "d9455484-49f6-457a-b684-fa327984c0ed",
        "time": 2.0,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "ce3d5875-902d-459f-86bc-1a8f03362093": {
+    "6065ba8a-2cfe-4d5b-ba50-00df9873c374": {
      "name": "fin_l",
      "type": "bone",
      "keyframes": [
@@ -7695,7 +7695,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "3cc3c96d-48fc-41a9-aa4e-0531f8f9b04c",
+       "uuid": "c4870b44-ef97-4fe8-9585-98ff94d38544",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7709,7 +7709,7 @@
          "z": "-20.0"
         }
        ],
-       "uuid": "6876ef61-559c-4c4a-9a12-02afab2b66c7",
+       "uuid": "a7b8c205-de43-4d40-aa02-af754b26f506",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -7723,7 +7723,7 @@
          "z": "10.0"
         }
        ],
-       "uuid": "ec1701e4-7163-4b07-841d-4034d102837a",
+       "uuid": "486b30f0-636f-4580-becf-035237f3e846",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7737,7 +7737,7 @@
          "z": "15.0"
         }
        ],
-       "uuid": "3eb4cacd-ac5e-46be-948f-203f5437b657",
+       "uuid": "d4440a36-2d64-4178-b1ec-af83b47a301a",
        "time": 1.6,
        "color": -1,
        "interpolation": "linear"
@@ -7751,14 +7751,14 @@
          "z": "15.0"
         }
        ],
-       "uuid": "e908cb26-2f76-472c-ae02-0e6cc8446b54",
+       "uuid": "e42eddc0-cc9a-41fa-8318-59c24a56d783",
        "time": 2.0,
        "color": -1,
        "interpolation": "linear"
       }
      ]
     },
-    "8bcb83f9-ac5b-4970-9724-ffbb4fb84e27": {
+    "3cfdf08d-7825-4f5f-9516-ff221c573eea": {
      "name": "fin_r",
      "type": "bone",
      "keyframes": [
@@ -7771,7 +7771,7 @@
          "z": "0.0"
         }
        ],
-       "uuid": "5fb24fdd-fa99-4b04-b65b-8128bdc68346",
+       "uuid": "99854362-4621-4aa2-bc79-e4078b3f4c09",
        "time": 0,
        "color": -1,
        "interpolation": "linear"
@@ -7785,7 +7785,7 @@
          "z": "20.0"
         }
        ],
-       "uuid": "6698b770-7c3e-4e00-9a8c-41c6a1bec086",
+       "uuid": "92089335-f429-4957-8338-2e23dd62e4c9",
        "time": 0.4,
        "color": -1,
        "interpolation": "linear"
@@ -7799,7 +7799,7 @@
          "z": "-10.0"
         }
        ],
-       "uuid": "b9a93803-8198-4cb5-8598-5dbade2d653e",
+       "uuid": "223fb5aa-7fc3-4afc-87a4-745d87f4ad10",
        "time": 1.2,
        "color": -1,
        "interpolation": "linear"
@@ -7813,7 +7813,7 @@
          "z": "-15.0"
         }
        ],
-       "uuid": "7828d88d-6ccf-45d7-b5f8-a231a9e92e73",
+       "uuid": "6a75dda4-2a4c-49c5-9141-82ff290c6672",
        "time": 1.6,
        "color": -1,
        "interpolation": "linear"
@@ -7827,7 +7827,7 @@
          "z": "-15.0"
         }
        ],
-       "uuid": "e33e565e-f04a-4c19-8c91-0d4d71643311",
+       "uuid": "826fbef9-a91b-4d14-98ac-60d11875b5e4",
        "time": 2.0,
        "color": -1,
        "interpolation": "linear"

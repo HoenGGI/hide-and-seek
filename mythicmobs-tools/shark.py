@@ -12,34 +12,35 @@ from bbmodel_lib import Model, Z, S, keys, wave, rx, ry, rz, py  # noqa: E402
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mythicmobs-shark")
 
 M = Model("shark", (128, 128), {
-    "hi":      [(120, 136, 152), (116, 132, 148)],
-    "top":     [(101, 116, 131), (98, 113, 128)],
-    "mid":     (91, 105, 119),
-    "lo":      (80, 93, 106),
-    "belly":   [(232, 234, 232), (226, 229, 228)],
-    "belly_lo": (204, 209, 210),
-    "gill":    (62, 72, 84),
-    "eye":     (16, 16, 20),
-    "tooth":   (246, 246, 240),
-    "mouth":   (180, 90, 98),
-    "mouth_d": (128, 50, 60),
-    "hitbox":  (200, 40, 40),
+    "hi":       (124, 140, 156),
+    "top":      (104, 119, 134),
+    "shade":    (90, 104, 118),
+    "belly":    (234, 236, 234),
+    "belly_sh": (210, 214, 214),
+    "gill":     (70, 80, 92),
+    "eye":      (20, 20, 24),
+    "eye_hi":   (240, 240, 240),
+    "tooth":    (246, 246, 240),
+    "mouth":    (180, 90, 98),
+    "mouth_d":  (128, 50, 60),
+    "hitbox":   (200, 40, 40),
 }, seed=31)
 
 
 # ---------------------------------------------------------------- 칠하기 규칙
+# 바닐라 몹처럼: 무작위 잡티 없이 단색 + 정해진 자리의 음영만.
+#   윗줄 = 밝은색, 배 경계 바로 위 1줄 = 어두운색, 배는 흰색(맨 아랫줄만 살짝 어둡게)
 def side(belly_part=0.45):
-    """옆면: 위는 회청색, 아래는 흰 배. 경계는 들쭉날쭉하게."""
+    """옆면: 위는 회청색, 아래는 흰 배. 경계는 곧은 직선."""
     def fn(x, y, w, h):
-        if belly_part <= 0:
-            b = h                                          # 배 없음 (지느러미 등)
-        else:
-            b = h - max(1, round(h * belly_part)) + ((x // 3) % 2 if h > 4 else 0)
+        b = h if belly_part <= 0 else h - max(1, round(h * belly_part))
         if y >= b:
-            return "belly_lo" if y == b else "belly"
+            return "belly_sh" if y == h - 1 and h > 3 else "belly"
         if y == 0:
             return "hi"
-        return "mid" if M.chance(0.04) else "top"
+        if y == b - 1:
+            return "shade"
+        return "top"
     return fn
 
 
@@ -48,18 +49,23 @@ def body_side(front_left):
 
     def fn(x, y, w, h):
         xx = x if front_left else w - 1 - x
-        if xx in (2, 4, 6) and 3 <= y <= h - 5:
+        b = h - round(h * 0.45)
+        if xx in (2, 4, 6) and 3 <= y < b - 1:
             return "gill"                                  # 아가미 세 줄
         return base(x, y, w, h)
     return fn
 
 
 def top(x, y, w, h):
-    return "hi" if M.chance(0.35) else "top"
+    return "top"
 
 
 def belly(x, y, w, h):
-    return "belly_lo" if M.chance(0.08) else "belly"
+    return "belly_sh" if x in (0, w - 1) else "belly"
+
+
+def teeth(x):
+    return "tooth" if x % 2 == 0 else "mouth_d"
 
 
 def head_side(front_left):
@@ -67,53 +73,71 @@ def head_side(front_left):
 
     def fn(x, y, w, h):
         xx = x if front_left else w - 1 - x
-        if y == 3 and xx in (3, 4):
-            return "eye"                                   # 까만 눈
+        if y in (2, 3) and xx in (3, 4):                   # 2x2 눈 + 하이라이트 1칸
+            return "eye_hi" if (y == 2 and xx == 4) else "eye"
         if y == h - 1:
-            return "tooth" if x % 2 == 0 else "mouth_d"   # 윗니
+            if xx < 7:
+                return teeth(xx)                           # 윗니는 앞쪽에만
+            if xx < 10:
+                return "mouth_d"                           # 입꼬리
         return base(x, y, w, h)
     return fn
 
 
 def snout_front(x, y, w, h):
     if y == 2 and x in (2, w - 3):
-        return "lo"                                        # 콧구멍
+        return "shade"                                     # 콧구멍
     if y == h - 1:
-        return "tooth" if x % 2 == 1 else "mouth_d"
+        return teeth(x + 1)
     return side(0.3)(x, y, w, h)
 
 
 def snout_side(x, y, w, h):
     if y == h - 1:
-        return "tooth" if x % 2 == 0 else "mouth_d"
+        return teeth(x)
     return side(0.3)(x, y, w, h)
 
 
 def mouth(x, y, w, h):
     if x in (0, w - 1) or y == 0:
-        return "tooth" if (x + y) % 2 == 0 else "mouth_d"
+        return teeth(x + y)
     return "mouth"
 
 
-def jaw_side(x, y, w, h):
+def jaw_side(front_left):
+    def fn(x, y, w, h):
+        xx = x if front_left else w - 1 - x
+        if y == 0:
+            return teeth(xx + 1) if xx < 10 else "mouth_d"  # 아랫니는 앞쪽에만
+        return "belly_sh" if y == h - 1 else "belly"
+    return fn
+
+
+def jaw_front(x, y, w, h):
     if y == 0:
-        return "tooth" if x % 2 == 1 else "mouth_d"       # 아랫니
-    return "belly"
+        return teeth(x + 1)
+    return "belly_sh" if y == h - 1 else "belly"
 
 
 def fin(x, y, w, h):
-    return "lo" if x in (0, w - 1) and h > 1 else "top"
+    return "shade" if h == 1 or y == h - 1 else "top"
 
 
 def fin_under(x, y, w, h):
-    return "belly_lo"
+    return "belly_sh"
 
 
 def hitbox_px(*_):
     return "hitbox"
 
 
-GREY = {"*": side(0), "up": top, "down": lambda *a: "lo"}
+def _grey_side(x, y, w, h):
+    if y == 0:
+        return "hi"
+    return "shade" if y == h - 1 else "top"
+
+
+GREY = {"*": _grey_side, "up": lambda *a: "hi", "down": lambda *a: "shade"}
 
 # ---------------------------------------------------------------- 모델
 M.bone("root", (0, 8, 0))                           # 죽을 때 배를 뒤집는 회전축 (몸 한가운데)
@@ -129,7 +153,8 @@ M.cube("h_head", "head", (-6, 4, -24), (12, 10, 12),
 M.cube("h_head", "snout", (-5, 5, -30), (10, 8, 6),
        {"*": snout_side, "north": snout_front, "up": top, "down": mouth})
 M.bone("jaw", (0, 4, -14), parent="h_head")
-M.cube("jaw", "jaw", (-5, 1, -28), (10, 3, 14), {"*": jaw_side, "up": mouth, "down": belly})
+M.cube("jaw", "jaw", (-5, 1, -28), (10, 3, 14), {"*": jaw_front, "west": jaw_side(True), "east": jaw_side(False),
+        "south": lambda *a: "belly", "up": mouth, "down": belly})
 
 # 등지느러미: 계단식으로 쌓아 뒤로 휜 삼각형
 M.bone("fin_dorsal", (0, 15, -2), parent="body")
