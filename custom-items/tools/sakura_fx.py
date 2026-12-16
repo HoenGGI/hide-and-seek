@@ -17,7 +17,8 @@
   sweep  : 양쪽으로 휘어지는 큰 베기 궤적    - 돌진 도착
   ring   : 세 갈래로 도는 원형 베기          - 꽃보라 회오리 (한 번 벨 때마다)
   circle : 벚꽃 마법진                       - 꽃보라 회오리 (바닥 + 등 뒤)
-  wave   : 앞으로 날아가는 초승달 검기       - 벚꽃 검풍 (F키, 가로 + 세로 두 장)
+  wave   : 앞으로 날아가는 초승달 검기       - 벚꽃 난무 마무리 (F키, 가로 한 장 + X자로 엇갈린 세로 두 장)
+  (벚꽃 난무는 작은 마법진 circle_s 위에서 cut 을 두 줄씩 다섯 번 연속으로 띄운 뒤 wave 를 날린다)
 wave 말고는 모두 앞뒤를 돌려도 같은 모양이라, 바라보는 방향이 뒤집혀도 이상해 보이지 않는다.
 wave 는 볼록한 쪽이 날아가는 방향(그림 위쪽 = 앞)이다. 뒤집혀 보여도 검기로 읽히는 모양이다.
 """
@@ -363,11 +364,15 @@ ANIM = {
 # 벚꽃 검풍: 1~14틱 동안 매 틱 앞으로 1.2칸씩 날아간다 (약 17칸).
 # 벽에 닿으면 Skript 가 sakura:wave_end 로 먼저 없앤다. 피해 판정도 Skript 가 같은 경로로 계산한다.
 WAVE_MOVE = ("1..14", "execute at @s run tp @s ^ ^ ^1.2")
-ANIM["wave"] = [(1, merge(3, scale=(5, 1, 3.5))), WAVE_MOVE,
+ANIM["wave"] = [(1, merge(3, scale=(6, 1, 4))), WAVE_MOVE,
                 ("1..14", "execute at @s run particle minecraft:cherry_leaves ~ ~ ~ 1.2 0.3 0.6 0 3"),
                 (11, merge(model="wave_1")), (13, merge(model="wave_2")), (15, "kill @s")]
-ANIM["wave_v"] = [(1, merge(3, scale=(4.5, 2.5, 1))), WAVE_MOVE,
+ANIM["wave_v"] = [(1, merge(3, scale=(5.5, 3, 1))), WAVE_MOVE,
                   (11, merge(model="wave_1")), (13, merge(model="wave_2")), (15, "kill @s")]
+
+# 벚꽃 난무 시작: 발밑에 작은 마법진이 빠르게 돌다가 약 1초 뒤 사라진다
+ANIM["circle_s"] = [(1, merge(4, scale=(4.5, 1, 4.5), left=(45, Y))), (5, merge(10, left=(120, Y))),
+                    (15, merge(8, left=(170, Y))), (16, merge(model="circle_1")), (19, merge(model="circle_2")), (22, "kill @s")]
 
 # 맞은 대상 몸에 가려지지 않게, 대상에서 공격한 쪽으로 0.7칸 당겨서 띄운다
 NEAR = "execute rotated as @s rotated ~ 0 "
@@ -418,19 +423,33 @@ FUNCS = {
         SND % ("block.beacon.activate", 1, 1.8),
         SND % ("block.amethyst_block.resonate", 1.2, 1.2),
     ],
-    "wave": [
-        "# 벚꽃 검풍 발사: 앞 1칸, 가슴 높이에 초승달 검기 두 장 (가로 + 세로). 위치 이동이 부드럽게 teleport_duration:1",
-        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1", "wave", "wave", (1.5, 1, 1), extra="teleport_duration:1,"),
-        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1", "wave_v", "wave", (1.4, 0.8, 1), right=VX, extra="teleport_duration:1,"),
+    "flurry_start": [
+        "# 벚꽃 난무 시작: 발밑 작은 마법진 + 꽃잎",
+        summon("~ ~0.06 ~", "circle_s", "circle", (0.5, 1, 0.5)),
         FACE,
-        SND % ("entity.player.attack.sweep", 1, 0.7),
+        SND % ("block.beacon.power_select", 0.8, 2),
+        "particle minecraft:cherry_leaves ~ ~0.5 ~ 1.5 0.3 1.5 0 40",
+    ],
+    "wave": [
+        "# 벚꽃 난무 마무리: 앞 1칸, 가슴 높이에 초승달 검기 세 장 (가로 + X자로 엇갈린 세로 두 장).",
+        "# 위치 이동이 부드럽게 teleport_duration:1",
+        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1", "wave", "wave", (1.5, 1, 1), extra="teleport_duration:1,"),
+        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1", "wave_v", "wave", (1.4, 0.8, 1), left=(30, Z), right=VX,
+                                            extra="teleport_duration:1,"),
+        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1", "wave_v", "wave", (1.4, 0.8, 1), left=(-30, Z), right=VX,
+                                            extra="teleport_duration:1,"),
+        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1.2", "flower", "flower", (0.4, 0.4, 1), right=VX),
+        FACE,
+        SND % ("entity.player.attack.sweep", 1.2, 0.6),
         SND % ("entity.breeze.shoot", 1, 1.2),
-        SND % ("block.amethyst_block.chime", 1, 0.8),
+        SND % ("item.trident.thunder", 0.4, 2),
+        SND % ("block.amethyst_block.chime", 1.2, 0.8),
+        "execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^1.1 ^2 1.2 0.6 1.2 0 40",
     ],
     "wave_end": [
         "# 벚꽃 검풍이 벽에 부딪힘 (Skript 가 부딪힌 자리에서 실행): 가까운 검기를 지우고 벚꽃 문양으로 흩어진다",
         "kill @e[type=minecraft:item_display,tag=sfx_wave,distance=..3,sort=nearest,limit=1]",
-        "kill @e[type=minecraft:item_display,tag=sfx_wave_v,distance=..3,sort=nearest,limit=1]",
+        "kill @e[type=minecraft:item_display,tag=sfx_wave_v,distance=..3,sort=nearest,limit=2]",
         "execute rotated ~ 0 run " + summon("^ ^ ^-0.6", "flower", "flower", (0.4, 0.4, 1), right=VX),
         FACE,
         SND % ("block.cherry_leaves.break", 1.2, 0.9),
@@ -445,6 +464,29 @@ FUNCS = {
         "particle minecraft:cherry_leaves ~ ~1 ~ 2.5 0.5 2.5 0 25",
     ],
 }
+
+
+# 벚꽃 난무 연속 베기 다섯 번: (앞뒤 어긋남 x, 높이, 기울기) 두 줄씩. 다섯 번째는 X 자 + 벚꽃 문양.
+# 앞 2.2칸에 띄우고, 벨 때마다 소리가 조금씩 높아진다.
+FLURRY = [
+    [(-0.6, 1.3, 40), (0.5, 0.9, -20)],
+    [(0.6, 1.2, -40), (-0.4, 0.8, 15)],
+    [(0, 1.1, 70), (0, 1.1, -70)],
+    [(0, 1.4, 0), (0.3, 0.7, 30)],
+    [(0, 1.1, 50), (0, 1.1, -50)],
+]
+for i, cuts in enumerate(FLURRY, 1):
+    lines = [f"# 벚꽃 난무 {i}번째 베기"]
+    for dx, h, roll in cuts:
+        lines.append("execute rotated ~ 0 run " + summon(f"^{dx:g} ^{h:g} ^2.2", "cut", "cut", (0.6, 0.6, 1), left=(roll, Z), right=VX))
+    if i == len(FLURRY):
+        lines.append("execute rotated ~ 0 run " + summon("^ ^1.1 ^2.3", "flower", "flower", (0.3, 0.3, 1), right=VX))
+    lines += [FACE,
+              SND % ("entity.player.attack.sweep", 1, round(0.9 + 0.15 * i, 2)),
+              SND % ("block.amethyst_block.chime", 0.8, round(1.0 + 0.2 * i, 2)),
+              "execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^1.1 ^2.2 0.8 0.6 0.8 0 15",
+              "execute rotated ~ 0 run particle minecraft:sweep_attack ^ ^1.1 ^2 0.4 0.3 0.4 0 2"]
+    FUNCS[f"flurry_{i}"] = lines
 
 
 def build_datapack():
