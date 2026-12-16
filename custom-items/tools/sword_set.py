@@ -1,6 +1,6 @@
 """검 세트 생성: python3 custom-items/tools/sword_set.py
 
-등급마다 종류가 다른 검 네 자루. 벚꽃 검(cherry_sword.py)과 같은 복셀 스타일과 텍스처 배치를 쓴다.
+등급마다 종류가 다른 검 네 자루. 벚꽃 검(cherry_sword.py) 고급판과 같은 방식(텍스처 밀도 6, 3차원 위치로 칠하기)으로 만든다.\n모양은 sword_models.py 에 있다.
   일반 목도 / 고급 철 롱소드 / 희귀 다이아 레이피어 / 영웅 폭군 쌍검 (전설은 벚꽃 검)
 폭군 쌍검은 양손에 하나씩 드는 짧은 칼이라 두 자루를 준다 (왼손 칸에 하나).
 티라노사우루스가 떨구는 재료 아이템 티렉스 이빨의 모델도 만든다. (조합법은 없다)
@@ -61,204 +61,10 @@ def spiral(a, b):
     return lambda x, y, w, h: a if (x + y) % 3 else b
 
 
-# ---------------------------------------------------------------- 1. 목도
-def bokken_face(back_first, y1):
-    """목도 날 앞뒤: c=0 이 등, c=w-1 이 날 쪽. 나무 결이 마디를 넘어 이어진다."""
-    def fn(x, y, w, h):
-        c = x if back_first else w - 1 - x
-        g = round(y1 * cs.D) - y
-        if c == 0:
-            return "mune"
-        if c == w - 1:
-            return "edge"
-        if (g * 3 + c * 5) % 13 == 0:
-            return "hamon"
-        return "ji_hi" if (g + c * 2) % 7 == 0 else "ji"
-    return fn
+# ---------------------------------------------------------------- 모양 (고급판은 sword_models.py)
+import sword_models as sm  # noqa: E402
 
-
-def round_guard(x, y, w, h):
-    if edge_dist(x, y, w, h) == 0:
-        return "lacq_hi"
-    return "heart" if math.hypot(x - (w - 1) / 2, y - (h - 1) / 2) < 1.2 else "lacquer"
-
-
-def wood(x, y, w, h):
-    return "ji_hi" if (x * 5 + y * 2) % 9 == 0 else ("hamon" if (x + y * 3) % 11 == 0 else "ji")
-
-
-def shape_bokken():
-    """목도: 두툼한 한 덩어리 나무 칼. 살짝 휜 날, 둥근 끝, 작은 쓰바, 손잡이에 삼끈 두 줄."""
-    z0, z1 = 7.45, 8.55
-    parts = [
-        ("kashira", (7.5, -2, 7.55), (9.0, -1.5, 8.45), {"*": solid("mune")}),
-        ("tsuka", (7.35, -1.5, 7.45), (9.15, 4, 8.55), {"*": wood}),
-        ("band1", (7.25, 0, 7.35), (9.25, 0.5, 8.65), {"*": checker("ito", "ito_d")}),
-        ("band2", (7.25, 2.5, 7.35), (9.25, 3, 8.65), {"*": checker("ito", "ito_d")}),
-        ("tsuba1", (6.75, 4, 6.75), (9.75, 4.5, 9.25), {"*": solid("lacquer"), "up": round_guard, "down": round_guard}),
-        ("tsuba2", (7.0, 4, 6.5), (9.5, 4.5, 9.5), {"*": solid("lacquer"), "up": round_guard, "down": round_guard}),
-    ]
-    for i, (y0, y1, x0, x1) in enumerate(((4.5, 8.5, 7.25, 9.25), (8.5, 12.5, 7.25, 9.25),
-                                          (12.5, 16, 7.0, 9.0), (16, 19.5, 6.75, 8.75))):
-        parts.append((f"blade{i}", (x0, y0, z0), (x1, y1, z1),
-                      {"*": cs.blade_top, "south": bokken_face(True, y1), "north": bokken_face(False, y1),
-                       "east": solid("edge"), "west": solid("mune")}))
-    tipf = {"*": solid("edge"), "south": cs.tip_face(True), "north": cs.tip_face(False), "west": solid("mune")}
-    return parts + [("tip1", (6.9, 19.5, 7.55), (8.6, 20.25, 8.45), tipf),
-                    ("tip2", (7.15, 20.25, 7.7), (8.35, 20.75, 8.3), tipf)]
-
-
-# ---------------------------------------------------------------- 2. 철 롱소드
-def long_blade_face(fuller_top):
-    """풀러(가운데 홈)는 칼날 아래쪽 2/3 에만 있다."""
-    def fn(x, y, w, h):
-        if x == 0 or x == w - 1:
-            return "edge"
-        if x == w // 2 and y >= fuller_top:
-            return "fuller"
-        return "steel_hi" if x > w // 2 else "steel"
-    return fn
-
-
-def shape_longsword():
-    """곧은 양날, 가운데 홈, 길게 뻗은 십자 가드, 가죽 손잡이, 팔각 폼멜."""
-    z0, z1 = 7.6, 8.4
-    def bl(fuller_top):
-        face = long_blade_face(fuller_top)
-        return {"*": solid("steel"), "south": face, "north": face, "east": solid("edge"), "west": solid("edge"),
-                "up": solid("steel_hi"), "down": solid("steel")}
-    return [
-        ("pommel1", (7.5, -2.25, 7.25), (9.0, -0.75, 8.75), {"*": rim("metal", "metal_d"), "up": solid("metal_d")}),
-        ("pommel2", (7.25, -2.0, 7.4), (9.25, -1.0, 8.6), {"*": solid("metal"), "south": solid("gem"), "north": solid("gem")}),
-        ("grip", (7.6, -0.75, 7.6), (8.9, 3.5, 8.4), {"*": spiral("leather", "leather_d")}),
-        ("guard_c", (7.25, 3.5, 7.3), (9.25, 4.75, 8.7), {"*": rim("metal", "metal_d")}),
-        ("guard", (4.75, 3.75, 7.55), (11.75, 4.5, 8.45), {"*": solid("metal"), "up": solid("metal_hi"), "down": solid("metal_d")}),
-        ("guard_l", (4.25, 3.5, 7.4), (4.75, 4.75, 8.6), {"*": solid("metal_d")}),
-        ("guard_r", (11.75, 3.5, 7.4), (12.25, 4.75, 8.6), {"*": solid("metal_d")}),
-        ("blade0", (7.0, 4.75, z0), (9.5, 12, z1), bl(0)),
-        ("blade1", (7.0, 12, z0), (9.5, 18.5, z1), bl(6)),
-        ("blade2", (7.25, 18.5, z0), (9.25, 20.75, z1), bl(99)),
-        ("tip1", (7.5, 20.75, 7.65), (9.0, 22, 8.35), {"*": solid("edge"), "south": solid("steel_hi"), "north": solid("steel_hi")}),
-        ("tip2", (7.85, 22, 7.75), (8.65, 23, 8.25), {"*": solid("edge")}),
-    ]
-
-
-# ---------------------------------------------------------------- 3. 다이아 레이피어
-def rapier_face(x, y, w, h):
-    return "dia_hi" if x == 0 else ("dia" if y % 6 else "dia_hi")
-
-
-def shape_rapier():
-    """가늘고 긴 찌르기 날, S자 가로 가드, 손등을 감싸는 고리(너클 보우), 날 밑동의 고리 가드, 보석 폼멜."""
-    blade = {"*": rapier_face, "east": solid("dia_d"), "west": solid("dia_hi"), "up": solid("dia_hi"), "down": solid("dia_d")}
-    gold = {"*": solid("gold"), "up": solid("gold_hi"), "down": solid("gold_d")}
-    return [
-        ("pommel_gem", (7.75, -2.75, 7.6), (8.75, -1.75, 8.4), {"*": solid("dia"), "up": solid("dia_hi")}),
-        ("pommel", (7.5, -2.0, 7.5), (9.0, -1.25, 8.5), gold),
-        ("grip", (7.75, -1.25, 7.65), (8.75, 3.0, 8.35), {"*": rows("wire", "wire_d")}),
-        ("cross_c", (7.25, 2.75, 7.4), (9.25, 3.5, 8.6), gold),
-        ("cross", (5.75, 3.0, 7.75), (10.75, 3.4, 8.25), gold),
-        ("curl_l", (5.75, 3.4, 7.75), (6.15, 4.4, 8.25), gold),           # 왼쪽 끝은 위로 말리고
-        ("curl_l2", (6.15, 4.0, 7.75), (6.55, 4.4, 8.25), gold),
-        ("bow", (10.35, -1.25, 7.8), (10.75, 3.0, 8.2), gold),            # 오른쪽 끝은 아래로 내려와 손등을 감싼다
-        ("bow_b", (8.75, -1.75, 7.8), (10.75, -1.25, 8.2), gold),
-        ("ring_f", (6.75, 3.5, 6.25), (9.75, 3.85, 6.6), gold),           # 날 밑동의 고리 가드 (위에서 보면 네모 고리)
-        ("ring_b", (6.75, 3.5, 9.4), (9.75, 3.85, 9.75), gold),
-        ("ring_l", (6.75, 3.5, 6.6), (7.1, 3.85, 9.4), gold),
-        ("ring_r", (9.4, 3.5, 6.6), (9.75, 3.85, 9.4), gold),
-        ("ricasso", (7.8, 3.5, 7.7), (8.7, 5.5, 8.3), {"*": solid("gold_d"), "south": solid("gold"), "north": solid("gold")}),
-        ("blade0", (7.85, 5.5, 7.75), (8.65, 15, 8.25), blade),
-        ("blade1", (7.85, 15, 7.75), (8.65, 23, 8.25), blade),
-        ("tip1", (7.95, 23, 7.8), (8.55, 25.5, 8.2), blade),
-        ("tip2", (8.1, 25.5, 7.85), (8.4, 27, 8.15), {"*": solid("dia_hi")}),
-    ]
-
-
-# ---------------------------------------------------------------- 4. 폭군 쌍검
-def claw_face(back_first, y1):
-    """휜 뼈 칼날 앞뒤: c=0 이 등(-X), c=w-1 이 날(+X, 안쪽으로 휜 쪽). 날 쪽으로 핏자국이 번진다."""
-    def fn(x, y, w, h):
-        c = x if back_first else w - 1 - x
-        g = round(y1 * cs.D) - y
-        if c == 0:
-            return "bone_d"
-        if c == w - 1:
-            return "blood" if g % 3 else "edge"
-        if c == w - 2 and g % 4 in (0, 1):
-            return "blood_l"
-        if c == 1 and g % 5 == 2:
-            return "socket"
-        return "bone_hi" if (c * 3 + g) % 9 == 0 else "bone"
-    return fn
-
-
-def shape_twin():
-    """폭군 쌍검 (한 자루): 송곳니처럼 앞으로 휘어 올라간 짧은 뼈 칼.
-    칼날은 두꺼운 등 -> 몸 -> 얇은 날 세 단으로 깎여 있고(단면이 쐐기 모양), 등에는 톱니, 양면에는 뼈 마디가 돋아 있다.
-    가드는 앞뒤로 튀어나온 등뼈 마디와 손을 감싸는 갈고리, 손잡이는 도톰하게 감은 가죽 끈, 자루 끝은 발톱."""
-    bone = {"*": rim("bone", "bone_d"), "up": solid("bone_hi")}
-    hi = {"*": solid("bone_hi"), "down": solid("bone")}
-    tooth = {"*": solid("bone_hi"), "up": solid("tooth")}
-    parts = [
-        # 자루 끝: 뼈 마개 + 날 쪽 아래로 휜 발톱
-        ("cap", (7.35, -1.75, 7.35), (9.15, -1.0, 8.65), bone),
-        ("claw1", (8.5, -2.6, 7.55), (9.4, -1.75, 8.45), bone),
-        ("claw2", (9.1, -3.2, 7.65), (9.8, -2.6, 8.35), hi),
-        ("claw3", (9.5, -3.6, 7.75), (10.0, -3.2, 8.25), {"*": solid("tooth")}),
-        # 손잡이: 가죽 위에 도톰하게 감은 끈 세 줄
-        ("grip", (7.6, -1, 7.6), (8.9, 4, 8.4), {"*": spiral("hide", "hide_d")}),
-        ("wrap0", (7.45, -0.5, 7.45), (9.05, 0.0, 8.55), {"*": rows("hide_d", "cord")}),
-        ("wrap1", (7.45, 1.25, 7.45), (9.05, 1.75, 8.55), {"*": rows("hide_d", "cord")}),
-        ("wrap2", (7.45, 3.0, 7.45), (9.05, 3.5, 8.55), {"*": rows("hide_d", "cord")}),
-        # 가드: 등뼈 마디 + 앞뒤 돌기 + 날 쪽 갈고리(계단식) + 등 쪽 가시
-        ("guard", (6.5, 4, 7.25), (10.25, 4.75, 8.75), {"*": rows("bone", "bone_d"), "up": rim("bone_hi", "bone_d"),
-                                                      "down": solid("bone_d")}),
-        ("knob_f", (7.5, 3.85, 6.8), (9.25, 4.9, 7.25), bone),
-        ("knob_b", (7.5, 3.85, 8.75), (9.25, 4.9, 9.2), bone),
-        ("knob_f2", (7.9, 4.05, 6.5), (8.85, 4.7, 6.8), hi),
-        ("knob_b2", (7.9, 4.05, 9.2), (8.85, 4.7, 9.5), hi),
-        ("hook1", (9.9, 2.6, 7.45), (10.7, 4.0, 8.55), bone),
-        ("hook2", (9.6, 1.6, 7.6), (10.4, 2.6, 8.4), hi),
-        ("hook3", (9.3, 1.1, 7.75), (9.9, 1.6, 8.25), {"*": solid("tooth")}),
-        ("spur1", (6.0, 4.2, 7.55), (6.5, 5.3, 8.45), bone),
-        ("spur2", (5.75, 5.0, 7.7), (6.2, 5.9, 8.3), {"*": solid("tooth")}),
-    ]
-    # 칼날 마디 (y0, y1, 등 x, 날 x): 칼끝으로 갈수록 날(+X) 쪽으로 휘고 가늘어진다
-    segs = ((4.75, 7.5, 7.0, 9.75), (7.5, 10, 7.25, 10.0), (10, 12, 7.75, 10.25),
-            (12, 13.5, 8.5, 10.5), (13.5, 14.75, 9.25, 10.75))
-    for i, (y0, y1, x0, x1) in enumerate(segs):
-        w = x1 - x0
-        xa, xb = x0 + w * 0.4, x0 + w * 0.72
-        # 등 (가장 두껍다)
-        parts.append((f"spine{i}", (x0, y0, 7.3), (xa, y1, 8.7),
-                      {"*": rows("bone", "bone", "bone_d"), "west": solid("bone_d"), "up": solid("bone_hi"),
-                       "down": solid("bone_d")}))
-        # 몸 (중간 두께)
-        parts.append((f"body{i}", (xa, y0, 7.5), (xb, y1, 8.5),
-                      {"*": claw_face(True, y1), "north": claw_face(False, y1), "up": solid("bone_hi"),
-                       "down": solid("bone_d")}))
-        # 날 (얇다, 핏자국)
-        parts.append((f"edge{i}", (xb, y0, 7.75), (x1, y1, 8.25),
-                      {"*": speckle("edge", "blood"), "south": speckle("blood_l", "blood"),
-                       "north": speckle("blood_l", "blood")}))
-    parts += [
-        ("tip1", (10.0, 14.75, 7.55), (11.0, 15.75, 8.45), {"*": solid("bone_hi"), "east": speckle("edge", "blood")}),
-        ("tip2", (10.5, 15.75, 7.7), (11.25, 16.5, 8.3), {"*": solid("bone_hi")}),
-        ("tip3", (10.85, 16.5, 7.82), (11.35, 17.0, 8.18), {"*": solid("tooth")}),
-    ]
-    # 등(-X) 쪽 톱니 세 개: 뿌리는 두껍고 끝은 칼끝 쪽으로 기운다 (세 단)
-    for i, (y, x0) in enumerate(((8.0, 7.25), (10.5, 7.75), (12.25, 8.5))):
-        parts += [(f"tooth{i}a", (x0 - 0.5, y, 7.55), (x0, y + 0.9, 8.45), bone),
-                  (f"tooth{i}b", (x0 - 0.85, y + 0.35, 7.7), (x0 - 0.5, y + 0.9, 8.3), hi),
-                  (f"tooth{i}c", (x0 - 1.1, y + 0.6, 7.82), (x0 - 0.85, y + 0.9, 8.18), tooth)]
-    # 양면의 뼈 마디 (등 쪽 두꺼운 부분에서 앞뒤로 돋는다)
-    for i, (y, x0) in enumerate(((6.0, 7.1), (8.75, 7.4), (11.25, 7.95))):
-        parts += [(f"node{i}f", (x0, y, 7.1), (x0 + 0.8, y + 0.8, 7.3), hi),
-                  (f"node{i}b", (x0, y, 8.7), (x0 + 0.8, y + 0.8, 8.9), hi)]
-    return parts
-
-
-SHAPES = {"bokken": shape_bokken, "longsword": shape_longsword, "rapier": shape_rapier, "twin": shape_twin}
+SHAPES = sm.SHAPES
 
 
 # ---------------------------------------------------------------- 등급별 네 자루
@@ -412,13 +218,18 @@ def build_one(k):
     """이 검의 모양과 색으로 텍스처와 모델을 만든다 (텍스처 배치·인벤토리 크기 계산은 cherry_sword 것을 쓴다)."""
     cs.PAL = dict(k["pal"])
     cs.PARTS = SHAPES[k["shape"]]()
-    for t in (64, 128):                                   # 부품이 많으면 텍스처를 키운다
+    cs.D = sm.HQ_D                                        # 고급판: 모델 한 칸에 텍스처 6칸 (벚꽃 검과 같다)
+    for t in (256, 512, 1024):                            # 부품이 다 들어가는 가장 작은 텍스처
         cs.T = t
         try:
             img, elements = cs.build()
             break
         except SystemExit:
             continue
+    names, level = sm.GLOW.get(k["shape"], ((), 0))
+    for e in elements:
+        if names and e["name"].startswith(names):
+            e["light_emission"] = level
     gui_scale, gui_move = gui_fit(elements)
     model = {
         "parent": "minecraft:item/handheld",
@@ -437,7 +248,7 @@ def write(path, text):
 
 
 def main():
-    base_parts, base_pal, base_t = cs.PARTS, dict(cs.PAL), cs.T
+    base_parts, base_pal, base_t, base_d = cs.PARTS, dict(cs.PAL), cs.T, cs.D
     rp = os.path.join(OUT, "resourcepack")
     if os.path.isdir(rp):
         shutil.rmtree(rp)
@@ -458,7 +269,7 @@ def main():
         write(os.path.join(OUT, f"{kid}.json"),
               json.dumps(dict(model, textures={"0": kid, "particle": kid}), ensure_ascii=False, indent=1))
         img.save(os.path.join(OUT, f"{kid}.png"))
-    cs.PARTS, cs.PAL, cs.T = base_parts, base_pal, base_t
+    cs.PARTS, cs.PAL, cs.T, cs.D = base_parts, base_pal, base_t, base_d
 
     # 티렉스 이빨 (평면 아이템)
     fid = FANG["id"]
