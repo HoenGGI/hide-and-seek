@@ -1,0 +1,11 @@
+{
+  "type": "heaven:heaven",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "heaven:meadow"
+    },
+    "settings": "heaven:heaven"
+  }
+}
