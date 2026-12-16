@@ -1,0 +1,42 @@
+# 방울뱀 (MythicMobs 5 + BetterModel)
+# 사막과 악지의 독뱀. 가까이 오면 똬리를 틀고 방울을 떨어 경고하고, 더 다가오면 튀어나와 물어 독을 건다.
+# 소환: /mm mobs spawn Rattlesnake
+Rattlesnake:
+  Type: SILVERFISH            # 작고 낮은 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&e방울뱀'
+  Health: 16
+  Damage: 3
+  Armor: 0
+  Options:
+    MovementSpeed: 0.28
+    FollowRange: 8            # 가까이 와야 노린다
+    Silent: true              # 좀벌레 소리 끄기
+    PreventOtherDrops: true
+    Despawn: true             # 멀어지면 바닐라 몹처럼 사라짐
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  AIGoalSelectors:
+  - clear                     # 좀벌레가 돌 속에 숨거나 동료를 깨우는 행동을 지운다
+  - float
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=rattlesnake} @self ~onSpawn
+  - state{mid=rattlesnake;s=appear;li=0;lo=3} @self ~onSpawn
+  # 물기: 독 II 5초
+  - state{mid=rattlesnake;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.fox.bite;v=1;p=1.6} @self ~onAttack
+  - potion{type=POISON;duration=100;level=1} @target ~onAttack
+  - state{mid=rattlesnake;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.cat.hiss;v=1;p=1.2} @self ~onDamaged
+  # 경고 방울 / 튀어나와 물기
+  - skill{s=Snake_Rattle} @self ~onTimer:20
+  - skill{s=Snake_Strike} @self ~onTimer:20
+  - sound{s=entity.cat.hiss;v=1;p=0.8} @self ~onDeath
+  Drops:
+  - leather 1 0.5             # 뱀 가죽
+  - spider_eye 1 0.3          # 독주머니

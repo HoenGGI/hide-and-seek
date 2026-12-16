@@ -1,0 +1,48 @@
+# 방울뱀 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 경고: 상대가 3~7칸 안에 들어오면 똬리를 틀고 방울을 떤다 (rattle 2.2초 동안 제자리)
+Snake_Rattle:
+  Cooldown: 6
+  Conditions:
+  - targetwithin{d=7} true
+  - targetwithin{d=3} false
+  Skills:
+  - state{mid=rattlesnake;s=rattle;li=1;lo=2} @self
+  - potion{type=SLOWNESS;duration=44;level=10} @self
+  - sound{s=entity.cat.hiss;v=1;p=1.4} @self
+  - skill{s=Snake_RattleSound} @self
+  - delay 14
+  - skill{s=Snake_RattleSound} @self
+  - delay 14
+  - skill{s=Snake_RattleSound} @self
+
+# 방울 소리: 짧은 소리를 빠르게 이어서 "차르르르"
+Snake_RattleSound:
+  Skills:
+  - sound{s=block.note_block.snare;v=0.7;p=2} @self
+  - delay 2
+  - sound{s=block.note_block.snare;v=0.7;p=1.9} @self
+  - delay 2
+  - sound{s=block.note_block.snare;v=0.7;p=2} @self
+  - delay 2
+  - sound{s=block.note_block.snare;v=0.7;p=1.9} @self
+  - delay 2
+  - sound{s=block.note_block.snare;v=0.7;p=2} @self
+  - delay 2
+  - sound{s=block.note_block.snare;v=0.7;p=1.9} @self
+
+# 튀어나와 물기: 1.5~4칸 앞의 상대에게 몸을 튕겨 문다 (attack 0.25초 = 5틱)
+Snake_Strike:
+  Cooldown: 4
+  Conditions:
+  - targetwithin{d=4} true
+  - targetwithin{d=1.5} false
+  Skills:
+  - state{mid=rattlesnake;s=attack;li=0;lo=1} @self
+  - delay 2
+  - lunge{velocity=0.9;velocityY=0.15} @target
+  - delay 3
+  - sound{s=entity.fox.bite;v=1.2;p=1.5} @self
+  - damage{a=4} @PlayersInRadius{r=1.8}
+  - potion{type=POISON;duration=100;level=1} @PlayersInRadius{r=1.8}

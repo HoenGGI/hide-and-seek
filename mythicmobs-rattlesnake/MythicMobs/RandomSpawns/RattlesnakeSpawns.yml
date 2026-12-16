@@ -1,0 +1,18 @@
+# 방울뱀 자연 스폰 (MythicMobs RandomSpawns)
+# 사막, 악지 땅 위에 가끔 나온다. 주변 48칸 안에 3마리 미만일 때만. (0.03 = 3%)
+RattlesnakeDesert:
+  Action: ADD
+  MobType: Rattlesnake
+  Worlds: world
+  Biomes:
+  - desert
+  - badlands
+  - eroded_badlands
+  - wooded_badlands
+  PositionType: LAND
+  Chance: 0.03
+  Priority: 1
+  Cooldown: 60
+  Conditions:
+  - mobsinradius{m=Rattlesnake;a=<3;r=48} true
+  - outside true               # 동굴 안에서는 안 나옴

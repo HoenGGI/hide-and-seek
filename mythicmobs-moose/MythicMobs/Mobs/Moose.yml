@@ -1,0 +1,47 @@
+# 말코손바닥사슴(무스) (MythicMobs 5 + BetterModel)
+# 타이가 숲의 거대한 사슴. 평소엔 얌전히 풀을 뜯지만, 건드리면 뿔을 흔들어 위협하고 들이받거나 앞발로 찬다.
+# 소환: /mm mobs spawn Moose
+Moose:
+  Type: IRON_GOLEM            # 키가 크고 근접 공격이 되며 해에 타지 않는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&6말코손바닥사슴'
+  Health: 110
+  Damage: 9
+  Armor: 4
+  Options:
+    MovementSpeed: 0.26
+    KnockbackResistance: 0.8
+    FollowRange: 24
+    Silent: true              # 철골렘 소리 끄기
+    PreventOtherDrops: true   # 철괴, 양귀비 안 떨어뜨리기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  AIGoalSelectors:
+  - clear
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=moose} @self ~onSpawn
+  - state{mid=moose;s=appear;li=0;lo=3} @self ~onSpawn
+  # 근접 공격 / 맞았을 때
+  - state{mid=moose;s=attack;li=0;lo=2} @self ~onAttack
+  - state{mid=moose;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.cow.hurt;v=1.2;p=0.6} @self ~onDamaged
+  # 맞으면 가끔 뿔을 흔들며 위협
+  - skill{s=Moose_Threat} @self ~onDamaged 0.25
+  # 특수 공격 (전투 중)
+  - skill{s=Moose_Ram} @self ~onTimer:30
+  - skill{s=Moose_Kick} @self ~onTimer:50
+  - skill{s=Moose_Charge} @self ~onTimer:60
+  # 평화로울 때 가끔 풀 뜯기, 길게 울기
+  - skill{s=Moose_Browse} @self ~onTimer:200 0.5
+  - skill{s=Moose_Bellow} @self ~onTimer:400 0.3
+  - sound{s=entity.cow.death;v=1.5;p=0.5} @self ~onDeath
+  Drops:
+  - leather 3to5 1
+  - beef 2to5 1
+  - bone 1to2 0.5

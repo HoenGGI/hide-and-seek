@@ -1,0 +1,60 @@
+# 회색곰 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 내려찍기: 뒷다리로 일어섰다가 두 앞발로 쿵 (maul 1.1초 = 22틱)
+Grizzly_Maul:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=4} true
+  Skills:
+  - state{mid=grizzly;s=maul;li=0;lo=2} @self
+  - potion{type=SLOWNESS;duration=30;level=10} @self      # 일어선 동안 멈춤
+  - delay 8
+  - sound{s=entity.polar_bear.warning;v=2;p=0.6} @self
+  - delay 14
+  - sound{s=entity.generic.explode;v=0.8;p=0.6} @self
+  - effect:particles{p=block;m=dirt;a=30;hs=1.5;vs=0.2;y=0.2} @forward{f=2}
+  - damage{a=12} @PlayersInRadius{r=3.5}
+  - throw{velocity=6;velocityY=3} @PlayersInRadius{r=3.5}
+
+# 돌진: 6~14칸 떨어진 상대에게 달려든다
+Grizzly_Charge:
+  Cooldown: 14
+  Conditions:
+  - targetwithin{d=14} true
+  - targetwithin{d=6} false
+  Skills:
+  - state{mid=grizzly;s=run;li=2;lo=4} @self
+  - sound{s=entity.polar_bear.warning;v=1.5;p=0.8} @self
+  - lunge{velocity=1.5;velocityY=0.2} @target
+  - delay 10
+  - damage{a=8} @PlayersInRadius{r=3}
+  - delay 6
+  - state{mid=grizzly;s=run;r=true} @self
+
+# 포효: 맞으면 가끔 우뚝 일어서서 포효. 주변 플레이어는 겁먹어 약해지고, 곰은 힘이 세진다
+Grizzly_Roar:
+  Cooldown: 25
+  Skills:
+  - state{mid=grizzly;s=roar;li=2;lo=4} @self
+  - potion{type=SLOWNESS;duration=48;level=10} @self
+  - delay 14
+  - sound{s=entity.polar_bear.warning;v=3;p=0.5} @self
+  - sound{s=entity.ravager.roar;v=2;p=0.8} @self
+  - effect:particlering{p=cloud;a=30;r=4;y=0.5} @self
+  - potion{type=WEAKNESS;duration=100;level=0} @PlayersInRadius{r=8}
+  - potion{type=SLOWNESS;duration=60;level=0} @PlayersInRadius{r=8}
+  - potion{type=STRENGTH;duration=160;level=0} @self
+
+# 냄새 맡기: 주변에 상대가 없을 때만
+Grizzly_Sniff:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=16} false
+  Skills:
+  - state{mid=grizzly;s=sniff;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=50;level=10} @self
+  - delay 10
+  - sound{s=entity.fox.sniff;v=1;p=0.5} @self
+  - delay 14
+  - sound{s=entity.fox.sniff;v=1;p=0.5} @self

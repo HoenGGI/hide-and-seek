@@ -1,0 +1,76 @@
+# 들소 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 무리
+# 소환될 때 주변 24칸에 들소가 4마리 미만이면 한 마리를 더 데려온다 (최대 4마리 무리)
+Bison_Herd:
+  Conditions:
+  - mobsinradius{m=Bison;a=<4;r=24} true
+  Skills:
+  - delay 10
+  - summon{m=Bison;a=1;noise=5} @self
+
+# ---------------------------------------------------------------- 공격
+# 들이받아 띄우기: 고개를 숙였다가 위로 확 쳐올린다 (attack 0.45초 = 9틱)
+Bison_Toss:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=4} true
+  Skills:
+  - state{mid=bison;s=attack;li=0;lo=2} @self
+  - delay 9
+  - sound{s=entity.player.attack.knockback;v=1.5;p=0.6} @self
+  - damage{a=7} @PlayersInRadius{r=3.5}
+  - throw{velocity=3;velocityY=10} @PlayersInRadius{r=3.5}     # 위로 붕 띄운다
+
+# 돌진: 앞발로 땅을 긁어 경고한 뒤 고개를 숙이고 달려든다 (paw 1.6초 = 32틱)
+Bison_Charge:
+  Cooldown: 15
+  Conditions:
+  - targetwithin{d=16} true
+  - targetwithin{d=5} false
+  Skills:
+  - state{mid=bison;s=paw;li=0;lo=2} @self
+  - potion{type=SLOWNESS;duration=32;level=10} @self
+  - sound{s=entity.horse.breathe;v=1.5;p=0.5} @self
+  - effect:particles{p=block;m=dirt;a=15;hs=0.5;vs=0.1;y=0.1} @forward{f=2}
+  - delay 12
+  - effect:particles{p=block;m=dirt;a=15;hs=0.5;vs=0.1;y=0.1} @forward{f=2}
+  - effect:particles{p=cloud;a=6;hs=0.3;vs=0.1;y=1.3} @forward{f=2}
+  - delay 20
+  - state{mid=bison;s=charge;li=2;lo=2} @self
+  - sound{s=entity.ravager.roar;v=1.5;p=1.2} @self
+  - lunge{velocity=1.6;velocityY=0.2} @target
+  - delay 10
+  - damage{a=10} @PlayersInRadius{r=3.5}
+  - throw{velocity=8;velocityY=4} @PlayersInRadius{r=3.5}
+  - delay 6
+  - state{mid=bison;s=charge;r=true} @self
+
+# ---------------------------------------------------------------- 평소 (주변에 상대가 없을 때만)
+Bison_Graze:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=24} false
+  Skills:
+  - state{mid=bison;s=graze;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=60;level=10} @self
+  - delay 20
+  - sound{s=entity.generic.eat;v=1;p=0.6} @self
+  - delay 20
+  - sound{s=entity.generic.eat;v=1;p=0.6} @self
+
+# 흙 목욕: 옆으로 누워 뒹굴며 흙먼지를 일으킨다
+Bison_Wallow:
+  Cooldown: 30
+  Conditions:
+  - targetwithin{d=24} false
+  Skills:
+  - state{mid=bison;s=wallow;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=68;level=10} @self
+  - delay 20
+  - effect:particles{p=block;m=dirt;a=30;hs=1.2;vs=0.4;y=0.4} @self
+  - sound{s=block.gravel.step;v=1;p=0.6} @self
+  - delay 12
+  - effect:particles{p=block;m=dirt;a=30;hs=1.2;vs=0.4;y=0.4} @self
+  - sound{s=block.gravel.step;v=1;p=0.6} @self

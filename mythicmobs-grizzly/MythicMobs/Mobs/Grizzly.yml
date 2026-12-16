@@ -1,0 +1,48 @@
+# 회색곰 (MythicMobs 5 + BetterModel)
+# 숲의 강자. 가까이(10칸) 다가온 플레이어를 공격하는 영역형 몹. 뒷다리로 일어서서 포효하고 내려찍는다.
+# 소환: /mm mobs spawn Grizzly
+Grizzly:
+  Type: POLAR_BEAR            # 곰 크기, 근접 공격, 헤엄치는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&6회색곰'
+  Health: 100
+  Damage: 9
+  Armor: 4
+  Options:
+    MovementSpeed: 0.27
+    KnockbackResistance: 0.6
+    FollowRange: 10           # 가까이 와야 노린다 (자기 영역에 들어온 상대)
+    Silent: true              # 북극곰 소리 끄기
+    PreventOtherDrops: true   # 대구, 연어 안 떨어뜨리기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  AIGoalSelectors:
+  - clear
+  - float
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=grizzly;s=1.1} @self ~onSpawn
+  - state{mid=grizzly;s=appear;li=0;lo=3} @self ~onSpawn
+  # 근접 공격 (앞발 치기) / 맞았을 때
+  - state{mid=grizzly;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.polar_bear.warning;v=1;p=0.8} @self ~onAttack 0.4
+  - state{mid=grizzly;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.polar_bear.hurt;v=1.2;p=0.7} @self ~onDamaged
+  # 특수 공격 (전투 중)
+  - skill{s=Grizzly_Maul} @self ~onTimer:40
+  - skill{s=Grizzly_Charge} @self ~onTimer:60
+  - skill{s=Grizzly_Roar} @self ~onDamaged 0.15
+  # 평화로울 때 가끔 땅 냄새 맡기
+  - skill{s=Grizzly_Sniff} @self ~onTimer:200 0.5
+  - sound{s=entity.polar_bear.ambient;v=1;p=0.6} @self ~onTimer:300 0.3
+  - sound{s=entity.polar_bear.death;v=1.5;p=0.6} @self ~onDeath
+  Drops:
+  - leather 2to4 1
+  - salmon 1to2 0.5
+  - honeycomb 1 0.2

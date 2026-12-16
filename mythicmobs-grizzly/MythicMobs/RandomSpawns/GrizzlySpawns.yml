@@ -1,0 +1,19 @@
+# 회색곰 자연 스폰 (MythicMobs RandomSpawns)
+# 숲 바이옴 땅 위에 드물게 나온다. 주변 128칸 안에 2마리 미만일 때만. (0.008 = 0.8%)
+GrizzlyForest:
+  Action: ADD
+  MobType: Grizzly
+  Worlds: world
+  Biomes:
+  - forest
+  - flower_forest
+  - birch_forest
+  - old_growth_birch_forest
+  - dark_forest
+  PositionType: LAND
+  Chance: 0.008
+  Priority: 1
+  Cooldown: 300                # 한 번 나오면 5분 동안 다시 안 나옴
+  Conditions:
+  - mobsinradius{m=Grizzly;a=<2;r=128} true
+  - outside true               # 동굴 안에서는 안 나옴
