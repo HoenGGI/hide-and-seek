@@ -30,11 +30,11 @@
 | 일반 | 목도 | 없음 | 없음 | 없음 |
 | 고급 | 철 롱소드 | **내려베기**: 20% 확률로 피해 +3, 상대를 1초 묶음. 위에서 내려치는 강철 참격 | 없음 | 없음 |
 | 희귀 | 다이아 레이피어 | **연속 찌르기**: 2초 안에 이어 찌르면 최대 3단계. 단계마다 피해 +1, 공격 속도 증가. 3단계는 수정 조각이 터짐 | **수정 찌르기**: 앞으로 돌진하며 찌르고, 도착한 곳 주변 3칸에 피해 6 (쿨타임 7초) | 없음 |
-| 영웅 | 폭군 쌍검 | **출혈**: 때릴 때마다 1중첩 (최대 5). 3초 동안 1초마다 중첩당 피해 0.5, 붉은 할퀸 자국 | **X자 베기**: 앞쪽 4.5칸에 피해 6 + 출혈 2중첩. 왼손에도 쌍검을 들면 피해 8 + 출혈 3중첩 (쿨타임 8초) | **폭군의 포효**: 주변 7칸에 구속 II, 나약함 4초, 살짝 밀어냄. 음파가 세 번 퍼짐 (쿨타임 15초) |
+| 영웅 | 폭군 쌍검 | **출혈**: 때릴 때마다 1중첩 (최대 5). 3초 동안 1초마다 중첩당 피해 0.5, 붉은 할퀸 자국 | **X자 베기**: 앞쪽 4.5칸에 피해 6 + 출혈 2중첩. 왼손에도 쌍검을 들면 피해 8 + 출혈 3중첩 (쿨타임 8초) | **폭군의 포효**: 주변 7칸에 구속 II, 나약함 4초. 음파가 세 번 퍼짐. 0.4초 뒤 이어서 **회전베기**: 쌍검으로 한 바퀴 돌며 주변 5칸에 피해 6 + 출혈 2중첩, 바깥으로 밀어냄 (쿨타임 15초) |
 | 전설 | 벚꽃 검 | `../cherry-blossom-sword/` | | |
 
 - 피해 숫자는 체력 칸 기준입니다 (피해 6 = 하트 3개).
-- 스킬(수정 찌르기, X자 베기, 포효)은 기본적으로 다른 플레이어에게는 맞지 않습니다. 맞게 하려면 `swords.sk` 맨 위 `pvp: false`를 `true`로 바꿉니다. 확률, 쿨타임, 출혈 시간도 같은 곳에서 바꿀 수 있습니다.
+- 스킬(수정 찌르기, X자 베기, 포효)은 기본적으로 다른 플레이어에게는 맞지 않습니다. 맞게 하려면 `swords.sk` 맨 위 `pvp: false`를 `true`로 바꿉니다. 확률, 쿨타임, 출혈 시간, 회전베기 범위·피해도 같은 곳에서 바꿀 수 있습니다.
 - 검은 이름과 설명 첫 줄(`고급 등급` 같은 것)로 알아봅니다. 예전에 받은 검도 능력은 그대로 되지만, 설명에 능력 줄이 보이게 하려면 아래 명령어로 다시 받으세요.
 - 벚꽃 검 이펙트(`sakura_fx`)와는 태그와 점수판이 따로라서 서로 건드리지 않습니다.
 
@@ -76,7 +76,7 @@
 /give @s minecraft:wooden_sword[minecraft:item_model="swords:wooden_katana",minecraft:custom_name={text:"목도",color:"white",italic:false},minecraft:lore=[{text:"일반 등급",color:"white",italic:false}]]
 /give @s minecraft:iron_sword[minecraft:item_model="swords:iron_longsword",minecraft:custom_name={text:"철 롱소드",color:"green",italic:false},minecraft:lore=[{text:"고급 등급",color:"green",italic:false},{text:"",italic:false},{text:"때리기: 20% 확률로 내려베기 (피해 +3, 상대를 1초 묶음)",color:"gray",italic:false}]]
 /give @s minecraft:diamond_sword[minecraft:item_model="swords:diamond_rapier",minecraft:custom_name={text:"다이아 레이피어",color:"aqua",italic:false},minecraft:lore=[{text:"희귀 등급",color:"aqua",italic:false},{text:"",italic:false},{text:"때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +1, 공격 속도 증가)",color:"gray",italic:false},{text:"우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 6, 쿨타임 7초)",color:"gray",italic:false}]]
-/give @s minecraft:netherite_sword[minecraft:item_model="swords:tyrant_twinblade",minecraft:custom_name={text:"폭군 쌍검",color:"light_purple",italic:false},minecraft:lore=[{text:"영웅 등급",color:"light_purple",italic:false},{text:"",italic:false},{text:"때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 0.5)",color:"gray",italic:false},{text:"우클릭: X자 베기 (앞쪽 피해 6, 출혈 2중첩, 쿨타임 8초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)",color:"gray",italic:false},{text:"왼손에도 쌍검을 들면 X자 베기가 더 강해진다",color:"gray",italic:false}]] 2
+/give @s minecraft:netherite_sword[minecraft:item_model="swords:tyrant_twinblade",minecraft:custom_name={text:"폭군 쌍검",color:"light_purple",italic:false},minecraft:lore=[{text:"영웅 등급",color:"light_purple",italic:false},{text:"",italic:false},{text:"때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 0.5)",color:"gray",italic:false},{text:"우클릭: X자 베기 (앞쪽 피해 6, 출혈 2중첩, 쿨타임 8초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)",color:"gray",italic:false},{text:"  이어서 회전베기 (주변 5칸 피해 6, 출혈 2중첩, 밀어냄)",color:"gray",italic:false},{text:"왼손에도 쌍검을 들면 X자 베기가 더 강해진다",color:"gray",italic:false}]] 2
 /give @s minecraft:debug_stick[minecraft:item_model="swords:trex_fang",minecraft:custom_name={text:"티렉스 이빨",color:"light_purple",italic:false},minecraft:lore=[{text:"티라노사우루스에게서 얻은 거대한 이빨",color:"gray",italic:false},{text:"폭군 쌍검의 재료",color:"gray",italic:false}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64]
 ```
 

@@ -20,6 +20,7 @@
   rend   : 크고 들쭉날쭉한 핏빛 베기      - 폭군 쌍검 X자 베기 (두 장을 엇갈려)
   roar   : 가시 돋친 충격파 고리          - 폭군의 포효 (바닥)
   ripple : 겹친 음파 고리                 - 폭군의 포효 (앞으로 퍼져 나감)
+  whirl  : 마주 보는 두 줄 톱날 호         - 폭군의 포효 뒤 회전베기 (두 장을 겹쳐 빙글 돈다)
 """
 
 import json
@@ -188,8 +189,39 @@ def tex_ripple():
     return paint(m, ROAR, glow_r=10, mid_r=3, core_shrink=3, glow_a=0.75)
 
 
+def jag_crescent(d, cx, cy, r, start, sweep, width, jag, seed, steps=90):
+    """sf.crescent 와 같은 초승달 호인데 바깥쪽 가장자리가 톱니처럼 들쭉날쭉하다."""
+    rnd = random.Random(seed)
+    outer, inner = [], []
+    for i in range(steps + 1):
+        u = i / steps
+        a = math.radians(start + sweep * u)
+        w = width * math.sin(math.pi * u) ** 0.8
+        j = rnd.uniform(0.3, 1.0) * jag * w if i % 2 else 0
+        outer.append((cx + (r + w / 2 + j) * math.cos(a), cy + (r + w / 2 + j) * math.sin(a)))
+        inner.append((cx + (r - w / 2) * math.cos(a), cy + (r - w / 2) * math.sin(a)))
+    d.polygon(outer + inner[::-1], fill=255)
+
+
+def tex_whirl():
+    """회전베기: 쌍검 두 자루가 그리는, 서로 마주 보는 톱날 호 두 개 + 가는 잔상 호 + 바깥으로 튀는 핏방울."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    for k, base in enumerate((0, 180)):
+        jag_crescent(d, C, C, S * 0.37, base - 15, 160, S * 0.12, 0.45, seed=k)
+        sf.crescent(d, C, C, S * 0.27, base + 25, 110, S * 0.035)
+    rnd = random.Random(12)
+    for _ in range(16):
+        a = rnd.uniform(0, 2 * math.pi)
+        r = S * rnd.uniform(0.44, 0.48)
+        q = rnd.uniform(4, 8)
+        d.ellipse((C + r * math.cos(a) - q, C + r * math.sin(a) - q, C + r * math.cos(a) + q, C + r * math.sin(a) + q), fill=255)
+    return paint(m, BLOOD, glow_r=12, mid_r=3, core_shrink=5)
+
+
 TEXTURES = {"heavy": tex_heavy, "pierce": tex_pierce, "shard": tex_shard, "claw": tex_claw,
-            "rend": tex_rend, "roar": tex_roar, "ripple": tex_ripple}
+            "rend": tex_rend, "roar": tex_roar, "ripple": tex_ripple,
+            "whirl": tex_whirl}
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -264,6 +296,9 @@ ANIM = {
     "roar": [(1, merge(6, scale=(14, 1, 14), left=(40, Y)))] + fade("roar", 7, 10, 13),
     # 음파: 얼굴 앞에서 커지며 앞으로 0.5칸씩 나아간다
     "ripple": [(1, merge(6, scale=(4.5, 4.5, 1))), ("1..8", "execute at @s run tp @s ^ ^ ^0.5")] + fade("ripple", 6, 8, 10),
+    # 회전베기: 바닥과 나란한 판이 커지면서 한 바퀴 돈다 (보간은 가까운 쪽으로 돌기 때문에 90도씩 나눠서)
+    "whirl": [(1, merge(2, scale=(10, 1, 10), left=(-90, Y))), (3, merge(2, left=(-180, Y))),
+              (5, merge(2, left=(-270, Y), model="whirl_1")), (7, merge(2, left=(-360, Y), model="whirl_2")), (9, "kill @s")],
 }
 
 
@@ -349,6 +384,16 @@ FUNCS = {
         SND % ("entity.ravager.roar", 1.5, 0.7),
         SND % ("entity.ender_dragon.growl", 0.5, 1.3),
         "particle minecraft:large_smoke ~ ~0.2 ~ 2 0.1 2 0.05 30",
+    ],
+    "whirl": [
+        "# 포효 뒤 회전베기: 허리 높이와 가슴 높이에 톱날 호 두 장이 엇갈려 돈다",
+        summon("~ ~0.8 ~", "whirl", "whirl", (1.5, 1, 1.5)),
+        summon("~ ~1.3 ~", "whirl", "whirl", (1.2, 1, 1.2), right=(90, Y)),
+        SND % ("entity.player.attack.sweep", 1.2, 0.6),
+        SND % ("entity.ravager.attack", 0.8, 1.0),
+        SND % ("item.trident.riptide_1", 0.6, 0.7),
+        "particle minecraft:sweep_attack ~ ~1 ~ 2 0.3 2 0 8",
+        f"particle {BLOOD_DUST} ~ ~1 ~ 2.5 0.4 2.5 0 40",
     ],
     "roar_ripple": [
         "# 포효 음파 한 겹 더",

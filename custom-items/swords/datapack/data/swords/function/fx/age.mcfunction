@@ -7,4 +7,5 @@ execute if entity @s[tag=wfx_claw] run function swords:fx/claw
 execute if entity @s[tag=wfx_rend] run function swords:fx/rend
 execute if entity @s[tag=wfx_roar] run function swords:fx/roar
 execute if entity @s[tag=wfx_ripple] run function swords:fx/ripple
+execute if entity @s[tag=wfx_whirl] run function swords:fx/whirl
 kill @s[scores={swords_age=100..}]
