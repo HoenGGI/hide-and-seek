@@ -1,7 +1,7 @@
-"""기본 동양 도 여섯 자루 생성: python3 custom-items/tools/katana_set.py
+"""기본 동양 도 네 자루 생성: python3 custom-items/tools/katana_set.py
 
 벚꽃 검(cherry_sword.py)과 똑같은 카타나 모양에 재료별 색과 쓰바(코등이) 무늬만 바꾼다.
-바닐라 검 등급에 맞춰 목도 / 석도 / 철도 / 금도 / 다이아몬드도 / 네더라이트도.
+바닐라 검 등급에 맞춰 목도 / 철도 / 다이아몬드도 / 네더라이트도.
 
 결과 (custom-items/katanas/):
   resourcepack/                리소스팩 폴더 (assets/katana/...)
@@ -79,7 +79,7 @@ def tsuba_side(x, y, w, h):
     return "gold_d" if y == 0 else "lacquer"
 
 
-# ---------------------------------------------------------------- 여섯 자루
+# ---------------------------------------------------------------- 네 자루
 # 키는 cherry_sword.PAL 과 같다:
 #   칼날 mune(등) ji(몸) ji_hi hamon(물결 무늬) edge(날) / 금속 장식 gold gold_d
 #   쓰바·카시라 바탕 lacquer lacq_hi / 쓰바 무늬·메누키 petal petal_hi heart / 손잡이 ito(끈) ito_d same(가죽)
@@ -93,28 +93,12 @@ KATANAS = [
                 "heart": (50, 34, 22), "ito": (196, 170, 120), "ito_d": (160, 134, 90), "same": (226, 210, 170)},
     },
     {
-        "id": "stone_katana", "name": "석도", "base": "stone_sword", "motif": "crack",
-        "desc": "돌을 갈아 만든 투박한 칼. 회색 날에 밝은 회색 물결, 금 간 돌 쓰바",
-        "pal": {"mune": (96, 96, 100), "ji": (140, 140, 144), "ji_hi": (160, 160, 164), "hamon": (186, 186, 190),
-                "edge": (210, 210, 214), "gold": (120, 120, 124), "gold_d": (84, 84, 88),
-                "lacquer": (104, 104, 108), "lacq_hi": (128, 128, 132), "petal": (62, 62, 66), "petal_hi": (150, 150, 154),
-                "heart": (44, 44, 48), "ito": (90, 84, 76), "ito_d": (66, 60, 54), "same": (196, 190, 178)},
-    },
-    {
         "id": "iron_katana", "name": "철도", "base": "iron_sword", "motif": "mokko",
         "desc": "기본 강철 카타나. 흰 물결 무늬 날, 은빛 장식, 네 잎 구멍을 뚫은 검은 쇠 쓰바, 남색 끈",
         "pal": {"mune": (138, 142, 150), "ji": (200, 204, 212), "ji_hi": (224, 228, 234), "hamon": (238, 240, 244),
                 "edge": (250, 250, 252), "gold": (196, 200, 206), "gold_d": (140, 144, 152),
                 "lacquer": (46, 46, 52), "lacq_hi": (74, 74, 82), "petal": (150, 154, 162), "petal_hi": (196, 200, 206),
                 "heart": (24, 24, 28), "ito": (52, 70, 128), "ito_d": (36, 50, 96), "same": (240, 238, 230)},
-    },
-    {
-        "id": "golden_katana", "name": "금도", "base": "golden_sword", "motif": "sun",
-        "desc": "번쩍이는 금 칼날에 옅은 금빛 물결, 붉은 옻칠 쓰바에 금 해 무늬, 붉은 끈",
-        "pal": {"mune": (196, 146, 40), "ji": (240, 200, 76), "ji_hi": (252, 228, 120), "hamon": (255, 240, 170),
-                "edge": (255, 250, 214), "gold": (240, 196, 80), "gold_d": (188, 136, 44),
-                "lacquer": (150, 34, 34), "lacq_hi": (186, 60, 54), "petal": (240, 196, 80), "petal_hi": (255, 232, 140),
-                "heart": (90, 20, 20), "ito": (192, 40, 44), "ito_d": (142, 26, 32), "same": (250, 240, 214)},
     },
     {
         "id": "diamond_katana", "name": "다이아몬드도", "base": "diamond_sword", "motif": "diamond",
@@ -170,7 +154,7 @@ def main():
     if os.path.isdir(rp):
         shutil.rmtree(rp)
     write(os.path.join(rp, "pack.mcmeta"), json.dumps({"pack": {
-        "description": "기본 동양 도 여섯 자루 (katana:*)",
+        "description": "기본 동양 도 (katana:*)",
         "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
         "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2))
     for k in KATANAS:

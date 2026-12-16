@@ -2,15 +2,13 @@
 
 ![미리보기](preview.png)
 
-벚꽃 검과 같은 모양(긴 날, 원형 쓰바, 끈을 감은 손잡이)으로 만든 기본 카타나 여섯 자루입니다.
+벚꽃 검과 같은 모양(긴 날, 원형 쓰바, 끈을 감은 손잡이)으로 만든 기본 카타나 네 자루입니다.
 바닐라 검 등급에 맞춰 재료와 색만 다릅니다.
 
 | 이름 | 모델 ID | 바탕 검 | 모습 |
 |---|---|---|---|
 | 목도 | `katana:wooden_katana` | `wooden_sword` | 연습용 나무 칼. 결이 살아 있는 밝은 나무 날, 삼끈 손잡이 |
-| 석도 | `katana:stone_katana` | `stone_sword` | 돌을 갈아 만든 투박한 칼. 회색 날에 밝은 회색 물결, 금 간 돌 쓰바 |
 | 철도 | `katana:iron_katana` | `iron_sword` | 기본 강철 카타나. 흰 물결 무늬 날, 네 잎 구멍을 뚫은 검은 쇠 쓰바, 남색 끈 |
-| 금도 | `katana:golden_katana` | `golden_sword` | 금 날에 옅은 금빛 물결, 붉은 옻칠 쓰바에 금 해 무늬, 붉은 끈 |
 | 다이아몬드도 | `katana:diamond_katana` | `diamond_sword` | 푸른빛 맑은 날에 하늘색 물결, 남색 쓰바에 다이아몬드 문장, 청록 끈 |
 | 네더라이트도 | `katana:netherite_katana` | `netherite_sword` | 검게 그을린 날에 잿빛 물결, 검은 쓰바에 불꽃 무늬, 검붉은 끈 |
 
@@ -35,9 +33,7 @@
 
 ```
 /give @s minecraft:wooden_sword[minecraft:item_model="katana:wooden_katana",minecraft:custom_name={text:"목도",italic:false}]
-/give @s minecraft:stone_sword[minecraft:item_model="katana:stone_katana",minecraft:custom_name={text:"석도",italic:false}]
 /give @s minecraft:iron_sword[minecraft:item_model="katana:iron_katana",minecraft:custom_name={text:"철도",italic:false}]
-/give @s minecraft:golden_sword[minecraft:item_model="katana:golden_katana",minecraft:custom_name={text:"금도",color:"gold",italic:false}]
 /give @s minecraft:diamond_sword[minecraft:item_model="katana:diamond_katana",minecraft:custom_name={text:"다이아몬드도",color:"aqua",italic:false}]
 /give @s minecraft:netherite_sword[minecraft:item_model="katana:netherite_katana",minecraft:custom_name={text:"네더라이트도",color:"dark_red",italic:false}]
 ```

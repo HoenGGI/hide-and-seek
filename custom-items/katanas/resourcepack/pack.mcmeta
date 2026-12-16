@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "기본 동양 도 여섯 자루 (katana:*)",
+    "description": "기본 동양 도 (katana:*)",
     "pack_format": 46,
     "supported_formats": {
       "min_inclusive": 46,
