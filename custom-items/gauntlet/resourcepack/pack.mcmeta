@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "강철 건틀릿 (gauntlet:steel_gauntlet)",
+    "pack_format": 46,
+    "supported_formats": {
+      "min_inclusive": 46,
+      "max_inclusive": 999
+    },
+    "min_format": 46,
+    "max_format": 999
+  }
+}
