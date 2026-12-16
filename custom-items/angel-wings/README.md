@@ -2,12 +2,14 @@
 
 ![미리보기](preview.png)
 
-흰 깃털에 금테를 두른 천사 날개 모양의 겉날개입니다. 바닐라 겉날개와 똑같이 날 수 있고, 모양만 바뀝니다.
+흰 깃털에 금테를 두른 천사 날개 모양의 겉날개입니다. 입고 있으면 폭죽 없이 크리에이티브처럼 날 수 있습니다 (`skript/angel_wings.sk`).
 
 - 어깨선과 바깥 가장자리에 금테, 위쪽은 작은 덮깃, 그 아래 큰 덮깃, 아래로 긴 칼깃이 겹쳐 내려갑니다.
 - 칼깃 끝은 뾰족하게 갈라지고(빈칸이라 실제로 뚫려 보임) 은은한 금빛으로 물들며 끝에 가는 금선이 있습니다.
 - 텍스처는 바닐라의 4배 해상도(256x128)라 깃털 선이 매끈합니다.
-- 날개는 깃털 한 장처럼 얇게 보이도록 상자의 옆면을 비웠습니다.
+- 입체감: 칼깃 하나하나가 둥근 막대처럼 음영(가장자리 그늘, 가운데 밝은 등줄기)이 있고, 덮깃 줄이 아래 깃에 그림자를 드리웁니다.
+  날개 윗면(흰 깃)과 아랫면(그늘진 깃)을 따로 칠해 두께가 있고, 바깥 가장자리는 둥근 금 테처럼 두께가 보입니다.
+  날 때 아래에서 보면 그늘진 아랫면이 보입니다. 깃 끝은 두 겹으로 갈라져 보입니다.
 - 인벤토리 아이콘도 금테 두른 흰 날개이고, 내구도가 다하면 금이 간 회색 날개로 바뀝니다.
 
 | 항목 | 값 |
@@ -23,6 +25,7 @@
 |---|---|---|
 | `천사날개_리소스팩.zip` | 플레이어 `resourcepacks` 폴더 | 날개 모양과 아이콘 |
 | `resourcepack/` | | 위 압축 파일의 내용 |
+| `skript/angel_wings.sk` | 서버 `plugins/Skript/scripts/` | 폭죽 없이 날기 |
 | `give_commands.txt` | (서버에 넣지 않음) | 아래 명령어 |
 | `angel_wings.png`, `icon.png`, `preview.png` | (서버에 넣지 않음) | 텍스처, 아이콘 확대본, 미리보기 |
 
@@ -33,12 +36,33 @@
 1. `천사날개_리소스팩.zip`을 플레이어의 `resourcepacks` 폴더에 넣고 켭니다.
    다른 팩(벚꽃 검, 검 세트, 지팡이, 무술, 건틀릿, BetterModel)과 겹치는 파일이 없어서 함께 켜도 됩니다.
 2. 서버가 BetterModel 팩 하나만 배포한다면, 압축 파일 안의 `assets/heaven` 폴더를 배포하는 팩의 `assets` 안에 같이 넣으면 됩니다.
-3. 데이터팩이나 스크립트는 필요 없습니다. 아이템을 받으면 바로 날개 모양으로 보입니다.
+3. `skript/angel_wings.sk`를 서버 `plugins/Skript/scripts/`에 넣고 `/sk reload angel_wings` 합니다. 데이터팩은 필요 없습니다.
+
+## 날기 (스크립트)
+
+천사의 날개를 가슴 칸에 입으면 (서바이벌·모험 모드) 크리에이티브처럼 날 수 있습니다. 폭죽은 필요 없습니다.
+
+| 조작 | 하는 일 |
+|---|---|
+| 점프 두 번 빠르게 | 날기 시작 / 다시 두 번 누르면 멈춤 |
+| 점프 누르고 있기 / 웅크리기 | 위로 / 아래로 |
+| 달리기(Ctrl) 하며 날기 | 두 배 빠르게 |
+| 공중에서 점프 한 번 | 바닐라처럼 겉날개 활공 (폭죽도 그대로 쓸 수 있음) |
+
+- 빠르기: `fly_speed: 0.15` (크리에이티브 기본은 0.1). 그냥 날면 초당 약 16칸, 달리며 날면 초당 약 33칸으로 폭죽 쓴 겉날개와 비슷합니다.
+  더 빠르게 하려면 스크립트 맨 위의 숫자를 올리세요. 너무 빠르면 서버가 땅(청크)을 만드느라 느려질 수 있습니다. 0.2~0.3 정도까지를 권합니다.
+- 날개를 입는 순간 화면 아래에 안내가 뜨고 맑은 소리가 납니다.
+- 날개를 벗으면 바로 날기가 꺼집니다 (공중이면 떨어집니다).
+- 날개를 입고 있는 동안은 낙하 피해가 없습니다. 끄려면 `no_fall_damage: false`.
+- 이렇게 나는 동안에는 겉날개 내구도가 줄지 않습니다 (활공할 때만 바닐라처럼 줄어듭니다).
+- 크리에이티브·관전자 모드는 원래 날 수 있어서 건드리지 않습니다.
+- 날개는 설명 첫 줄 `천국의 빛을 머금은 흰 깃털 날개`로 알아봅니다. 모루로 이름을 바꿔도 됩니다.
+- `/fly` 같은 다른 플러그인으로 날던 사람이 이 날개를 입었다 벗으면 그 날기도 꺼집니다.
 
 ## 아이템 받기 (바닐라 명령어)
 
 ```
-/give @s minecraft:elytra[minecraft:item_model="heaven:angel_wings",minecraft:equippable={slot:"chest",asset_id:"heaven:angel_wings",equip_sound:"minecraft:item.armor.equip_elytra",damage_on_hurt:false},minecraft:item_name={text:"천사의 날개",color:"gold",italic:false},minecraft:lore=[{text:"천국의 빛을 머금은 흰 깃털 날개",color:"gray",italic:false}],minecraft:rarity="epic"]
+/give @s minecraft:elytra[minecraft:item_model="heaven:angel_wings",minecraft:equippable={slot:"chest",asset_id:"heaven:angel_wings",equip_sound:"minecraft:item.armor.equip_elytra",damage_on_hurt:false},minecraft:item_name={text:"천사의 날개",color:"gold",italic:false},minecraft:lore=[{text:"천국의 빛을 머금은 흰 깃털 날개",color:"gray",italic:false},{text:"입고 점프를 두 번 누르면 폭죽 없이 날 수 있다",color:"aqua",italic:false}],minecraft:rarity="epic"]
 ```
 
 - `item_model`은 인벤토리 아이콘, `equippable`의 `asset_id`는 등에 달린 날개 모양을 정합니다. 둘 다 있어야 합니다.
@@ -49,4 +73,5 @@
 
 - 바닐라 겉날개 모델을 그대로 쓰고 텍스처만 바꾼 것이라 날개를 펴고 접는 움직임은 바닐라와 같습니다.
 - 망토가 있는 플레이어도 망토 그림으로 바뀌지 않고 항상 천사 날개로 보입니다.
+- 겉날개 모양(상자 크기와 움직임)은 게임이 정해 둔 것이라 바꿀 수 없어서, 입체감은 텍스처의 음영과 윗면·아랫면·가장자리 두께로 냈습니다.
 - 미리보기는 바닐라 겉날개 상자 모양과 텍스처 배치를 그대로 따라 렌더링한 그림입니다. 게임에서 직접 확인한 화면은 아닙니다.
