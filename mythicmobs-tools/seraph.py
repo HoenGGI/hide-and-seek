@@ -2,13 +2,14 @@
 결과: mythicmobs-seraph/seraph.bbmodel, seraph.png
 천국을 지키는 날개 달린 기사. 키 약 3.3블록 (후광 포함), 땅에서 살짝 떠 있다.
 - 갑옷: 은빛 판금에 금 테두리. 가슴판(금빛 날개 문양과 파란 보석), 잘록한 허리 마디 갑옷,
-  세 겹 어깨 갑옷, 팔꿈치/무릎 금 덮개, 허벅지 덮개, 뾰족한 철 장화.
-- 앞뒤로 두 마디씩 늘어진 흰 천 (파란 테두리, 금빛 검 문양).
+  세 겹 어깨 갑옷, 팔꿈치/무릎 덮개, 허벅지 덮개, 뾰족한 철 장화.
+- 앞: 아래 끝이 뾰족한 흰 천 (파란 테두리, 금빛 검 문양). 뒤: 금빛 아랫단 파란 망토.
 - 투구: 얼굴판에 T자 틈만 있고 눈은 보이지 않는다 (빛나지 않음). 양옆 작은 날개 장식,
-  금 볏, 뒤로 흘러내리는 흰 깃털 장식.
+  금 볏과 눈썹 능선, 등 뒤로 길게 흘러내리는 흰 깃털 장식.
 - 머리 위 둥근 금빛 후광.
-- 등 날개: 위로 둥글게 솟았다가 끝이 아래로 내려오는 모양. 세 마디이고,
-  앞쪽 겹(덮깃, 금빛 앞가장자리와 물결 모양 줄)과 뒤쪽 겹(긴 칼깃, 끝이 둥글게 갈라짐) 두 장.
+- 등 날개: 머리 위까지 둥글게 솟았다가 끝이 아래로 내려오는 큰 날개. 세 마디이고,
+  덮깃(금빛 앞가장자리, 앞가장자리를 따라 휘는 줄, 물결 모양 아래 끝)과
+  칼깃(끝이 둥글게 갈라지고 바깥쪽은 부채처럼 벌어짐) 겹.
 - 오른손에 날개 모양 날밑과 나뭇잎 모양 창날, 파란 리본이 달린 금빛 창.
   왼팔에 금 테두리 연 모양 방패.
 """
@@ -181,38 +182,99 @@ BLUE = {"*": lambda x, y, w, h: "blue" if y % 2 == 0 else "blue_d", "up": solid(
 # ---------------------------------------------------------------- 몸통 (땅에서 3칸 떠 있다)
 M.bone("root", (0, 0, 0))
 M.bone("body", (0, 22, 0), parent="root")
-M.cube("body", "abdomen", (-5, 22, -2.5), (10, 5, 5), LAMES)
+M.cube("body", "abdomen", (-4, 22, -2.25), (8, 5, 4.5), LAMES)
 M.cube("body", "chest", (-6, 27, -3), (12, 7, 6), ARMOR)
 M.cube("body", "breastplate", (-5, 27.5, -3.5), (10, 6, 0.5), {**ARMOR, "north": breast})
 M.cube("body", "backplate", (-5, 27, 3), (10, 6, 0.5), {**TRIM, "south": armor_trim})
-M.cube("body", "belt", (-5.5, 21.5, -3), (11, 1.5, 6), GOLD)
-M.cube("body", "buckle", (-1, 21, -3.5), (2, 2.5, 0.5), {"*": solid("gold_d"), "north": lambda x, y, w, h: "gem" if y == 1 else "gold"})
+M.cube("body", "belt", (-4.75, 21.25, -2.75), (9.5, 1.5, 5.5), GOLD)
+M.cube("body", "buckle", (-1, 21, -3.25), (2, 2.5, 0.5), {"*": solid("gold_d"), "north": lambda x, y, w, h: "gem" if y == 1 else "gold"})
 M.cube("body", "gorget", (-4, 33, -3), (8, 2, 6), TRIM)
 M.cube("body", "neck", (-2, 34.5, -2), (4, 1, 4), {"*": solid("steel_m")})
 
-# 앞뒤 천: 두 마디씩 늘어져 흔들린다
+# 앞 천: 두 마디로 늘어져 흔들리고 아래 끝이 뾰족하다. 위에서 아래로 향한 금빛 검 문양
+def tabard_top(x, y, front):
+    ax = abs(x)
+    if ax > 3.5:
+        return CLEAR
+    if not front:
+        return "cloth_d"
+    if ax > 2.6:
+        return "blue"
+    if y > 20.5:
+        return "gold"
+    if ax < 0.5 and y < 19.5:
+        return "gold"                                       # 검 몸
+    if 17.5 < y < 18.5 and ax < 1.6:
+        return "gold"                                       # 검 날밑
+    return "cloth"
+
+
+def tabard_bot(x, y, front):
+    ax = abs(x)
+    yb = 6.5 + ax * 1.1                                     # 아래 끝 V자
+    if ax > 3.5 or y < yb:
+        return CLEAR
+    if not front:
+        return "cloth_d"
+    if ax > 2.6 or y < yb + 1.2:
+        return "blue"
+    if ax < 0.5 and y > 10:
+        return "gold"                                       # 검 끝
+    return "cloth"
+
+
 M.bone("skirt_f", (0, 21.5, -3), parent="body")
-M.cube("skirt_f", "skirt_f", (-3.5, 15, -3.5), (7, 6.5, 0.5), {"*": cloth(True), "up": solid("gold"), "down": solid("blue")})
-M.bone("skirt_f2", (0, 15, -3.3), parent="skirt_f")
-M.cube("skirt_f2", "skirt_f2", (-3.5, 9, -3.5), (7, 6, 0.5), {"*": cloth(False), "up": solid("cloth"), "down": solid("blue")})
-M.bone("skirt_b", (0, 21.5, 3), parent="body")
-M.cube("skirt_b", "skirt_b", (-4.5, 14, 3), (9, 7.5, 0.5), {"*": cloth(False), "up": solid("gold"), "down": solid("blue")})
-M.bone("skirt_b2", (0, 14, 3.2), parent="skirt_b")
-M.cube("skirt_b2", "skirt_b2", (-4.5, 6, 3), (9, 8, 0.5), {"*": cloth(False), "up": solid("cloth"), "down": solid("blue")})
+M.cube("skirt_f", "skirt_f", (-3.5, 15, -3.25), (7, 6.5, 0), plane_front(-3.5, 21.5, tabard_top))
+M.bone("skirt_f2", (0, 15, -3.25), parent="skirt_f")
+M.cube("skirt_f2", "skirt_f2", (-3.5, 6, -3.25), (7, 9, 0), plane_front(-3.5, 15, tabard_bot))
+
+
+# 망토: 어깨 뒤에서 두 마디로 늘어진다 (날개 사이). 바깥은 파랑, 금빛 아랫단, 세로 주름 줄
+def cape_top(x, y, front):
+    ax = abs(x)
+    if ax > 4.5 + (33 - y) * 0.06:
+        return CLEAR
+    if front:
+        return "blue_d"
+    if y > 32:
+        return "gold"
+    return "blue_d" if 2 < ax < 2.8 else "blue"
+
+
+def cape_bot(x, y, front):
+    ax = abs(x)
+    if ax > 5.4 + (19 - y) * 0.08:
+        return CLEAR
+    if front:
+        return "blue_d"
+    if y < 5.2:
+        return "gold"                                       # 금빛 아랫단
+    if y < 6.2:
+        return "blue_d"
+    return "blue_d" if 2 < ax < 2.8 else "blue"
+
+
+M.bone("skirt_b", (0, 33, 3.6), parent="body")              # 망토 윗마디 (이름은 예전 뒤 천 그대로)
+M.cube("skirt_b", "cape", (-5.5, 19, 3.6), (11, 14, 0), plane_front(-5.5, 33, cape_top))
+M.bone("skirt_b2", (0, 19, 3.6), parent="skirt_b")
+M.cube("skirt_b2", "cape2", (-7, 4, 3.6), (14, 15, 0), plane_front(-7, 19, cape_bot))
 
 # 다리: 허벅지(+허벅지 덮개) / 정강이(+무릎 덮개) / 뾰족한 장화
 for s, sd in (("l", -1), ("r", 1)):
     x0 = -5 if sd < 0 else 1
     M.bone(f"leg_{s}", (x0 + 2, 21, 0), parent="body")
     M.cube(f"leg_{s}", f"thigh_{s}", (x0 + 0.25, 13, -1.75), (3.5, 8.5, 3.5), MAIL)
-    M.cube(f"leg_{s}", f"tasset_{s}", (x0 - 0.25, 16, -2.25), (4.5, 5.5, 4.5), {**ARMOR, "north": armor_trim})
+    M.cube(f"leg_{s}", f"tasset_{s}", (x0 - 0.25, 16.5, -2.25), (4.5, 5, 4.5),
+           {**ARMOR, "*": lambda x, y, w, h: "gold" if y == h - 1 else ("steel_hi" if y == 0 else "steel")})
     M.bone(f"leg_{s}2", (x0 + 2, 13, 0), parent=f"leg_{s}")
-    M.cube(f"leg_{s}2", f"shin_{s}", (x0, 5, -2), (4, 8, 4), {**ARMOR, "*": greave})
-    M.cube(f"leg_{s}2", f"knee_{s}", (x0 + 0.25, 11.5, -2.75), (3.5, 2.5, 1), GOLD)
-    M.cube(f"leg_{s}2", f"kneefan_{s}", (x0 + (-0.5 if sd < 0 else 4), 11, -2), (0.5, 3, 3), GOLD)
-    M.cube(f"leg_{s}2", f"boot_{s}", (x0 - 0.25, 3, -3), (4.5, 2, 5.25), {**ARMOR, "north": solid("steel_hi")})
-    M.cube(f"leg_{s}2", f"toe_{s}", (x0 + 0.75, 3, -4.25), (2.5, 1.25, 1.25), {"*": solid("steel_m"), "up": solid("gold")})
-    M.cube(f"leg_{s}2", f"cuff_{s}", (x0 - 0.25, 5, -2.25), (4.5, 1, 4.5), GOLD)
+    M.cube(f"leg_{s}2", f"shin_{s}", (x0, 3, -2), (4, 10, 4), {**ARMOR, "*": greave})
+    M.cube(f"leg_{s}2", f"knee_{s}", (x0 + 0.25, 11.5, -2.75), (3.5, 2.5, 1),
+           {"*": lambda x, y, w, h: "gold" if y == 0 else "steel_hi", "up": solid("gold"), "down": solid("steel_d")})
+    M.cube(f"leg_{s}2", f"kneefan_{s}", (x0 + (-0.5 if sd < 0 else 4), 11, -2), (0.5, 3, 3),
+           {"*": lambda x, y, w, h: "gold" if y == 0 else "steel_m"})
+    M.cube(f"leg_{s}2", f"boot_{s}", (x0 - 0.25, 1, -3), (4.5, 2, 5.25), {**ARMOR, "north": solid("steel_hi")})
+    M.cube(f"leg_{s}2", f"toe_{s}", (x0 + 0.75, 1, -4.25), (2.5, 1.25, 1.25), {"*": solid("steel_m"), "up": solid("gold")})
+    M.cube(f"leg_{s}2", f"cuff_{s}", (x0 - 0.25, 3, -2.25), (4.5, 1, 4.5), GOLD)
 
 # 팔: 세 겹 어깨 갑옷 / 위팔 / 팔꿈치 덮개 / 금 테 건틀릿
 for s, sd in (("l", -1), ("r", 1)):
@@ -220,13 +282,15 @@ for s, sd in (("l", -1), ("r", 1)):
     x0 = ax - 2
     cx = ax + sd * 0.5
     M.bone(f"arm_{s}", (ax, 32, 0), parent="body")
-    M.cube(f"arm_{s}", f"pauldron_{s}", (cx - 3, 31, -3.5), (6, 4, 7), TRIM)
-    M.cube(f"arm_{s}", f"pauldron_{s}2", (cx - 2.75 + sd * 0.25, 29.5, -3.25), (5.5, 1.5, 6.5), ARMOR)
-    M.cube(f"arm_{s}", f"pauldron_{s}3", (cx - 2.5 + sd * 0.5, 28, -3), (5, 1.5, 6), {**ARMOR, "*": lambda x, y, w, h: "gold" if y == h - 1 else "steel"})
-    M.cube(f"arm_{s}", f"pauldron_{s}fin", (cx - 0.5 + sd * 1.0, 35, -2.5), (1, 1.5, 5), GOLD)
+    M.cube(f"arm_{s}", f"pauldron_{s}", (cx - 2.5, 31, -3), (5, 3.5, 6), TRIM)
+    M.cube(f"arm_{s}", f"pauldron_{s}2", (cx - 2.5 + sd * 0.25, 29.5, -2.75), (5, 1.5, 5.5), ARMOR)
+    M.cube(f"arm_{s}", f"pauldron_{s}3", (cx - 2.25 + sd * 0.5, 28.25, -2.5), (4.5, 1.25, 5),
+           {**ARMOR, "*": lambda x, y, w, h: "gold" if y == h - 1 else "steel"})
+    M.cube(f"arm_{s}", f"pauldron_{s}fin", (cx - 0.5 + sd * 0.75, 34.5, -2), (1, 1.25, 4), GOLD)
     M.cube(f"arm_{s}", f"upper_{s}", (x0 + 0.25, 24, -1.75), (3.5, 5, 3.5), MAIL)
     M.bone(f"arm_{s}2", (ax, 24, 0), parent=f"arm_{s}")
-    M.cube(f"arm_{s}2", f"elbow_{s}", (x0 - 0.25, 22.5, -2.25), (4.5, 2, 4.5), GOLD)
+    M.cube(f"arm_{s}2", f"elbow_{s}", (x0 - 0.25, 22.5, -2.25), (4.5, 1.75, 4.5),
+           {"*": lambda x, y, w, h: "gold" if y == h - 1 else "steel_hi", "up": solid("steel_hi"), "down": solid("gold_d")})
     M.cube(f"arm_{s}2", f"fore_{s}", (x0, 18.5, -2), (4, 4, 4), TRIM)
     M.cube(f"arm_{s}2", f"cufflare_{s}", (x0 - 0.5, 17.5, -2.5), (5, 1.25, 5), GOLD)
     M.cube(f"arm_{s}2", f"hand_{s}", (x0 + 0.5, 15, -1.5), (3, 2.5, 3), ARMOR)
@@ -261,12 +325,12 @@ M.cube("shield", "shield_boss", (-11.5, 13, -1), (0.75, 2, 2), GOLD)
 
 # ---------------------------------------------------------------- 창
 M.bone("spear", (8, 17, 0), parent="arm_r2")
-M.cube("spear", "shaft", (7.5, 3, -0.5), (1, 39, 1),
+M.cube("spear", "shaft", (7.5, 4, -0.5), (1, 38, 1),
        {"*": lambda x, y, w, h: "gold" if y % 9 == 0 else ("shaft" if x % 2 == 0 else "gold_d"),
         "up": solid("shaft"), "down": solid("gold_d")})
 M.cube("spear", "grip", (7.25, 13, -0.75), (1.5, 7, 1.5), BLUE)
-M.cube("spear", "butt", (7, 1, -1), (2, 2, 2), GOLD)
-M.cube("spear", "butt_tip", (7.5, -0.5, -0.5), (1, 1.5, 1), {"*": solid("gold_d")})
+M.cube("spear", "butt", (7, 2, -1), (2, 2, 2), GOLD)
+M.cube("spear", "butt_tip", (7.5, 0.5, -0.5), (1, 1.5, 1), {"*": solid("gold_d")})
 M.cube("spear", "collar", (7, 40.5, -1), (2, 1.5, 2), GOLD)
 M.cube("spear", "guard", (5, 42, -0.75), (6, 1.5, 1.5), GOLD)
 M.cube("spear", "guard_gem", (7.25, 42, -1), (1.5, 1.5, 2), {"*": solid("gem"), "up": solid("gold")})
@@ -304,6 +368,7 @@ for s, sd in (("l", -1), ("r", 1)):
     xc = -4.5 if sd < 0 else 4
     M.cube("hi_head", f"cheek_{s}", (xc, 35, -4), (0.5, 4.5, 5), {"*": armor_trim})
 M.cube("hi_head", "crest", (-0.5, 43, -4.5), (1, 2.5, 9.5), GOLD)
+M.cube("hi_head", "brow", (-3.75, 40.75, -5), (7.5, 0.75, 0.5), GOLD)
 
 
 def helm_wing(z, y):
@@ -329,10 +394,10 @@ for s, sd in (("l", -1), ("r", 1)):
 
 # 깃털 장식: 볏 위에서 뒤로 흘러내린다 (두 마디)
 M.bone("plume", (0, 45.5, 1), parent="hi_head")
-M.cube("plume", "plume", (-0.75, 45, -2), (1.5, 2, 7),
+M.cube("plume", "plume", (-0.75, 45, -3), (1.5, 2.5, 8),
        {"*": lambda x, y, w, h: "feather" if y == 0 else "feather_m", "up": solid("feather"), "down": solid("feather_d")})
-M.bone("plume2", (0, 46, 5), parent="plume")
-M.cube("plume2", "plume2", (-0.5, 40, 5), (1, 6, 3),
+M.bone("plume2", (0, 46.5, 5), parent="plume")
+M.cube("plume2", "plume2", (-0.75, 36, 5), (1.5, 10.5, 2.5),
        {"*": lambda x, y, w, h: "feather_d" if y > h - 2 else ("feather_m" if x % 2 else "feather"),
         "up": solid("feather"), "down": solid("feather_d")})
 
@@ -355,34 +420,50 @@ for zi in range(-7, 7):
 # 날개 좌표: u = 어깨에서 바깥쪽 거리 (0 ~ 31), y = 높이.
 # 앞가장자리는 어깨(31)에서 솟아 u 13 에서 가장 높고(41) 끝으로 갈수록 내려온다.
 # 칼깃 끝은 몸 쪽이 짧고(21) 바깥쪽으로 길어지다가(u 27 에서 8) 날개 끝에서 다시 올라와 닫힌다.
-WU = 31.0
+WU = 33.0
 
 
 def w_top(u):
-    if u <= 13:
-        return 31 + 10 * math.sin(math.pi / 2 * u / 13)
-    return 41 - 7 * ((u - 13) / 18) ** 1.4
+    if u <= 12:
+        return 31 + 20 * math.sin(math.pi / 2 * u / 12)
+    return 51 - 15 * ((u - 12) / 21) ** 1.3
 
 
 def w_bot(u):
-    if u <= 27:
-        return 22 - 10 * (u / 27) ** 1.1
-    return 12 + (u - 27) * 5.5
+    if u <= 28:
+        return 22 - 12 * (u / 28) ** 1.1
+    return 10 + (u - 28) * 5.2
+
+
+def w_slope(u):
+    return (w_top(min(u + 0.25, WU)) - w_top(max(u - 0.25, 0))) / 0.5
+
+
+def w_rr(u, y):
+    """앞가장자리에서 수직 거리 (가파른 곳에서도 줄 두께가 같게)."""
+    return (w_top(u) - y) / math.sqrt(1 + w_slope(u) ** 2)
 
 
 FW = 3                                                  # 깃 하나 폭
 
 
 def flight(x, y, front):
-    """뒤 겹: 긴 칼깃. 깃 끝이 둥글게 갈라지고, 3칸마다 깃 사이 줄, 바깥 칼깃은 끝이 짙다."""
+    """뒤 겹: 긴 칼깃. 바깥 칼깃은 아래로 갈수록 바깥으로 벌어지고(부채꼴),
+    깃 끝이 둥글게 갈라진다. 깃마다 그림자 줄과 밝은 줄, 바깥 칼깃은 끝이 짙다."""
     u = abs(x) - 3
     if u < 0 or u > WU:
         return CLEAR
-    i = int(u // FW)
-    p = u - i * FW
+    top = w_top(u)
+    if y > top - 1 or y < w_bot(u):
+        return CLEAR
+    # 깃 방향을 따라가는 좌표: 바깥 칼깃(u 21 부터)은 4칸 내려갈 때마다 1칸씩 바깥으로 벌어진다.
+    # 고정된 높이(51)를 기준으로 재야 줄이 들쭉날쭉하지 않고 곧은 사선이 된다.
+    sl = u if u < 21 else 21 + (u - 21) - (51 - y) * 0.25
+    i = math.floor(sl / FW)
+    p = sl - i * FW
     edge = p < 1 or p > FW - 1
-    bf = (w_bot(i * FW + FW / 2) if u < 24 else w_bot(u)) + (1 if edge else 0)
-    if y < bf or y > w_top(u) - 1:
+    bf = w_bot(u) + (1 if edge else 0)
+    if y < bf:
         return CLEAR
     d = y - bf
     outer = u > 18
@@ -402,24 +483,24 @@ def covert(x, y, front):
     u = abs(x) - 3
     if u < 0 or u > WU:
         return CLEAR
-    top = w_top(u)
-    rr = top - y
+    rr = w_rr(u, y)
     q = u % 4
     scallop = 0.8 if (q < 1 or q > 3) else 0
-    length = 9 - 3 * (u / WU) - scallop
+    length = 11 - 4 * (u / WU) - scallop
     if rr < 0 or rr > length or y < w_bot(u) + 1:
         return CLEAR
-    if rr < 1:
+    if rr < 1.1:
         return "gold"
-    if rr < 2:
+    if rr < 2.1:
         return "gold_hi" if u < 6 else "feather"
-    k = (rr - 2 + scallop) / 3.0
-    if k - int(k) > 0.68:
-        return "feather_d" if front else "feather_m"        # 깃 줄 사이 그림자
+    if 5 <= rr < 6:
+        return "feather_d" if front else "feather_m"        # 작은 덮깃과 큰 덮깃 사이 줄 (앞가장자리를 따라 휨)
+    if rr > length - 1:
+        return "feather_d" if front else "feather_m"        # 덮깃 아래 끝 (물결 모양)
     return "feather_m" if front else "feather"
 
 
-SPLIT = (0, 10, 20, WU)
+SPLIT = (0, 11, 22, WU)
 for s, sd in (("l", -1), ("r", 1)):
     for k in range(3):
         b = f"wing_{s}{k + 1}"
@@ -473,7 +554,7 @@ def dangle(L, amp, steps=12):
             ("leg_l2", "rotation"): wave(L, lambda p: rx(amp * 0.6 + amp * 0.4 * S(p, 0.2)), steps),
             ("leg_r2", "rotation"): wave(L, lambda p: rx(amp * 0.6 - amp * 0.4 * S(p, 0.2)), steps),
             ("skirt_f", "rotation"): wave(L, lambda p: rx(amp * 0.4 * S(p, 0.1)), steps),
-            ("skirt_b", "rotation"): wave(L, lambda p: rx(-amp * 0.5 - amp * 0.3 * S(p, 0.1)), steps),
+            ("skirt_b", "rotation"): wave(L, lambda p: rx(-amp * 0.4 - amp * 0.3 * S(p, 0.1)), steps),
             ("skirt_f2", "rotation"): wave(L, lambda p: rx(amp * 0.3 * S(p, 0.3)), steps),
             ("skirt_b2", "rotation"): wave(L, lambda p: rx(-amp * 0.4 - amp * 0.3 * S(p, 0.3)), steps),
             ("ribbon", "rotation"): wave(L, lambda p: (amp * 0.8 * S(p, 0.1), 0, 6 + amp * 0.5 * S(p, 0.25)), steps),
