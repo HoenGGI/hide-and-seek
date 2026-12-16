@@ -7,7 +7,7 @@
 | 검 세트 (일반 목도 · 고급 철 롱소드 · 희귀 다이아 레이피어 · 영웅 폭군 쌍검) | `swords/` | `swords:wooden_katana` 등 |
 | 무술 (맨손 주먹 기술, 보라 오라) | `fist/` | (아이템 없음, 몸에 익히는 기술) |
 | 지팡이 세트 (일반 견습 · 고급 화염 · 희귀 서리 · 영웅 뇌전) | `staffs/` | `staffs:apprentice_staff` 등 |
-| 천사의 날개 (천국 느낌 겉날개, 폭죽 없이 날기) | `angel-wings/` | `heaven:angel_wings` |
+| 천사의 날개 (천국 느낌 겉날개) | `angel-wings/` | `heaven:angel_wings` |
 
 모델 생성 스크립트는 `tools/`에 있습니다. Python 3과 Pillow가 필요합니다.
 
