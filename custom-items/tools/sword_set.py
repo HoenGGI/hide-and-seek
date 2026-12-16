@@ -1,14 +1,13 @@
 """검 세트 생성: python3 custom-items/tools/sword_set.py
 
 등급마다 종류가 다른 검 네 자루. 벚꽃 검(cherry_sword.py)과 같은 복셀 스타일과 텍스처 배치를 쓴다.
-  일반 나무 몽둥이검 / 고급 철 롱소드 / 희귀 다이아 레이피어 / 영웅 폭군 대검 (전설은 벚꽃 검)
-폭군 대검 재료인 티렉스 이빨(티라노사우루스가 떨굼) 아이템 모델과 네 자루의 조합법 데이터팩도 만든다.
+  일반 목도 / 고급 철 롱소드 / 희귀 다이아 레이피어 / 영웅 폭군 쌍검 (전설은 벚꽃 검)
+폭군 쌍검은 양손에 하나씩 드는 짧은 칼이라 두 자루를 준다 (왼손 칸에 하나).
+티라노사우루스가 떨구는 재료 아이템 티렉스 이빨의 모델도 만든다. (조합법은 없다)
 
 결과 (custom-items/swords/):
   resourcepack/                리소스팩 폴더 (assets/swords/...)
   검세트_리소스팩.zip          위 폴더를 압축한 것
-  datapack/                    조합법 데이터팩 (data/swords/recipe/...)
-  검세트_데이터팩.zip          위 폴더를 압축한 것
   <이름>.json / .png           Blockbench 로 열어 볼 수 있는 모델과 텍스처
   give_commands.txt            지급 명령어
 """
@@ -48,43 +47,65 @@ def rows(*keys):
     return lambda x, y, w, h: keys[y % len(keys)]
 
 
+def speckle(a, b):
+    """대부분 a, 군데군데 b (날에 튄 핏자국)."""
+    return lambda x, y, w, h: b if (x * 2 + y) % 4 == 0 else a
+
+
+def checker(a, b):
+    return lambda x, y, w, h: a if (x + y) % 2 == 0 else b
+
+
 def spiral(a, b):
     """비스듬히 감은 가죽 끈."""
     return lambda x, y, w, h: a if (x + y) % 3 else b
 
 
-# ---------------------------------------------------------------- 1. 나무 몽둥이검
-def club_face(x, y, w, h):
-    """나무 결 + 가장자리는 어둡게."""
-    if x == 0 or x == w - 1:
-        return "wood_d"
-    if (x * 5 + y * 2) % 9 == 0:
-        return "wood_hi"
-    return "grain" if (x + y * 3) % 11 == 0 else "wood"
+# ---------------------------------------------------------------- 1. 목도
+def bokken_face(back_first, y1):
+    """목도 날 앞뒤: c=0 이 등, c=w-1 이 날 쪽. 나무 결이 마디를 넘어 이어진다."""
+    def fn(x, y, w, h):
+        c = x if back_first else w - 1 - x
+        g = round(y1 * cs.D) - y
+        if c == 0:
+            return "mune"
+        if c == w - 1:
+            return "edge"
+        if (g * 3 + c * 5) % 13 == 0:
+            return "hamon"
+        return "ji_hi" if (g + c * 2) % 7 == 0 else "ji"
+    return fn
 
 
-def shape_club():
-    """위로 갈수록 굵어지는 투박한 나무 날, 둥근 머리, 양옆과 앞뒤에 박힌 쇠못, 가죽 끈 손잡이."""
-    z0, z1 = 7.25, 8.75
-    wood = {"*": club_face, "up": solid("wood_hi"), "down": solid("wood_d")}
+def round_guard(x, y, w, h):
+    if edge_dist(x, y, w, h) == 0:
+        return "lacq_hi"
+    return "heart" if math.hypot(x - (w - 1) / 2, y - (h - 1) / 2) < 1.2 else "lacquer"
+
+
+def wood(x, y, w, h):
+    return "ji_hi" if (x * 5 + y * 2) % 9 == 0 else ("hamon" if (x + y * 3) % 11 == 0 else "ji")
+
+
+def shape_bokken():
+    """목도: 두툼한 한 덩어리 나무 칼. 살짝 휜 날, 둥근 끝, 작은 쓰바, 손잡이에 삼끈 두 줄."""
+    z0, z1 = 7.45, 8.55
     parts = [
-        ("pommel", (7.25, -2, 7.25), (9.25, -1, 8.75), {"*": rim("wood", "wood_d")}),
-        ("grip", (7.5, -1, 7.5), (9.0, 4, 8.5), {"*": spiral("leather", "leather_d")}),
-        ("collar", (7.0, 4, 7.0), (9.5, 4.75, 9.0), {"*": rows("leather_d", "leather")}),
-        ("body0", (7.0, 4.75, z0), (9.5, 9, z1), wood),
-        ("body1", (6.75, 9, z0 - 0.15), (9.75, 13, z1 + 0.15), wood),
-        ("body2", (6.5, 13, z0 - 0.25), (10.0, 18, z1 + 0.25), wood),
-        ("head1", (6.75, 18, z0 - 0.15), (9.75, 19, z1 + 0.15), wood),
-        ("head2", (7.25, 19, z0), (9.25, 19.75, z1), wood),
+        ("kashira", (7.5, -2, 7.55), (9.0, -1.5, 8.45), {"*": solid("mune")}),
+        ("tsuka", (7.35, -1.5, 7.45), (9.15, 4, 8.55), {"*": wood}),
+        ("band1", (7.25, 0, 7.35), (9.25, 0.5, 8.65), {"*": checker("ito", "ito_d")}),
+        ("band2", (7.25, 2.5, 7.35), (9.25, 3, 8.65), {"*": checker("ito", "ito_d")}),
+        ("tsuba1", (6.75, 4, 6.75), (9.75, 4.5, 9.25), {"*": solid("lacquer"), "up": round_guard, "down": round_guard}),
+        ("tsuba2", (7.0, 4, 6.5), (9.5, 4.5, 9.5), {"*": solid("lacquer"), "up": round_guard, "down": round_guard}),
     ]
-    for i, (y, x0, x1, zz) in enumerate(((10.5, 6.75, 9.75, 0.15), (14.5, 6.5, 10.0, 0.25), (16.5, 6.5, 10.0, 0.25))):
-        nail = {"*": solid("metal"), "up": solid("metal_hi")}
-        parts += [(f"nail{i}l", (x0 - 0.5, y, 7.75), (x0, y + 0.5, 8.25), nail),
-                  (f"nail{i}r", (x1, y, 7.75), (x1 + 0.5, y + 0.5, 8.25), nail)]
-        zf, zb = z0 - zz, z1 + zz
-        parts += [(f"stud{i}f", (8.0, y + 1, zf - 0.4), (8.5, y + 1.5, zf), nail),
-                  (f"stud{i}b", (8.0, y + 1, zb), (8.5, y + 1.5, zb + 0.4), nail)]
-    return parts
+    for i, (y0, y1, x0, x1) in enumerate(((4.5, 8.5, 7.25, 9.25), (8.5, 12.5, 7.25, 9.25),
+                                          (12.5, 16, 7.0, 9.0), (16, 19.5, 6.75, 8.75))):
+        parts.append((f"blade{i}", (x0, y0, z0), (x1, y1, z1),
+                      {"*": cs.blade_top, "south": bokken_face(True, y1), "north": bokken_face(False, y1),
+                       "east": solid("edge"), "west": solid("mune")}))
+    tipf = {"*": solid("edge"), "south": cs.tip_face(True), "north": cs.tip_face(False), "west": solid("mune")}
+    return parts + [("tip1", (6.9, 19.5, 7.55), (8.6, 20.25, 8.45), tipf),
+                    ("tip2", (7.15, 20.25, 7.7), (8.35, 20.75, 8.3), tipf)]
 
 
 # ---------------------------------------------------------------- 2. 철 롱소드
@@ -153,73 +174,77 @@ def shape_rapier():
     ]
 
 
-# ---------------------------------------------------------------- 4. 폭군 대검
-def jaw_face(x, y, w, h):
-    """턱뼈 칼날: 뼈 바탕에 이빨 구멍 줄과 날 쪽으로 번진 핏자국."""
-    if x == 0:
-        return "bone_d"
-    if x == w - 1:
-        return "blood" if y % 3 else "bone_hi"
-    if x == w - 2 and y % 4 in (0, 1):
-        return "blood_l"
-    if x == 2 and y % 5 == 2:
-        return "socket"
-    return "bone_hi" if (x * 3 + y) % 9 == 0 else "bone"
+# ---------------------------------------------------------------- 4. 폭군 쌍검
+def claw_face(back_first, y1):
+    """휜 뼈 칼날 앞뒤: c=0 이 등(-X), c=w-1 이 날(+X, 안쪽으로 휜 쪽). 날 쪽으로 핏자국이 번진다."""
+    def fn(x, y, w, h):
+        c = x if back_first else w - 1 - x
+        g = round(y1 * cs.D) - y
+        if c == 0:
+            return "bone_d"
+        if c == w - 1:
+            return "blood" if g % 3 else "edge"
+        if c == w - 2 and g % 4 in (0, 1):
+            return "blood_l"
+        if c == 1 and g % 5 == 2:
+            return "socket"
+        return "bone_hi" if (c * 3 + g) % 9 == 0 else "bone"
+    return fn
 
 
-def shape_greatsword():
-    """티렉스 턱뼈로 만든 거대한 양손검. 날 쪽에 이빨이 줄지어 박혀 있고, 가드는 등뼈 마디와 가시."""
-    z0, z1 = 7.4, 8.6
-    jaw = {"*": jaw_face, "east": solid("blood_l"), "west": solid("bone_d"), "up": solid("bone_hi"), "down": solid("bone_d")}
+def shape_twin():
+    """폭군 쌍검 (한 자루): 송곳니처럼 앞으로 휘어 올라간 짧은 뼈 칼. 등에 작은 이빨, 손을 감싸는 갈고리 가드.
+    날은 칼끝으로 갈수록 날(+X) 쪽으로 휘고 가늘어진다."""
+    z0, z1 = 7.5, 8.5
     bone = {"*": rim("bone", "bone_d"), "up": solid("bone_hi")}
-    tooth = {"*": solid("tooth"), "up": solid("tooth_hi"), "east": solid("tooth_hi")}
+    tooth = {"*": solid("bone_hi"), "up": solid("tooth")}
     parts = [
-        ("knob_l", (6.75, -2.75, 7.4), (7.9, -1.5, 8.6), bone),
-        ("knob_r", (8.6, -2.75, 7.4), (9.75, -1.5, 8.6), bone),
-        ("knob_c", (7.5, -2.0, 7.5), (9.0, -1.25, 8.5), bone),
-        ("grip", (7.5, -1.25, 7.5), (9.0, 3.5, 8.5), {"*": spiral("hide", "hide_d")}),
-        ("vert", (5.5, 3.5, 7.0), (11.0, 5.0, 9.0), {"*": rows("bone", "bone", "bone_d"), "up": rim("bone_hi", "bone_d"),
-                                                    "down": solid("bone_d")}),
-        ("spike_l", (4.75, 4.0, 7.5), (5.5, 5.25, 8.5), bone),
-        ("spike_l2", (4.4, 5.0, 7.7), (5.0, 6.25, 8.3), {"*": solid("bone_hi")}),
-        ("spike_r", (11.0, 4.0, 7.5), (11.75, 5.25, 8.5), bone),
-        ("spike_r2", (11.5, 5.0, 7.7), (12.1, 6.25, 8.3), {"*": solid("bone_hi")}),
-        ("jaw0", (6.5, 5, z0), (10.0, 9, z1), jaw),
-        ("jaw1", (6.25, 9, z0), (10.25, 14, z1), jaw),
-        ("jaw2", (6.25, 14, z0), (10.25, 19, z1), jaw),
-        ("jaw3", (6.5, 19, z0), (10.0, 22, z1), jaw),
-        ("tip1", (6.75, 22, z0 + 0.1), (9.25, 23.5, z1 - 0.1), jaw),
-        ("tip2", (7.0, 23.5, z0 + 0.2), (8.5, 24.5, z1 - 0.2), {"*": solid("bone_hi")}),
+        ("knob_l", (7.0, -2.25, 7.4), (8.1, -1, 8.6), bone),
+        ("knob_r", (8.4, -2.25, 7.4), (9.5, -1, 8.6), bone),
+        ("knob_c", (7.6, -1.75, 7.5), (8.9, -1.0, 8.5), bone),
+        ("grip", (7.5, -1, 7.5), (9.0, 4, 8.5), {"*": spiral("hide", "hide_d")}),
+        ("guard", (6.5, 4, 7.25), (10.25, 4.75, 8.75), {"*": rows("bone", "bone_d"), "up": rim("bone_hi", "bone_d"),
+                                                      "down": solid("bone_d")}),
+        ("hook", (10.0, 2.0, 7.6), (10.6, 4.0, 8.4), bone),              # 날 쪽 아래로 휜 갈고리 (손가락 보호)
+        ("hook2", (9.6, 1.5, 7.7), (10.2, 2.0, 8.3), {"*": solid("bone_hi")}),
+        ("spur", (6.1, 4.25, 7.7), (6.5, 5.5, 8.3), {"*": solid("bone_hi")}),   # 등 쪽 위로 솟은 가시
     ]
-    # 날 쪽(+X) 이빨: 뿌리는 넓고 끝은 칼끝 쪽으로 기울어진 송곳니
-    for i, (y, x1) in enumerate(((6.5, 10.0), (9.75, 10.25), (12.5, 10.25), (15.25, 10.25), (18, 10.25), (20.25, 10.0))):
-        parts += [(f"tooth{i}a", (x1, y, 7.65), (x1 + 0.6, y + 1.25, 8.35), tooth),
-                  (f"tooth{i}b", (x1 + 0.6, y + 0.5, 7.75), (x1 + 1.1, y + 1.25, 8.25), tooth)]
+    segs = ((4.75, 7.5, 7.0, 9.75), (7.5, 10, 7.25, 10.0), (10, 12, 7.75, 10.25),
+            (12, 13.5, 8.5, 10.5), (13.5, 14.75, 9.25, 10.75))
+    for i, (y0, y1, x0, x1) in enumerate(segs):
+        parts.append((f"blade{i}", (x0, y0, z0), (x1, y1, z1),
+                      {"*": solid("bone"), "south": claw_face(True, y1), "north": claw_face(False, y1),
+                       "east": speckle("edge", "blood"), "west": solid("bone_d"), "up": solid("bone_hi"),
+                       "down": solid("bone_d")}))
+    parts += [
+        ("tip1", (10.0, 14.75, 7.6), (11.0, 15.75, 8.4), {"*": solid("bone_hi"), "east": speckle("edge", "blood")}),
+        ("tip2", (10.5, 15.75, 7.7), (11.25, 16.5, 8.3), {"*": solid("tooth")}),
+    ]
+    # 등(-X) 쪽 작은 이빨 세 개 (칼끝 쪽으로 기울어진 톱니)
+    for i, (y, x0) in enumerate(((8.0, 7.25), (10.5, 7.75), (12.25, 8.5))):
+        parts += [(f"tooth{i}a", (x0 - 0.45, y, 7.7), (x0, y + 0.75, 8.3), tooth),
+                  (f"tooth{i}b", (x0 - 0.8, y + 0.4, 7.8), (x0 - 0.45, y + 0.75, 8.2), tooth)]
     return parts
 
 
-SHAPES = {"club": shape_club, "longsword": shape_longsword, "rapier": shape_rapier, "greatsword": shape_greatsword}
+SHAPES = {"bokken": shape_bokken, "longsword": shape_longsword, "rapier": shape_rapier, "twin": shape_twin}
 
 
 # ---------------------------------------------------------------- 등급별 네 자루
 # 등급 이름 색 (전설은 벚꽃 검: gold)
 TIERS = {"일반": "white", "고급": "green", "희귀": "aqua", "영웅": "light_purple"}
 
-# 조합법: 대각선으로 재료 두 개 + 손잡이 (바닐라 검은 세로 모양이라 겹치지 않는다)
-#   . . M
-#   . M .
-#   H . .
+# count: give 명령어로 주는 개수 (쌍검은 양손에 하나씩 들도록 두 자루)
 SWORDS = [
     {
-        "id": "wooden_club", "name": "나무 몽둥이검", "tier": "일반", "base": "wooden_sword", "shape": "club",
-        "material": "#minecraft:planks", "handle": "minecraft:stick",
-        "desc": "위로 갈수록 굵어지는 투박한 나무 날에 쇠못이 박혀 있고, 손잡이는 가죽 끈",
-        "pal": {"wood": (164, 118, 70), "wood_hi": (192, 146, 92), "wood_d": (112, 78, 44), "grain": (138, 96, 56),
-                "leather": (96, 62, 40), "leather_d": (66, 42, 28), "metal": (128, 128, 134), "metal_hi": (176, 176, 182)},
+        "id": "wooden_katana", "name": "목도", "tier": "일반", "base": "wooden_sword", "shape": "bokken",
+        "desc": "두툼한 한 덩어리 나무 칼. 살짝 휜 날, 둥근 끝, 작은 쓰바, 손잡이에 삼끈 두 줄",
+        "pal": {"mune": (120, 84, 50), "ji": (176, 132, 82), "ji_hi": (198, 156, 102), "hamon": (160, 116, 70),
+                "edge": (214, 176, 122), "lacquer": (84, 58, 36), "lacq_hi": (112, 80, 50), "heart": (50, 34, 22),
+                "ito": (196, 170, 120), "ito_d": (160, 134, 90)},
     },
     {
         "id": "iron_longsword", "name": "철 롱소드", "tier": "고급", "base": "iron_sword", "shape": "longsword",
-        "material": "minecraft:iron_ingot", "handle": "minecraft:stick",
         "desc": "곧은 양날에 가운데 홈, 길게 뻗은 십자 가드, 가죽 손잡이, 붉은 보석을 박은 팔각 폼멜",
         "pal": {"steel": (196, 200, 208), "steel_hi": (226, 230, 236), "edge": (246, 248, 250), "fuller": (140, 146, 156),
                 "metal": (150, 154, 162), "metal_hi": (190, 194, 200), "metal_d": (96, 100, 108),
@@ -227,25 +252,23 @@ SWORDS = [
     },
     {
         "id": "diamond_rapier", "name": "다이아 레이피어", "tier": "희귀", "base": "diamond_sword", "shape": "rapier",
-        "material": "minecraft:diamond", "handle": "minecraft:stick",
         "desc": "가늘고 긴 다이아몬드 날, S자 금 가드와 손등을 감싸는 고리, 청록 철사 손잡이, 보석 폼멜",
         "pal": {"dia": (110, 220, 226), "dia_hi": (200, 250, 252), "dia_d": (54, 150, 160),
                 "gold": (236, 196, 84), "gold_hi": (255, 232, 140), "gold_d": (184, 136, 48),
                 "wire": (40, 140, 148), "wire_d": (24, 96, 104)},
     },
     {
-        "id": "tyrant_greatsword", "name": "폭군 대검", "tier": "영웅", "base": "netherite_sword", "shape": "greatsword",
-        "material": "minecraft:debug_stick", "handle": "minecraft:bone",     # debug_stick = 티렉스 이빨 (아래 FANG)
-        "desc": "티렉스 턱뼈로 만든 거대한 양손검. 날 쪽에 송곳니가 줄지어 박혀 있고, 등뼈 마디 가드에 가시, 초록 가죽 손잡이",
-        "pal": {"bone": (222, 208, 174), "bone_hi": (240, 232, 206), "bone_d": (168, 150, 112),
-                "blood": (150, 46, 38), "blood_l": (190, 110, 88), "socket": (120, 96, 68),
-                "tooth": (246, 242, 226), "tooth_hi": (255, 254, 246),
+        "id": "tyrant_twinblade", "name": "폭군 쌍검", "tier": "영웅", "base": "netherite_sword", "shape": "twin",
+        "count": 2,
+        "desc": "티렉스 이빨로 만든 짧은 뼈 칼 두 자루. 송곳니처럼 앞으로 휜 날, 등의 톱니, 손을 감싸는 갈고리 가드",
+        "pal": {"bone": (222, 208, 174), "bone_hi": (240, 232, 206), "bone_d": (168, 150, 112), "edge": (248, 244, 230),
+                "blood": (150, 46, 38), "blood_l": (190, 110, 88), "socket": (120, 96, 68), "tooth": (255, 252, 240),
                 "hide": (56, 78, 44), "hide_d": (34, 50, 28)},
     },
 ]
 
-# 폭군 대검 재료. 서바이벌에서 구할 수 없는 debug_stick 을 바탕으로 써야 조합법이
-# 평범한 아이템과 헷갈리지 않는다 (debug_stick 은 서바이벌에서 써도 아무 일이 없다).
+# 폭군 쌍검 재료 (티라노사우루스가 떨굼). 서바이벌에서 구할 수 없는 debug_stick 을 바탕으로 써서
+# 다른 아이템과 헷갈리지 않는다 (debug_stick 은 서바이벌에서 써도 아무 일이 없다).
 FANG = {"id": "trex_fang", "name": "티렉스 이빨", "base": "debug_stick"}
 
 
@@ -254,7 +277,7 @@ def fang_components():
     return ("minecraft:item_model=\"swords:trex_fang\","
             "minecraft:custom_name={text:\"티렉스 이빨\",color:\"light_purple\",italic:false},"
             "minecraft:lore=[{text:\"티라노사우루스에게서 얻은 거대한 이빨\",color:\"gray\",italic:false},"
-            "{text:\"폭군 대검의 재료\",color:\"gray\",italic:false}],"
+            "{text:\"폭군 쌍검의 재료\",color:\"gray\",italic:false}],"
             "minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64")
 
 
@@ -281,7 +304,8 @@ def snbt(v):
 
 def give_command(k):
     comps = ",".join(f"{kk}={snbt(vv)}" for kk, vv in sword_components(k).items())
-    return f"/give @s minecraft:{k['base']}[{comps}]"
+    count = k.get("count", 1)
+    return f"/give @s minecraft:{k['base']}[{comps}]" + (f" {count}" if count > 1 else "")
 
 
 # ---------------------------------------------------------------- 티렉스 이빨 그림 (16x16 평면 아이템)
@@ -326,6 +350,23 @@ def fang_image():
                 img.putpixel(q, line + (255,))
     return img
 
+def gui_fit(elements, half_max=7.3):
+    """인벤토리 표시: 45도로 누운 모델의 실제 윤곽(휜 날, 넓은 가드 포함)이 칸 안에 들도록 줄이고 가운데로 옮긴다.
+    (gui 변환은 (8, 8, 8) 을 가운데로 크기를 줄인 다음 옮긴다. 단위는 1/16 블록)"""
+    xs, ys = [], []
+    r = math.sqrt(0.5)
+    for e in elements:
+        for x in (e["from"][0], e["to"][0]):
+            for y in (e["from"][1], e["to"][1]):
+                dx, dy = x - 8, y - 8                      # z 축으로 -45도
+                xs.append(8 + (dx + dy) * r)
+                ys.append(8 + (dy - dx) * r)
+    half = max(max(xs) - min(xs), max(ys) - min(ys)) / 2
+    s = min(1.0, half_max / half)
+    mx, my = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    return round(s, 3), [round(-(mx - 8) * s, 2), round(-(my - 8) * s, 2), 0]
+
+
 def build_one(k):
     """이 검의 모양과 색으로 텍스처와 모델을 만든다 (텍스처 배치·인벤토리 크기 계산은 cherry_sword 것을 쓴다)."""
     cs.PAL = dict(k["pal"])
@@ -337,7 +378,7 @@ def build_one(k):
             break
         except SystemExit:
             continue
-    gui_scale, gui_move = cs.gui_fit()
+    gui_scale, gui_move = gui_fit(elements)
     model = {
         "parent": "minecraft:item/handheld",
         "textures": {"0": f"{NS}:item/{k['id']}", "particle": f"{NS}:item/{k['id']}"},
@@ -387,27 +428,6 @@ def main():
     fimg = fang_image()
     fimg.save(os.path.join(rp, f"assets/{NS}/textures/item/{fid}.png"))
     fimg.save(os.path.join(OUT, f"{fid}.png"))
-
-    # 조합법 데이터팩
-    dp = os.path.join(OUT, "datapack")
-    if os.path.isdir(dp):
-        shutil.rmtree(dp)
-    write(os.path.join(dp, "pack.mcmeta"), json.dumps({"pack": {
-        "description": "검 세트 조합법 (나무 몽둥이검, 철 롱소드, 다이아 레이피어, 폭군 대검)",
-        "pack_format": 71, "supported_formats": {"min_inclusive": 71, "max_inclusive": 999},
-        "min_format": 71, "max_format": 999}}, ensure_ascii=False, indent=2))
-    for k in SWORDS:
-        write(os.path.join(dp, f"data/{NS}/recipe/{k['id']}.json"), json.dumps({
-            "type": "minecraft:crafting_shaped", "category": "equipment",
-            "pattern": ["  M", " M ", "H  "],
-            "key": {"M": k["material"], "H": k["handle"]},
-            "result": {"id": f"minecraft:{k['base']}", "count": 1, "components": sword_components(k)},
-        }, ensure_ascii=False, indent=2))
-    with zipfile.ZipFile(os.path.join(OUT, "검세트_데이터팩.zip"), "w", zipfile.ZIP_DEFLATED) as zf:
-        for root, _, names in os.walk(dp):
-            for n in sorted(names):
-                full = os.path.join(root, n)
-                zf.write(full, os.path.relpath(full, dp))
 
     # give 명령어 목록 (README 에 붙여 넣기용)
     with open(os.path.join(OUT, "give_commands.txt"), "w", encoding="utf-8") as f:
