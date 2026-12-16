@@ -32,6 +32,10 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 
 ## 능력 (Skript)
 
+![스킬 미리보기](skills.gif)
+
+(영상: `skills.mp4`, 사진: `skills.png`. 게임 화면이 아니라 모델을 직접 렌더링해 만든 연출 미리보기입니다)
+
 `skript/cherry_sword.sk`는 벚꽃 검 능력 스크립트입니다. 무료 플러그인 [Skript](https://hangar.papermc.io/SkriptLang/Skript) 2.17 이상이 필요합니다.
 
 | 능력 | 쓰는 법 | 효과 |
