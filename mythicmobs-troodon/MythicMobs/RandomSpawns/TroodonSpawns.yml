@@ -1,0 +1,16 @@
+# 트로오돈 자연 스폰 (MythicMobs RandomSpawns)
+# 땅속 동굴(높이 40 아래, 하늘이 안 보이고 어두운 곳)에서 바닐라 몹이 생길 때 4% 확률로 트로오돈으로 바꾼다.
+# 소환된 트로오돈이 무리를 데려오므로 2~3마리씩 나온다. 주변 48칸에 4마리 미만일 때만.
+TroodonCave:
+  Action: REPLACE
+  MobType: Troodon
+  Worlds: world
+  Reason: NATURAL              # 스포너 몹은 바꾸지 않음
+  Chance: 0.04
+  Priority: 1
+  Cooldown: 60
+  Conditions:
+  - outside false
+  - height{h=-64to40} true
+  - lightlevel{l=0to7} true
+  - mobsinradius{m=Troodon;a=<4;r=48} true

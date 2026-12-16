@@ -9,6 +9,7 @@ python3 mythicmobs-tools/shark.py      # -> mythicmobs-shark/shark.bbmodel, shar
 python3 mythicmobs-tools/bluewhale.py  # -> mythicmobs-bluewhale/bluewhale.bbmodel, bluewhale.png
 python3 mythicmobs-tools/mammoth.py    # -> mythicmobs-mammoth/mammoth.bbmodel, mammoth.png
 python3 mythicmobs-tools/crocodile.py  # -> mythicmobs-crocodile/crocodile.bbmodel, crocodile.png
+python3 mythicmobs-tools/troodon.py    # -> mythicmobs-troodon/troodon.bbmodel, troodon.png
 ```
 
 - `bbmodel_lib.py`: 공통 라이브러리. 큐브, 뼈, 박스 UV 텍스처 배치, 애니메이션 저장을 담당합니다.
