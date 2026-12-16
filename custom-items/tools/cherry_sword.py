@@ -1,16 +1,22 @@
-"""벚꽃 검 아이템 모델 생성: python3 custom-items/tools/cherry_sword.py
+"""벚꽃 검(동양 도) 아이템 모델 생성: python3 custom-items/tools/cherry_sword.py
 
 결과 (custom-items/cherry-blossom-sword/):
   resourcepack/                          리소스팩 폴더 (assets/sakura/...)
   벚꽃검_리소스팩.zip                    위 폴더를 압축한 것
   cherry_blossom_sword.json / .png       Blockbench 로 열어 볼 수 있는 모델과 텍스처
 
+카타나 모양: 한쪽에만 날이 선 가늘고 살짝 휜 칼날(분홍 물결 하몬), 칼날 밑동의 금빛 하바키,
+벚꽃 문양을 새긴 둥근 검은 쓰바(코등이), 흰 상어가죽 위에 분홍 끈을 마름모로 감은 긴 손잡이,
+손잡이 양옆의 벚꽃 장식(메누키), 끝을 감싼 카시라.
+
 바닐라 검 그림과 같은 자리(왼쪽 아래 손잡이 -> 오른쪽 위 칼끝)에 놓인 입체 모델이라
 바닐라 `item/handheld` 의 손에 쥐는 자세를 그대로 쓴다.
 모델은 세로로 세워 만든 뒤 모든 부품을 (8, 8, 8) 을 축으로 Z 방향 -45도 돌린다.
+세운 상태에서 날은 +X 쪽, 등(무네)은 -X 쪽. 칼끝으로 갈수록 등 쪽으로 조금씩 휜다.
 """
 
 import json
+import math
 import os
 import shutil
 import zipfile
@@ -25,117 +31,140 @@ T = 64          # 텍스처 크기 (정사각형)
 D = 2           # 모델 1칸(1/16 블록)당 텍스처 칸 수
 
 PAL = {
-    "edge":     (255, 240, 246),   # 칼날 가장자리: 거의 흰 분홍
-    "core_d":   (232, 136, 172),   # 칼날 가운데 홈(짙은 분홍)
-    "core":     (246, 172, 200),   # 칼날 가운데
-    "core_hi":  (255, 206, 224),   # 칼끝 쪽 밝은 분홍
-    "petal":    (247, 168, 198),   # 꽃잎
-    "petal_hi": (255, 214, 230),   # 꽃잎 끝
-    "petal_d":  (222, 112, 152),   # 꽃잎 끝의 갈라진 홈, 꽃잎 그늘
-    "heart":    (196, 64, 108),    # 꽃 가운데
-    "stamen":   (255, 226, 150),   # 꽃술
-    "wood":     (92, 48, 44),      # 벚나무 손잡이
-    "wood_d":   (64, 32, 32),
-    "cord":     (232, 140, 172),   # 손잡이에 감은 분홍 끈
+    # 칼날
+    "mune":     (150, 140, 160),   # 칼등: 어두운 강철
+    "ji":       (214, 208, 224),   # 칼 몸: 연보랏빛 강철
+    "ji_hi":    (232, 228, 240),
+    "hamon":    (246, 160, 194),   # 물결 무늬(하몬): 벚꽃 분홍
+    "edge":     (255, 240, 246),   # 날: 거의 흰 분홍
+    # 금속 장식
+    "gold":     (234, 190, 112),
+    "gold_d":   (184, 132, 72),
+    # 쓰바, 카시라: 검은 옻칠
+    "lacquer":  (46, 30, 38),
+    "lacq_hi":  (78, 54, 64),
+    # 벚꽃
+    "petal":    (247, 168, 198),
+    "petal_hi": (255, 214, 230),
+    "heart":    (196, 64, 108),
+    # 손잡이
+    "ito":      (232, 132, 168),   # 분홍 끈
+    "ito_d":    (196, 96, 134),
+    "same":     (246, 242, 232),   # 흰 상어가죽
 }
 
 
 # ---------------------------------------------------------------- 칠하기 규칙
-# fn(x, y, w, h): 면 안의 텍스처 칸 좌표. 앞(south)·뒤(north) 면은 위가 y=0, 칼끝 쪽이 위.
+# fn(x, y, w, h): 면 안의 텍스처 칸 좌표. 위가 y=0 (칼끝 쪽).
+# 앞(south) 면은 x=0 이 -X(칼등), 뒤(north) 면은 x=0 이 +X(날).
 
 def solid(c):
     return lambda *a: c
 
 
-def blade_face(tip_light=False):
-    """칼날 앞뒤: 양쪽 끝은 흰 날, 가운데는 분홍. 칼끝으로 갈수록 밝아진다."""
+def blade_face(back_first, seg):
+    """칼날 앞뒤 (가로 4칸): 칼등 / 칼 몸 / 분홍 물결 하몬 / 흰 날."""
     def fn(x, y, w, h):
-        if x in (0, w - 1):
+        c = x if back_first else w - 1 - x                # c 0 = 칼등 쪽
+        gy = y + seg * 7                                  # 마디끼리 물결이 이어지게
+        if c == 0:
+            return "mune"
+        if c == w - 1:
             return "edge"
-        if tip_light:
-            return "core_hi"
-        t = y / max(1, h - 1)                        # 0 = 칼끝 쪽, 1 = 손잡이 쪽
-        if x == 1 and t > 0.25:
-            return "core_d"                          # 피 홈
-        # 칼날 위에 흩날리는 꽃잎 무늬
-        if (x, y) in ((2, 5), (1, 9), (2, 10), (2, 15)):
-            return "petal_hi"
-        return "core_hi" if t < 0.3 else "core"
+        if c == w - 2:                                    # 하몬: 분홍과 흰색이 물결치듯 번갈아
+            return "hamon" if gy % 4 in (0, 1) else "edge"
+        return "ji_hi" if gy % 6 == 0 else "ji"
     return fn
 
 
-def petal(direction):
-    """꽃잎 앞뒤. direction 은 꽃 가운데에서 바깥을 향하는 쪽 (left/right/down/up).
-    바깥 끝은 밝고 가운데에 갈라진 홈, 안쪽은 짙다."""
+def blade_top(x, y, w, h):
+    # 윗면·아랫면: x=0 이 -X(칼등)
+    return ("mune", "ji", "hamon", "edge")[min(3, x * 4 // w)]
+
+
+def tip_face(back_first):
     def fn(x, y, w, h):
-        # o: 가운데 쪽에서 0, 바깥 끝에서 span-1. side: 꽃잎 폭 방향 위치
-        o, span, side, side_n = {
-            "left":  (w - 1 - x, w, y, h),
-            "right": (x, w, y, h),
-            "down":  (y, h, x, w),
-            "up":    (h - 1 - y, h, x, w),
-        }[direction]
-        if o == span - 1 and side_n > 2 and side in ((side_n - 1) // 2, side_n // 2):
-            return "petal_d"                         # 꽃잎 끝 갈라진 홈
-        if o >= span - 2:
-            return "petal_hi"
-        if o == 0:
-            return "petal_d"
-        return "petal"
+        c = x if back_first else w - 1 - x
+        return ("mune", "ji_hi", "edge")[min(2, c)]
     return fn
 
 
-def flower_center(x, y, w, h):
+def tsuba_face(x, y, w, h):
+    """쓰바 윗면·아랫면 (10x10): 검은 옻칠 원판에 금 테두리, 벚꽃 다섯 장 문양."""
     cx, cy = (w - 1) / 2, (h - 1) / 2
-    r = max(abs(x - cx), abs(y - cy))
-    if r < 1:
-        return "heart"                               # 가운데 2x2
-    if r < 2 and (abs(x - cx) < 1 or abs(y - cy) < 1):
-        return "stamen"                              # 꽃술: 위아래 양옆으로 네 점씩
-    return "petal" if r < 2 else "petal_d"
-
-
-def grip(x, y, w, h):
-    """손잡이: 짙은 벚나무에 분홍 끈을 X 자로 감았다."""
-    if (x + y) % 4 in (0, 1):
-        return "cord"                                # 비스듬히 감은 끈
-    return "wood" if (x + y) % 4 == 2 else "wood_d"
-
-
-def pommel_core(x, y, w, h):
-    cx, cy = (w - 1) / 2, (h - 1) / 2
-    if max(abs(x - cx), abs(y - cy)) < 1:
+    dx, dy = x - cx, y - cy
+    r = (dx * dx + dy * dy) ** 0.5
+    if r > 4.6:
+        return "gold_d"
+    if r > 4.0:
+        return "gold"
+    if r < 0.8:
         return "heart"
-    return "petal"
+    # 다섯 장 꽃잎: 가운데에서 바깥으로 1.2~3.4 칸 거리, 72도 간격의 방향 가까이
+    a = math.degrees(math.atan2(dy, dx)) % 72
+    if 1.0 < r < 3.5 and (a < 24 or a > 48):
+        return "petal_hi" if r > 2.6 else "petal"
+    return "lacquer"
+
+
+def tsuba_side(x, y, w, h):
+    return "gold_d" if y == 0 else "lacquer"              # 가장자리: 검은 옻칠, 위에 얇은 금 테
+
+
+def tsuka(x, y, w, h):
+    """손잡이 (가로 3칸): 흰 상어가죽 위에 분홍 끈을 마름모(히시가타)로 감았다."""
+    r = y % 4
+    if r == 0:
+        return "ito" if x % 2 == 0 else "ito_d"           # 끈이 엇갈리는 줄
+    if r == 2:
+        return "same"                                     # 마름모 가운데 (가장 넓은 줄)
+    return "same" if x == 1 else ("ito_d" if r == 3 else "ito")
+
+
+def kashira(x, y, w, h):
+    return "gold" if y == h - 1 else "lacquer"
+
+
+def menuki(x, y, w, h):
+    return "heart" if (x + y) % 2 == 0 and y == h // 2 else "petal_hi"
 
 
 # ---------------------------------------------------------------- 부품 (세로로 세운 상태)
 # (이름, from, to, {면: 칠하기}). 손잡이 끝 y=-3.5, 칼끝 y=18.5 -> 아래에서 0.5 올려서
 # 검 한가운데가 (8, 8) 에 오게 한다 (인벤토리 칸 밖으로 안 삐져나가게). 앞뒤 두께는 z 로.
 DY = 0.5
-P = "petal"
+
+# 칼날 마디: (시작 y, 끝 y, x 어긋남). 칼끝으로 갈수록 등(-X) 쪽으로 반 칸씩 휜다.
+BLADE = [(6, 8.5, 0), (8.5, 11, 0), (11, 13.5, -0.5), (13.5, 16, -0.5), (16, 17.5, -1)]
+BX = 7.25          # 칼날 왼쪽(등) x. 폭 2칸 -> 날은 9.25
+
 PARTS = [
-    # 칼끝 꽃 장식 (손잡이 끝)
-    ("pommel",      (7, -3, 7),       (9, -1, 9),       {"*": pommel_core}),
-    ("pommel_l",    (6, -2.5, 7.5),   (7, -1.5, 8.5),   {"*": solid("petal_hi")}),
-    ("pommel_r",    (9, -2.5, 7.5),   (10, -1.5, 8.5),  {"*": solid("petal_hi")}),
-    ("pommel_b",    (7.5, -3.5, 7.5), (8.5, -3, 8.5),   {"*": solid("petal_hi")}),
-    # 손잡이
-    ("grip",        (7.25, -1, 7.25), (8.75, 4.5, 8.75), {"*": grip, "up": solid("wood"), "down": solid("wood")}),
-    # 코등이: 다섯 장 벚꽃 (가운데 + 왼쪽·오른쪽·아래 꽃잎 + 칼날 양옆 위 꽃잎)
-    ("guard",       (6.5, 4.5, 7),    (9.5, 7.5, 9),    {"*": solid("petal"), "south": flower_center, "north": flower_center}),
-    ("guard_l",     (4.5, 5, 7.25),   (6.5, 7, 8.75),   {"*": solid("petal_hi"), "south": petal("left"), "north": petal("right")}),
-    ("guard_r",     (9.5, 5, 7.25),   (11.5, 7, 8.75),  {"*": solid("petal_hi"), "south": petal("right"), "north": petal("left")}),
-    ("guard_b",     (7, 3, 7.25),     (9, 4.5, 8.75),   {"*": solid("petal_hi"), "south": petal("down"), "north": petal("down")}),
-    ("guard_ul",    (5.5, 7, 7.5),    (7, 8.5, 8.5),    {"*": solid("petal_hi"), "south": petal("up"), "north": petal("up")}),
-    ("guard_ur",    (9, 7, 7.5),      (10.5, 8.5, 8.5), {"*": solid("petal_hi"), "south": petal("up"), "north": petal("up")}),
-    # 칼날
-    ("blade",       (7, 7.5, 7.5),    (9, 16.5, 8.5),   {"*": solid("edge"), "south": blade_face(), "north": blade_face()}),
-    ("tip1",        (7.25, 16.5, 7.5), (8.75, 17.5, 8.5), {"*": solid("edge"), "south": blade_face(True), "north": blade_face(True)}),
-    ("tip2",        (7.5, 17.5, 7.75), (8.5, 18.5, 8.25), {"*": solid("edge")}),
-    # 날 위에 내려앉은 작은 꽃 두 송이 (앞뒤로 살짝 튀어나옴)
-    ("bloom1",      (7.5, 10, 7),     (8.5, 11, 9),     {"*": solid("petal_hi"), "south": solid("heart"), "north": solid("heart")}),
-    ("bloom2",      (7.5, 13.5, 7.25), (8.5, 14.5, 8.75), {"*": solid("petal_hi"), "south": solid("petal"), "north": solid("petal")}),
+    # 카시라 (손잡이 끝 덮개)
+    ("kashira",  (7.1, -3.5, 7.1),  (8.9, -2.5, 8.9),  {"*": kashira, "down": solid("lacquer"), "up": solid("lacquer")}),
+    # 손잡이 (츠카)
+    ("tsuka",    (7.25, -2.5, 7.25), (8.75, 3.5, 8.75), {"*": tsuka, "up": solid("ito"), "down": solid("ito")}),
+    # 메누키: 손잡이 양옆의 작은 벚꽃 장식
+    ("menuki_f", (7.5, 0.5, 7),     (8.5, 1.5, 7.25),  {"*": menuki}),
+    ("menuki_b", (7.5, 0.5, 8.75),  (8.5, 1.5, 9),     {"*": menuki}),
+    # 후치 (손잡이 위쪽 금속 고리)
+    ("fuchi",    (7.1, 3.5, 7.1),   (8.9, 4, 8.9),     {"*": solid("gold"), "up": solid("gold_d")}),
+    # 쓰바: 둥근 원판 (두 판을 겹쳐 팔각형으로)
+    ("tsuba1",   (6, 4, 5.5),       (10.5, 4.75, 10.5), {"*": tsuba_side, "up": tsuba_face, "down": tsuba_face}),
+    ("tsuba2",   (5.5, 4, 6),       (11, 4.75, 10),    {"*": tsuba_side, "up": tsuba_face, "down": tsuba_face}),
+    # 하바키 (칼날 밑동의 금빛 고리)
+    ("habaki",   (7.1, 4.75, 7.45), (9.4, 5.75, 8.55),     {"*": solid("gold"), "up": solid("gold_d")}),
+]
+for i, (y0, y1, ox) in enumerate(BLADE):
+    PARTS.append((f"blade{i}", (BX + ox, y0, 7.6), (BX + ox + 2, y1, 8.4),
+                  {"*": blade_top, "south": blade_face(True, i), "north": blade_face(False, i),
+                   "east": solid("edge"), "west": solid("mune")}))
+# 키사키 (칼끝): 날 쪽이 비스듬히 깎여 등 쪽으로 모인다
+TX = BX - 1
+PARTS += [
+    ("tip1", (TX, 17.5, 7.6),  (TX + 1.5, 18, 8.4),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
+                                                      "west": solid("mune")}),
+    ("tip2", (TX, 18, 7.7),    (TX + 1, 18.5, 8.3),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
+                                                      "west": solid("mune")}),
 ]
 
 
