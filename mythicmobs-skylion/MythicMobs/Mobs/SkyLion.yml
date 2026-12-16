@@ -1,0 +1,44 @@
+# 하늘사자 (MythicMobs 5 + BetterModel)
+# 천국 섬의 들판을 거니는 날개 달린 흰 사자. 금빛 갈기와 깃털 날개.
+# 먼저 건드리지 않으면 공격하지 않지만, 화나면 앞발로 후려치고 날개를 펴고 덮치며,
+# 포효로 주변을 밀어내고, 날개를 내리쳐 돌풍을 일으킨다.
+# 천국 전용 몹 (자연 스폰은 천국 월드에서만)
+# 소환: /mm mobs spawn SkyLion
+SkyLion:
+  Type: POLAR_BEAR            # 사자 크기, 근접 공격이 되는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&e하늘사자'
+  Health: 120
+  Damage: 9
+  Armor: 5
+  Options:
+    MovementSpeed: 0.3
+    KnockbackResistance: 0.6
+    FollowRange: 32
+    Silent: true              # 북극곰 소리 끄기
+    PreventOtherDrops: true   # 대구, 연어 안 떨어뜨리기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  Skills:
+  # 모델 입히기 (idle=서 있기, walk=걷기, death 는 BetterModel 이 알아서 재생)
+  - model{mid=skylion} @self ~onSpawn
+  - skill{s=SkyLion_Appear} @self ~onSpawn
+  # 앞발·물기 / 맞았을 때
+  - skill{s=SkyLion_Swipe} @self ~onAttack
+  - state{mid=skylion;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.cat.hurt;v=1.2;p=0.4} @self ~onDamaged
+  # 특수 공격 (전투 중)
+  - skill{s=SkyLion_Pounce} @self ~onTimer:40
+  - skill{s=SkyLion_Roar} @self ~onTimer:100
+  - skill{s=SkyLion_Gust} @self ~onTimer:60
+  # 평화로울 때 가끔 엎드려 쉬고, 낮게 그르렁
+  - skill{s=SkyLion_Rest} @self ~onTimer:300 0.3
+  - sound{s=entity.cat.purr;v=2;p=0.5} @self ~onTimer:200 0.3
+  - sound{s=entity.ravager.death;v=1;p=1.4} @self ~onDeath
+  - effect:particles{p=end_rod;a=40;hs=1;vs=1;y=1;s=0.05} @self ~onDeath
+  Drops:
+  - leather 2to4 1
+  - feather 3to6 1
+  - gold_ingot 1to3 0.6
+  - glowstone_dust 2to4 0.5

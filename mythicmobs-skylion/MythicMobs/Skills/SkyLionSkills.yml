@@ -1,0 +1,80 @@
+# 하늘사자 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 등장
+# 하늘에서 날개를 퍼덕이며 내려와 사뿐히 내려앉는다 (appear 2.2초, 1.7초 = 34틱에 땅에 닿음)
+SkyLion_Appear:
+  Skills:
+  - state{mid=skylion;s=appear;li=0;lo=3} @self
+  - sound{s=entity.phantom.flap;v=1.5;p=0.6} @self
+  - delay 34
+  - effect:particlering{p=cloud;r=2.5;points=24;a=1;y=0.2} @self
+  - sound{s=entity.ravager.step;v=1;p=1.2} @self
+
+# ---------------------------------------------------------------- 공격
+# 앞발 후려치기와 물기 (attack 0.8초, 0.35초 = 7틱에 후려침)
+SkyLion_Swipe:
+  Skills:
+  - state{mid=skylion;s=attack;li=0;lo=1} @self
+  - delay 7
+  - sound{s=entity.player.attack.sweep;v=1;p=0.7} @self
+  - sound{s=entity.fox.bite;v=1.2;p=0.5} @self
+
+# 덮치기: 4~14칸 떨어진 상대에게 날개를 펴고 뛰어올라 덮친다
+# (pounce 1.3초, 0.3초 = 6틱에 뛰고 0.65초 = 13틱에 덮침)
+SkyLion_Pounce:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=14} true
+  - targetwithin{d=4} false
+  Skills:
+  - state{mid=skylion;s=pounce;li=0;lo=2} @self
+  - sound{s=entity.phantom.flap;v=1.5;p=0.7} @self
+  - delay 6
+  - lunge{velocity=1.6;velocityY=0.6} @target
+  - delay 7
+  - sound{s=entity.ravager.attack;v=1.5;p=1.2} @self
+  - damage{a=10} @PlayersInRadius{r=2.5}
+  - throw{velocity=6;velocityY=3} @PlayersInRadius{r=2.5}
+  - effect:particles{p=cloud;a=30;hs=1.2;vs=0.3;y=0.3} @self
+
+# 포효: 앞몸을 들고 날개를 활짝 펴서 크게 포효한다. 주변 8칸 상대를 밀어내고 나약함 5초
+# (roar 2초, 0.8초 = 16틱에 포효)
+SkyLion_Roar:
+  Cooldown: 20
+  Conditions:
+  - targetwithin{d=8} true
+  Skills:
+  - state{mid=skylion;s=roar;li=1;lo=2} @self
+  - delay 16
+  - sound{s=entity.ravager.roar;v=2;p=1.1} @self
+  - sound{s=block.bell.use;v=1.5;p=0.7} @self
+  - throw{velocity=10;velocityY=3} @PlayersInRadius{r=8}
+  - potion{type=WEAKNESS;duration=100;level=0} @PlayersInRadius{r=8}
+  - effect:particlering{p=end_rod;r=4;points=40;a=1;y=1;s=0.05} @self
+  - effect:particlering{p=cloud;r=6;points=40;a=1;y=0.5} @self
+
+# 날개 돌풍: 날개를 높이 들었다가 앞으로 내리쳐 앞쪽 6칸을 밀어낸다
+# (gust 1.2초, 0.6초 = 12틱에 내리침)
+SkyLion_Gust:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=6} true
+  Skills:
+  - state{mid=skylion;s=gust;li=0;lo=2} @self
+  - sound{s=entity.phantom.flap;v=2;p=0.5} @self
+  - delay 12
+  - sound{s=entity.breeze.wind_burst;v=2;p=0.8} @self
+  - damage{a=4} @PlayersInRadius{r=6}
+  - throw{velocity=12;velocityY=5} @PlayersInRadius{r=6}
+  - effect:particlering{p=cloud;r=4;points=30;a=2;y=1} @self
+
+# ---------------------------------------------------------------- 평소 행동
+# 엎드려 쉬기: 주변 16칸에 상대가 없으면 가끔 엎드린다 (rest 3초)
+SkyLion_Rest:
+  Cooldown: 40
+  Conditions:
+  - targetwithin{d=16} false
+  Skills:
+  - state{mid=skylion;s=rest;li=8;lo=8} @self
+  - potion{type=SLOWNESS;duration=60;level=10} @self
