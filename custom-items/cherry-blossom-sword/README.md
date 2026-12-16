@@ -15,6 +15,7 @@
 | `resourcepack/` | 위 압축 파일의 내용 (`assets/sakura/...`) |
 | `cherry_blossom_sword.json`, `.png` | Blockbench로 열어 보거나 고칠 수 있는 모델과 텍스처 |
 | `preview.png` | 미리보기 |
+| `skript/cherry_sword.sk` | 능력 스크립트 (Skript) |
 
 모델은 `../tools/cherry_sword.py`로 만듭니다. 색이나 모양을 바꾸려면 스크립트를 고치고 다시 실행하세요.
 
@@ -29,20 +30,49 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 
 > 이 팩이 없는 플레이어에게는 검이 보라·검정 체크무늬(모델 없음)로 보입니다.
 
+## 능력 (Skript)
+
+`skript/cherry_sword.sk`는 벚꽃 검 능력 스크립트입니다. 무료 플러그인 [Skript](https://hangar.papermc.io/SkriptLang/Skript) 2.17 이상이 필요합니다.
+
+| 능력 | 쓰는 법 | 효과 |
+|---|---|---|
+| 벚꽃 베기 | 때리기 | 피해 +2, 상대에게 벚꽃잎이 터짐 |
+| 꽃보라 | 때릴 때 25% 확률 | 피해 +3 더, 상대 구속 II 2초 |
+| 벚꽃 돌진 | 우클릭 (쿨타임 6초) | 앞으로 돌진, 도착한 곳 주변 3.5칸 적에게 피해 6 |
+| 꽃보라 회오리 | 웅크리고 우클릭 (쿨타임 12초) | 주변 4.5칸 적을 세 번 베고(피해 4씩) 바깥으로 밀어냄 |
+| 봄바람 | 손에 들고 있기 | 이동 속도 +15% (아이템 능력치라 스크립트 없이도 적용) |
+
+- 기본 능력치: 공격력 7(다이아몬드 검과 같음), 공격 속도 1.8(다이아몬드 검 1.6보다 조금 빠름)
+- 돌진과 회오리는 기본으로 다른 플레이어를 때리지 않습니다. 맞게 하려면 스크립트 맨 위 `pvp: false`를 `true`로 바꾸세요.
+- 쿨타임과 피해량도 스크립트 맨 위 `options`와 각 줄의 숫자로 바꿀 수 있습니다. Skript의 `damage`는 하트 단위라서 1 = 피해 2입니다.
+
+설치:
+1. 서버에 Skript를 설치합니다.
+2. `cherry_sword.sk`를 `plugins/Skript/scripts/`에 넣습니다.
+3. `/sk reload cherry_sword`를 실행합니다. (오류가 나면 채팅에 빨간 글씨로 줄 번호가 나옵니다)
+
 ## 아이템 받기
 
-서버 버전(1.21.5 이상, 26.x 포함) 명령어입니다. 오피 권한이 필요합니다.
+Skript를 넣었으면 이 명령어가 가장 쉽습니다. (오피만)
 
 ```
-/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"벚꽃 검",color:"#FF9EC4",italic:false},minecraft:lore=[{text:"봄바람에 흩날리는 꽃잎처럼 가볍다",color:"gray",italic:false}]]
+/벚꽃검 <플레이어>
 ```
 
-- 바탕 아이템은 다이아몬드 검이라 공격력, 내구도, 인챈트는 다이아몬드 검과 같습니다. `diamond_sword`를 `netherite_sword` 등으로 바꿀 수 있습니다.
-- 핵심은 `item_model="sakura:cherry_blossom_sword"`입니다. 어떤 아이템이든 이 값을 붙이면 벚꽃 검 모양이 됩니다.
+Skript 없이 바닐라 명령어로 받으려면 (1.21.5 이상, 26.x 포함):
+
+```
+/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"벚꽃 검",color:"light_purple",italic:false},minecraft:lore=[{text:"봄바람에 흩날리는 꽃잎처럼 가볍다",color:"gray",italic:false},{text:"",italic:false},{text:"때리기: 벚꽃 베기, 25% 확률로 꽃보라",color:"light_purple",italic:false},{text:"우클릭: 벚꽃 돌진 (쿨타임 6초)",color:"light_purple",italic:false},{text:"웅크리고 우클릭: 꽃보라 회오리 (쿨타임 12초)",color:"light_purple",italic:false}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:6.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.2,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"},{type:"minecraft:movement_speed",amount:0.15,operation:"add_multiplied_base",slot:"mainhand",id:"sakura:spring_breeze"}]]
+```
+
+- 스크립트는 아이템 이름 "벚꽃 검"과 첫 줄 설명 "봄바람에 흩날리는 꽃잎처럼 가볍다"로 벚꽃 검을 알아봅니다. 둘 중 하나라도 바꾸면 능력이 안 나옵니다.
+- 모양은 `item_model="sakura:cherry_blossom_sword"`가 정합니다. 바탕 아이템(`diamond_sword`)은 바꿔도 됩니다.
 
 ## 참고
 
 - 실제 게임에서는 아직 테스트하지 않았습니다. 미리보기는 모델 파일을 직접 렌더링한 것입니다.
+- 스크립트도 서버에서 돌려 보지 못했습니다. `/sk reload` 때 오류가 나면 그 메시지를 보내 주세요.
+- 파티클과 소리는 바닐라 명령어로 내기 때문에, 능력을 쓸 때마다 서버 콘솔에 명령어 기록이 한 줄씩 찍힙니다.
 - 바닐라 검보다 길어서 인벤토리에서만 조금 작게(약 80%) 보이게 했습니다. 손에 든 모습은 원래 길이입니다.
 - 손잡이는 바닐라 검의 손잡이 자리에 맞춰 두었습니다. 그래서 손에 쥐면 칼날이 바닐라 검보다 길게 뻗어 나갑니다.
 - 리소스팩은 1.21.4 이상용 형식(`assets/sakura/items/...` 아이템 정의)입니다.

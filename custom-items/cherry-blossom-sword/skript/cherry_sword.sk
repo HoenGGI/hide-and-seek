@@ -1,0 +1,130 @@
+# 벚꽃 검 능력 (Skript 2.17 이상, Paper 26.3)
+# 넣을 곳: plugins/Skript/scripts/cherry_sword.sk  ->  /sk reload cherry_sword
+#
+# 능력
+#   벚꽃 베기   : 때릴 때마다 피해 +2, 상대에게 벚꽃잎이 터진다
+#   꽃보라      : 때릴 때 25% 확률로 피해 +3 더, 상대 구속 II 2초
+#   벚꽃 돌진   : 우클릭. 앞으로 돌진하고, 도착한 곳 주변 3.5칸 적에게 피해 6 (쿨타임 6초)
+#   꽃보라 회오리: 웅크리고 우클릭. 주변 4.5칸 적을 세 번 베고 밀어낸다 (쿨타임 12초)
+#   봄바람      : 들고 있으면 이동 속도 +15% (아이템 자체 능력치라 스크립트 없이도 적용)
+#
+# 아이템 받기: /벚꽃검 <플레이어>   (오피만)
+# 벚꽃 검인지는 아이템 이름 "벚꽃 검" 과 첫 줄 설명으로 확인한다.
+
+options:
+	# 스킬(돌진, 회오리)에 다른 플레이어도 맞게 하려면 true
+	pvp: false
+	dash_cooldown: 6
+	storm_cooldown: 12
+
+
+# ---------------------------------------------------------------- 아이템 지급
+command /벚꽃검 [<player>]:
+	aliases: /sakurasword
+	permission: sakura.give
+	permission message: &c오피만 쓸 수 있어요.
+	trigger:
+		set {_p} to arg-1 ? player
+		if {_p} is not set:
+			send "&c받을 플레이어를 적어 주세요: /벚꽃검 <이름>"
+			stop
+		execute console command "give %{_p}% minecraft:diamond_sword[minecraft:item_model=""sakura:cherry_blossom_sword"",minecraft:custom_name={text:""벚꽃 검"",color:""light_purple"",italic:false},minecraft:lore=[{text:""봄바람에 흩날리는 꽃잎처럼 가볍다"",color:""gray"",italic:false},{text:"""",italic:false},{text:""때리기: 벚꽃 베기, 25%% 확률로 꽃보라"",color:""light_purple"",italic:false},{text:""우클릭: 벚꽃 돌진 (쿨타임 6초)"",color:""light_purple"",italic:false},{text:""웅크리고 우클릭: 꽃보라 회오리 (쿨타임 12초)"",color:""light_purple"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:6.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.2,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""},{type:""minecraft:movement_speed"",amount:0.15,operation:""add_multiplied_base"",slot:""mainhand"",id:""sakura:spring_breeze""}]] 1"
+		send "&d%{_p}%에게 벚꽃 검을 줬어요."
+
+
+# ---------------------------------------------------------------- 공통
+# 손에 든 아이템이 벚꽃 검인지
+function isSakura(i: item) :: boolean:
+	if uncolored (name of {_i}) is "벚꽃 검":
+		loop lore of {_i}:
+			if uncolored loop-value is "봄바람에 흩날리는 꽃잎처럼 가볍다":
+				return true
+	return false
+
+# 엔티티 자리에서 바닐라 명령어 실행 (파티클, 소리, 효과). 다른 차원에 있어도 그 자리에서 나온다
+function sakuraFx(e: entity, cmd: text):
+	execute console command "execute as %uuid of {_e}% at @s run %{_cmd}%"
+
+# 스킬에 맞을 대상인지: 자기 자신, 갑옷 거치대는 빼고, 플레이어는 pvp 옵션에 따라
+function sakuraCanHit(p: player, e: entity) :: boolean:
+	if {_e} is {_p}:
+		return false
+	if {_e} is an armor stand:
+		return false
+	if {_e} is a player:
+		return {@pvp}
+	return true
+
+
+# ---------------------------------------------------------------- 벚꽃 베기 / 꽃보라 (때릴 때)
+on damage:
+	attacker is a player
+	victim is not attacker
+	isSakura(tool of attacker) is true
+	add 1 to damage
+	sakuraFx(victim, "particle minecraft:cherry_leaves ~ ~1 ~ 0.4 0.5 0.4 0 15 force")
+	if chance of 25%:
+		add 1.5 to damage
+		sakuraFx(victim, "particle minecraft:cherry_leaves ~ ~1 ~ 0.8 0.8 0.8 0.05 60 force")
+		sakuraFx(victim, "particle minecraft:sweep_attack ~ ~1 ~ 0.3 0.3 0.3 0 2 force")
+		sakuraFx(victim, "effect give @s minecraft:slowness 2 1")
+		sakuraFx(victim, "playsound minecraft:block.amethyst_block.chime player @a ~ ~ ~ 1.5 1.4")
+		send action bar "&d꽃보라!" to attacker
+
+
+# ---------------------------------------------------------------- 우클릭 스킬
+on right click:
+	isSakura(tool of player) is true
+	set {_now} to unix timestamp of now
+	if player is sneaking:
+		set {_key} to "storm"
+		set {_cd} to {@storm_cooldown}
+	else:
+		set {_key} to "dash"
+		set {_cd} to {@dash_cooldown}
+	set {_end} to {-sakura::%{_key}%::%uuid of player%}
+	if {_end} is set:
+		if {_end} > {_now}:
+			# 한 번 클릭에 이벤트가 두 번(양손) 올 때 쿨타임 메시지가 바로 뜨지 않게
+			if {_end} - {_now} < {_cd} - 0.3:
+				send action bar "&d벚꽃 검 &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to player
+			stop
+	set {-sakura::%{_key}%::%uuid of player%} to {_now} + {_cd}
+	if {_key} is "dash":
+		sakuraDash(player)
+	else:
+		sakuraStorm(player)
+
+# 벚꽃 돌진: 앞으로 미끄러지듯 돌진, 0.2초 뒤 도착한 곳 주변을 벤다
+function sakuraDash(p: player):
+	send action bar "&d벚꽃 돌진!" to {_p}
+	sakuraFx({_p}, "playsound minecraft:item.trident.riptide_1 player @a ~ ~ ~ 1 1.4")
+	sakuraFx({_p}, "particle minecraft:cherry_leaves ~ ~1 ~ 0.4 0.6 0.4 0 40 force")
+	push {_p} in horizontal direction of {_p} at speed 1.6
+	push {_p} upwards at speed 0.25
+	wait 4 ticks
+	sakuraFx({_p}, "particle minecraft:sweep_attack ~ ~1 ~ 1 0.3 1 0 5 force")
+	sakuraFx({_p}, "particle minecraft:cherry_leaves ~ ~1 ~ 1.5 0.6 1.5 0 60 force")
+	sakuraFx({_p}, "playsound minecraft:entity.player.attack.sweep player @a ~ ~ ~ 1 1.2")
+	loop all living entities in radius 3.5 around location of {_p}:
+		if sakuraCanHit({_p}, loop-entity) is true:
+			damage loop-entity by 3
+			sakuraFx(loop-entity, "particle minecraft:cherry_leaves ~ ~1 ~ 0.4 0.5 0.4 0 20 force")
+
+# 꽃보라 회오리: 0.5초 간격으로 세 번, 주변 적을 베고 바깥으로 밀어낸다
+function sakuraStorm(p: player):
+	send action bar "&d꽃보라 회오리!" to {_p}
+	sakuraFx({_p}, "playsound minecraft:block.cherry_leaves.break player @a ~ ~ ~ 1.5 0.8")
+	loop 3 times:
+		sakuraFx({_p}, "particle minecraft:cherry_leaves ~ ~1 ~ 2.5 0.8 2.5 0 120 force")
+		sakuraFx({_p}, "particle minecraft:sweep_attack ~ ~1 ~ 2 0.3 2 0 6 force")
+		sakuraFx({_p}, "playsound minecraft:entity.player.attack.sweep player @a ~ ~ ~ 1 0.9")
+		loop all living entities in radius 4.5 around location of {_p}:
+			if sakuraCanHit({_p}, loop-entity) is true:
+				damage loop-entity by 2
+				set {_v} to vector from location of {_p} to location of loop-entity
+				if vector length of {_v} > 0.1:
+					set vector length of {_v} to 0.8
+					set y component of {_v} to 0.4
+					set velocity of loop-entity to {_v}
+		wait 10 ticks
