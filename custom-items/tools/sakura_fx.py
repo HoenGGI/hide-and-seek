@@ -361,7 +361,7 @@ ANIM = {
                  (31, merge(10, left=(120, Z))), (36, merge(model="circle_1")), (40, merge(model="circle_2")), (44, "kill @s")],
 }
 
-# 벚꽃 검풍: 1~14틱 동안 매 틱 앞으로 1.2칸씩 날아간다 (약 17칸).
+# 벚꽃 난무 마무리 검기: 1~14틱 동안 매 틱 앞으로 1.2칸씩 날아간다 (약 17칸).
 # 벽에 닿으면 Skript 가 sakura:wave_end 로 먼저 없앤다. 피해 판정도 Skript 가 같은 경로로 계산한다.
 WAVE_MOVE = ("1..14", "execute at @s run tp @s ^ ^ ^1.2")
 ANIM["wave"] = [(1, merge(3, scale=(6, 1, 4))), WAVE_MOVE,
@@ -447,7 +447,7 @@ FUNCS = {
         "execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^1.1 ^2 1.2 0.6 1.2 0 40",
     ],
     "wave_end": [
-        "# 벚꽃 검풍이 벽에 부딪힘 (Skript 가 부딪힌 자리에서 실행): 가까운 검기를 지우고 벚꽃 문양으로 흩어진다",
+        "# 벚꽃 난무 검기가 벽에 부딪힘 (Skript 가 부딪힌 자리에서 실행): 가까운 검기를 지우고 벚꽃 문양으로 흩어진다",
         "kill @e[type=minecraft:item_display,tag=sfx_wave,distance=..3,sort=nearest,limit=1]",
         "kill @e[type=minecraft:item_display,tag=sfx_wave_v,distance=..3,sort=nearest,limit=2]",
         "execute rotated ~ 0 run " + summon("^ ^ ^-0.6", "flower", "flower", (0.4, 0.4, 1), right=VX),
