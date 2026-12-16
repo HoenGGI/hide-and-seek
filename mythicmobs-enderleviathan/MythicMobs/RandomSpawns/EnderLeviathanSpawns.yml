@@ -1,0 +1,19 @@
+# 엔더 레비아탄 자연 스폰 (MythicMobs RandomSpawns)
+# 엔드 바깥 섬들(엔드 고지대, 중지대, 작은 섬, 황무지)의 땅 위에서 생겨 날아오른다.
+# 드래곤 싸움에 끼어들지 않게 가운데 섬(the_end)에는 나오지 않는다.
+# 보스급이라 주변 200칸에 한 마리도 없을 때만, 드물게 나온다.
+EnderLeviathanOuterEnd:
+  Action: ADD
+  MobType: EnderLeviathan
+  Worlds: world_the_end
+  Biomes:
+  - end_highlands
+  - end_midlands
+  - small_end_islands
+  - end_barrens
+  PositionType: LAND
+  Chance: 0.002
+  Priority: 1
+  Cooldown: 600
+  Conditions:
+  - mobsinradius{m=EnderLeviathan;a=<1;r=200} true

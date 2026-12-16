@@ -1,0 +1,127 @@
+# 엔더 레비아탄 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 등장
+# 아래 공허에서 머리부터 솟아오른다 (appear 2초)
+EnderLeviathan_Appear:
+  Skills:
+  - state{mid=enderleviathan;s=appear;li=0;lo=3} @self
+  - sound{s=entity.ender_dragon.growl;v=2;p=0.7} @self
+  - effect:particles{p=portal;a=200;hs=3;vs=2;y=1} @self
+  - effect:particlering{p=reverse_portal;r=5;points=40;a=1;y=0.5} @self
+
+# ---------------------------------------------------------------- 공격
+# 공허의 숨결: 고개를 쳐들었다가 좌우로 훑으며 보라색 숨결 네 줄기를 뿜는다
+# (breath 2.4초, 0.7초 = 14틱부터 2.0초 = 40틱까지). 맞으면 피해 5 + 잠깐 붕 뜬다
+EnderLeviathan_Breath:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=18} true
+  Skills:
+  - state{mid=enderleviathan;s=breath;li=0;lo=2} @self
+  - sound{s=entity.ender_dragon.growl;v=2;p=0.9} @self
+  - delay 14
+  - sound{s=entity.ender_dragon.shoot;v=2;p=0.7} @self
+  - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
+  - delay 8
+  - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
+  - delay 8
+  - sound{s=entity.ender_dragon.shoot;v=2;p=0.6} @self
+  - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
+  - delay 8
+  - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
+
+EnderLeviathan_Breath-Tick:
+  Skills:
+  - effect:particles{p=dragon_breath;a=8;hs=0.4;vs=0.4} @origin
+  - effect:particles{p=portal;a=4;hs=0.3;vs=0.3} @origin
+
+EnderLeviathan_Breath-Hit:
+  Skills:
+  - damage{a=5}
+  - potion{type=LEVITATION;duration=30;level=0}
+  - effect:particles{p=dragon_breath;a=30;hs=0.6;vs=0.6;y=1}
+
+# 돌진: 4~24칸 떨어진 상대에게 몸을 움츠렸다가 쏘아 들이받는다 (dive 1.4초, 0.7초 = 14틱에 부딪힘)
+EnderLeviathan_Dive:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=24} true
+  - targetwithin{d=4} false
+  Skills:
+  - state{mid=enderleviathan;s=dive;li=0;lo=1} @self
+  - sound{s=entity.phantom.swoop;v=2;p=0.5} @self
+  - delay 6
+  - lunge{velocity=2.2;velocityY=0.1} @target
+  - delay 8
+  - sound{s=entity.player.attack.knockback;v=2;p=0.5} @self
+  - sound{s=entity.generic.explode;v=1;p=1.4} @self
+  - damage{a=12} @PlayersInRadius{r=3.5}
+  - throw{velocity=10;velocityY=4} @PlayersInRadius{r=3.5}
+  - effect:particles{p=portal;a=80;hs=1.5;vs=1;y=0.5} @self
+
+# 꼬리 휩쓸기: 몸을 옆으로 감았다가 긴 꼬리를 크게 휘둘러 주변 8칸을 쓸어 버린다
+# (tailsweep 1.6초, 0.8초 = 16틱에 닿음)
+EnderLeviathan_TailSweep:
+  Cooldown: 14
+  Conditions:
+  - targetwithin{d=8} true
+  Skills:
+  - state{mid=enderleviathan;s=tailsweep;li=0;lo=2} @self
+  - sound{s=entity.ender_dragon.flap;v=2;p=0.7} @self
+  - delay 16
+  - sound{s=entity.player.attack.sweep;v=2;p=0.5} @self
+  - damage{a=9} @PlayersInRadius{r=8}
+  - throw{velocity=9;velocityY=5} @PlayersInRadius{r=8}
+  - effect:particlering{p=sweep_attack;r=6;points=16;a=1;y=0.5} @self
+
+# 공허의 포효: 앞몸을 세우고 포효해 주변 16칸에 어둠과 구속을 걸고 끌어당긴다.
+# 이어서 엔더마이트 두 마리를 부른다 (roar 2.4초, 0.8초 = 16틱에 포효)
+EnderLeviathan_Roar:
+  Cooldown: 25
+  Conditions:
+  - targetwithin{d=16} true
+  Skills:
+  - state{mid=enderleviathan;s=roar;li=1;lo=2} @self
+  - delay 16
+  - sound{s=entity.ender_dragon.growl;v=3;p=0.6} @self
+  - sound{s=entity.warden.roar;v=2;p=1.2} @self
+  - potion{type=DARKNESS;duration=100;level=0} @PlayersInRadius{r=16}
+  - potion{type=SLOWNESS;duration=60;level=1} @PlayersInRadius{r=16}
+  - pull{velocity=3} @PlayersInRadius{r=16}
+  - effect:particlering{p=reverse_portal;r=8;points=60;a=2;y=1} @self
+  - delay 10
+  - skill{s=EnderLeviathan_Mites} @self
+
+# 엔더마이트 부르기: 주변 24칸에 엔더마이트가 6마리 미만일 때만 두 마리
+EnderLeviathan_Mites:
+  Conditions:
+  - mobsinradius{m=ENDERMITE;a=<6;r=24} true
+  Skills:
+  - summon{m=ENDERMITE;a=2;noise=4} @self
+  - effect:particles{p=portal;a=60;hs=2;vs=1} @self
+
+# 순간이동: 맞으면 가끔 보라색 연기 속으로 사라졌다가 상대 근처에 나타난다
+EnderLeviathan_Blink:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=32} true
+  Skills:
+  - effect:particles{p=portal;a=120;hs=2;vs=1.5;y=1} @self
+  - sound{s=entity.enderman.teleport;v=2;p=0.5} @self
+  - teleport{spreadh=6;spreadv=1} @target
+  - delay 2
+  - effect:particles{p=reverse_portal;a=80;hs=2;vs=1.5;y=1} @self
+  - sound{s=entity.enderman.teleport;v=2;p=0.6} @self
+
+# ---------------------------------------------------------------- 평소 행동
+# 몸 말기: 주변 24칸에 상대가 없으면 가끔 몸을 둥글게 말았다가 푼다 (coil 5초)
+EnderLeviathan_Coil:
+  Cooldown: 40
+  Conditions:
+  - targetwithin{d=24} false
+  Skills:
+  - state{mid=enderleviathan;s=coil;li=8;lo=8} @self
+  - potion{type=SLOWNESS;duration=100;level=10} @self
+  - delay 30
+  - sound{s=entity.ender_dragon.ambient;v=1.5;p=0.6} @self

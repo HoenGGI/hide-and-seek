@@ -1,0 +1,49 @@
+# 엔더 레비아탄 (MythicMobs 5 + BetterModel)
+# 엔드의 하늘을 헤엄치는 길이 8블록이 넘는 공허의 뱀. 플레이어를 보면 먼저 덤비는 보스급 몹.
+# 공허의 숨결을 뿜고, 돌진하고, 꼬리로 휩쓸고, 포효로 어둠을 드리우며 끌어당긴다.
+# 맞으면 가끔 순간이동해 상대 곁에 나타난다.
+# 소환: /mm mobs spawn EnderLeviathan
+EnderLeviathan:
+  Type: PHANTOM               # 하늘을 날며 빙빙 돌고 내리꽂는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&5엔더 레비아탄'
+  Health: 500
+  Damage: 14
+  Armor: 10
+  Options:
+    MovementSpeed: 0.3
+    KnockbackResistance: 1
+    FollowRange: 48
+    Silent: true              # 팬텀 소리 끄기
+    PreventOtherDrops: true   # 팬텀 막 안 떨어뜨리기
+    PreventSunburn: true      # 낮에 타지 않게
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  Skills:
+  # 모델 입히기 (idle=떠 있기, walk=헤엄, death 는 BetterModel 이 알아서 재생)
+  - model{mid=enderleviathan} @self ~onSpawn
+  - skill{s=EnderLeviathan_Appear} @self ~onSpawn
+  # 물기 / 맞았을 때
+  - state{mid=enderleviathan;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.phantom.bite;v=2;p=0.5} @self ~onAttack
+  - state{mid=enderleviathan;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.ender_dragon.hurt;v=1.5;p=0.8} @self ~onDamaged 0.5
+  # 맞으면 가끔 순간이동
+  - skill{s=EnderLeviathan_Blink} @self ~onDamaged 0.15
+  # 특수 공격 (전투 중)
+  - skill{s=EnderLeviathan_Breath} @self ~onTimer:60
+  - skill{s=EnderLeviathan_Dive} @self ~onTimer:40
+  - skill{s=EnderLeviathan_TailSweep} @self ~onTimer:50
+  - skill{s=EnderLeviathan_Roar} @self ~onTimer:100
+  # 평화로울 때 가끔 몸을 둥글게 말고 낮게 울기
+  - skill{s=EnderLeviathan_Coil} @self ~onTimer:300 0.3
+  - sound{s=entity.ender_dragon.ambient;v=2;p=0.7} @self ~onTimer:200 0.4
+  - sound{s=entity.ender_dragon.death;v=1.5;p=1.3} @self ~onDeath
+  - effect:particles{p=portal;a=300;hs=3;vs=2;y=1} @self ~onDeath
+  Drops:
+  - ender_pearl 4to8 1
+  - chorus_fruit 3to6 1
+  - shulker_shell 1to2 0.5
+  - end_rod 1to3 0.4
