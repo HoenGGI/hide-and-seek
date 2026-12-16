@@ -1,0 +1,92 @@
+# 악어 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 물/땅 애니메이션 전환
+# 물속이면 기본 애니메이션을 idle -> float, walk -> swim 으로 바꾸고, 땅에 나오면 되돌린다.
+# 같은 상태일 때 매번 바꾸면 애니메이션이 끊기므로 변수로 현재 상태를 기억한다.
+Croc_WaterCheck:
+  Skills:
+  - skill{s=Croc_ToWater} @self
+  - skill{s=Croc_ToLand} @self
+
+Croc_ToWater:
+  Conditions:
+  - inblock{b=WATER} true
+  - variableequals{var=caster.croc_water;value=1} false
+  Skills:
+  - defaultstate{mid=crocodile;t=idle;s=float} @self
+  - defaultstate{mid=crocodile;t=walk;s=swim} @self
+  - setvariable{var=caster.croc_water;value=1;type=INTEGER} @self
+
+Croc_ToLand:
+  Conditions:
+  - inblock{b=WATER} false
+  - variableequals{var=caster.croc_water;value=0} false
+  Skills:
+  - defaultstate{mid=crocodile;t=idle;s=idle} @self
+  - defaultstate{mid=crocodile;t=walk;s=walk} @self
+  - setvariable{var=caster.croc_water;value=0;type=INTEGER} @self
+
+# ---------------------------------------------------------------- 공격
+# 죽음의 회전: 물고 몸을 두 바퀴 굴리며 계속 물어뜯는다 (attack 0.35초 = 7틱에 물고 회전 시작)
+Croc_DeathRoll:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=3} true
+  Skills:
+  - state{mid=crocodile;s=attack;li=0;lo=1} @self
+  - delay 7
+  - sound{s=entity.evoker_fangs.attack;v=1.5;p=0.6} @self
+  - damage{a=4} @target
+  - potion{type=SLOWNESS;duration=40;level=4} @target      # 물려서 못 도망감
+  - state{mid=crocodile;s=deathroll;li=1;lo=2} @self
+  - potion{type=SLOWNESS;duration=32;level=10} @self
+  - sound{s=entity.player.splash.high_speed;v=1.5;p=0.8} @self
+  - delay 8
+  - damage{a=3} @target
+  - pull{velocity=2} @target
+  - effect:particles{p=splash;a=30;hs=1;vs=0.5;y=0.5} @self
+  - delay 8
+  - damage{a=3} @target
+  - pull{velocity=2} @target
+  - effect:particles{p=splash;a=30;hs=1;vs=0.5;y=0.5} @self
+  - delay 8
+  - damage{a=3} @target
+
+# 매복 덮치기: 물속에서 조금 떨어진 상대에게 확 달려들어 문다
+Croc_Ambush:
+  Cooldown: 10
+  Conditions:
+  - inblock{b=WATER} true
+  - targetwithin{d=10} true
+  - targetwithin{d=3} false
+  Skills:
+  - state{mid=crocodile;s=attack;li=0;lo=1} @self
+  - sound{s=entity.player.splash.high_speed;v=2;p=0.6} @self
+  - effect:particles{p=splash;a=40;hs=1;vs=0.5;y=0.5} @self
+  - lunge{velocity=1.5;velocityY=0.3} @target
+  - delay 7
+  - damage{a=7} @PlayersInRadius{r=2.5}
+  - potion{type=SLOWNESS;duration=40;level=2} @PlayersInRadius{r=2.5}
+
+# 꼬리치기: 맞으면 가끔 몸을 틀어 꼬리로 후려친다 (tailwhip 0.4초 = 8틱)
+Croc_TailWhip:
+  Cooldown: 8
+  Skills:
+  - state{mid=crocodile;s=tailwhip;li=0;lo=2} @self
+  - delay 8
+  - sound{s=entity.player.attack.knockback;v=1.5;p=0.7} @self
+  - damage{a=4} @PlayersInRadius{r=3.5}
+  - throw{velocity=7;velocityY=3} @PlayersInRadius{r=3.5}
+
+# 입 벌리고 쉬기: 땅 위에서 주변에 상대가 없을 때만
+Croc_Bask:
+  Cooldown: 20
+  Conditions:
+  - inblock{b=WATER} false
+  - targetwithin{d=16} false
+  Skills:
+  - state{mid=crocodile;s=bask;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=80;level=10} @self
+  - delay 12
+  - sound{s=entity.ravager.ambient;v=0.6;p=1.6} @self

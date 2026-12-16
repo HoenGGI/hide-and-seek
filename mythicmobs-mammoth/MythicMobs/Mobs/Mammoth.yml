@@ -1,0 +1,47 @@
+# 매머드 (MythicMobs 5 + BetterModel)
+# 눈 덮인 땅을 무리 지어 다니는 중립 몹. 평소엔 눈을 파헤쳐 풀을 먹고, 맞으면 무섭게 반격한다.
+# 소환: /mm mobs spawn Mammoth
+Mammoth:
+  Type: IRON_GOLEM            # 크고 근접 공격이 되며 해에 타지 않는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&6매머드'
+  Health: 220
+  Damage: 12
+  Armor: 8
+  Options:
+    MovementSpeed: 0.21
+    KnockbackResistance: 1
+    FollowRange: 24
+    Silent: true              # 철골렘 소리 끄기
+    PreventOtherDrops: true   # 철괴, 양귀비 안 떨어뜨리기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  AIGoalSelectors:
+  - clear
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생.
+  #  청크를 다시 불러오거나 서버를 껐다 켜도 모델은 BetterModel 이 알아서 되살린다)
+  - model{mid=mammoth;s=1.3} @self ~onSpawn   # s = 크기 배율 (히트박스도 같이 커짐)
+  - state{mid=mammoth;s=appear;li=0;lo=3} @self ~onSpawn
+  - effect:particles{p=snowflake;a=40;hs=2;vs=1;y=2} @self ~onSpawn
+  # 근접 공격 / 맞았을 때
+  - state{mid=mammoth;s=attack;li=2;lo=2} @self ~onAttack
+  - state{mid=mammoth;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.ravager.roar;v=1.5;p=0.5} @self ~onDamaged 0.3
+  # 특수 공격 (전투 중)
+  - skill{s=Mammoth_Stomp} @self ~onTimer:40
+  - skill{s=Mammoth_Tusk} @self ~onTimer:30
+  - skill{s=Mammoth_Charge} @self ~onTimer:60
+  - skill{s=Mammoth_Roar} @self ~onDamaged 0.12
+  # 평화로울 때 가끔 눈 파헤치기
+  - skill{s=Mammoth_Dig} @self ~onTimer:200 0.5
+  - sound{s=entity.ravager.death;v=2;p=0.4} @self ~onDeath
+  Drops:
+  - leather 4to8 1
+  - brown_wool 2to5 1
+  - bone 2to4 0.7

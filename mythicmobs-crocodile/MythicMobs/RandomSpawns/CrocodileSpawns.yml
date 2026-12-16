@@ -1,0 +1,31 @@
+# 악어 자연 스폰 (MythicMobs RandomSpawns)
+# 늪 땅 위나 강물 속에, 주변 64칸 안에 악어가 3마리 미만일 때만 나온다.
+CrocodileSwamp:
+  Action: ADD
+  MobType: Crocodile
+  Worlds: world
+  Biomes:
+  - swamp
+  - mangrove_swamp
+  PositionType: LAND
+  Chance: 0.03
+  Priority: 1
+  Cooldown: 60
+  Conditions:
+  - mobsinradius{m=Crocodile;a=<3;r=64} true
+  - outside true
+
+CrocodileRiver:
+  Action: ADD
+  MobType: Crocodile
+  Worlds: world
+  Biomes:
+  - river
+  - swamp
+  - mangrove_swamp
+  PositionType: SEA            # 물속에서
+  Chance: 0.01
+  Priority: 1
+  Cooldown: 120
+  Conditions:
+  - mobsinradius{m=Crocodile;a=<3;r=64} true

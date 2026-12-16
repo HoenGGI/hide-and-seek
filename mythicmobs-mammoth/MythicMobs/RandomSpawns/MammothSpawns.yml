@@ -1,0 +1,20 @@
+# 매머드 자연 스폰 (MythicMobs RandomSpawns)
+# 눈 덮인 바이옴 땅 위에, 주변 96칸 안에 매머드가 3마리 미만일 때만 가끔 나온다.
+# 너무 자주/드물게 나오면 Chance 숫자를 조절하세요. (0.02 = 2%)
+MammothSnow:
+  Action: ADD
+  MobType: Mammoth
+  Worlds: world
+  Biomes:
+  - snowy_plains
+  - snowy_taiga
+  - ice_spikes
+  - grove
+  - snowy_slopes
+  PositionType: LAND
+  Chance: 0.02
+  Priority: 1
+  Cooldown: 90                 # 한 번 나오면 90초 동안 다시 안 나옴
+  Conditions:
+  - mobsinradius{m=Mammoth;a=<3;r=96} true
+  - outside true               # 동굴 안에서는 안 나옴

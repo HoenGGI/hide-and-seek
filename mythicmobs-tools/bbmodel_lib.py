@@ -76,7 +76,8 @@ class Model:
                 c = fn(x, y, w, h)
                 if isinstance(c, str):
                     c = self.col(c)
-                self.px[u + x, v + y] = tuple(c) + (255,)
+                c = tuple(c)
+                self.px[u + x, v + y] = c if len(c) == 4 else c + (255,)   # (r,g,b,0) = 투명
 
     # ------------------------------------------------------------ 뼈와 큐브
     def bone(self, name, pivot, rot=(0, 0, 0), parent=None):

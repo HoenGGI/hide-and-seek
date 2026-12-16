@@ -1,0 +1,80 @@
+# 매머드 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 얼음 내려찍기: 앞발을 들었다 쿵 (attack 0.8초 = 16틱). 주변을 얼려 느리게 만든다
+Mammoth_Stomp:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=6} true
+  Skills:
+  - state{mid=mammoth;s=attack;li=0;lo=2} @self
+  - sound{s=entity.ravager.roar;v=2;p=0.5} @self
+  - delay 16
+  - sound{s=entity.generic.explode;v=1;p=0.5} @self
+  - sound{s=block.glass.break;v=1.5;p=0.6} @self
+  - effect:particles{p=snowflake;a=80;hs=4;vs=0.3;s=0.15;y=0.3} @self
+  - effect:particles{p=block;m=packed_ice;a=40;hs=3;vs=0.2;y=0.2} @self
+  - damage{a=9} @PlayersInRadius{r=6}
+  - throw{velocity=6;velocityY=6} @PlayersInRadius{r=6}
+  - potion{type=SLOWNESS;duration=80;level=2} @PlayersInRadius{r=6}
+
+# 상아 휘두르기: 고개를 크게 휘둘러 옆으로 날려 버린다 (tusk 0.55초 = 11틱)
+Mammoth_Tusk:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=5} true
+  Skills:
+  - state{mid=mammoth;s=tusk;li=1;lo=2} @self
+  - delay 11
+  - sound{s=entity.player.attack.sweep;v=1.5;p=0.6} @self
+  - effect:particles{p=sweep_attack;a=4;hs=1.5;vs=0.3;y=1.5} @forward{f=3}
+  - damage{a=8} @PlayersInRadius{r=4.5}
+  - throw{velocity=10;velocityY=4} @PlayersInRadius{r=4.5}
+
+# 돌진: 고개를 숙여 상아를 앞세우고 달려든다 (run 애니메이션)
+Mammoth_Charge:
+  Cooldown: 16
+  Conditions:
+  - targetwithin{d=18} true
+  - targetwithin{d=6} false
+  Skills:
+  - state{mid=mammoth;s=run;li=2;lo=4} @self
+  - sound{s=entity.ravager.roar;v=2;p=0.6} @self
+  - lunge{velocity=1.7;velocityY=0.2} @target
+  - delay 10
+  - damage{a=10} @PlayersInRadius{r=3.5}
+  - throw{velocity=6;velocityY=4} @PlayersInRadius{r=3.5}
+  - delay 6
+  - state{mid=mammoth;s=run;r=true} @self
+
+# 울부짖기: 일어서서 울부짖으면 눈보라가 일어 주변이 느려지고, 자신은 단단해진다 (맞을 때 가끔)
+Mammoth_Roar:
+  Cooldown: 22
+  Skills:
+  - state{mid=mammoth;s=roar;li=2;lo=4} @self
+  - potion{type=SLOWNESS;duration=40;level=10} @self
+  - delay 10
+  - sound{s=entity.ravager.roar;v=3;p=0.7} @self
+  - sound{s=block.note_block.didgeridoo;v=2;p=0.5} @self
+  - effect:particlering{p=snowflake;a=40;r=5;y=1} @self
+  - effect:particles{p=snowflake;a=120;hs=6;vs=2;s=0.05;y=2} @self
+  - potion{type=SLOWNESS;duration=100;level=2} @PlayersInRadius{r=8}
+  - potion{type=RESISTANCE;duration=120;level=1} @self
+  - throw{velocity=5;velocityY=2} @PlayersInRadius{r=4}
+
+# 눈 파헤치기: 주변에 상대가 없을 때만
+Mammoth_Dig:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=24} false
+  Skills:
+  - state{mid=mammoth;s=dig;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=60;level=10} @self
+  - delay 14
+  - effect:particles{p=block;m=snow_block;a=20;hs=0.6;vs=0.2;y=0.2} @forward{f=3}
+  - sound{s=block.snow.break;v=1;p=0.8} @self
+  - delay 10
+  - effect:particles{p=block;m=snow_block;a=20;hs=0.6;vs=0.2;y=0.2} @forward{f=3}
+  - sound{s=block.snow.break;v=1;p=0.7} @self
+  - delay 14
+  - sound{s=entity.generic.eat;v=1;p=0.5} @self
