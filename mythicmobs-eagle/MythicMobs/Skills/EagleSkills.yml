@@ -1,0 +1,41 @@
+# 독수리 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 급강하: 4~24칸 떨어진 상대에게 날개를 접고 내리꽂는다 (dive 1초, 0.6초 = 12틱에 부딪힘)
+Eagle_Dive:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=24} true
+  - targetwithin{d=4} false
+  Skills:
+  - state{mid=eagle;s=dive;li=0;lo=1} @self
+  - sound{s=entity.phantom.swoop;v=2;p=1.2} @self
+  - lunge{velocity=1.8;velocityY=-0.3} @target
+  - delay 12
+  - damage{a=7} @PlayersInRadius{r=2.5}
+  - throw{velocity=4;velocityY=2} @PlayersInRadius{r=2.5}
+  - effect:particles{p=cloud;a=12;hs=0.6;vs=0.3} @self
+
+# 낚아채기: 바로 옆 상대를 발톱으로 움켜쥐고 공중으로 내던진다 (attack 0.9초 = 9틱에 움켜쥠)
+# 떨어질 때 낙하 피해가 들어가니 높은 산에서는 조심!
+Eagle_Grab:
+  Cooldown: 20
+  Conditions:
+  - targetwithin{d=3} true
+  Skills:
+  - state{mid=eagle;s=attack;li=0;lo=1} @self
+  - delay 9
+  - sound{s=entity.phantom.bite;v=1.5;p=0.8} @self
+  - damage{a=4} @target
+  - velocity{m=set;x=0;y=1.2;z=0} @target
+  - effect:particles{p=crit;a=15;hs=0.4;vs=0.4;y=1} @target
+
+# 울음: 날카롭게 울어 주변 상대를 움찔하게 한다 (screech 1.4초, 0.5초 = 10틱에 울음)
+Eagle_Screech:
+  Cooldown: 15
+  Skills:
+  - state{mid=eagle;s=screech;li=0;lo=2} @self
+  - delay 10
+  - sound{s=entity.phantom.ambient;v=2;p=1.6} @self
+  - sound{s=entity.parrot.imitate.phantom;v=2;p=0.7} @self
+  - potion{type=WEAKNESS;duration=60;level=0} @PlayersInRadius{r=6}

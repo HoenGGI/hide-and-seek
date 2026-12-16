@@ -1,0 +1,47 @@
+# 바다사자 (MythicMobs 5 + BetterModel)
+# 바닷가 모래밭에서 무리 지어 일광욕하고 바다에서 헤엄치는 순한 몹.
+# 대구(생선)를 들고 우클릭하면 받아먹고 박수를 친다. 때리면 물어서 반격한다.
+# 소환: /mm mobs spawn SeaLion
+SeaLion:
+  Type: DROWNED               # 땅에서 걷고 물속에서 헤엄치는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&6바다사자'
+  Health: 40
+  Damage: 5
+  Armor: 1
+  Options:
+    MovementSpeed: 0.25
+    KnockbackResistance: 0.3
+    FollowRange: 16
+    Silent: true              # 드라운드 소리 끄기
+    PreventOtherDrops: true   # 썩은 살, 구리 등 안 떨어뜨리기
+    PreventSunburn: true      # 낮에 타지 않게
+    PreventItemPickup: true
+    PreventRandomEquipment: true  # 삼지창, 앵무조개 껍데기 등을 들고 나오지 않게
+    ReinforcementsChance: 0   # 좀비 지원군 안 부르기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=sealion} @self ~onSpawn
+  - state{mid=sealion;s=appear;li=0;lo=3} @self ~onSpawn
+  # 혼자 나오지 않고 무리(최대 3마리)로 나온다
+  - skill{s=SeaLion_Pod} @self ~onSpawn
+  # 물속이면 둥둥/헤엄 애니메이션으로, 땅에서는 뒤뚱뒤뚱 애니메이션으로 바꾼다
+  - skill{s=SeaLion_WaterCheck} @self ~onTimer:10
+  # 물기 / 맞았을 때
+  - state{mid=sealion;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.wolf.growl;v=1;p=0.6} @self ~onAttack
+  - state{mid=sealion;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.wolf.hurt;v=1;p=0.5} @self ~onDamaged
+  # 대구를 들고 우클릭하면 박수
+  - skill{s=SeaLion_Fish} @self ~onInteract
+  # 평화로울 때 가끔 짖기, 박수, 일광욕
+  - skill{s=SeaLion_Bark} @self ~onTimer:200 0.4
+  - skill{s=SeaLion_Clap} @self ~onTimer:300 0.3
+  - skill{s=SeaLion_Bask} @self ~onTimer:240 0.5
+  - sound{s=entity.wolf.death;v=1;p=0.5} @self ~onDeath
+  Drops:
+  - cod 1to2 1
+  - leather 1to2 0.6

@@ -1,0 +1,16 @@
+# 불도롱뇽 자연 스폰 (MythicMobs RandomSpawns)
+# 무성한 동굴(하늘이 안 보이는 곳)에서 바닐라 몹이 생길 때 8% 확률로 불도롱뇽으로 바꾼다.
+# 주변 32칸에 4마리 미만일 때만.
+SalamanderLushCave:
+  Action: REPLACE
+  MobType: Salamander
+  Worlds: world
+  Biomes:
+  - lush_caves
+  Reason: NATURAL              # 스포너 몹은 바꾸지 않음
+  Chance: 0.08
+  Priority: 1
+  Cooldown: 30
+  Conditions:
+  - outside false
+  - mobsinradius{m=Salamander;a=<4;r=32} true

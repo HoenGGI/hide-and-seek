@@ -1,0 +1,41 @@
+# 독수리 (MythicMobs 5 + BetterModel)
+# 높은 산 위를 빙빙 도는 큰 맹금류. 먼저 건드리지 않으면 공격하지 않지만,
+# 화나면 하늘에서 내리꽂고, 가까이 붙으면 발톱으로 낚아채 공중으로 던져 올린다.
+# 소환: /mm mobs spawn Eagle
+Eagle:
+  Type: PHANTOM               # 하늘을 날며 빙빙 돌고 내리꽂는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&6독수리'
+  Health: 40
+  Damage: 6
+  Armor: 1
+  Options:
+    MovementSpeed: 0.3
+    KnockbackResistance: 0.2
+    FollowRange: 32
+    Silent: true              # 팬텀 소리 끄기
+    PreventOtherDrops: true   # 팬텀 막 안 떨어뜨리기
+    PreventSunburn: true      # 낮에 타지 않게
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  Skills:
+  # 모델 입히기 (idle=활공, walk=날갯짓, death 는 BetterModel 이 알아서 재생)
+  - model{mid=eagle} @self ~onSpawn
+  - state{mid=eagle;s=appear;li=0;lo=3} @self ~onSpawn
+  # 쪼기·할퀴기 / 맞았을 때
+  - state{mid=eagle;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.parrot.hurt;v=1;p=0.6} @self ~onAttack
+  - state{mid=eagle;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.parrot.hurt;v=1.2;p=0.5} @self ~onDamaged
+  # 맞으면 가끔 날카롭게 운다
+  - skill{s=Eagle_Screech} @self ~onDamaged 0.3
+  # 특수 공격 (전투 중)
+  - skill{s=Eagle_Dive} @self ~onTimer:40
+  - skill{s=Eagle_Grab} @self ~onTimer:60
+  # 평화로울 때 가끔 하늘에서 울음소리
+  - sound{s=entity.phantom.ambient;v=1.5;p=1.8} @self ~onTimer:300 0.4
+  - sound{s=entity.parrot.death;v=1.5;p=0.6} @self ~onDeath
+  Drops:
+  - feather 2to5 1
+  - chicken 1 0.4

@@ -1,0 +1,21 @@
+# 독수리 자연 스폰 (MythicMobs RandomSpawns)
+# 바람 부는 언덕과 바위 산꼭대기의 하늘이 보이는 땅 위에서 생겨 날아오른다.
+# 주변 128칸 안에 독수리가 2마리 미만일 때만 나온다.
+EagleMountain:
+  Action: ADD
+  MobType: Eagle
+  Worlds: world
+  Biomes:
+  - windswept_hills
+  - windswept_gravelly_hills
+  - windswept_forest
+  - stony_peaks
+  - jagged_peaks
+  - meadow
+  PositionType: LAND
+  Chance: 0.01
+  Priority: 1
+  Cooldown: 120
+  Conditions:
+  - mobsinradius{m=Eagle;a=<2;r=128} true
+  - outside true

@@ -1,0 +1,39 @@
+# 불도롱뇽 (MythicMobs 5 + BetterModel)
+# 무성한 동굴의 축축한 바닥을 기어 다니는 검정·노랑 도롱뇽. 공격하지 않는 순한 몹이지만
+# 맞으면 몸을 세우고 독샘에서 독을 내뿜어, 가까이 있는 상대를 중독·멀미에 걸리게 한다.
+# 소환: /mm mobs spawn Salamander
+Salamander:
+  Type: SILVERFISH            # 작고 낮게 기어 다니는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&e불도롱뇽'
+  Health: 12
+  Armor: 1
+  Options:
+    MovementSpeed: 0.2
+    KnockbackResistance: 0
+    Silent: true              # 좀벌레 소리 끄기
+    PreventOtherDrops: true
+    Despawn: true             # 동굴 몹이라 바닐라 몹처럼 멀어지면 사라짐
+  AITargetSelectors:
+  - clear                     # 아무도 공격하지 않는다
+  AIGoalSelectors:
+  - clear                     # 돌 속에 숨거나 동료를 깨우는 좀벌레 행동도 지운다
+  - float
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=salamander} @self ~onSpawn
+  - state{mid=salamander;s=appear;li=0;lo=3} @self ~onSpawn
+  # 맞았을 때: 독 내뿜기
+  - state{mid=salamander;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.frog.hurt;v=1;p=1.4} @self ~onDamaged
+  - skill{s=Salamander_Toxin} @self ~onDamaged
+  # 플레이어가 바로 옆에 오면 몸을 세워 경고
+  - skill{s=Salamander_Warn} @self ~onTimer:40
+  # 상처가 조금씩 저절로 낫는다 (2초마다 체력 1)
+  - heal{amount=1} @self ~onTimer:40
+  - sound{s=entity.frog.death;v=1;p=1.4} @self ~onDeath
+  Drops:
+  - slime_ball 1 0.6
+  - spider_eye 1 0.3

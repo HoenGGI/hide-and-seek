@@ -1,0 +1,21 @@
+# 사슴 자연 스폰 (MythicMobs RandomSpawns)
+# 벚꽃 숲, 자작나무 숲, 꽃 숲, 숲, 초원의 하늘이 보이는 땅 위에 나온다.
+# 소환된 사슴이 무리를 데려오므로 2~3마리씩 나온다. 주변 64칸에 사슴이 4마리 미만일 때만.
+DeerForest:
+  Action: ADD
+  MobType: Deer
+  Worlds: world
+  Biomes:
+  - cherry_grove
+  - birch_forest
+  - old_growth_birch_forest
+  - flower_forest
+  - forest
+  - meadow
+  PositionType: LAND
+  Chance: 0.02
+  Priority: 1
+  Cooldown: 90
+  Conditions:
+  - mobsinradius{m=Deer;a=<4;r=64} true
+  - outside true

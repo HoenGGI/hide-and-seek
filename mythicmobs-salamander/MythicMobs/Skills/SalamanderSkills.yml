@@ -1,0 +1,25 @@
+# 불도롱뇽 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 독 내뿜기: 몸을 세우고 독샘에서 독을 뿜어 3칸 안의 플레이어를 중독·멀미에 걸리게 한다
+# (defend 2초, 0.4초 = 8틱에 뿜음)
+Salamander_Toxin:
+  Cooldown: 4
+  Skills:
+  - state{mid=salamander;s=defend;li=0;lo=2} @self
+  - delay 8
+  - sound{s=entity.puffer_fish.sting;v=1;p=1.2} @self
+  - effect:particles{p=item_slime;a=20;hs=0.8;vs=0.3;y=0.3} @self
+  - effect:particles{p=dust;color=#E8B820;size=1;a=15;hs=0.8;vs=0.3;y=0.3} @self
+  - potion{type=POISON;duration=80;level=0} @PlayersInRadius{r=3}
+  - potion{type=NAUSEA;duration=120;level=0} @PlayersInRadius{r=3}
+
+# 경고: 플레이어가 2칸 안에 오면 몸을 세우고 독샘을 보여 준다
+Salamander_Warn:
+  Cooldown: 12
+  Conditions:
+  - playerwithin{d=2} true
+  Skills:
+  - state{mid=salamander;s=defend;li=0;lo=2} @self
+  - potion{type=SLOWNESS;duration=40;level=10} @self
+  - sound{s=entity.frog.ambient;v=0.8;p=1.5} @self

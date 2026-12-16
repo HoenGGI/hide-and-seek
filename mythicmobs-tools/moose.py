@@ -122,7 +122,7 @@ for s, side in (("l", -1), ("r", 1)):
     ox = -17 if side < 0 else 16                       # 바깥 가장자리 x
     M.bone(f"antler_{s}", (3 * side, 35, -21), parent="hi_head")
     M.cube(f"antler_{s}", f"beam_{s}", (bx, 35, -22), (4, 2, 2), ANTLER)
-    M.bone(f"palm_{s}", (7 * side, 36, -21), rz(-32 * side), parent=f"antler_{s}")
+    M.bone(f"palm_{s}", (7 * side, 36, -21), rz(28 * side), parent=f"antler_{s}")
     M.cube(f"palm_{s}", f"palm_{s}", (px, 35, -25), (10, 2, 8), ANTLER)
     for i, z in enumerate((-25, -22, -19)):
         M.cube(f"palm_{s}", f"tine_{s}{i}", (ox, 37, z), (1, 3, 1), ANTLER)

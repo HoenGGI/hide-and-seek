@@ -1,0 +1,51 @@
+# 눈표범 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 살금살금: 6~16칸 떨어진 상대에게 몸을 낮추고 천천히 다가간 뒤 바로 덮친다
+SnowLeopard_Stalk:
+  Cooldown: 16
+  Conditions:
+  - targetwithin{d=16} true
+  - targetwithin{d=6} false
+  Skills:
+  - state{mid=snowleopard;s=stalk;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=40;level=1} @self
+  - delay 40
+  - state{mid=snowleopard;s=stalk;r=true} @self
+  - skill{s=SnowLeopard_Pounce} @self
+
+# 덮치기: 3~9칸 떨어진 상대에게 높이 뛰어올라 덮친다 (pounce 1.2초, 0.6초 = 12틱에 착지)
+SnowLeopard_Pounce:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=9} true
+  - targetwithin{d=3} false
+  Skills:
+  - state{mid=snowleopard;s=pounce;li=0;lo=1} @self
+  - sound{s=entity.goat.long_jump;v=1.5;p=0.8} @self
+  - lunge{velocity=1.4;velocityY=0.6} @target
+  - delay 12
+  - sound{s=entity.fox.bite;v=1.5;p=0.6} @self
+  - damage{a=9} @PlayersInRadius{r=2.5}
+  - potion{type=SLOWNESS;duration=40;level=1} @PlayersInRadius{r=2.5}
+  - effect:particles{p=snowflake;a=25;hs=1;vs=0.3;y=0.3} @self
+
+# 하악: 귀를 젖히고 이빨을 드러낸다 (snarl 1.4초, 0.3초 = 6틱에 소리)
+SnowLeopard_Snarl:
+  Cooldown: 12
+  Skills:
+  - state{mid=snowleopard;s=snarl;li=0;lo=2} @self
+  - delay 6
+  - sound{s=entity.cat.hiss;v=1.5;p=0.5} @self
+  - sound{s=entity.ocelot.hurt;v=1;p=0.5} @self
+
+# 쉬기: 주변에 상대가 없을 때 엎드려 꼬리를 감는다 (rest 3초)
+SnowLeopard_Rest:
+  Cooldown: 20
+  Conditions:
+  - targetwithin{d=16} false
+  Skills:
+  - state{mid=snowleopard;s=rest;li=6;lo=6} @self
+  - potion{type=SLOWNESS;duration=60;level=10} @self
+  - delay 20
+  - sound{s=entity.cat.purr;v=0.6;p=0.6} @self

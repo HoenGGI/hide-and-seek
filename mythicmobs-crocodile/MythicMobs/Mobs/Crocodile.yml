@@ -15,6 +15,8 @@ Crocodile:
     PreventOtherDrops: true   # 썩은 살 등 안 떨어뜨리기
     PreventSunburn: true      # 낮에 타지 않게
     PreventItemPickup: true
+    PreventRandomEquipment: true  # 삼지창, 앵무조개 껍데기 등을 들고 나오지 않게
+    ReinforcementsChance: 0   # 좀비 지원군 안 부르기
     Despawn: false
   AITargetSelectors:
   - clear

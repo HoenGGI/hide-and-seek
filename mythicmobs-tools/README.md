@@ -14,9 +14,16 @@ python3 mythicmobs-tools/bison.py      # -> mythicmobs-bison/bison.bbmodel, biso
 python3 mythicmobs-tools/grizzly.py    # -> mythicmobs-grizzly/grizzly.bbmodel, grizzly.png
 python3 mythicmobs-tools/moose.py      # -> mythicmobs-moose/moose.bbmodel, moose.png
 python3 mythicmobs-tools/rattlesnake.py  # -> mythicmobs-rattlesnake/rattlesnake.bbmodel, rattlesnake.png
+python3 mythicmobs-tools/eagle.py        # -> mythicmobs-eagle/eagle.bbmodel, eagle.png
+python3 mythicmobs-tools/snowleopard.py  # -> mythicmobs-snowleopard/snowleopard.bbmodel, snowleopard.png
+python3 mythicmobs-tools/deer.py         # -> mythicmobs-deer/deer.bbmodel, deer.png
+python3 mythicmobs-tools/sealion.py      # -> mythicmobs-sealion/sealion.bbmodel, sealion.png
+python3 mythicmobs-tools/orca.py         # -> mythicmobs-orca/orca.bbmodel, orca.png
+python3 mythicmobs-tools/salamander.py   # -> mythicmobs-salamander/salamander.bbmodel, salamander.png
 ```
 
 - `bbmodel_lib.py`: 공통 라이브러리. 큐브, 뼈, 박스 UV 텍스처 배치, 애니메이션 저장을 담당합니다.
+- 텍스처 방향: 윗면(`up`)은 y가 작은 쪽이 앞(북쪽, -Z), 아랫면(`down`)은 y가 작은 쪽이 뒤(남쪽)입니다. 모델은 -Z 쪽을 봅니다.
 - 크기, 색, 애니메이션 각도를 바꾸려면 각 스크립트의 숫자를 고치고 다시 실행하면 됩니다.
 - 스크립트를 다시 실행하면 `.bbmodel`이 덮어써집니다. Blockbench에서 직접 고친 내용은 사라지니, 둘 중 한 가지 방법으로만 고치세요.
 

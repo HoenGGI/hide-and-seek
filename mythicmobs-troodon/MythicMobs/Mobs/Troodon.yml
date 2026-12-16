@@ -17,6 +17,7 @@ Troodon:
     PreventItemPickup: true
     PreventConversion: true   # 물에 빠져도 드라운드로 변하지 않게
     ReinforcementsChance: 0   # 좀비 지원군 안 부르기
+    PreventRandomEquipment: true  # 칼, 갑옷 등을 들고 나오지 않게
     Despawn: true             # 동굴 몹이라 바닐라 몹처럼 멀어지면 사라짐
   AITargetSelectors:
   - clear

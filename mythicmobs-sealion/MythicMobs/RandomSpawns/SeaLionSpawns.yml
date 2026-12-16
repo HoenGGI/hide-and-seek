@@ -1,0 +1,18 @@
+# 바다사자 자연 스폰 (MythicMobs RandomSpawns)
+# 모래 해변, 돌 해안, 눈 덮인 해변의 하늘이 보이는 땅 위에 나온다.
+# 소환된 바다사자가 무리를 데려오므로 2~3마리씩 나온다. 주변 64칸에 4마리 미만일 때만.
+SeaLionBeach:
+  Action: ADD
+  MobType: SeaLion
+  Worlds: world
+  Biomes:
+  - beach
+  - stony_shore
+  - snowy_beach
+  PositionType: LAND
+  Chance: 0.02
+  Priority: 1
+  Cooldown: 90
+  Conditions:
+  - mobsinradius{m=SeaLion;a=<4;r=64} true
+  - outside true

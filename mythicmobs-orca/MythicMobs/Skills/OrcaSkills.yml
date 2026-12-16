@@ -1,0 +1,78 @@
+# 범고래 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 무리
+# 소환될 때 주변 24칸에 범고래가 3마리 미만이면 한 마리를 더 데려온다
+Orca_Pod:
+  Conditions:
+  - mobsinradius{m=Orca;a=<3;r=24} true
+  Skills:
+  - delay 10
+  - summon{m=Orca;a=1;noise=5} @self
+
+# 동료 부르기: 맞으면 길게 울어 동료를 부른다 (주변 32칸에 4마리 미만일 때만 1마리)
+Orca_Call:
+  Cooldown: 30
+  Conditions:
+  - mobsinradius{m=Orca;a=<4;r=32} true
+  Skills:
+  - sound{s=entity.dolphin.ambient;v=2;p=0.5} @self
+  - sound{s=entity.elder_guardian.ambient;v=1;p=1.6} @self
+  - delay 20
+  - summon{m=Orca;a=1;noise=8} @self
+
+# ---------------------------------------------------------------- 공격
+# 들이받기: 3~10칸 떨어진 상대에게 머리로 들이받아 멀리 날려 보낸다 (ram 1초, 0.5초 = 10틱에 부딪힘)
+Orca_Ram:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=10} true
+  - targetwithin{d=3} false
+  Skills:
+  - state{mid=orca;s=ram;li=0;lo=1} @self
+  - sound{s=entity.player.splash.high_speed;v=2;p=0.6} @self
+  - lunge{velocity=1.6;velocityY=0.1} @target
+  - delay 10
+  - sound{s=entity.player.attack.knockback;v=2;p=0.5} @self
+  - damage{a=10} @PlayersInRadius{r=3}
+  - throw{velocity=12;velocityY=5} @PlayersInRadius{r=3}
+  - effect:particles{p=bubble;a=40;hs=1.5;vs=1;y=0.5} @self
+
+# 꼬리치기: 몸을 틀어 큰 꼬리로 후려친다 (tailslap 1.2초, 0.6초 = 12틱에 닿음)
+Orca_TailSlap:
+  Cooldown: 14
+  Conditions:
+  - targetwithin{d=5} true
+  Skills:
+  - state{mid=orca;s=tailslap;li=0;lo=2} @self
+  - delay 12
+  - sound{s=entity.generic.splash;v=2;p=0.5} @self
+  - damage{a=8} @PlayersInRadius{r=5}
+  - throw{velocity=8;velocityY=6} @PlayersInRadius{r=5}
+  - effect:particles{p=splash;a=60;hs=2;vs=0.5;y=0.5} @self
+
+# ---------------------------------------------------------------- 평소 행동
+# 물 위로 뛰어오르기: 몸을 크게 휘며 솟구쳤다 떨어진다 (breach 1.5초, 1초 = 20틱에 물에 떨어짐)
+Orca_Breach:
+  Cooldown: 30
+  Conditions:
+  - inblock{b=WATER} true
+  - targetwithin{d=20} false
+  Skills:
+  - state{mid=orca;s=breach;li=0;lo=2} @self
+  - sound{s=entity.dolphin.jump;v=2;p=0.5} @self
+  - delay 20
+  - sound{s=entity.generic.splash;v=2;p=0.6} @self
+  - effect:particles{p=splash;a=80;hs=2;vs=0.6;y=0.5} @self
+
+# 머리 내밀기: 몸을 세워 머리를 물 밖으로 내밀고 주변을 둘러본다 (spyhop 3.4초)
+Orca_Spyhop:
+  Cooldown: 30
+  Conditions:
+  - inblock{b=WATER} true
+  - targetwithin{d=20} false
+  Skills:
+  - state{mid=orca;s=spyhop;li=4;lo=4} @self
+  - potion{type=SLOWNESS;duration=68;level=10} @self
+  - delay 20
+  - sound{s=entity.dolphin.ambient;v=1.5;p=0.6} @self

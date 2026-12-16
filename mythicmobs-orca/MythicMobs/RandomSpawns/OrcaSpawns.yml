@@ -1,0 +1,18 @@
+# 범고래 자연 스폰 (MythicMobs RandomSpawns)
+# 차가운 바다와 얼어붙은 바다의 물속에 나온다.
+# 소환된 범고래가 무리를 데려오므로 2~3마리씩 나온다. 주변 96칸에 3마리 미만일 때만.
+OrcaColdOcean:
+  Action: ADD
+  MobType: Orca
+  Worlds: world
+  Biomes:
+  - cold_ocean
+  - deep_cold_ocean
+  - frozen_ocean
+  - deep_frozen_ocean
+  PositionType: SEA            # 물속에서만
+  Chance: 0.006
+  Priority: 1
+  Cooldown: 180
+  Conditions:
+  - mobsinradius{m=Orca;a=<3;r=96} true

@@ -1,0 +1,49 @@
+# 눈표범 (MythicMobs 5 + BetterModel)
+# 눈 덮인 산꼭대기의 사냥꾼. 플레이어를 보면 몸을 낮추고 살금살금 다가가다가 크게 덮친다.
+# 소환: /mm mobs spawn SnowLeopard
+SnowLeopard:
+  Type: OCELOT                # 날렵하게 뛰어다니고 근접 공격이 되는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&f눈표범'
+  Health: 45
+  Damage: 7
+  Armor: 2
+  Options:
+    MovementSpeed: 0.34
+    KnockbackResistance: 0.3
+    FollowRange: 16           # 너무 멀리서는 쫓아오지 않는다
+    Silent: true              # 오실롯 소리 끄기
+    PreventOtherDrops: true
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  AIGoalSelectors:
+  - clear
+  - float
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=snowleopard} @self ~onSpawn
+  - state{mid=snowleopard;s=appear;li=0;lo=3} @self ~onSpawn
+  # 생선을 줘도 길들여지거나 새끼를 낳지 않게
+  - cancelevent @self ~onInteract
+  # 할퀴기·물기 / 맞았을 때
+  - state{mid=snowleopard;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.fox.bite;v=1;p=0.7} @self ~onAttack
+  - state{mid=snowleopard;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.cat.hurt;v=1.2;p=0.5} @self ~onDamaged
+  # 맞으면 가끔 이빨을 드러내며 하악
+  - skill{s=SnowLeopard_Snarl} @self ~onDamaged 0.3
+  # 사냥: 살금살금 다가가기 -> 덮치기
+  - skill{s=SnowLeopard_Stalk} @self ~onTimer:40
+  - skill{s=SnowLeopard_Pounce} @self ~onTimer:30
+  # 평화로울 때 가끔 엎드려 쉬기
+  - skill{s=SnowLeopard_Rest} @self ~onTimer:300 0.4
+  - sound{s=entity.cat.death;v=1.2;p=0.5} @self ~onDeath
+  Drops:
+  - rabbit_hide 1to3 1
+  - leather 1to2 0.6

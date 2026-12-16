@@ -1,0 +1,44 @@
+# 범고래 (MythicMobs 5 + BetterModel)
+# 차가운 바다를 무리 지어 다니는 바다의 최강 포식자. 먼저 건드리지 않으면 공격하지 않지만,
+# 화나면 들이받고 꼬리로 후려친다. 맞으면 동료를 부른다.
+# 소환: 물속에서 /mm mobs spawn Orca
+Orca:
+  Type: DOLPHIN               # 헤엄, 숨쉬러 떠오르기, 물 위 점프 AI 를 그대로 쓴다. 모델이 덮어써서 안 보임
+  Display: '&8범고래'
+  Health: 160
+  Damage: 12
+  Armor: 6
+  Options:
+    MovementSpeed: 1.5
+    KnockbackResistance: 0.9
+    FollowRange: 32
+    Silent: true              # 돌고래 소리 끄기
+    PreventOtherDrops: true
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=orca} @self ~onSpawn
+  - state{mid=orca;s=appear;li=0;lo=3} @self ~onSpawn
+  # 혼자 나오지 않고 무리(최대 3마리)로 나온다
+  - skill{s=Orca_Pod} @self ~onSpawn
+  # 물기 / 맞았을 때
+  - state{mid=orca;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.ravager.attack;v=1.5;p=0.8} @self ~onAttack
+  - state{mid=orca;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.dolphin.hurt;v=1.5;p=0.5} @self ~onDamaged
+  # 맞으면 가끔 동료를 부른다
+  - skill{s=Orca_Call} @self ~onDamaged 0.25
+  # 특수 공격 (전투 중)
+  - skill{s=Orca_Ram} @self ~onTimer:40
+  - skill{s=Orca_TailSlap} @self ~onTimer:50
+  # 평화로울 때 가끔 물 위로 뛰어오르기, 머리 내밀고 둘러보기
+  - skill{s=Orca_Breach} @self ~onTimer:400 0.3
+  - skill{s=Orca_Spyhop} @self ~onTimer:300 0.4
+  - sound{s=entity.dolphin.death;v=2;p=0.4} @self ~onDeath
+  Drops:
+  - cod 2to4 1
+  - salmon 1to3 1
+  - prismarine_crystals 1to2 0.3

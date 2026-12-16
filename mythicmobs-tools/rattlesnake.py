@@ -83,8 +83,8 @@ def belly(x, y, w, h):
 
 
 def head_up(x, y, w, h):
-    if y <= 1 and x in (1, w - 2):
-        return "dia_d"                                     # 뒤통수 무늬
+    if y >= h - 2 and x in (1, w - 2):
+        return "dia_d"                                     # 뒤통수 무늬 (윗면: y 큰 쪽 = 뒤)
     return "sand" if (x + y) % 3 else "sand_mid"
 
 
