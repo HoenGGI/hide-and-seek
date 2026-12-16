@@ -1,0 +1,92 @@
+# 다운로드 모음
+
+지금까지 만든 검·아이템·몹·천국 차원을 한곳에 모았습니다. 아래 세 파일만 받으면 됩니다.
+
+| 파일 | 누가 | 넣는 곳 |
+|---|---|---|
+| `서버용_전체.zip` | 서버 | 서버 폴더(`plugins` 폴더가 있는 곳)에 그대로 압축 풀기 |
+| `플레이어용_통합_리소스팩.zip` | 플레이어 | `.minecraft/resourcepacks/` 에 넣고 켜기 |
+| `아이템_지급_명령어.txt` | 관리자 | 게임 안에서 복사해 붙여 넣기 |
+
+## 1. 서버 (`서버용_전체.zip`)
+
+필요한 플러그인: **MythicMobs, BetterModel, Skript (2.17 이상)**. 서버는 Paper 26.3 기준입니다.
+
+1. 서버를 끕니다.
+2. `서버용_전체.zip`을 서버 폴더에 풉니다. 이런 구조로 들어갑니다:
+   ```
+   plugins/BetterModel/models/      몹 모델 (.bbmodel)
+   plugins/MythicMobs/Mobs/         몹 설정
+   plugins/MythicMobs/Skills/       몹 스킬
+   plugins/MythicMobs/RandomSpawns/ 자연 스폰
+   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문 (.sk)
+   world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)
+   ```
+   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.
+3. 서버를 켭니다. (천국 차원은 서버를 켤 때 만들어지므로 꼭 껐다 켜야 합니다)
+4. `/bettermodel reload` 후 `plugins/BetterModel/build.zip`을 플레이어에게 적용합니다 (몹 모양).
+5. `/mm reload` 로 몹을 불러옵니다.
+
+## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
+
+검 세트, 벚꽃 검, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개 리소스팩 6개를 하나로 합친 팩입니다 (파일 721개).
+
+- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
+- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
+
+## 3. 들어 있는 것
+
+### 커스텀 아이템
+
+| 아이템 | 리소스팩 | 데이터팩 (이펙트) | 스크립트 | 자세한 설명 |
+|---|---|---|---|---|
+| 벚꽃 검 | O | O | `cherry_sword.sk` | `custom-items/cherry-blossom-sword/README.md` |
+| 검 세트 (목도 · 철 롱소드 · 다이아 레이피어 · 폭군 쌍검 · 티렉스 이빨) | O | O | `swords.sk` | `custom-items/swords/README.md` |
+| 지팡이 세트 (견습 · 화염 · 서리 · 뇌전) | O | O | `staffs.sk` | `custom-items/staffs/README.md` |
+| 무술 (주먹 기술) | O | O | `fist.sk` | `custom-items/fist/README.md` |
+| 강철 건틀릿 | O | - | - | `custom-items/gauntlet/README.md` |
+| 천사의 날개 (겉날개) | O | - | - | `custom-items/angel-wings/README.md` |
+
+### 천국 차원
+
+| 내용 | 파일 | 자세한 설명 |
+|---|---|---|
+| 천국 차원 + 천국문 (발광석 틀 + 물) | `천국_데이터팩.zip`, `heaven.sk` | `dimension-heaven/README.md` |
+
+### 커스텀 몹 (21종)
+
+| 몹 | 소환 명령어 | 비고 |
+|---|---|---|
+| 들소 | `/mm mobs spawn Bison` |  |
+| 대왕고래 | `/mm mobs spawn BlueWhale` |  |
+| 악어 | `/mm mobs spawn Crocodile` |  |
+| 사슴 | `/mm mobs spawn Deer` |  |
+| 독수리 | `/mm mobs spawn Eagle` |  |
+| 코끼리 | `/mm mobs spawn Elephant` |  |
+| 엔더 레비아탄 | `/mm mobs spawn EnderLeviathan` |  |
+| 회색곰 | `/mm mobs spawn Grizzly` |  |
+| 매머드 | `/mm mobs spawn Mammoth` |  |
+| 말코손바닥사슴(무스) | `/mm mobs spawn Moose` |  |
+| 범고래 | `/mm mobs spawn Orca` |  |
+| 방울뱀 | `/mm mobs spawn Rattlesnake` |  |
+| 불도롱뇽 | `/mm mobs spawn Salamander` |  |
+| 바다사자 | `/mm mobs spawn SeaLion` |  |
+| 천상의 수호자 | `/mm mobs spawn SeraphGuardian` | 천국 전용 |
+| 상어 | `/mm mobs spawn Shark` |  |
+| 하늘사자 | `/mm mobs spawn SkyLion` | 천국 전용 |
+| 하늘가오리 | `/mm mobs spawn SkyManta` | 천국 전용 |
+| 눈표범 | `/mm mobs spawn SnowLeopard` |  |
+| 티라노사우루스 | `/mm mobs spawn TRex` |  |
+| 트로오돈 | `/mm mobs spawn Troodon` |  |
+
+몹마다 자세한 설명은 `mythicmobs-<이름>/README.md`에 있습니다.
+
+## 4. 아이템 받기
+
+`아이템_지급_명령어.txt`에 모든 아이템의 `/give` 명령어가 있습니다. 오피가 게임 안에서 붙여 넣으면 됩니다.
+
+## 다시 만들기
+
+아이템이나 몹을 고친 뒤 `python3 downloads/make_downloads.py`를 실행하면 이 모음이 새로 만들어집니다.
+
+> 모든 파일은 게임 안에서 직접 테스트하지 않았습니다. 문제가 생기면 각 폴더의 README와 함께 알려 주세요.
