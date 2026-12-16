@@ -9,4 +9,6 @@ execute if entity @s[tag=sfx_circle_v] run function sakura:fx/circle_v
 execute if entity @s[tag=sfx_wave] run function sakura:fx/wave
 execute if entity @s[tag=sfx_wave_v] run function sakura:fx/wave_v
 execute if entity @s[tag=sfx_circle_s] run function sakura:fx/circle_s
+execute if entity @s[tag=sfx_arc_r] run function sakura:fx/arc_r
+execute if entity @s[tag=sfx_arc_l] run function sakura:fx/arc_l
 kill @s[scores={sakura_age=100..}]

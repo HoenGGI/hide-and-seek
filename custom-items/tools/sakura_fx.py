@@ -18,7 +18,8 @@
   ring   : 세 갈래로 도는 원형 베기          - 꽃보라 회오리 (한 번 벨 때마다)
   circle : 벚꽃 마법진                       - 꽃보라 회오리 (바닥 + 등 뒤)
   wave   : 앞으로 날아가는 초승달 검기       - 벚꽃 난무 마무리 (F키, 가로 한 장 + X자로 엇갈린 세로 두 장)
-  (벚꽃 난무는 작은 마법진 circle_s 위에서 cut 을 두 줄씩 다섯 번 연속으로 띄운 뒤 wave 를 날린다)
+  (벚꽃 난무는 작은 마법진 circle_s 위에서 다섯 번 연속으로 크게 휘두른 뒤 wave 를 날린다.
+   한 번 휘두를 때마다 wave 그림을 지름 11칸으로 키운 큰 궤적 arc_l / arc_r 과 베기 자국 cut 이 생긴다)
 wave 말고는 모두 앞뒤를 돌려도 같은 모양이라, 바라보는 방향이 뒤집혀도 이상해 보이지 않는다.
 wave 는 볼록한 쪽이 날아가는 방향(그림 위쪽 = 앞)이다. 뒤집혀 보여도 검기로 읽히는 모양이다.
 """
@@ -326,7 +327,7 @@ FACE = ("execute rotated as @s rotated ~ 0 as @e[type=minecraft:item_display,tag
         "run tp @s ~ ~ ~ facing ^ ^ ^1\ntag @e[type=minecraft:item_display,tag=sfx_new] remove sfx_new")
 
 
-def merge(interp=None, scale=None, left=None, model=None):
+def merge(interp=None, scale=None, left=None, model=None, right=None):
     parts = []
     if interp is not None:
         parts.append(f"start_interpolation:0,interpolation_duration:{interp}")
@@ -335,6 +336,8 @@ def merge(interp=None, scale=None, left=None, model=None):
         t.append("scale:[%s]" % ",".join(f(s) for s in scale))
     if left is not None:
         t.append("left_rotation:" + rot(left))
+    if right is not None:
+        t.append("right_rotation:" + rot(right))
     if t:
         parts.append("transformation:{%s}" % ",".join(t))
     if model is not None:
@@ -468,24 +471,42 @@ FUNCS = {
 
 # 벚꽃 난무 연속 베기 다섯 번: (앞뒤 어긋남 x, 높이, 기울기) 두 줄씩. 다섯 번째는 X 자 + 벚꽃 문양.
 # 앞 2.2칸에 띄우고, 벨 때마다 소리가 조금씩 높아진다.
+# 벚꽃 난무 휘두르기 궤적: 바닥과 나란한 판에 초승달(wave 그림)을 지름 약 11칸으로 키운다.
+# 판 가운데를 앞 4.3칸에 두면 초승달의 원 중심이 플레이어 근처에 와서, 플레이어 둘레를 휘감는 궤적이 된다.
+# right_rotation(판 안에서 도는 각)을 -25 -> 20 -> 40 도로 돌려 휘두르는 방향(arc_r: 오른쪽으로, arc_l: 왼쪽으로)을 보여 주고,
+# left_rotation(앞뒤 축 기울기)으로 사선·가로 휘두르기를 만든다.
+def arc_anim(sign):
+    return [(1, merge(2, scale=(11, 1, 11), right=(20 * sign, Y))), (3, merge(4, right=(40 * sign, Y))),
+            (5, merge(model="wave_1")), (7, merge(model="wave_2")), (9, "kill @s")]
+
+
+ANIM["arc_r"] = arc_anim(1)
+ANIM["arc_l"] = arc_anim(-1)
+
+# 다섯 번 휘두르기: 궤적 (기울기, 방향) 과 베기 자국 (앞뒤 어긋남, 높이, 기울기). 다섯 번째는 X 자 + 벚꽃 문양.
 FLURRY = [
-    [(-0.6, 1.3, 40), (0.5, 0.9, -20)],
-    [(0.6, 1.2, -40), (-0.4, 0.8, 15)],
-    [(0, 1.1, 70), (0, 1.1, -70)],
-    [(0, 1.4, 0), (0.3, 0.7, 30)],
-    [(0, 1.1, 50), (0, 1.1, -50)],
+    ([(20, "r")], [(0.4, 1.3, 35)]),
+    ([(-25, "l")], [(-0.4, 1.0, -35)]),
+    ([(0, "r")], [(0, 1.1, 0)]),
+    ([(60, "l")], [(0, 1.1, 65)]),
+    ([(45, "r"), (-45, "l")], [(0, 1.1, 50), (0, 1.1, -50)]),
 ]
-for i, cuts in enumerate(FLURRY, 1):
-    lines = [f"# 벚꽃 난무 {i}번째 베기"]
+for i, (arcs, cuts) in enumerate(FLURRY, 1):
+    lines = [f"# 벚꽃 난무 {i}번째 휘두르기"]
+    for roll, d in arcs:
+        sign = 1 if d == "r" else -1
+        lines.append("execute rotated ~ 0 run " + summon("^ ^1.1 ^4.3", f"arc_{d}", "wave", (5, 1, 5), left=(roll, Z),
+                                                       right=(-25 * sign, Y)))
     for dx, h, roll in cuts:
-        lines.append("execute rotated ~ 0 run " + summon(f"^{dx:g} ^{h:g} ^2.2", "cut", "cut", (0.6, 0.6, 1), left=(roll, Z), right=VX))
+        lines.append("execute rotated ~ 0 run " + summon(f"^{dx:g} ^{h:g} ^2.5", "cut", "cut", (0.6, 0.6, 1), left=(roll, Z), right=VX))
     if i == len(FLURRY):
-        lines.append("execute rotated ~ 0 run " + summon("^ ^1.1 ^2.3", "flower", "flower", (0.3, 0.3, 1), right=VX))
+        lines.append("execute rotated ~ 0 run " + summon("^ ^1.1 ^2.6", "flower", "flower", (0.3, 0.3, 1), right=VX))
     lines += [FACE,
-              SND % ("entity.player.attack.sweep", 1, round(0.9 + 0.15 * i, 2)),
+              SND % ("entity.player.attack.sweep", 1.2, round(0.8 + 0.15 * i, 2)),
+              SND % ("entity.player.attack.strong", 0.7, round(1.0 + 0.1 * i, 2)),
               SND % ("block.amethyst_block.chime", 0.8, round(1.0 + 0.2 * i, 2)),
-              "execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^1.1 ^2.2 0.8 0.6 0.8 0 15",
-              "execute rotated ~ 0 run particle minecraft:sweep_attack ^ ^1.1 ^2 0.4 0.3 0.4 0 2"]
+              "execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^1.1 ^3 3 0.8 3 0 30",
+              "execute rotated ~ 0 run particle minecraft:sweep_attack ^ ^1.1 ^2.5 2 0.4 2 0 5"]
     FUNCS[f"flurry_{i}"] = lines
 
 

@@ -6,7 +6,7 @@
 #   꽃보라      : 때릴 때 25% 확률로 피해 +3 더, 상대 구속 II 2초
 #   벚꽃 돌진   : 우클릭. 앞으로 돌진하고, 도착한 곳 주변 3.5칸 적에게 피해 6 (쿨타임 6초)
 #   꽃보라 회오리: 웅크리고 우클릭. 주변 4.5칸 적을 세 번 베고 밀어낸다 (쿨타임 12초)
-#   벚꽃 난무   : F키(양손 바꾸기). 발밑에 마법진을 펼치고 눈앞을 다섯 번 연속으로 벤 뒤(앞쪽 4.5칸, 한 번에 피해 2),
+#   벚꽃 난무   : F키(양손 바꾸기). 발밑에 마법진을 펼치고 크게 다섯 번 연속으로 휘두른 뒤(앞쪽 반원 6칸, 한 번에 피해 2),
 #                 X자 초승달 검기를 날려 지나가는 적 모두에게 피해 8 (쿨타임 10초)
 #                 검기는 약 17칸 날아가고 벽에 부딪히면 벚꽃 문양으로 흩어진다
 #   봄바람      : 들고 있으면 이동 속도 +15% (아이템 자체 능력치라 스크립트 없이도 적용)
@@ -158,7 +158,7 @@ function sakuraHit(p: player, e: living entity, hearts: number):
 	damage {_e} by {_hearts}
 	sakuraRun({_p}, {_e}, "hit")
 
-# 벚꽃 난무: 발밑 마법진 -> 0.15초 간격으로 다섯 번 연속 베기 -> X자 초승달 검기 발사
+# 벚꽃 난무: 발밑 마법진 -> 0.15초 간격으로 다섯 번 크게 휘두르기 -> X자 초승달 검기 발사
 function sakuraWave(p: player):
 	send action bar "&d벚꽃 난무!" to {_p}
 	sakuraRun({_p}, {_p}, "flurry_start")
@@ -166,12 +166,12 @@ function sakuraWave(p: player):
 	loop 5 times:
 		add 1 to {_i}
 		sakuraRun({_p}, {_p}, "flurry_%{_i}%")
-		# 바라보는 쪽 4.5칸 안의 적 (몸 뒤쪽은 빼고)
+		# 바라보는 쪽 반원, 6칸 안의 적 (몸 뒤쪽만 뺀다)
 		set {_yaw} to yaw of {_p}
-		loop all living entities in radius 4.5 around {_p}:
+		loop all living entities in radius 6 around {_p}:
 			if sakuraCanHit({_p}, loop-entity) is true:
 				set {_v} to vector from location of {_p} to location of loop-entity
-				if (-1 * sin({_yaw})) * (x component of {_v}) + cos({_yaw}) * (z component of {_v}) > 0.3:
+				if (-1 * sin({_yaw})) * (x component of {_v}) + cos({_yaw}) * (z component of {_v}) > 0:
 					sakuraHit({_p}, loop-entity, 1)
 		wait 3 ticks
 	if {_p} is not online:
