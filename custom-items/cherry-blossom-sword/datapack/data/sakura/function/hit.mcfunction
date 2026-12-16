@@ -1,0 +1,8 @@
+# 때릴 때: 맞은 대상 앞, 가슴 높이에 대각선 베기 자국 (방향 세 가지 중 무작위)
+execute store result score #r sakura_age run random value 0..2
+execute rotated as @s rotated ~ 0 if score #r sakura_age matches 0 run summon minecraft:item_display ^ ^1.1 ^-0.7 {Tags:["sakura_fx","sfx_cut","sfx_new"],brightness:{sky:15,block:15},view_range:2f,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"sakura:fx_cut"}},transformation:{left_rotation:{angle:0.6109f,axis:[0f,0f,1f]},right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[0.5f,0.5f,1f]}}
+execute rotated as @s rotated ~ 0 if score #r sakura_age matches 1 run summon minecraft:item_display ^ ^1.1 ^-0.7 {Tags:["sakura_fx","sfx_cut","sfx_new"],brightness:{sky:15,block:15},view_range:2f,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"sakura:fx_cut"}},transformation:{left_rotation:{angle:-0.6109f,axis:[0f,0f,1f]},right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[0.5f,0.5f,1f]}}
+execute rotated as @s rotated ~ 0 if score #r sakura_age matches 2 run summon minecraft:item_display ^ ^1.1 ^-0.7 {Tags:["sakura_fx","sfx_cut","sfx_new"],brightness:{sky:15,block:15},view_range:2f,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"sakura:fx_cut"}},transformation:{left_rotation:{angle:0.1745f,axis:[0f,0f,1f]},right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[0.5f,0.5f,1f]}}
+execute rotated as @s rotated ~ 0 as @e[type=minecraft:item_display,tag=sfx_new] positioned as @s run tp @s ~ ~ ~ facing ^ ^ ^1
+tag @e[type=minecraft:item_display,tag=sfx_new] remove sfx_new
+particle minecraft:cherry_leaves ~ ~1 ~ 0.3 0.4 0.3 0 6

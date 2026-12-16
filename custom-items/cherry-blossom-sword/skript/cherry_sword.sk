@@ -10,6 +10,9 @@
 #
 # 아이템 받기: /벚꽃검 <플레이어>   (오피만)
 # 벚꽃 검인지는 아이템 이름 "벚꽃 검" 과 첫 줄 설명으로 확인한다.
+#
+# 검기, 마법진 같은 이펙트는 '벚꽃검_데이터팩' 의 function sakura:* 가 그린다.
+# 데이터팩과 새 리소스팩이 없으면 능력은 그대로 되지만 이펙트가 안 보인다.
 
 options:
 	# 스킬(돌진, 회오리)에 다른 플레이어도 맞게 하려면 true
@@ -41,9 +44,13 @@ function isSakura(i: item) :: boolean:
 				return true
 	return false
 
-# 엔티티 자리에서 바닐라 명령어 실행 (파티클, 소리, 효과). 다른 차원에 있어도 그 자리에서 나온다
+# 엔티티 자리에서 바닐라 명령어 실행 (효과 등). 다른 차원에 있어도 그 자리에서 나온다
 function sakuraFx(e: entity, cmd: text):
 	execute console command "execute as %uuid of {_e}% at @s run %{_cmd}%"
+
+# 이펙트 함수 실행: 스킬 쓴 플레이어로서, {_at} 엔티티 자리에서 function sakura:<이름>
+function sakuraRun(p: player, at: entity, f: text):
+	execute console command "execute as %uuid of {_p}% at %uuid of {_at}% run function sakura:%{_f}%"
 
 # 스킬에 맞을 대상인지: 자기 자신, 갑옷 거치대는 빼고, 플레이어는 pvp 옵션에 따라
 function sakuraCanHit(p: player, e: entity) :: boolean:
@@ -62,14 +69,15 @@ on damage:
 	victim is not attacker
 	isSakura(tool of attacker) is true
 	add 1 to damage
-	sakuraFx(victim, "particle minecraft:cherry_leaves ~ ~1 ~ 0.4 0.5 0.4 0 15 force")
 	if chance of 25%:
 		add 1.5 to damage
-		sakuraFx(victim, "particle minecraft:cherry_leaves ~ ~1 ~ 0.8 0.8 0.8 0.05 60 force")
-		sakuraFx(victim, "particle minecraft:sweep_attack ~ ~1 ~ 0.3 0.3 0.3 0 2 force")
+		# X 자 두 줄 베기 + 벚꽃 문양
+		sakuraRun(attacker, victim, "proc")
 		sakuraFx(victim, "effect give @s minecraft:slowness 2 1")
-		sakuraFx(victim, "playsound minecraft:block.amethyst_block.chime player @a ~ ~ ~ 1.5 1.4")
 		send action bar "&d꽃보라!" to attacker
+	else:
+		# 대각선 베기 자국 하나
+		sakuraRun(attacker, victim, "hit")
 
 
 # ---------------------------------------------------------------- 우클릭 스킬
@@ -98,27 +106,27 @@ on right click:
 # 벚꽃 돌진: 앞으로 미끄러지듯 돌진, 0.2초 뒤 도착한 곳 주변을 벤다
 function sakuraDash(p: player):
 	send action bar "&d벚꽃 돌진!" to {_p}
-	sakuraFx({_p}, "playsound minecraft:item.trident.riptide_1 player @a ~ ~ ~ 1 1.4")
-	sakuraFx({_p}, "particle minecraft:cherry_leaves ~ ~1 ~ 0.4 0.6 0.4 0 40 force")
+	# 앞으로 길게 뻗는 검기 빔
+	sakuraRun({_p}, {_p}, "dash")
 	push {_p} in horizontal direction of {_p} at speed 1.6
 	push {_p} upwards at speed 0.25
 	wait 4 ticks
-	sakuraFx({_p}, "particle minecraft:sweep_attack ~ ~1 ~ 1 0.3 1 0 5 force")
-	sakuraFx({_p}, "particle minecraft:cherry_leaves ~ ~1 ~ 1.5 0.6 1.5 0 60 force")
-	sakuraFx({_p}, "playsound minecraft:entity.player.attack.sweep player @a ~ ~ ~ 1 1.2")
+	# 도착한 곳에 양쪽으로 휘는 큰 베기 궤적
+	sakuraRun({_p}, {_p}, "dash_hit")
 	loop all living entities in radius 3.5 around location of {_p}:
 		if sakuraCanHit({_p}, loop-entity) is true:
 			damage loop-entity by 3
-			sakuraFx(loop-entity, "particle minecraft:cherry_leaves ~ ~1 ~ 0.4 0.5 0.4 0 20 force")
+			sakuraRun({_p}, loop-entity, "hit")
 
-# 꽃보라 회오리: 0.5초 간격으로 세 번, 주변 적을 베고 바깥으로 밀어낸다
+# 꽃보라 회오리: 마법진을 펼친 뒤 0.5초 간격으로 세 번, 주변 적을 베고 바깥으로 밀어낸다
 function sakuraStorm(p: player):
 	send action bar "&d꽃보라 회오리!" to {_p}
-	sakuraFx({_p}, "playsound minecraft:block.cherry_leaves.break player @a ~ ~ ~ 1.5 0.8")
+	# 바닥 마법진 + 등 뒤에 세운 마법진 (약 2초 동안 돌다가 사라짐)
+	sakuraRun({_p}, {_p}, "storm")
+	wait 4 ticks
 	loop 3 times:
-		sakuraFx({_p}, "particle minecraft:cherry_leaves ~ ~1 ~ 2.5 0.8 2.5 0 120 force")
-		sakuraFx({_p}, "particle minecraft:sweep_attack ~ ~1 ~ 2 0.3 2 0 6 force")
-		sakuraFx({_p}, "playsound minecraft:entity.player.attack.sweep player @a ~ ~ ~ 1 0.9")
+		# 세 갈래로 도는 원형 베기
+		sakuraRun({_p}, {_p}, "storm_pulse")
 		loop all living entities in radius 4.5 around location of {_p}:
 			if sakuraCanHit({_p}, loop-entity) is true:
 				damage loop-entity by 2
