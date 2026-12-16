@@ -1,7 +1,7 @@
 {
  "textures": {
-  "0": "swords:item/fx/rend",
-  "particle": "swords:item/fx/rend"
+  "0": "swords:item/fx/jaw",
+  "particle": "swords:item/fx/jaw"
  },
  "elements": [
   {

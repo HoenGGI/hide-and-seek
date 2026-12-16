@@ -17,7 +17,8 @@
   pierce : 가늘고 긴 수정빛 찌르기 빔     - 다이아 레이피어 찌를 때, 수정 찌르기
   shard  : 사방으로 튀는 수정 조각        - 연속 찌르기 3단계, 수정 찌르기 도착
   claw   : 세 줄 핏빛 할퀸 자국           - 폭군 쌍검 때릴 때
-  rend   : 크고 들쭉날쭉한 핏빛 베기      - 폭군 쌍검 X자 베기 (두 장을 엇갈려)
+  jaw    : 송곳니가 난 턱 (뼈빛)           - 폭군 쌍검 X자 베기 처음의 이빨 임팩트 (위턱 + 뒤집은 아래턱이 다문다)
+  slash  : 가늘고 날카로운 베기 한 획     - 폭군 쌍검 X자 베기 (두 획을 차례로 그어 X)
   roar   : 가시 돋친 충격파 고리          - 폭군의 포효 (바닥)
   ripple : 겹친 음파 고리                 - 폭군의 포효 (앞으로 퍼져 나감)
   whirl  : 마주 보는 두 줄 톱날 호         - 폭군의 포효 뒤 회전베기 (두 장을 겹쳐 빙글 돈다)
@@ -50,6 +51,7 @@ STEEL = ((70, 120, 220), (170, 205, 255), (250, 252, 255))
 CRYSTAL = ((20, 150, 190), (110, 230, 240), (235, 255, 255))
 BLOOD = ((120, 8, 8), (215, 45, 35), (255, 205, 185))
 ROAR = ((160, 50, 10), (240, 125, 45), (255, 230, 200))
+JAW = ((150, 15, 15), (236, 222, 196), (255, 253, 245))   # 붉은 빛에 뼈빛 이빨
 
 
 def paint(mask, colors, **kw):
@@ -151,18 +153,53 @@ def tex_claw():
     return paint(m, BLOOD, glow_r=10, mid_r=3, core_shrink=3)
 
 
-def tex_rend():
-    """크게 찢는 베기: 위쪽이 톱니처럼 들쭉날쭉한 긴 자국 + 아래로 튀는 핏방울."""
+def tex_jaw():
+    """이빨 임팩트: 위턱 하나 (아래로 향한 굵은 송곳니 여섯 개 + 잇몸 띠). 아래턱은 같은 그림을 뒤집어 쓴다.
+    그림 가운데(판 가운데)보다 살짝 아래까지 이빨 끝이 내려와서, 두 턱이 다물면 이빨이 서로 엇갈려 맞물린다."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
-    lens(d, S * 0.04, C + S * 0.02, S * 0.96, C - S * 0.02, S * 0.15, jag=0.5, seed=4, steps=60)
-    rnd = random.Random(8)
-    for _ in range(14):
-        x = rnd.uniform(0.15, 0.85) * S
-        y = C + S * rnd.uniform(0.09, 0.2)
-        r = rnd.uniform(5, 11)
+    x0, x1 = 0.07 * S, 0.93 * S
+
+    def gum(u):                                    # 잇몸 아래쪽 선: 양 끝이 조금 더 내려온 아치
+        return 0.33 * S + 0.07 * S * (2 * u - 1) ** 2
+    top, bot = [], []
+    for i in range(61):
+        u = i / 60
+        x = x0 + (x1 - x0) * u
+        top.append((x, gum(u) - 0.075 * S * math.sin(math.pi * u) ** 0.5 - 0.01 * S))
+        bot.append((x, gum(u)))
+    d.polygon(top + bot[::-1], fill=255)
+    n = 6
+    for k in range(n):
+        u = (k + 0.5) / n
+        x = x0 + (x1 - x0) * u
+        y = gum(u) - 2
+        half = 0.052 * S
+        length = (0.25 if k in (1, 4) else 0.21) * S - 0.03 * S * (2 * u - 1) ** 2
+        lean = (u - 0.5) * 0.06 * S                # 바깥쪽 이빨은 살짝 바깥으로 휜다
+        pts = []
+        for j in range(13):                        # 살짝 휜 송곳니: 바깥 선을 따라 내려갔다가 안쪽 선으로 올라온다
+            v = j / 12
+            pts.append((x - half * (1 - v) + lean * v * v, y + length * v))
+        for j in range(12, -1, -1):
+            v = j / 12
+            pts.append((x + half * (1 - v) ** 1.2 + lean * v * v, y + length * v))
+        d.polygon(pts, fill=255)
+    return paint(m, JAW, glow_r=12, mid_r=4, core_shrink=7)
+
+
+def tex_slash():
+    """X자 베기 한 획: 가늘고 길게 뻗은 날카로운 베기 자국 (가로). 두 장을 ±45도로 겹쳐 X 를 만든다."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    lens(d, S * 0.02, C, S * 0.98, C, S * 0.085, jag=0.25, seed=6, steps=70)
+    rnd = random.Random(3)
+    for _ in range(8):
+        x = rnd.uniform(0.25, 0.75) * S
+        y = C + S * rnd.uniform(0.06, 0.12) * rnd.choice((-1, 1))
+        r = rnd.uniform(4, 8)
         d.ellipse((x - r, y - r, x + r, y + r), fill=255)
-    return paint(m, BLOOD, glow_r=14, mid_r=4, core_shrink=5)
+    return paint(m, BLOOD, glow_r=10, mid_r=3, core_shrink=3)
 
 
 def tex_roar():
@@ -220,7 +257,7 @@ def tex_whirl():
 
 
 TEXTURES = {"heavy": tex_heavy, "pierce": tex_pierce, "shard": tex_shard, "claw": tex_claw,
-            "rend": tex_rend, "roar": tex_roar, "ripple": tex_ripple,
+            "jaw": tex_jaw, "slash": tex_slash, "roar": tex_roar, "ripple": tex_ripple,
             "whirl": tex_whirl}
 
 
@@ -261,16 +298,21 @@ def build_resources():
 f, rot = sf.f, sf.rot
 
 
-def summon(pos, kind, model, scale, left=None, right=None, extra=""):
+def summon(pos, kind, model, scale, left=None, right=None, extra="", trans=(0, 0, 0)):
     return ("summon minecraft:item_display %s {Tags:[\"swords_fx\",\"wfx_%s\",\"wfx_new\"],"
             "brightness:{sky:15,block:15},view_range:2f,%s"
             "item:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"%s:fx_%s\"}},"
-            "transformation:{left_rotation:%s,right_rotation:%s,translation:[0f,0f,0f],scale:[%s]}}"
-            % (pos, kind, extra, NS, model, rot(left), rot(right), ",".join(f(s) for s in scale)))
+            "transformation:{left_rotation:%s,right_rotation:%s,translation:[%s],scale:[%s]}}"
+            % (pos, kind, extra, NS, model, rot(left), rot(right), ",".join(f(t) for t in trans), ",".join(f(s) for s in scale)))
 
 
-def merge(interp=None, scale=None, left=None, model=None, right=None):
-    return sf.merge(interp, scale, left, model, right).replace(f"\"{sf.NS}:fx_", f"\"{NS}:fx_")
+def merge(interp=None, scale=None, left=None, model=None, right=None, trans=None):
+    out = sf.merge(interp, scale, left, model, right).replace(f"\"{sf.NS}:fx_", f"\"{NS}:fx_")
+    if trans is not None:                          # 위치 옮기기 (판 기준: x 오른쪽, y 위)
+        t = "translation:[%s]" % ",".join(f(v) for v in trans)
+        out = out.replace("transformation:{", "transformation:{" + t + ",", 1) if "transformation:{" in out \
+            else out[:-1] + ",transformation:{" + t + "}}"
+    return out
 
 
 # 새로 띄운 이펙트를 실행한 플레이어가 보는 방향(수평)으로 돌린다
@@ -292,7 +334,14 @@ ANIM = {
     "beam": [(1, merge(2, scale=(1.2, 1, 7)))] + fade("pierce", 4, 6, 8),
     "shard": [(1, merge(3, scale=(3, 3, 1), left=(45, Z)))] + fade("shard", 5, 7, 9),
     "claw": [(1, merge(2, scale=(2.4, 2.4, 1)))] + fade("claw", 4, 6, 8),
-    "rend": [(1, merge(2, scale=(5.5, 5.5, 1)))] + fade("rend", 5, 7, 9),
+    # 이빨: 위턱은 위에서, 아래턱은 아래에서 2틱 만에 다물고(3틱째 쾅) 살짝 커지며 사라진다
+    "jaw_t": [(1, merge(2, trans=(0, 0.15, 0))), (3, merge(1, scale=(4, 4, 1), model="jaw_1")),
+              (5, merge(model="jaw_2")), (7, "kill @s")],
+    "jaw_b": [(1, merge(2, trans=(0.3, -0.15, 0))), (3, merge(1, scale=(4, 4, 1), model="jaw_1")),
+              (5, merge(model="jaw_2")), (7, "kill @s")],
+    # X 두 획: 첫 획은 바로, 둘째 획은 2틱 뒤에 길이 방향으로 쭉 그어진다. 잠깐 남아 있다가 사라짐
+    "slash_a": [(1, merge(2, scale=(5.5, 3.2, 1)))] + fade("slash", 8, 10, 12),
+    "slash_b": [(3, merge(2, scale=(5.5, 3.2, 1)))] + fade("slash", 10, 12, 14),
     "roar": [(1, merge(6, scale=(14, 1, 14), left=(40, Y)))] + fade("roar", 7, 10, 13),
     # 음파: 얼굴 앞에서 커지며 앞으로 0.5칸씩 나아간다
     "ripple": [(1, merge(6, scale=(4.5, 4.5, 1))), ("1..8", "execute at @s run tp @s ^ ^ ^0.5")] + fade("ripple", 6, 8, 10),
@@ -363,15 +412,24 @@ FUNCS = {
         f"particle {BLOOD_DUST} ~ ~1 ~ 0.25 0.4 0.25 0 8",
         "particle minecraft:falling_lava ~ ~1.2 ~ 0.2 0.2 0.2 0 1",
     ],
-    "xslash": [
-        "# X자 베기: 앞 2.2칸에 크게 찢는 베기 두 장을 X 로 엇갈려 + 할퀸 자국",
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.2", "rend", "rend", (0.6, 0.6, 1), left=(40, Z), right=VX),
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.2", "rend", "rend", (0.6, 0.6, 1), left=(-40, Z), right=VX),
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.4", "claw", "claw", (0.4, 0.4, 1), right=VX),
+    "xbite": [
+        "# X자 베기 1: 앞 2.2칸에 위턱과 아래턱이 나타나 콱 다문다 (3틱 뒤 Skript 가 xslash 를 부른다)",
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.2", "jaw_t", "jaw", (3.6, 3.6, 1), right=VX, trans=(0, 1.3, 0)),
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.2", "jaw_b", "jaw", (3.6, 3.6, 1), left=(180, Z), right=VX,
+                                            trans=(0.3, -1.3, 0)),
         FACE,
+        SND % ("entity.ravager.roar", 0.5, 1.6),
+        SND % ("entity.evoker_fangs.attack", 1.2, 0.7),
+    ],
+    "xslash": [
+        "# X자 베기 2: 이빨이 다문 자리에 쾅 + 가는 베기 두 획이 차례로 그어져 X",
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.1", "slash_a", "slash", (0.3, 3.2, 1), left=(-45, Z), right=VX),
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.15", "slash_b", "slash", (0, 3.2, 1), left=(45, Z), right=VX),
+        FACE,
+        SND % ("entity.ravager.attack", 1, 0.9),
         SND % ("entity.player.attack.sweep", 1.2, 0.7),
-        SND % ("entity.ravager.attack", 0.8, 1.2),
         SND % ("entity.player.attack.strong", 1, 0.9),
+        "execute rotated ~ 0 run particle minecraft:crit ^ ^1.2 ^2.2 0.4 0.4 0.4 0.6 25",
         "execute rotated ~ 0 run particle minecraft:sweep_attack ^ ^1.2 ^2.2 1 0.4 1 0 3",
         f"execute rotated ~ 0 run particle {BLOOD_DUST} ^ ^1.2 ^2.2 1.2 0.6 1.2 0 25",
     ],

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "swords:item/fx_rend"
+    "model": "swords:item/fx_slash_1"
   }
 }
