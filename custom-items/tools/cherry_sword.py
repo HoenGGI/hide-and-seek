@@ -130,12 +130,14 @@ def menuki(x, y, w, h):
 
 
 # ---------------------------------------------------------------- 부품 (세로로 세운 상태)
-# (이름, from, to, {면: 칠하기}). 손잡이 끝 y=-3.5, 칼끝 y=18.5 -> 아래에서 0.5 올려서
-# 검 한가운데가 (8, 8) 에 오게 한다 (인벤토리 칸 밖으로 안 삐져나가게). 앞뒤 두께는 z 로.
-DY = 0.5
+# (이름, from, to, {면: 칠하기}). 손잡이 끝 y=-3.5, 칼끝 y=21.5 -> 1 내려서
+# 검 한가운데가 (8, 8) 에 오게 한다. 앞뒤 두께는 z 로.
+# 바닐라 검보다 길어서 인벤토리에서는 GUI_SCALE 만큼 줄여 칸 안에 맞춘다 (손에 든 모습은 그대로).
+DY = -1
+GUI_SCALE = 0.8
 
 # 칼날 마디: (시작 y, 끝 y, x 어긋남). 칼끝으로 갈수록 등(-X) 쪽으로 반 칸씩 휜다.
-BLADE = [(6, 8.5, 0), (8.5, 11, 0), (11, 13.5, -0.5), (13.5, 16, -0.5), (16, 17.5, -1)]
+BLADE = [(6, 8.5, 0), (8.5, 11, 0), (11, 13.5, 0), (13.5, 16, -0.5), (16, 18.5, -0.5), (18.5, 20.5, -1)]
 BX = 7.25          # 칼날 왼쪽(등) x. 폭 2칸 -> 날은 9.25
 
 PARTS = [
@@ -161,9 +163,9 @@ for i, (y0, y1, ox) in enumerate(BLADE):
 # 키사키 (칼끝): 날 쪽이 비스듬히 깎여 등 쪽으로 모인다
 TX = BX - 1
 PARTS += [
-    ("tip1", (TX, 17.5, 7.6),  (TX + 1.5, 18, 8.4),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
+    ("tip1", (TX, 20.5, 7.6),  (TX + 1.5, 21, 8.4),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
                                                       "west": solid("mune")}),
-    ("tip2", (TX, 18, 7.7),    (TX + 1, 18.5, 8.3),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
+    ("tip2", (TX, 21, 7.7),    (TX + 1, 21.5, 8.3),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
                                                       "west": solid("mune")}),
 ]
 
@@ -210,6 +212,8 @@ def main():
         "parent": "minecraft:item/handheld",           # 바닐라 검과 같은 손 자세
         "textures": {"0": f"{NS}:item/{NAME}", "particle": f"{NS}:item/{NAME}"},
         "gui_light": "front",
+        "display": {"gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0],
+                            "scale": [GUI_SCALE, GUI_SCALE, GUI_SCALE]}},
         "elements": elements,
     }
     rp = os.path.join(OUT, "resourcepack")
