@@ -51,11 +51,13 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 | 벚꽃 베기 | 때리기 | 피해 +2. 상대 앞에 대각선 베기 자국 |
 | 꽃보라 | 때릴 때 25% 확률 | 피해 +3 더, 상대 구속 II 2초. X자 두 줄 베기 + 벚꽃 문양 |
 | 벚꽃 돌진 | 우클릭 (쿨타임 6초) | 앞으로 8칸 길이의 검기 빔을 뻗으며 돌진, 도착한 곳에 큰 베기 궤적. 주변 3.5칸 적에게 피해 6 |
+| 벚꽃 검풍 | F키 (양손 바꾸기, 쿨타임 8초) | 초승달 검기를 앞으로 날림. 약 17칸을 날아가며 지나가는 적 모두에게 피해 8(한 번씩). 벽에 닿으면 벚꽃 문양으로 흩어짐 |
 | 꽃보라 회오리 | 웅크리고 우클릭 (쿨타임 12초) | 바닥(지름 9칸)과 등 뒤에 벚꽃 마법진이 돌며 나타나고, 세 갈래 원형 베기로 주변 4.5칸 적을 세 번 베고(피해 4씩) 밀어냄 |
 | 봄바람 | 손에 들고 있기 | 이동 속도 +15% (아이템 능력치라 스크립트 없이도 적용) |
 
 - 기본 능력치: 공격력 7(다이아몬드 검과 같음), 공격 속도 1.8(다이아몬드 검 1.6보다 조금 빠름)
-- 돌진과 회오리는 기본으로 다른 플레이어를 때리지 않습니다. 맞게 하려면 스크립트 맨 위 `pvp: false`를 `true`로 바꾸세요.
+- 벚꽃 검을 든 채 F키를 누르면 검이 왼손으로 넘어가지 않고 검풍이 나갑니다. 다른 아이템은 F키가 원래대로 됩니다.
+- 돌진, 회오리, 검풍은 기본으로 다른 플레이어를 때리지 않습니다. 맞게 하려면 스크립트 맨 위 `pvp: false`를 `true`로 바꾸세요.
 - 쿨타임과 피해량도 스크립트 맨 위 `options`와 각 줄의 숫자로 바꿀 수 있습니다. Skript의 `damage`는 하트 단위라서 1 = 피해 2입니다.
 
 설치:
@@ -65,8 +67,11 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 4. 서버에서 `/reload`(또는 서버 재시작) 후 `/sk reload cherry_sword`를 실행합니다. (오류가 나면 채팅에 빨간 글씨로 줄 번호가 나옵니다)
 5. 플레이어는 새 `벚꽃검_리소스팩.zip`을 다시 받아 켜야 이펙트 그림이 보입니다. 옛 팩이면 이펙트가 보라·검정 체크무늬로 보입니다.
 
+스킬을 추가하거나 바꾼 뒤에는 **스크립트, 데이터팩, 리소스팩을 모두 새 파일로** 바꿔 주세요. (`/reload`, `/sk reload cherry_sword`, 플레이어 팩 다시 받기)
+이미 가지고 있는 벚꽃 검도 새 스킬을 그대로 쓸 수 있습니다. 설명 줄에 F키 안내만 없을 뿐입니다.
+
 이펙트가 혹시 사라지지 않고 남으면 `/function sakura:clear`로 모두 지울 수 있습니다.
-데이터팩만 있으면 `/function sakura:storm`처럼 이펙트만 따로 시험해 볼 수도 있습니다. (`hit`, `proc`, `dash`, `dash_hit`, `storm`, `storm_pulse`)
+데이터팩만 있으면 `/function sakura:storm`처럼 이펙트만 따로 시험해 볼 수도 있습니다. (`hit`, `proc`, `dash`, `dash_hit`, `storm`, `storm_pulse`, `wave`, `wave_end`)
 
 ## 아이템 받기
 
@@ -79,7 +84,7 @@ Skript를 넣었으면 이 명령어가 가장 쉽습니다. (오피만)
 Skript 없이 바닐라 명령어로 받으려면 (1.21.5 이상, 26.x 포함):
 
 ```
-/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"벚꽃 검",color:"light_purple",italic:false},minecraft:lore=[{text:"봄바람에 흩날리는 꽃잎처럼 가볍다",color:"gray",italic:false},{text:"",italic:false},{text:"때리기: 벚꽃 베기, 25% 확률로 꽃보라",color:"light_purple",italic:false},{text:"우클릭: 벚꽃 돌진 (쿨타임 6초)",color:"light_purple",italic:false},{text:"웅크리고 우클릭: 꽃보라 회오리 (쿨타임 12초)",color:"light_purple",italic:false}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:6.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.2,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"},{type:"minecraft:movement_speed",amount:0.15,operation:"add_multiplied_base",slot:"mainhand",id:"sakura:spring_breeze"}]]
+/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"벚꽃 검",color:"light_purple",italic:false},minecraft:lore=[{text:"봄바람에 흩날리는 꽃잎처럼 가볍다",color:"gray",italic:false},{text:"",italic:false},{text:"때리기: 벚꽃 베기, 25% 확률로 꽃보라",color:"light_purple",italic:false},{text:"우클릭: 벚꽃 돌진 (쿨타임 6초)",color:"light_purple",italic:false},{text:"웅크리고 우클릭: 꽃보라 회오리 (쿨타임 12초)",color:"light_purple",italic:false},{text:"F키: 벚꽃 검풍 (쿨타임 8초)",color:"light_purple",italic:false}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:6.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.2,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"},{type:"minecraft:movement_speed",amount:0.15,operation:"add_multiplied_base",slot:"mainhand",id:"sakura:spring_breeze"}]]
 ```
 
 - 스크립트는 아이템 이름 "벚꽃 검"과 첫 줄 설명 "봄바람에 흩날리는 꽃잎처럼 가볍다"로 벚꽃 검을 알아봅니다. 둘 중 하나라도 바꾸면 능력이 안 나옵니다.

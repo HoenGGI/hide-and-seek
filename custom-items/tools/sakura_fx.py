@@ -17,7 +17,9 @@
   sweep  : 양쪽으로 휘어지는 큰 베기 궤적    - 돌진 도착
   ring   : 세 갈래로 도는 원형 베기          - 꽃보라 회오리 (한 번 벨 때마다)
   circle : 벚꽃 마법진                       - 꽃보라 회오리 (바닥 + 등 뒤)
-모두 앞뒤를 돌려도 같은 모양이라, 바라보는 방향이 뒤집혀도 이상해 보이지 않는다.
+  wave   : 앞으로 날아가는 초승달 검기       - 벚꽃 검풍 (F키, 가로 + 세로 두 장)
+wave 말고는 모두 앞뒤를 돌려도 같은 모양이라, 바라보는 방향이 뒤집혀도 이상해 보이지 않는다.
+wave 는 볼록한 쪽이 날아가는 방향(그림 위쪽 = 앞)이다. 뒤집혀 보여도 검기로 읽히는 모양이다.
 """
 
 import json
@@ -234,8 +236,26 @@ def tex_circle():
     return glow(m, glow_r=8, mid_r=2, core_shrink=3, glow_a=0.9, fill=(GLOW, 0.12, inner))
 
 
+def tex_wave():
+    """초승달 검기: 그림 위쪽으로 볼록한 큰 호 + 안쪽 가는 호, 뒤쪽(아래)에 흩날리는 꽃잎."""
+    m = new_mask()
+    d = ImageDraw.Draw(m)
+    cy = C + S * 0.39                                         # 호 전체가 그림 가운데쯤 오게
+    crescent(d, C, cy, S * 0.5, 215, 110, S * 0.13)
+    crescent(d, C, cy, S * 0.4, 225, 90, S * 0.035)
+    rnd = random.Random(11)
+    for _ in range(12):
+        a = math.radians(rnd.uniform(225, 315))
+        r = S * rnd.uniform(0.24, 0.36)
+        x, y = C + r * math.cos(a), cy + r * math.sin(a)
+        pr, pa = rnd.uniform(7, 12), rnd.uniform(0, math.pi)
+        d.polygon([(x + pr * math.cos(pa), y + pr * math.sin(pa)), (x + 0.45 * pr * math.cos(pa + 1.6), y + 0.45 * pr * math.sin(pa + 1.6)),
+                   (x - pr * math.cos(pa), y - pr * math.sin(pa)), (x + 0.45 * pr * math.cos(pa - 1.6), y + 0.45 * pr * math.sin(pa - 1.6))], fill=255)
+    return glow(m, glow_r=14, mid_r=4, core_shrink=7)
+
+
 TEXTURES = {"cut": tex_cut, "flower": tex_flower, "streak": tex_streak, "sweep": tex_sweep,
-            "ring": tex_ring, "circle": tex_circle}
+            "ring": tex_ring, "circle": tex_circle, "wave": tex_wave}
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -292,12 +312,12 @@ def rot(r):
     return "{angle:%s,axis:[%s]}" % (f(round(math.radians(deg), 4)), ",".join(f(a) for a in axis))
 
 
-def summon(pos, kind, model, scale, left=None, right=None):
+def summon(pos, kind, model, scale, left=None, right=None, extra=""):
     return ("summon minecraft:item_display %s {Tags:[\"sakura_fx\",\"sfx_%s\",\"sfx_new\"],"
-            "brightness:{sky:15,block:15},view_range:2f,"
+            "brightness:{sky:15,block:15},view_range:2f,%s"
             "item:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"%s:fx_%s\"}},"
             "transformation:{left_rotation:%s,right_rotation:%s,translation:[0f,0f,0f],scale:[%s]}}"
-            % (pos, kind, NS, model, rot(left), rot(right), ",".join(f(s) for s in scale)))
+            % (pos, kind, extra, NS, model, rot(left), rot(right), ",".join(f(s) for s in scale)))
 
 
 # 새로 띄운 이펙트를 실행한 플레이어가 보는 방향(수평)으로 돌린다
@@ -339,6 +359,15 @@ ANIM = {
     "circle_v": [(1, merge(6, scale=(3.6, 3.6, 1), left=(30, Z))), (11, merge(10, left=(60, Z))), (21, merge(10, left=(90, Z))),
                  (31, merge(10, left=(120, Z))), (36, merge(model="circle_1")), (40, merge(model="circle_2")), (44, "kill @s")],
 }
+
+# 벚꽃 검풍: 1~14틱 동안 매 틱 앞으로 1.2칸씩 날아간다 (약 17칸).
+# 벽에 닿으면 Skript 가 sakura:wave_end 로 먼저 없앤다. 피해 판정도 Skript 가 같은 경로로 계산한다.
+WAVE_MOVE = ("1..14", "execute at @s run tp @s ^ ^ ^1.2")
+ANIM["wave"] = [(1, merge(3, scale=(5, 1, 3.5))), WAVE_MOVE,
+                ("1..14", "execute at @s run particle minecraft:cherry_leaves ~ ~ ~ 1.2 0.3 0.6 0 3"),
+                (11, merge(model="wave_1")), (13, merge(model="wave_2")), (15, "kill @s")]
+ANIM["wave_v"] = [(1, merge(3, scale=(4.5, 2.5, 1))), WAVE_MOVE,
+                  (11, merge(model="wave_1")), (13, merge(model="wave_2")), (15, "kill @s")]
 
 # 맞은 대상 몸에 가려지지 않게, 대상에서 공격한 쪽으로 0.7칸 당겨서 띄운다
 NEAR = "execute rotated as @s rotated ~ 0 "
@@ -388,6 +417,25 @@ FUNCS = {
         FACE,
         SND % ("block.beacon.activate", 1, 1.8),
         SND % ("block.amethyst_block.resonate", 1.2, 1.2),
+    ],
+    "wave": [
+        "# 벚꽃 검풍 발사: 앞 1칸, 가슴 높이에 초승달 검기 두 장 (가로 + 세로). 위치 이동이 부드럽게 teleport_duration:1",
+        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1", "wave", "wave", (1.5, 1, 1), extra="teleport_duration:1,"),
+        "execute rotated ~ 0 run " + summon("^ ^1.1 ^1", "wave_v", "wave", (1.4, 0.8, 1), right=VX, extra="teleport_duration:1,"),
+        FACE,
+        SND % ("entity.player.attack.sweep", 1, 0.7),
+        SND % ("entity.breeze.shoot", 1, 1.2),
+        SND % ("block.amethyst_block.chime", 1, 0.8),
+    ],
+    "wave_end": [
+        "# 벚꽃 검풍이 벽에 부딪힘 (Skript 가 부딪힌 자리에서 실행): 가까운 검기를 지우고 벚꽃 문양으로 흩어진다",
+        "kill @e[type=minecraft:item_display,tag=sfx_wave,distance=..3,sort=nearest,limit=1]",
+        "kill @e[type=minecraft:item_display,tag=sfx_wave_v,distance=..3,sort=nearest,limit=1]",
+        "execute rotated ~ 0 run " + summon("^ ^ ^-0.6", "flower", "flower", (0.4, 0.4, 1), right=VX),
+        FACE,
+        SND % ("block.cherry_leaves.break", 1.2, 0.9),
+        SND % ("block.amethyst_block.break", 1, 1.2),
+        "particle minecraft:cherry_leaves ~ ~ ~ 0.8 0.8 0.8 0 30",
     ],
     "storm_pulse": [
         "# 꽃보라 회오리 한 번 벨 때마다: 세 갈래로 도는 원형 베기",
