@@ -1,0 +1,49 @@
+# 하늘가오리 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 등장
+# 구름 위에서 날개를 펴며 천천히 내려온다 (appear 2초)
+SkyManta_Appear:
+  Skills:
+  - state{mid=skymanta;s=appear;li=0;lo=3} @self
+  - effect:particles{p=cloud;a=60;hs=2.5;vs=0.5;y=0.5} @self
+  - sound{s=entity.phantom.flap;v=1.5;p=0.6} @self
+
+# ---------------------------------------------------------------- 공격
+# 꼬리 찌르기: 꼬리를 머리 위로 휘어 올렸다가 내리찍는다 (attack 0.9초, 0.45초 ≈ 9틱에 찌름)
+# 맞으면 독 대신 짧은 구속 (마비된 느낌)
+SkyManta_Sting:
+  Skills:
+  - state{mid=skymanta;s=attack;li=0;lo=1} @self
+  - sound{s=entity.phantom.swoop;v=1;p=1.4} @self
+  - delay 9
+  - sound{s=entity.bee.sting;v=1.5;p=0.6} @self
+  - potion{type=SLOWNESS;duration=40;level=1} @target
+  - effect:particles{p=crit;a=12;hs=0.3;vs=0.3;y=1} @target
+
+# 돌풍: 큰 날개를 아래로 세게 내리쳐 주변 6칸을 밀어내고 띄운다
+# (gust 1.2초, 0.6초 = 12틱에 내리침)
+SkyManta_Gust:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=8} true
+  Skills:
+  - state{mid=skymanta;s=gust;li=0;lo=2} @self
+  - sound{s=entity.phantom.flap;v=2;p=0.5} @self
+  - delay 12
+  - sound{s=entity.breeze.wind_burst;v=2;p=0.8} @self
+  - damage{a=3} @PlayersInRadius{r=6}
+  - throw{velocity=8;velocityY=6} @PlayersInRadius{r=6}
+  - effect:particlering{p=cloud;r=4;points=30;a=2;y=0} @self
+  - effect:particles{p=gust;a=4;hs=2;vs=0.5} @self
+
+# ---------------------------------------------------------------- 평소 행동
+# 공중제비: 주변 16칸에 상대가 없으면 가끔 한 바퀴 돈다 (somersault 2.5초)
+SkyManta_Somersault:
+  Cooldown: 30
+  Conditions:
+  - targetwithin{d=16} false
+  Skills:
+  - state{mid=skymanta;s=somersault;li=4;lo=4} @self
+  - delay 20
+  - effect:particles{p=cloud;a=20;hs=1.5;vs=0.3} @self

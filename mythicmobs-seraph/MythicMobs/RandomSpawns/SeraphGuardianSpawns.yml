@@ -1,0 +1,17 @@
+# 천상의 수호자 자연 스폰 (MythicMobs RandomSpawns) - 천국 전용
+# 천국 섬 위에 드물게 내려온다. 강한 몹이라 주변 128칸에 한 마리도 없을 때만.
+#
+# Worlds: 천국 월드 이름. 데이터팩 차원(heaven:heaven)은 Paper 에서 보통
+# 'world_heaven_heaven' 이 됩니다. 관리자 명령어 '/천국문' 이 보여 주는
+# "천국 월드 이름"과 다르면 아래를 그 이름으로 바꾸세요.
+SeraphGuardianHeaven:
+  Action: ADD
+  MobType: SeraphGuardian
+  Worlds: world_heaven_heaven
+  PositionType: LAND
+  Chance: 0.005
+  Priority: 1
+  Cooldown: 300
+  Conditions:
+  - mobsinradius{m=SeraphGuardian;a=<1;r=128} true
+  - outside true

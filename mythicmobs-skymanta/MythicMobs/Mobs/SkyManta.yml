@@ -1,0 +1,41 @@
+# 하늘가오리 (MythicMobs 5 + BetterModel)
+# 천국의 하늘을 유유히 미끄러지는 하늘색 가오리. 먼저 건드리지 않으면 공격하지 않지만,
+# 화나면 꼬리 끝 금빛 가시로 찌르고, 큰 날개를 내리쳐 돌풍으로 밀어낸다.
+# 천국 전용 몹 (자연 스폰은 천국 월드에서만)
+# 소환: /mm mobs spawn SkyManta
+SkyManta:
+  Type: PHANTOM               # 하늘을 날며 빙빙 도는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&b하늘가오리'
+  Health: 60
+  Damage: 6
+  Armor: 2
+  Options:
+    MovementSpeed: 0.25
+    KnockbackResistance: 0.3
+    FollowRange: 32
+    Silent: true              # 팬텀 소리 끄기
+    PreventOtherDrops: true   # 팬텀 막 안 떨어뜨리기
+    PreventSunburn: true      # 낮에 타지 않게
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  Skills:
+  # 모델 입히기 (idle=활공, walk=날갯짓, death 는 BetterModel 이 알아서 재생)
+  - model{mid=skymanta} @self ~onSpawn
+  - skill{s=SkyManta_Appear} @self ~onSpawn
+  # 꼬리 찌르기 / 맞았을 때
+  - skill{s=SkyManta_Sting} @self ~onAttack
+  - state{mid=skymanta;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.dolphin.hurt;v=1.2;p=0.6} @self ~onDamaged
+  # 특수 공격 (전투 중)
+  - skill{s=SkyManta_Gust} @self ~onTimer:60
+  # 평화로울 때 가끔 공중제비, 낮은 울음
+  - skill{s=SkyManta_Somersault} @self ~onTimer:300 0.3
+  - sound{s=entity.dolphin.ambient;v=1.5;p=0.5} @self ~onTimer:240 0.4
+  - sound{s=entity.dolphin.death;v=1.5;p=0.5} @self ~onDeath
+  - effect:particles{p=cloud;a=60;hs=2;vs=0.5;y=0.5} @self ~onDeath
+  Drops:
+  - phantom_membrane 1to3 1
+  - feather 2to4 1
+  - light_blue_dye 1to2 0.5

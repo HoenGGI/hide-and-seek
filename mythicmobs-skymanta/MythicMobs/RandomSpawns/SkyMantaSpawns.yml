@@ -1,0 +1,17 @@
+# 하늘가오리 자연 스폰 (MythicMobs RandomSpawns) - 천국 전용
+# 천국 섬 위에서 생겨 날아오른다. 주변 96칸에 3마리 미만일 때만.
+#
+# Worlds: 천국 월드 이름. 데이터팩 차원(heaven:heaven)은 Paper 에서 보통
+# 'world_heaven_heaven' 이 됩니다. 관리자 명령어 '/천국문' 이 보여 주는
+# "천국 월드 이름"과 다르면 아래를 그 이름으로 바꾸세요.
+SkyMantaHeaven:
+  Action: ADD
+  MobType: SkyManta
+  Worlds: world_heaven_heaven
+  PositionType: LAND
+  Chance: 0.02
+  Priority: 1
+  Cooldown: 60
+  Conditions:
+  - mobsinradius{m=SkyManta;a=<3;r=96} true
+  - outside true
