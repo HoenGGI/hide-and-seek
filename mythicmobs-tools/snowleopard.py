@@ -21,7 +21,8 @@ M = Model("snowleopard", (128, 128), {
     "spot_in": (168, 160, 146),
     "belly":   (240, 238, 232),
     "nose":    (176, 120, 120),
-    "eye":     (120, 160, 150),
+    "eye":     (150, 178, 130),
+    "whisker": (184, 180, 172),
     "pupil":   (20, 22, 22),
     "mouth":   (150, 70, 74),
     "tooth":   (240, 238, 230),
@@ -67,25 +68,54 @@ def paw(x, y, w, h):
 
 
 def head_front(x, y, w, h):
-    if y == 1 and x in (1, w - 2):
-        return "eye"                                       # 회녹색 눈
-    if y == 1 and x in (2, w - 3):
-        return "pupil"
-    if y == 0 and x in (1, 2, w - 3, w - 2):
-        return "dark"                                      # 눈 위 짙은 선
-    return spots(x, y, w, h)
-
-
-def muzzle_front(x, y, w, h):
-    if y == 0 and x in (1, 2):
-        return "nose"                                      # 분홍 코
-    if y == h - 1 and x in (1, 2):
-        return "dark"
+    """얼굴 (6x6). 아래 3줄 가운데는 주둥이가 가린다.
+    눈은 양쪽에 2칸씩: 바깥은 회녹색 홍채, 안쪽은 까만 동공. 가운데 콧등은 밝게 비워서
+    두 눈이 이어져 보이지 않게 한다."""
+    m = min(x, w - 1 - x)                                  # 0 = 바깥 가장자리, 2 = 가운데
+    if y == 0:
+        return "spot_in" if x in (1, 3) else "fur"         # 이마의 작은 점 (흐리게, 엇갈리게)
+    if y == 1:
+        return "fur_hi" if m == 2 else "fur"
+    if y == 2:
+        return ("eye", "pupil", "fur_hi")[m]               # 눈
+    if y == 3 and m == 0:
+        return "fur_hi"
+    if y == 4 and m == 0:
+        return "spot"                                      # 뺨의 점
     return "belly"
 
 
+def muzzle_front(x, y, w, h):
+    """주둥이 (4x3): 위쪽 가운데 분홍 코, 그 아래 입 선, 양옆 수염 자리."""
+    m = min(x, w - 1 - x)
+    if y == 0:
+        return "nose" if m == 1 else "fur_hi"
+    if y == 1:
+        return "whisker" if m == 0 else "belly"            # 수염 자리
+    return "belly"
+
+
+def muzzle_top(x, y, w, h):
+    return "fur_hi"
+
+
+def ear_front(outer_x):
+    """귀 앞면 (2x2): 바깥 위 모서리만 짙게, 안쪽 아래는 따뜻한 색 귓속."""
+    def fn(x, y, w, h):
+        if y == 0 and x == outer_x:
+            return "dark"
+        if y == 1 and x != outer_x:
+            return "warm"
+        return "fur"
+    return fn
+
+
+def ear_back(x, y, w, h):
+    return "fur_hi" if y == 1 else "dark"                  # 귀 뒤는 까맣고 아래만 밝게
+
+
 def ear(x, y, w, h):
-    return "dark" if y == 0 else "fur"
+    return "fur"
 
 
 def jaw(x, y, w, h):
@@ -119,9 +149,12 @@ M.cube("body", "body", (-3.5, 9, -9), (7, 7, 17), FUR)
 M.bone("hi_head", (0, 14, -9), parent="body")
 M.cube("hi_head", "head", (-3, 12, -15), (6, 6, 6), {"*": spots, "north": head_front, "down": belly})
 M.cube("hi_head", "muzzle", (-2, 12, -17), (4, 3, 2), {"*": solid("belly"), "north": muzzle_front,
-                                                       "up": solid("fur_hi")})
-M.cube("hi_head", "ear_l", (-3, 18, -12), (2, 2, 1), {"*": ear})
-M.cube("hi_head", "ear_r", (1, 18, -12), (2, 2, 1), {"*": ear})
+                                                       "up": muzzle_top})
+# 귀: 앞면 텍스처의 x=0 은 몸의 오른쪽(+X). 왼쪽 귀의 바깥은 x=1, 오른쪽 귀의 바깥은 x=0
+M.cube("hi_head", "ear_l", (-3, 18, -12), (2, 2, 1), {"*": ear, "north": ear_front(1), "south": ear_back,
+                                                     "up": solid("fur_mid")})
+M.cube("hi_head", "ear_r", (1, 18, -12), (2, 2, 1), {"*": ear, "north": ear_front(0), "south": ear_back,
+                                                    "up": solid("fur_mid")})
 M.bone("jaw", (0, 12, -13), parent="hi_head")
 M.cube("jaw", "jaw", (-1.5, 11, -17), (3, 1, 4), {"*": jaw, "north": jaw_front, "up": solid("mouth")})
 
