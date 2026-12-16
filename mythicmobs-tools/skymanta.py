@@ -1,14 +1,19 @@
 """하늘가오리 모델 생성: python3 mythicmobs-tools/skymanta.py
 결과: mythicmobs-skymanta/skymanta.bbmodel, skymanta.png
-천국 하늘을 천천히 날갯짓하며 미끄러지는 큰 가오리. 날개 폭 약 4.6블록.
-등은 가운데가 희고 날개 끝으로 갈수록 짙어지는 하늘색, 날개 앞가장자리에 금빛 줄,
-날개 앞뒤 가장자리를 따라 옅은 띠. 배는 흰색이고 아가미 줄이 있다.
-머리 앞에 앞으로 말린 머리지느러미 한 쌍, 가늘고 긴 꼬리, 꼬리 뿌리에 작은 등지느러미.
-눈은 빛나지 않는 짙은 남색.
-
-날개는 안쪽, 가운데, 바깥쪽 세 마디라서 날갯짓이 뿌리에서 끝으로 물결처럼 퍼진다.
+천국 하늘을 천천히 날갯짓하며 미끄러지는 큰 가오리. 날개 폭 약 4.8블록.
+- 날개: 앞가장자리가 뒤로 휘어 젖혀지고 뒷가장자리가 안쪽으로 오목하게 들어간 진짜 가오리 날개 모양.
+  안쪽, 가운데, 바깥쪽 세 마디라서 날갯짓이 뿌리에서 끝으로 물결처럼 퍼진다.
+  몸 가까이는 두껍고 끝으로 갈수록 얇아진다.
+- 등: 가운데가 계단처럼 둥글게 솟은 흰 하늘색, 날개 끝으로 갈수록 짙은 하늘색.
+  날개 앞가장자리에 금빛 줄, 앞가장자리를 따라 휘어지는 옅은 결 줄 하나, 뒷가장자리 짙은 하늘색.
+  등 가운데 옅은 등줄.
+- 배: 흰색, 아가미 틈 다섯 줄씩, 날개 뒷가장자리는 옅은 회청색.
+- 머리: 넓적한 머리 앞에 가로로 긴 입, 양옆에 튀어나온 눈 (빛나지 않는 짙은 남색 가는 눈).
+  앞으로 뻗었다가 안쪽으로 말리는 납작한 머리지느러미 한 쌍.
+- 꼬리: 세 마디로 가늘어지는 긴 꼬리와 금빛 가시 끝, 꼬리 뿌리에 작은 등지느러미.
 """
 
+import math
 import os
 import sys
 
@@ -17,58 +22,90 @@ from bbmodel_lib import Model, Z, S, keys, wave, rx, ry, rz, py  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mythicmobs-skymanta")
 
-M = Model("skymanta", (128, 128), {
+M = Model("skymanta", (256, 128), {
     "sky_hi":  (238, 247, 255),
-    "sky":     (210, 230, 250),
-    "sky_m":   (180, 210, 240),
-    "sky_d":   (142, 178, 222),
-    "sky_dd":  (104, 138, 190),
+    "sky":     (212, 232, 251),
+    "sky_m":   (182, 212, 242),
+    "sky_d":   (144, 182, 226),
+    "sky_dd":  (104, 140, 194),
     "belly":   (250, 251, 248),
-    "belly_d": (226, 231, 238),
-    "gill":    (170, 184, 208),
+    "belly_d": (226, 232, 240),
+    "gill":    (168, 184, 210),
     "gold":    (240, 202, 96),
     "gold_d":  (204, 160, 62),
     "eye":     (30, 38, 62),
     "mouth":   (66, 78, 108),
 }, seed=307)
 
-SPAN = 37.0                                         # 몸 가운데에서 날개 끝까지
+CLEAR = (0, 0, 0, 0)
+BX = 7.0                                            # 몸 옆 (날개 뿌리)
+SPAN = 38.0                                         # 몸 가운데에서 날개 끝까지
+CY = 6.0                                            # 날개 높이
 
 
 def solid(c):
     return lambda *a: c
 
 
-def back_color(ax, y, h):
-    """등 색: 가운데(ax 0)는 희고 날개 끝(ax 1)으로 갈수록 짙은 하늘색."""
-    if ax < 0.25:
-        c = "sky_hi"
-    elif ax < 0.5:
-        c = "sky"
-    elif ax < 0.75:
-        c = "sky_m"
-    else:
-        c = "sky_d"
-    return c
+def plane_up(cx0, cz0, up_shape, down_shape):
+    """가로로 누운 판: 텍스처 칸 -> 모델 좌표 (x, z). 윗면은 y 0 = 앞, 아랫면은 y 0 = 뒤."""
+    def up(x, y, w, h):
+        return up_shape(cx0 + x + 0.5, cz0 + y + 0.5)
+
+    def down(x, y, w, h):
+        return down_shape(cx0 + x + 0.5, cz0 + (h - 1 - y) + 0.5)
+    return {"*": solid(CLEAR), "up": up, "down": down}
 
 
-def back_up(x0, front_gold=True):
-    """윗면 칠하기. x0: 이 면의 왼쪽 끝 모델 x. 윗면은 y 0 = 앞."""
-    def fn(x, y, w, h):
-        ax = abs(x0 + x + 0.5) / SPAN
-        if y == 0 and front_gold and ax > 0.2:
-            return "gold"                                   # 날개 앞가장자리 금빛 줄
-        if y == h - 1:
-            return "sky_dd" if ax > 0.2 else "sky_m"        # 날개 뒷가장자리
-        if ax > 0.3 and y in (3, h - 4) and h > 6:
-            return "sky_m" if ax < 0.6 else "sky_dd"        # 앞뒤 가장자리를 따라가는 옅은 띠
-        return back_color(ax, y, h)
-    return fn
+# ---------------------------------------------------------------- 날개 모양
+def w_t(ax):
+    return (ax - BX) / (SPAN - BX)
 
 
-def belly_down(x, y, w, h):
-    if y == 0:
-        return "belly_d"                                    # 아랫면 y 0 = 뒤
+def w_lead(t):
+    """앞가장자리 z: 뿌리(-10)에서 끝(9)으로 뒤로 휘어 젖혀진다."""
+    return -10 + 19 * t ** 1.25
+
+
+def w_trail(t):
+    """뒷가장자리 z: 가운데가 앞으로 오목하게 들어가고, 끝에서 앞가장자리와 만난다."""
+    z = 10 + 1.5 * t - 4 * math.sin(math.pi * min(t, 1))
+    return max(z, w_lead(t) + 0.8 + 1.5 * (1 - t))
+
+
+def wing_up(x, z):
+    ax = abs(x)
+    t = w_t(ax)
+    if t < 0 or t > 1:
+        return CLEAR
+    lead, trail = w_lead(t), w_trail(t)
+    if z < lead or z > trail:
+        return CLEAR
+    if z - lead < 1.7:
+        return "gold"                                       # 앞가장자리 금빛 줄 (비스듬해도 끊기지 않게 두껍게)
+    if trail - z < 1.6:
+        return "sky_d"                                      # 뒷가장자리
+    if z - lead < 2.7 and t > 0.2:
+        return "sky_hi"                                     # 금빛 줄 뒤 밝은 줄
+    chord = trail - lead
+    base = "sky_hi" if t < 0.3 else ("sky" if t < 0.62 else ("sky_m" if t < 0.88 else "sky_d"))
+    if t > 0.15 and abs(z - (lead + 2 + (chord - 3) * 0.5)) < 0.5:
+        return {"sky_hi": "sky", "sky": "sky_m", "sky_m": "sky_d", "sky_d": "sky_dd"}[base]   # 결 줄 하나
+    return base
+
+
+def wing_down(x, z):
+    ax = abs(x)
+    t = w_t(ax)
+    if t < 0 or t > 1:
+        return CLEAR
+    lead, trail = w_lead(t), w_trail(t)
+    if z < lead or z > trail:
+        return CLEAR
+    if trail - z < 1.6 or t > 0.85:
+        return "gill"                                       # 뒷가장자리, 날개 끝은 회청색
+    if z - lead < 1.7:
+        return "belly_d"
     return "belly"
 
 
@@ -81,79 +118,102 @@ def side_fn(c_top, c_bot):
 WING_SIDE = side_fn("sky_m", "belly_d")
 
 
-def head_side(front_left):
-    def fn(x, y, w, h):
-        xx = x if front_left else w - 1 - x
-        if y == 1 and xx == 2:
-            return "eye"
-        return "sky" if y == 0 else "belly_d"
-    return fn
+# ---------------------------------------------------------------- 몸 칠하기
+def body_up(x, y, w, h):
+    """등: 가장자리 하늘색, 안쪽 흰 하늘색."""
+    if x in (0, w - 1) or y in (0, h - 1):
+        return "sky"
+    return "sky_hi"
 
 
-def head_front(x, y, w, h):
-    if y == h - 2 and 2 <= x <= w - 3:
-        return "mouth"                                      # 넓은 입
-    return "sky" if y == 0 else "belly"
+def hump_up(x, y, w, h):
+    """등 혹: 가운데 등줄."""
+    c = (w - 1) / 2
+    if abs(x - c) < 0.6 and 1 < y < h - 1:
+        return "sky"
+    return "sky_hi"
 
 
 def body_down(x, y, w, h):
-    """배: 앞쪽 양옆에 아가미 줄 다섯 개 (아랫면 y 큰 쪽 = 앞)."""
-    yy = h - 1 - y                                          # 0 = 앞
-    if 2 <= yy <= 10 and yy % 2 == 0 and (x in (2, 3) or x in (w - 4, w - 3)):
+    """배: 앞쪽 양옆에 가는 아가미 틈 다섯 줄 (아랫면 y 큰 쪽 = 앞)."""
+    zz = h - 1 - y                                          # 0 = 앞
+    if 1 <= zz <= 9 and zz % 2 == 1 and (1 <= x <= 4 or w - 5 <= x <= w - 2):
         return "gill"
     return "belly"
 
 
+def head_front(x, y, w, h):
+    if y == 1 and 2 <= x <= w - 3:
+        return "mouth"                                      # 가로로 긴 입
+    return "sky" if y == 0 else "belly"
+
+
+def eye_fn(x, y, w, h):
+    if y == 0 and 0 <= x <= 1:
+        return "eye"                                        # 가는 눈 (빛나지 않음)
+    return "sky" if y == 0 else "belly_d"
+
+
 # ---------------------------------------------------------------- 모델
-M.bone("root", (0, 6, 0))
-M.bone("body", (0, 6, 0), parent="root")
-M.cube("body", "body", (-8, 4, -9), (16, 4, 18),
-       {"*": side_fn("sky", "belly_d"), "up": back_up(-8, False), "down": body_down})
-M.cube("body", "hump", (-5, 8, -7), (10, 1, 13),
-       {"*": solid("sky_hi"), "up": back_up(-5, False)})
-M.cube("body", "dorsal", (-0.5, 9, 3), (1, 2, 3), {"*": solid("sky_m"), "up": solid("sky_d")})
-# 배지느러미 (몸 뒤 양옆)
-M.cube("body", "pelvic_l", (-6, 4, 8), (3, 1, 4), {"*": solid("sky_m"), "down": solid("belly")})
-M.cube("body", "pelvic_r", (3, 4, 8), (3, 1, 4), {"*": solid("sky_m"), "down": solid("belly")})
-
-# 머리 + 머리지느러미 (앞으로 말려 있다)
-M.bone("hi_head", (0, 6, -9), parent="body")
-M.cube("hi_head", "head", (-6, 4, -14), (12, 3, 5),
-       {"*": solid("sky"), "west": head_side(True), "east": head_side(False), "north": head_front,
-        "up": back_up(-6, False), "down": solid("belly")})
-for s, x0 in (("l", -6), ("r", 4)):
-    M.bone(f"lobe_{s}", (x0 + 1, 5, -14), parent="hi_head")
-    M.cube(f"lobe_{s}", f"lobe_{s}", (x0, 4, -19), (2, 2, 5),
-           {"*": solid("sky"), "down": solid("belly"), "north": solid("sky_m")})
-    M.cube(f"lobe_{s}", f"lobe_{s}_tip", (x0 + (1 if s == "l" else 0), 4, -21), (1, 1, 2), {"*": solid("sky_m")})
-
-# 날개: 세 마디 (왼쪽 = -X). 끝으로 갈수록 얇고 좁아지며 뒤로 젖혀진다
+M.bone("root", (0, CY, 0))
+M.bone("body", (0, CY, 0), parent="root")
+M.cube("body", "body", (-8, 4, -10), (16, 4, 20),
+       {"*": side_fn("sky", "belly_d"), "up": body_up, "down": body_down})
+M.cube("body", "hump", (-6, 8, -8), (12, 1, 15), {"*": solid("sky"), "up": hump_up})
+M.cube("body", "hump2", (-3.5, 9, -5), (7, 0.75, 9), {"*": solid("sky_hi"), "up": solid("sky_hi")})
+# 배지느러미 (몸 뒤 양옆, 판)
 for s, sd in (("l", -1), ("r", 1)):
-    def X(a, w, sd=sd):                                  # 왼쪽은 -X 로 뒤집기 (a: 몸에서 먼 쪽 시작)
-        return -a - w if sd < 0 else a
+    x0 = -6 if sd < 0 else 2
+    M.cube("body", f"pelvic_{s}", (x0, 4.5, 9), (4, 0, 5),
+           plane_up(x0, 9, lambda x, z: CLEAR if z > 13.5 - abs(abs(x) - 4) * 0.8 else "sky_m",
+                    lambda x, z: CLEAR if z > 13.5 - abs(abs(x) - 4) * 0.8 else "belly_d"))
 
-    M.bone(f"wing_{s}1", (8 * sd, 6, -2), parent="body")
-    x0 = X(8, 11)
-    M.cube(f"wing_{s}1", f"wing_{s}1", (x0, 5, -8), (11, 2, 16),
-           {"*": WING_SIDE, "up": back_up(x0), "down": belly_down})
-    M.bone(f"wing_{s}2", (19 * sd, 6, -2), parent=f"wing_{s}1")
-    x0 = X(19, 9)
-    M.cube(f"wing_{s}2", f"wing_{s}2", (x0, 5.5, -6), (9, 1, 12),
-           {"*": WING_SIDE, "up": back_up(x0), "down": belly_down})
-    M.bone(f"wing_{s}3", (28 * sd, 6, -1), parent=f"wing_{s}2")
-    x0 = X(28, 6)
-    M.cube(f"wing_{s}3", f"wing_{s}3", (x0, 5.5, -3), (6, 1, 7),
-           {"*": WING_SIDE, "up": back_up(x0), "down": belly_down})
-    x0 = X(34, 3)
-    M.cube(f"wing_{s}3", f"wing_{s}tip", (x0, 5.5, 0), (3, 1, 3),
-           {"*": solid("sky_d"), "up": solid("sky_dd"), "down": solid("belly_d")})
+# 머리 + 눈 + 머리지느러미 (앞으로 뻗었다가 안쪽으로 말린다)
+M.bone("hi_head", (0, CY, -10), parent="body")
+M.cube("hi_head", "head", (-7, 4.5, -15), (14, 3, 5),
+       {"*": side_fn("sky", "belly_d"), "north": head_front, "up": body_up, "down": solid("belly")})
+for s, sd in (("l", -1), ("r", 1)):
+    xe = -8 if sd < 0 else 7
+    M.cube("hi_head", f"eye_{s}", (xe, 5.5, -14), (1, 1.5, 3),
+           {"*": solid("sky"), "west": eye_fn, "east": eye_fn, "down": solid("belly_d")})
+    b = f"lobe_{s}"
+    x0 = -7 if sd < 0 else 5
+    M.bone(b, (x0 + 1, 5.5, -15), parent="hi_head")
+    M.cube(b, b, (x0, 5, -18), (2, 1, 3), {"*": solid("sky"), "up": solid("sky"), "down": solid("belly")})
+    M.bone(f"{b}2", (x0 + 1, 5.5, -18), ry(-40 * sd), parent=b)
+    M.cube(f"{b}2", f"{b}2", (x0 + 0.25, 5, -20.5), (1.5, 1, 2.5), {"*": solid("sky_m"), "up": solid("sky_m"), "down": solid("belly_d")})
 
-# 꼬리: 두 마디, 가늘고 길다
-M.bone("tail", (0, 6, 9), parent="body")
-M.cube("tail", "tail1", (-1, 5, 9), (2, 2, 8), {"*": solid("sky_m"), "up": solid("sky"), "down": solid("belly_d")})
-M.bone("tail2", (0, 6, 17), parent="tail")
-M.cube("tail2", "tail2", (-0.5, 5.5, 17), (1, 1, 14), {"*": solid("sky_d"), "up": solid("sky_m")})
-M.cube("tail2", "tail_tip", (-0.5, 5.5, 31), (1, 1, 2), {"*": solid("gold")})
+# 날개: 세 마디 (왼쪽 = -X). 한 마디에 가로 판 하나 + 몸 가까이 두께
+CUT = (BX, 18.0, 28.0, SPAN)
+for s, sd in (("l", -1), ("r", 1)):
+    for k in range(3):
+        b = f"wing_{s}{k + 1}"
+        a0, a1 = CUT[k], CUT[k + 1]
+        ts = [w_t(a0 + (a1 - a0) * j / 20) for j in range(21)]
+        z0 = math.floor(min(w_lead(t) for t in ts))
+        z1 = math.ceil(max(w_trail(t) for t in ts))
+        piv = (sd * a0, CY, w_lead(w_t(a0)) + 3)
+        M.bone(b, piv, parent="body" if k == 0 else f"wing_{s}{k}")
+        xa = a0 if sd > 0 else -a1
+        M.cube(b, b, (xa, CY, z0), (a1 - a0, 0, z1 - z0), plane_up(xa, z0, wing_up, wing_down))
+    # 두께: 몸 가까이 두 단 (위아래로 볼록)
+    for (a0, a1, th, za, zb) in ((BX, 12.0, 2.0, -7.0, 7.0), (12.0, 17.0, 1.0, -5.0, 5.0)):
+        xa = a0 if sd > 0 else -a1
+        M.cube(f"wing_{s}1", f"wing_{s}thick{int(a0)}", (xa, CY - th / 2, za), (a1 - a0, th, zb - za),
+               {"*": WING_SIDE, **plane_up(xa, za, wing_up, wing_down), "north": WING_SIDE, "south": WING_SIDE,
+                "east": WING_SIDE, "west": WING_SIDE})
+
+# 꼬리: 세 마디, 점점 가늘어진다. 뿌리에 작은 등지느러미, 끝에 금빛 가시
+M.bone("tail", (0, CY, 10), parent="body")
+M.cube("tail", "tail1", (-1, 5, 10), (2, 1.5, 7), {"*": solid("sky_m"), "up": solid("sky"), "down": solid("belly_d")})
+M.cube("tail", "dorsal", (0, 6.5, 10), (0, 3, 4),
+       {"*": solid(CLEAR), "west": lambda x, y, w, h: CLEAR if y < 3 - (x + 1) * 0.8 else "sky_m",
+        "east": lambda x, y, w, h: CLEAR if y < 3 - (w - x) * 0.8 else "sky_m"})
+M.bone("tail2", (0, CY, 17), parent="tail")
+M.cube("tail2", "tail2", (-0.5, 5.25, 17), (1, 1, 8), {"*": solid("sky_m"), "up": solid("sky"), "down": solid("belly_d")})
+M.bone("tail3", (0, CY, 25), parent="tail2")
+M.cube("tail3", "tail3", (-0.5, 5.5, 25), (1, 0.75, 8), {"*": solid("sky_d"), "up": solid("sky_m")})
+M.cube("tail3", "tail_tip", (-0.5, 5.25, 33), (1, 1, 2.5), {"*": solid("gold"), "up": solid("gold"), "down": solid("gold_d")})
 
 # 히트박스: 몸통과 날개 안쪽
 M.hitbox("b_body", "body", (-13, 2, -13), (26, 10, 26))
@@ -175,6 +235,7 @@ def flap(L, amp, base=0, lag=0.12, steps=12, extra=None):
     tr[("body", "rotation")] = wave(L, lambda p: rx(amp * 0.08 * S(p, 0.3)), steps)
     tr[("tail", "rotation")] = wave(L, lambda p: rx(-amp * 0.15 * S(p, 0.4)), steps)
     tr[("tail2", "rotation")] = wave(L, lambda p: (-amp * 0.2 * S(p, 0.55), 4 * S(p, 0.2), 0), steps)
+    tr[("tail3", "rotation")] = wave(L, lambda p: (-amp * 0.25 * S(p, 0.7), 6 * S(p, 0.35), 0), steps)
     for s in ("l", "r"):
         tr[(f"lobe_{s}", "rotation")] = wave(L, lambda p: rx(4 * S(p, 0.2)), steps)
     tr.update(extra or {})
@@ -198,6 +259,7 @@ M.anim("attack", 0.9, "once", {
     ("body", "rotation"): keys(T, [Z, rx(14), rx(-6), rx(-4), Z]),
     ("tail", "rotation"): keys(T, [Z, rx(-35), rx(-80), rx(-60), Z]),
     ("tail2", "rotation"): keys(T, [Z, rx(-25), rx(-60), rx(-40), Z]),
+    ("tail3", "rotation"): keys(T, [Z, rx(-15), rx(-40), rx(-25), Z]),
     **{(f"wing_{s}1", "rotation"): keys(T, [Z, lift(sd, 25), lift(sd, -10), lift(sd, -5), Z])
        for s, sd in (("l", -1), ("r", 1))},
 })
