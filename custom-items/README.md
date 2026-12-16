@@ -1,0 +1,11 @@
+# 커스텀 아이템
+
+| 아이템 | 폴더 | 아이템 모델 ID |
+|---|---|---|
+| 벚꽃 검 | `cherry-blossom-sword/` | `sakura:cherry_blossom_sword` |
+
+모델 생성 스크립트는 `tools/`에 있습니다. Python 3과 Pillow가 필요합니다.
+
+```bash
+python3 custom-items/tools/cherry_sword.py   # -> custom-items/cherry-blossom-sword/
+```
