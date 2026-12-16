@@ -100,24 +100,26 @@ C = S / 2
 
 
 def tex_cut():
-    m = new_mask()
-    d = ImageDraw.Draw(m)
-    L, Hh, bow = S * 0.46, S * 0.075, S * 0.06
-    top, bot = [], []
-    for i in range(121):
-        x = -L + 2 * L * i / 120
-        t = x / L
-        h = Hh * (1 - t * t) ** 1.2
-        y = bow * t * t - bow * 0.5
-        top.append((C + x, C + y - h))
-        bot.append((C + x, C + y + h * 0.55))
-    d.polygon(top + bot[::-1], fill=255)
+    """길고 얇은 베기 자국: 양 끝이 바늘처럼 뾰족하고, 가운데에 흰 심 한 줄."""
+    m, core = new_mask(), new_mask()
+    d, dc = ImageDraw.Draw(m), ImageDraw.Draw(core)
+    L, Hh, bow = S * 0.49, S * 0.04, S * 0.05
+    for img_d, k in ((d, 1.0), (dc, 0.3)):
+        top, bot = [], []
+        for i in range(161):
+            x = -L * k ** 0.25 + 2 * L * k ** 0.25 * i / 160
+            t = x / L
+            h = Hh * k * max(0.0, 1 - t * t) ** 1.6
+            y = bow * t * t - bow * 0.5
+            top.append((C + x, C + y - h))
+            bot.append((C + x, C + y + h * 0.6))
+        img_d.polygon(top + bot[::-1], fill=255)
     rnd = random.Random(3)
-    for _ in range(7):                                         # 베기 자국 옆에 흩어지는 꽃잎
-        x = C + rnd.uniform(-L, L) * 0.8
-        y = C + rnd.choice((-1, 1)) * rnd.uniform(0.1, 0.16) * S
-        petal(d, x, y, rnd.uniform(16, 22), rnd.uniform(0, math.pi))
-    return m, None
+    for _ in range(6):                                         # 베기 자국 옆에 흩어지는 꽃잎
+        x = C + rnd.uniform(-L, L) * 0.75
+        y = C + rnd.choice((-1, 1)) * rnd.uniform(0.07, 0.12) * S
+        petal(d, x, y, rnd.uniform(11, 15), rnd.uniform(0, math.pi))
+    return m, None, core
 
 
 def tex_flower():
@@ -253,7 +255,7 @@ BLOOM = [(0, .35, 0), (0, .7, 0), (0, 1, 0), (0, 1, .35), (0, 1, .65), (0, 1, .8
 
 # 이름: (모양, 도트 크기, 프레임)
 FX = {
-    "cut": (tex_cut, 48, SLASH),
+    "cut": (tex_cut, 72, SLASH),
     "flower": (tex_flower, 40, BLOOM),
     "streak": (tex_streak, 48, SLASH),
     "sweep": (tex_sweep, 96, SLASH),
@@ -310,8 +312,9 @@ def color_of(dep, x, y, n):
 
 def frames_for(name):
     shape, n, frames = FX[name]
-    mask, fill = shape()
+    mask, fill, *rest = shape()
     on = pixelize(mask, n)
+    con = pixelize(rest[0], n) if rest else None                     # 흰 심 (따로 정한 모양만)
     fon = pixelize(fill, n) if fill is not None else None
     dep = depth_map(on, n)
     prog = PROGRESS[name]
@@ -334,7 +337,7 @@ def frames_for(name):
         for y in range(n):
             for x in range(n):
                 if vis[y][x] and on[y][x]:
-                    lv = color_of(dep, x, y, n)
+                    lv = 3 if con and con[y][x] else color_of(dep, x, y, n)
                     if head < 1 and pv[y][x] > head - HEAD_W:       # 뻗어 나가는 머리는 한 단계 밝게
                         lv = min(3, lv + 1)
                     px[x, y] = LEVELS[lv] + (255,)
@@ -455,7 +458,7 @@ SLASH_TICKS = [1, 2, 3, 4, 5, 6]          # SLASH 7장: 0~2틱 뻗어 나오고 
 
 # 이펙트별 시간표: 나이(틱) -> 명령. 크기는 소환할 때 거의 다 커진 상태에서 살짝만 커진다.
 ANIM = {
-    "cut": [(1, merge(3, scale=(3.8, 3.8, 1)))] + flip("cut", SLASH_TICKS) + [(7, "kill @s")],
+    "cut": [(1, merge(3, scale=(5.2, 5.2, 1)))] + flip("cut", SLASH_TICKS) + [(7, "kill @s")],
     "flower": [(1, merge(5, scale=(2.2, 2.2, 1), left=(72, Z)))] + flip("flower", [1, 2, 7, 9, 11]) + [(12, "kill @s")],
     "streak": [(1, merge(3, scale=(1.6, 1, 8)))] + flip("streak", SLASH_TICKS) + [(7, "kill @s")],
     "sweep": [(1, merge(3, scale=(7.5, 1, 7.5), left=(90, Y))), (4, merge(4, left=(150, Y)))]
@@ -492,16 +495,16 @@ FUNCS = {
     "hit": [
         "# 때릴 때: 맞은 대상 앞, 가슴 높이에 대각선 베기 자국 (방향 세 가지 중 무작위)",
         "execute store result score #r sakura_age run random value 0..2",
-        NEAR + "if score #r sakura_age matches 0 run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (3.2, 3.2, 1), left=(35, Z), right=VX),
-        NEAR + "if score #r sakura_age matches 1 run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (3.2, 3.2, 1), left=(-35, Z), right=VX),
-        NEAR + "if score #r sakura_age matches 2 run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (3.2, 3.2, 1), left=(10, Z), right=VX),
+        NEAR + "if score #r sakura_age matches 0 run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (4.4, 4.4, 1), left=(35, Z), right=VX),
+        NEAR + "if score #r sakura_age matches 1 run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (4.4, 4.4, 1), left=(-35, Z), right=VX),
+        NEAR + "if score #r sakura_age matches 2 run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (4.4, 4.4, 1), left=(10, Z), right=VX),
         FACE,
         "particle minecraft:cherry_leaves ~ ~1 ~ 0.3 0.4 0.3 0 6",
     ],
     "proc": [
         "# 꽃보라: X 자 두 줄 베기 + 벚꽃 문양",
-        NEAR + "run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (3.2, 3.2, 1), left=(45, Z), right=VX),
-        NEAR + "run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (3.2, 3.2, 1), left=(-45, Z), right=VX),
+        NEAR + "run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (4.4, 4.4, 1), left=(45, Z), right=VX),
+        NEAR + "run " + summon("^ ^1.1 ^-0.7", "cut", "cut", (4.4, 4.4, 1), left=(-45, Z), right=VX),
         NEAR + "run " + summon("^ ^1.1 ^-0.75", "flower", "flower", (1.8, 1.8, 1), right=VX),
         FACE,
         SND % ("block.amethyst_block.chime", 1.5, 1.4),
@@ -605,7 +608,7 @@ for i, (arcs, cuts) in enumerate(FLURRY, 1):
         lines.append("execute rotated ~ 0 run " + summon("^ ^1.1 ^4.3", f"arc_{d}", f"arc_{d}", (10, 1, 10), left=(roll, Z),
                                                        right=(-25 * sign, Y)))
     for dx, h, roll in cuts:
-        lines.append("execute rotated ~ 0 run " + summon(f"^{dx:g} ^{h:g} ^2.5", "cut", "cut", (3.2, 3.2, 1), left=(roll, Z), right=VX))
+        lines.append("execute rotated ~ 0 run " + summon(f"^{dx:g} ^{h:g} ^2.5", "cut", "cut", (4.4, 4.4, 1), left=(roll, Z), right=VX))
     if i == len(FLURRY):
         lines.append("execute rotated ~ 0 run " + summon("^ ^1.1 ^2.6", "flower", "flower", (1.8, 1.8, 1), right=VX))
     lines += [FACE,
