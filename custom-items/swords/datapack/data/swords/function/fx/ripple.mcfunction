@@ -1,0 +1,5 @@
+execute if score @s swords_age matches 1 run data merge entity @s {start_interpolation:0,interpolation_duration:6,transformation:{scale:[4.5f,4.5f,1f]}}
+execute if score @s swords_age matches 1..8 run execute at @s run tp @s ^ ^ ^0.5
+execute if score @s swords_age matches 6 run data merge entity @s {item:{components:{"minecraft:item_model":"swords:fx_ripple_1"}}}
+execute if score @s swords_age matches 8 run data merge entity @s {item:{components:{"minecraft:item_model":"swords:fx_ripple_2"}}}
+execute if score @s swords_age matches 10 run kill @s

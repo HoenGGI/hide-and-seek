@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "검 세트 스킬 이펙트 (swords)",
+    "pack_format": 71,
+    "supported_formats": {
+      "min_inclusive": 71,
+      "max_inclusive": 999
+    },
+    "min_format": 71,
+    "max_format": 999
+  }
+}

@@ -13,4 +13,5 @@ python3 custom-items/tools/cherry_sword.py   # 검 모델 -> custom-items/cherry
 python3 custom-items/tools/sakura_fx.py      # 스킬 이펙트 + 데이터팩 (꼭 cherry_sword.py 다음에 실행)
 python3 custom-items/tools/gauntlet.py       # 강철 건틀릿 -> custom-items/gauntlet/
 python3 custom-items/tools/sword_set.py      # 검 세트 -> custom-items/swords/
+python3 custom-items/tools/swords_fx.py      # 검 세트 스킬 이펙트 + 데이터팩 (꼭 sword_set.py 다음에 실행)
 ```

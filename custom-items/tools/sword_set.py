@@ -276,6 +276,7 @@ SWORDS = [
     },
     {
         "id": "iron_longsword", "name": "철 롱소드", "tier": "고급", "base": "iron_sword", "shape": "longsword",
+        "skills": ["때리기: 20% 확률로 내려베기 (피해 +3, 상대를 1초 묶음)"],
         "desc": "곧은 양날에 가운데 홈, 길게 뻗은 십자 가드, 가죽 손잡이, 붉은 보석을 박은 팔각 폼멜",
         "pal": {"steel": (196, 200, 208), "steel_hi": (226, 230, 236), "edge": (246, 248, 250), "fuller": (140, 146, 156),
                 "metal": (150, 154, 162), "metal_hi": (190, 194, 200), "metal_d": (96, 100, 108),
@@ -283,6 +284,8 @@ SWORDS = [
     },
     {
         "id": "diamond_rapier", "name": "다이아 레이피어", "tier": "희귀", "base": "diamond_sword", "shape": "rapier",
+        "skills": ["때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +1, 공격 속도 증가)",
+                   "우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 6, 쿨타임 7초)"],
         "desc": "가늘고 긴 다이아몬드 날, S자 금 가드와 손등을 감싸는 고리, 청록 철사 손잡이, 보석 폼멜",
         "pal": {"dia": (110, 220, 226), "dia_hi": (200, 250, 252), "dia_d": (54, 150, 160),
                 "gold": (236, 196, 84), "gold_hi": (255, 232, 140), "gold_d": (184, 136, 48),
@@ -291,6 +294,10 @@ SWORDS = [
     {
         "id": "tyrant_twinblade", "name": "폭군 쌍검", "tier": "영웅", "base": "netherite_sword", "shape": "twin",
         "count": 2,
+        "skills": ["때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 0.5)",
+                   "우클릭: X자 베기 (앞쪽 피해 6, 출혈 2중첩, 쿨타임 8초)",
+                   "웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)",
+                   "왼손에도 쌍검을 들면 X자 베기가 더 강해진다"],
         "desc": "티렉스 이빨로 만든 짧은 뼈 칼 두 자루. 세 단으로 깎인 휜 날, 등의 톱니, 뼈 마디, 등뼈 가드와 갈고리, 발톱 자루 끝",
         "pal": {"bone": (222, 208, 174), "bone_hi": (240, 232, 206), "bone_d": (168, 150, 112), "edge": (248, 244, 230),
                 "blood": (150, 46, 38), "blood_l": (190, 110, 88), "socket": (120, 96, 68), "tooth": (255, 252, 240),
@@ -313,12 +320,14 @@ def fang_components():
 
 
 def sword_components(k):
-    """조합 결과·give 명령어에 같이 쓰는 컴포넌트 (JSON 형태 dict)."""
+    """give 명령어에 쓰는 컴포넌트. 스킬(swords.sk)은 이름과 설명 첫 줄("<등급> 등급")로 검을 알아본다."""
     color = TIERS[k["tier"]]
     return {
         "minecraft:item_model": f"{NS}:{k['id']}",
         "minecraft:custom_name": {"text": k["name"], "color": color, "italic": False},
-        "minecraft:lore": [{"text": f"{k['tier']} 등급", "color": color, "italic": False}],
+        "minecraft:lore": [{"text": f"{k['tier']} 등급", "color": color, "italic": False}]
+        + ([{"text": "", "italic": False}] + [{"text": t, "color": "gray", "italic": False} for t in k["skills"]]
+           if k.get("skills") else []),
     }
 
 

@@ -1,0 +1,10 @@
+scoreboard players add @s swords_age 1
+execute if entity @s[tag=wfx_heavy] run function swords:fx/heavy
+execute if entity @s[tag=wfx_pierce] run function swords:fx/pierce
+execute if entity @s[tag=wfx_beam] run function swords:fx/beam
+execute if entity @s[tag=wfx_shard] run function swords:fx/shard
+execute if entity @s[tag=wfx_claw] run function swords:fx/claw
+execute if entity @s[tag=wfx_rend] run function swords:fx/rend
+execute if entity @s[tag=wfx_roar] run function swords:fx/roar
+execute if entity @s[tag=wfx_ripple] run function swords:fx/ripple
+kill @s[scores={swords_age=100..}]
