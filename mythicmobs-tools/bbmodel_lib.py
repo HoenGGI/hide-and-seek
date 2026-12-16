@@ -112,6 +112,9 @@ class Model:
             "render_order": "default", "allow_mirror_modeling": True,
             "from": list(frm), "to": to, "autouv": 0, "color": 0,
             "origin": list(b["origin"]), "faces": faces, "type": "cube", "uuid": uid(),
+            # 히트박스 큐브는 크기만 알려 주고 화면에는 그리지 않는다 (숨김).
+            # BetterModel 은 숨기지 않은 히트박스 큐브를 그대로 그려 버린다.
+            "visibility": bone_name != "hitbox",
         }
         self.elements.append(el)
         b["children"].append(el["uuid"])
