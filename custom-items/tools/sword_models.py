@@ -473,18 +473,32 @@ def tw_edge(y):
     return 9.75 + 1.2 * t ** 1.3
 
 
+EYE_D, EYE, EYE_HI = (150, 62, 14), (226, 140, 36), (255, 214, 120)
+
+
 def bone(x, y, z, face, f=0.4):
-    """뼈: 등 쪽은 누렇고 어둡게, 날 쪽은 희게. 작은 구멍, 가는 금, 날 쪽으로 번진 핏자국."""
+    """매끈한 뼈: 등 쪽은 누렇고 어둡게, 날 쪽은 희게. 넓게 번지는 은은한 얼룩만 있고 점은 없다."""
     c = mix(B_D, B_HI, min(1.0, 0.25 + f))
-    c = mix(c, B_M, 0.3 * vnoise(x * 2.5, y * 2.5, z * 2.5, 8))
-    if texel(x, y, z, 9) < 0.012:
-        return SOCKET
-    if abs(vnoise(x * 1.6, y * 1.6, z * 1.6, 10) - 0.5) < 0.01:
-        return B_DD                                                    # 가는 금
-    stain = (f - 0.62) * 2.2 + vnoise(x * 1.8, y * 1.2, z * 1.8, 11) * 0.8
-    if f > 0.55 and stain > 0.75:
-        return mix(BL, BL_D, min(1.0, stain - 0.75)) if stain < 1.3 else BL_D
-    return c
+    return mix(c, B_M, 0.25 * vnoise(x * 0.7, y * 0.5, z * 0.7, 8))
+
+
+def blade_deco(x, y, f, x0, w, y0, seg):
+    """칼날 몸통 장식 (앞뒤 면). 픽셀이 빠지지 않게 모델 단위로 굵기를 잡는다.
+    등 쪽: 한 마디 건너 붉은 V자 문양 / 가운데: 칼 곡선을 따라 파인 홈 / 날 쪽: 물결 진 붉은 띠."""
+    u, v = x - x0, y - y0
+    if seg % 2 == 1 and seg < 9 and f < 0.38:
+        k = v - 0.2 - abs(u - w * 0.19) * 0.75
+        if 0 <= k < 0.24:
+            return BL_D if k < 0.17 else BL                            # 위를 향한 V자
+    g = abs(u - w * 0.56)
+    if g < 0.1:
+        return B_DD                                                    # 파인 홈
+    if g < 0.22 and u > w * 0.56:
+        return B_T                                                     # 홈 아래 빛
+    edge = 0.8 + 0.05 * math.sin(y * 1.7)
+    if f > edge:
+        return mix(BL, BL_D, min(1.0, (f - edge) / 0.12))              # 날 쪽 붉은 띠
+    return None
 
 
 def shape_twin():
@@ -498,19 +512,19 @@ def shape_twin():
         w = x1 - x0
         xa, xb = x0 + w * 0.4, x0 + w * 0.72
 
-        def fn(x, y, z, face, x0=x0, w=w):
+        def fn(x, y, z, face, x0=x0, w=w, y0=y0, i=i):
             f = min(0.999, max(0.0, (x - x0) / w))
             if face == "west":
-                return mix(B_DD, B_D, vnoise(x * 3, y * 3, z * 3, 12))
+                return mix(B_DD, B_D, 0.6)
             if face == "east" or f > 0.94:
-                return BL if texel(x, y, z, 13) < 0.3 else B_T          # 날: 흰 날에 핏방울
+                return B_T                                             # 날
             if face == "up":
                 return B_HI
             if face == "down":
                 return B_D
             if abs(f - 0.4) < 0.025 or abs(f - 0.72) < 0.025:
                 return B_D                                             # 깎인 단 경계
-            return bone(x, y, z, face, f)
+            return blade_deco(x, y, f, x0, w, y0, i) or bone(x, y, z, face, f)
         parts.append(part(f"spine{i}", (x0, y0, 7.3), (xa, y1, 8.7), fn))
         parts.append(part(f"body{i}", (xa, y0, 7.5), (xb, y1, 8.5), fn))
         parts.append(part(f"edge{i}", (xb, y0, 7.75), (x1, y1, 8.25), fn))
@@ -541,6 +555,22 @@ def shape_twin():
         parts += [part(f"node{i}f", (x0, y, 7.1), (x0 + 0.8, y + 0.8, 7.3), bright),
                   part(f"node{i}b", (x0, y, 8.7), (x0 + 0.8, y + 0.8, 8.9), bright)]
 
+    def eye(x, y, z, face):
+        """가드 앞뒤 돌기에 박은 폭군의 눈 (호박색, 세로로 찢어진 눈동자). 빛나지는 않는다."""
+        if face not in ("north", "south"):
+            return bright(x, y, z, face)
+        dx, dy = (x - 8.375) / 0.4, (y - 4.375) / 0.25
+        r = math.hypot(dx, dy)
+        if r > 1.0:
+            return bright(x, y, z, face)
+        if r > 0.8:
+            return B_DD                                                # 눈 테두리
+        if abs(x - 8.375) < 0.055 and abs(dy) < 0.85:
+            return (24, 12, 8)                                         # 세로 눈동자
+        if dx < -0.25 and dy > 0.2:
+            return EYE_HI
+        return mix(EYE, EYE_D, r / 0.8)
+
     # 가드: 등뼈 마디 (가로 줄 무늬) + 앞뒤 돌기 + 날 쪽 갈고리 + 등 쪽 가시
     def vert(x, y, z, face):
         if face == "up":
@@ -552,26 +582,29 @@ def shape_twin():
     parts.append(part("guard", (6.5, 4, 7.25), (10.25, 4.75, 8.75), vert))
     parts += [part("knob_f", (7.5, 3.85, 6.8), (9.25, 4.9, 7.25), bonep),
               part("knob_b", (7.5, 3.85, 8.75), (9.25, 4.9, 9.2), bonep),
-              part("knob_f2", (7.9, 4.05, 6.5), (8.85, 4.7, 6.8), bright),
-              part("knob_b2", (7.9, 4.05, 9.2), (8.85, 4.7, 9.5), bright),
+              part("knob_f2", (7.9, 4.05, 6.5), (8.85, 4.7, 6.8), eye),
+              part("knob_b2", (7.9, 4.05, 9.2), (8.85, 4.7, 9.5), eye),
               part("hook1", (9.9, 2.6, 7.45), (10.7, 4.0, 8.55), bonep),
               part("hook2", (9.6, 1.6, 7.6), (10.4, 2.6, 8.4), bright),
               part("hook3", (9.3, 1.1, 7.75), (9.9, 1.6, 8.25), lambda x, y, z, f: B_T),
               part("spur1", (6.0, 4.2, 7.55), (6.5, 5.3, 8.45), bonep),
               part("spur2", (5.75, 5.0, 7.7), (6.2, 5.9, 8.3), lambda x, y, z, f: B_T)]
 
-    # 손잡이: 비늘 같은 가죽 + 도톰하게 감은 끈 세 줄
-    def hide(x, y, z, face):
-        if face in ("up", "down"):
-            return HIDE_D
-        u = x if face in ("north", "south") else z
-        cy, cu = y * 3.2, u * 3.2 + (0.5 if int(math.floor(y * 3.2)) % 2 else 0)
-        d = math.hypot(cy % 1 - 0.5, cu % 1 - 0.5)
-        return HIDE_HI if d < 0.22 else (HIDE if d < 0.42 else HIDE_D)
+    # 손잡이: 비스듬히 감은 짙은 녹색 가죽 + 도톰하게 감은 끈 세 줄
+    hide = wrap(HIDE_D, HIDE, HIDE_HI, 0.7, 0.25, 0.18)
     parts.append(part("grip", (7.6, -1, 7.6), (8.9, 4, 8.4), hide))
     cord = wrap(CORD_D, CORD, CORD_HI, 0.17, 0.6, 0.2)
     for j, y in enumerate((-0.5, 1.25, 3.0)):
         parts.append(part(f"wrap{j}", (7.45, y, 7.45), (9.05, y + 0.5, 8.55), cord))
+    # 날 밑동: 끈을 감은 띠와 붉은 매듭
+    parts.append(part("collar", (6.85, 4.75, 7.2), (9.9, 5.3, 8.8), wrap(CORD_D, CORD, CORD_HI, 0.275, 0.0, 0.25)))
+    parts.append(part("knot", (6.5, 4.78, 7.7), (6.85, 5.28, 8.3), lambda x, y, z, f: BL if f != "down" else BL_D))
+    parts.append(part("knot_tail", (6.55, 4.1, 7.85), (6.75, 4.78, 8.15), lambda x, y, z, f: BL_D))
+    # 자루 끝에 매단 작은 송곳니 장식 (붉은 구슬 + 끈 + 이빨)
+    parts += [part("bead", (7.47, -2.0, 7.82), (7.78, -1.75, 8.13), lambda x, y, z, f: BL),
+              part("string", (7.56, -2.55, 7.91), (7.69, -2.0, 8.04), lambda x, y, z, f: CORD_D),
+              part("fang1", (7.42, -2.95, 7.83), (7.83, -2.55, 8.12), lambda x, y, z, f: B_HI if y > -2.65 else B_T),
+              part("fang2", (7.5, -3.3, 7.88), (7.72, -2.95, 8.07), lambda x, y, z, f: B_T)]
     # 자루 끝: 뼈 마개 + 아래로 휜 발톱
     parts += [part("cap", (7.35, -1.75, 7.35), (9.15, -1.0, 8.65), bonep),
               part("claw1", (8.5, -2.6, 7.55), (9.4, -1.75, 8.45), bonep),
