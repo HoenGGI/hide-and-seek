@@ -130,24 +130,25 @@ def menuki(x, y, w, h):
 
 
 # ---------------------------------------------------------------- 부품 (세로로 세운 상태)
-# (이름, from, to, {면: 칠하기}). 손잡이 끝 y=-3.5, 칼끝 y=21.5 -> 1 내려서
-# 검 한가운데가 (8, 8) 에 오게 한다. 앞뒤 두께는 z 로.
-# 바닐라 검보다 길어서 인벤토리에서는 GUI_SCALE 만큼 줄여 칸 안에 맞춘다 (손에 든 모습은 그대로).
-DY = -1
-GUI_SCALE = 0.8
+# (이름, from, to, {면: 칠하기}). 손잡이 끝 y=-2, 칼끝 y=24. 앞뒤 두께는 z 로.
+# DY: 모두를 이만큼 옮겨서 손잡이 가운데가 바닐라 검 손잡이 자리(가운데에서 대각선으로 약 7.5칸)에 오게 한다.
+#     그래야 손에 쥐었을 때 손이 손잡이를 잡는다. 칼날은 바닐라 검보다 길게 뻗어 나간다.
+# 인벤토리(gui)에서는 검이 칸 안에 들어오도록 크기와 위치를 main() 에서 계산해 줄인다.
+DY = -0.75
+GUI_HALF = 7.3          # 인벤토리 칸 가운데에서 검 끝까지 허용할 거리 (칸 절반 = 8)
 
 # 칼날 마디: (시작 y, 끝 y, x 어긋남). 칼끝으로 갈수록 등(-X) 쪽으로 반 칸씩 휜다.
-BLADE = [(6, 8.5, 0), (8.5, 11, 0), (11, 13.5, 0), (13.5, 16, -0.5), (16, 18.5, -0.5), (18.5, 20.5, -1)]
+BLADE = [(6, 9, 0), (9, 12, 0), (12, 14.5, 0), (14.5, 17, -0.5), (17, 19.5, -0.5), (19.5, 21.5, -1), (21.5, 23, -1)]
 BX = 7.25          # 칼날 왼쪽(등) x. 폭 2칸 -> 날은 9.25
 
 PARTS = [
     # 카시라 (손잡이 끝 덮개)
-    ("kashira",  (7.1, -3.5, 7.1),  (8.9, -2.5, 8.9),  {"*": kashira, "down": solid("lacquer"), "up": solid("lacquer")}),
+    ("kashira",  (7.1, -2, 7.1),    (8.9, -1, 8.9),  {"*": kashira, "down": solid("lacquer"), "up": solid("lacquer")}),
     # 손잡이 (츠카)
-    ("tsuka",    (7.25, -2.5, 7.25), (8.75, 3.5, 8.75), {"*": tsuka, "up": solid("ito"), "down": solid("ito")}),
+    ("tsuka",    (7.25, -1, 7.25),  (8.75, 3.5, 8.75), {"*": tsuka, "up": solid("ito"), "down": solid("ito")}),
     # 메누키: 손잡이 양옆의 작은 벚꽃 장식
-    ("menuki_f", (7.5, 0.5, 7),     (8.5, 1.5, 7.25),  {"*": menuki}),
-    ("menuki_b", (7.5, 0.5, 8.75),  (8.5, 1.5, 9),     {"*": menuki}),
+    ("menuki_f", (7.5, 1, 7),       (8.5, 2, 7.25),    {"*": menuki}),
+    ("menuki_b", (7.5, 1, 8.75),    (8.5, 2, 9),       {"*": menuki}),
     # 후치 (손잡이 위쪽 금속 고리)
     ("fuchi",    (7.1, 3.5, 7.1),   (8.9, 4, 8.9),     {"*": solid("gold"), "up": solid("gold_d")}),
     # 쓰바: 둥근 원판 (두 판을 겹쳐 팔각형으로)
@@ -163,9 +164,9 @@ for i, (y0, y1, ox) in enumerate(BLADE):
 # 키사키 (칼끝): 날 쪽이 비스듬히 깎여 등 쪽으로 모인다
 TX = BX - 1
 PARTS += [
-    ("tip1", (TX, 20.5, 7.6),  (TX + 1.5, 21, 8.4),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
+    ("tip1", (TX, 23, 7.6),    (TX + 1.5, 23.5, 8.4),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
                                                       "west": solid("mune")}),
-    ("tip2", (TX, 21, 7.7),    (TX + 1, 21.5, 8.3),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
+    ("tip2", (TX, 23.5, 7.7),  (TX + 1, 24, 8.3),  {"*": solid("edge"), "south": tip_face(True), "north": tip_face(False),
                                                       "west": solid("mune")}),
 ]
 
@@ -206,14 +207,27 @@ def build():
     return img, elements
 
 
+def gui_fit():
+    """인벤토리 표시: 검 길이 방향의 가운데를 칸 가운데로 옮기고, 끝이 GUI_HALF 안에 들도록 줄인다.
+    (gui 변환은 크기를 줄인 다음 옮긴다. 옮기는 값은 1/16 블록 단위)"""
+    y0 = min(p[1][1] for p in PARTS) + DY
+    y1 = max(p[2][1] for p in PARTS) + DY
+    c = (y0 + y1) / 2 - 8                              # 검 가운데가 (8, 8) 에서 축 방향으로 벗어난 거리
+    half = (y1 - y0) / 2 * math.sqrt(0.5)              # 45도로 누웠을 때 가로·세로 반 길이
+    s = min(1.0, GUI_HALF / half)
+    t = -round(c * math.sqrt(0.5) * s, 2)              # 축 방향 (1, 1)/sqrt2 로 c 만큼 -> 반대로 옮김
+    return round(s, 3), [t, t, 0]
+
+
 def main():
     img, elements = build()
+    gui_scale, gui_move = gui_fit()
     model = {
         "parent": "minecraft:item/handheld",           # 바닐라 검과 같은 손 자세
         "textures": {"0": f"{NS}:item/{NAME}", "particle": f"{NS}:item/{NAME}"},
         "gui_light": "front",
-        "display": {"gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0],
-                            "scale": [GUI_SCALE, GUI_SCALE, GUI_SCALE]}},
+        "display": {"gui": {"rotation": [0, 0, 0], "translation": gui_move,
+                            "scale": [gui_scale] * 3}},
         "elements": elements,
     }
     rp = os.path.join(OUT, "resourcepack")
