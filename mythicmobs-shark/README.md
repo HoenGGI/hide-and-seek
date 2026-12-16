@@ -9,6 +9,7 @@
 | `shark.bbmodel` | `plugins/BetterModel/models/` | Blockbench 모델. 텍스처와 애니메이션 9개 포함 |
 | `MythicMobs/Mobs/Shark.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/SharkSkills.yml` | `plugins/MythicMobs/Skills/` | 물고 흔들기, 뛰어올라 덮치기 |
+| `MythicMobs/RandomSpawns/SharkSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
 | `shark.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/shark.py`로 만듭니다.
@@ -49,6 +50,13 @@
 - **물고 흔들기**: 상대가 3칸 안에 있을 때 세 번 물어뜯어 각각 피해 4를 주고, 출혈(시듦)을 3초 동안 겁니다.
 - **뛰어올라 덮치기**: 상대가 4~14칸 거리에 있을 때 솟구쳐 달려들어 피해 7을 줍니다. 보트 위 플레이어도 노립니다.
 - 바탕 몹은 돌고래입니다. 그래서 숨을 쉬러 가끔 수면으로 올라오고(등지느러미가 물 위로 보임), 물 밖에서는 말라서 죽습니다.
+
+## 자연 스폰
+
+- 바다, 깊은 바다, 따뜻한 바다의 물속 (확률 2%, 주변 64칸에 2마리 미만일 때)
+- 자연 스폰을 원하지 않으면 `RandomSpawns` 파일을 넣지 않으면 됩니다.
+- 확률(`Chance`), 바이옴(`Biomes`), 최대 마릿수(`mobsinradius`의 `a=`), 쿨타임(`Cooldown`, 초)을 바꿔 조절하세요.
+- 월드 이름이 `world`가 아니면 `Worlds:`를 바꾸세요.
 
 ## 참고
 

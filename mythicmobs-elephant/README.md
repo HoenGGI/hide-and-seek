@@ -9,6 +9,7 @@
 | `elephant.bbmodel` | `plugins/BetterModel/models/` | Blockbench 모델. 텍스처와 애니메이션 10개 포함 |
 | `MythicMobs/Mobs/Elephant.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/ElephantSkills.yml` | `plugins/MythicMobs/Skills/` | 내려찍기, 돌진, 물 뿜기, 울부짖기, 풀 뜯기 |
+| `MythicMobs/RandomSpawns/ElephantSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
 | `elephant.png` | (서버에 넣지 않음) | 텍스처만 따로 뽑은 파일 |
 | `animations.gif`, `preview.png` | (서버에 넣지 않음) | 미리보기 |
 
@@ -53,6 +54,13 @@
 - **돌진**: 상대가 6~16칸 거리에 있을 때 달려들어 피해 6을 줍니다.
 - **물 뿜기**: 상대가 3~10칸 거리에 있을 때 물줄기 세 번을 쏩니다. 한 번에 피해 3을 주고 밀치며 구속을 겁니다.
 - **울부짖기**: 맞을 때 12% 확률로 일어서서 울부짖습니다. 근처 플레이어를 밀치고 저항 II를 5초 동안 얻습니다.
+
+## 자연 스폰
+
+- 사바나 바이옴 땅 위, 가끔 (확률 2%, 주변 96칸에 3마리 미만일 때)
+- 자연 스폰을 원하지 않으면 `RandomSpawns` 파일을 넣지 않으면 됩니다.
+- 확률(`Chance`), 바이옴(`Biomes`), 최대 마릿수(`mobsinradius`의 `a=`), 쿨타임(`Cooldown`, 초)을 바꿔 조절하세요.
+- 월드 이름이 `world`가 아니면 `Worlds:`를 바꾸세요.
 
 ## 참고
 

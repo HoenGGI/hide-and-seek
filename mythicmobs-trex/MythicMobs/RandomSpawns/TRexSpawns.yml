@@ -1,0 +1,18 @@
+# 티라노사우루스 자연 스폰 (MythicMobs RandomSpawns)
+# 정글 바이옴 땅 위에 아주 드물게. 주변 192칸 안에 티라노가 없을 때만 나온다.
+# 강한 적대 몹이라 일부러 드물게 했습니다. (0.004 = 0.4%)
+TRexJungle:
+  Action: ADD
+  MobType: TRex
+  Worlds: world
+  Biomes:
+  - jungle
+  - sparse_jungle
+  - bamboo_jungle
+  PositionType: LAND
+  Chance: 0.004
+  Priority: 1
+  Cooldown: 600                # 한 번 나오면 10분 동안 다시 안 나옴
+  Conditions:
+  - mobsinradius{m=TRex;a=<1;r=192} true
+  - outside true

@@ -9,6 +9,7 @@
 | `trex.bbmodel` | `plugins/BetterModel/models/` | Blockbench 모델. 텍스처와 애니메이션 11개 포함 |
 | `MythicMobs/Mobs/TRex.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/TRexSkills.yml` | `plugins/MythicMobs/Skills/` | 등장, 포효, 꼬리치기, 발 구르기, 돌진, 냄새 맡기 |
+| `MythicMobs/RandomSpawns/TRexSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
 | `trex.png` | (서버에 넣지 않음) | 텍스처만 따로 뽑은 파일 |
 | `animations.gif`, `preview.png` | (서버에 넣지 않음) | 미리보기 |
 
@@ -52,6 +53,13 @@
 - **꼬리치기**: 상대가 7칸 안에 있을 때 반경 6칸에 피해 10을 주고 날립니다.
 - **발 구르기**: 상대가 7칸 안에 있을 때 충격파로 반경 7칸에 피해 8을 주고 위로 띄웁니다.
 - **돌진**: 상대가 8~20칸 거리에 있을 때 2.5초 동안 빠르게 달려듭니다.
+
+## 자연 스폰
+
+- 정글 바이옴 땅 위, 아주 드물게 (확률 0.4%, 주변 192칸에 티라노가 없을 때, 10분 쿨타임)
+- 자연 스폰을 원하지 않으면 `RandomSpawns` 파일을 넣지 않으면 됩니다.
+- 확률(`Chance`), 바이옴(`Biomes`), 최대 마릿수(`mobsinradius`의 `a=`), 쿨타임(`Cooldown`, 초)을 바꿔 조절하세요.
+- 월드 이름이 `world`가 아니면 `Worlds:`를 바꾸세요.
 
 ## 참고
 

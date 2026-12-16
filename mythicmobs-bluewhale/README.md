@@ -9,6 +9,7 @@
 | `bluewhale.bbmodel` | `plugins/BetterModel/models/` | Blockbench 모델. 텍스처와 애니메이션 10개 포함 |
 | `MythicMobs/Mobs/BlueWhale.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/BlueWhaleSkills.yml` | `plugins/MythicMobs/Skills/` | 꼬리 내려치기, 삼키기, 점프, 물 뿜기, 고래 노래 |
+| `MythicMobs/RandomSpawns/BlueWhaleSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
 | `bluewhale.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/bluewhale.py`로 만듭니다.
@@ -52,6 +53,13 @@
 - **삼키기**: 상대가 14칸 안에 있을 때 주변 플레이어를 두 번 빨아들이고, 입 앞 5칸에 피해 12와 실명을 2초 동안 줍니다.
 - **점프**: 상대가 24칸 안에 있을 때 솟구쳐 떨어지며 반경 10칸에 피해 16을 주고 크게 날립니다.
 - 바탕 몹은 돌고래입니다. 숨 쉬러 수면에 오르고 가끔 물 위로 뛰어오르는 행동을 그대로 씁니다.
+
+## 자연 스폰
+
+- 깊은 바다의 물속, 아주 드물게 (확률 0.3%, 주변 256칸에 고래가 없을 때, 15분 쿨타임)
+- 자연 스폰을 원하지 않으면 `RandomSpawns` 파일을 넣지 않으면 됩니다.
+- 확률(`Chance`), 바이옴(`Biomes`), 최대 마릿수(`mobsinradius`의 `a=`), 쿨타임(`Cooldown`, 초)을 바꿔 조절하세요.
+- 월드 이름이 `world`가 아니면 `Worlds:`를 바꾸세요.
 
 ## 참고
 

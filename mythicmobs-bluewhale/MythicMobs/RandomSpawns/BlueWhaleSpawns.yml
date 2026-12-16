@@ -1,0 +1,17 @@
+# 대왕고래 자연 스폰 (MythicMobs RandomSpawns)
+# 깊은 바다에만 아주 드물게. 주변 256칸 안에 고래가 없을 때만 나온다.
+# 몸이 커서 얕은 바다에서는 끼일 수 있어 깊은 바다로만 정했습니다.
+BlueWhaleDeepOcean:
+  Action: ADD
+  MobType: BlueWhale
+  Worlds: world
+  Biomes:
+  - deep_ocean
+  - deep_cold_ocean
+  - deep_lukewarm_ocean
+  PositionType: SEA
+  Chance: 0.003
+  Priority: 1
+  Cooldown: 900                # 한 번 나오면 15분 동안 다시 안 나옴
+  Conditions:
+  - mobsinradius{m=BlueWhale;a=<1;r=256} true
