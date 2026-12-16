@@ -128,9 +128,6 @@ def fluke_under(x, y, w, h):
     return "belly"
 
 
-def hitbox_px(*_):
-    return "hitbox"
-
 
 SKIN = {"*": side(), "up": top, "down": pleats}
 FLUKE = {"*": fluke_top, "down": fluke_under}
@@ -175,8 +172,11 @@ M.cube("fluke", "fluke_r", (8, 19, 121), (24, 2, 10), FLUKE)
 M.cube("fluke", "fluke_l_tip", (-40, 19, 127), (8, 2, 6), FLUKE)
 M.cube("fluke", "fluke_r_tip", (32, 19, 127), (8, 2, 6), FLUKE)
 
-M.bone("hitbox", (0, 0, 0))                         # 4 x 2.5 블록
-M.cube("hitbox", "hitbox", (-32, 0, -32), (64, 40, 64), {"*": hitbox_px}, tiny_uv=True)
+# 히트박스: 몸통 앞/뒤 + 머리 + 꼬리 앞쪽 (긴 몸을 네모 여러 개로 덮는다)
+M.hitbox("b_body", "body", (-18, 3, -40), (36, 34, 36))
+M.hitbox("b_body2", "body", (-17, 4, -4), (34, 32, 30))
+M.hitbox("b_head", "hi_head", (-16, 0, -80), (32, 31, 34))
+M.hitbox("b_tail", "tail1", (-14, 6, 28), (28, 28, 28))
 
 
 # ---------------------------------------------------------------- 애니메이션

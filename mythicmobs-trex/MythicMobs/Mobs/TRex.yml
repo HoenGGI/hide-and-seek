@@ -14,12 +14,6 @@ TRex:
     Silent: true              # 라바저 기본 소리 끄기
     PreventOtherDrops: true
     Despawn: false
-  BossBar:
-    Enabled: true
-    Title: '&2티라노사우루스'
-    Range: 40
-    Color: GREEN
-    Style: SOLID
   AITargetSelectors:
   - clear
   - attacker
@@ -33,7 +27,7 @@ TRex:
   Skills:
   # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생.
   #  청크를 다시 불러오거나 서버를 껐다 켜도 모델은 BetterModel 이 알아서 되살린다)
-  - model{mid=trex} @self ~onSpawn
+  - model{mid=trex;s=1.25} @self ~onSpawn   # s = 크기 배율 (히트박스도 같이 커짐)
   - skill{s=TRex_Spawn} @self ~onSpawn
   # 근접 공격(물기) / 맞았을 때
   - state{mid=trex;s=attack;li=1;lo=2} @self ~onAttack

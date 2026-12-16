@@ -127,9 +127,6 @@ def fin_under(x, y, w, h):
     return "belly_sh"
 
 
-def hitbox_px(*_):
-    return "hitbox"
-
 
 def _grey_side(x, y, w, h):
     if y == 0:
@@ -181,8 +178,10 @@ for i, (frm, size) in enumerate((((-1, 8, 30), (2, 6, 5)), ((-1, 14, 32), (2, 5,
                                  ((-1, 0, 32), (2, 3, 3)))):
     M.cube("tail_fin", f"tail_fin{i}", frm, size, GREY)
 
-M.bone("hitbox", (0, 0, 0))                         # 1.5 x 1 블록
-M.cube("hitbox", "hitbox", (-12, 0, -12), (24, 16, 24), {"*": hitbox_px}, tiny_uv=True)
+# 히트박스: 몸통 + 머리 + 꼬리 앞쪽
+M.hitbox("b_body", "body", (-9, 0, -10), (18, 16, 18))
+M.hitbox("b_head", "hi_head", (-7, 1, -29), (14, 13, 16))
+M.hitbox("b_tail", "tail1", (-5, 3, 10), (10, 10, 12))
 
 
 # ---------------------------------------------------------------- 애니메이션

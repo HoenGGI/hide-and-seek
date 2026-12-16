@@ -125,9 +125,6 @@ def tail(x, y, w, h):
     return "dark" if y >= h - 3 else "skin"
 
 
-def hitbox_px(*_):
-    return "hitbox"
-
 
 SKIN = {"*": base, "up": top, "down": bottom}
 
@@ -171,8 +168,9 @@ for name, cx, cz in (("leg_fl", -6.5, -8.5), ("leg_fr", 6.5, -8.5),
     M.cube(name, name, (cx - 3.5, 0, cz - 3.5), (7, 14, 7),
            {"*": leg_side, "north": leg_front, "up": base, "down": lambda *a: "deep"})
 
-M.bone("hitbox", (0, 0, 0))                         # BetterModel 이 히트박스로 읽고 그리지 않음 (2 x 2.25 블록)
-M.cube("hitbox", "hitbox", (-16, 0, -16), (32, 36, 32), {"*": hitbox_px}, tiny_uv=True)
+# 히트박스: 몸통(다리 포함) + 머리(코 포함)
+M.hitbox("b_body", "body", (-13, 0, -13), (26, 31, 26))
+M.hitbox("b_head", "hi_head", (-8, 3, -28), (16, 30, 16))
 
 
 # ---------------------------------------------------------------- 애니메이션

@@ -134,9 +134,6 @@ def jaw_front(x, y, w, h):
     return "belly" if y == h - 1 else scales(x, y, w, h)
 
 
-def hitbox_px(*_):
-    return "hitbox"
-
 
 def stripe(*_):
     return "stripe"
@@ -191,8 +188,10 @@ for s, cx in (("l", -7.5), ("r", 7.5)):
     M.cube(f"foot_{s}", f"foot_{s}", (cx - 3.5, 0, -7), (7, 3, 12),
            {"*": leg, "north": foot_front, "down": lambda *a: "lo"})
 
-M.bone("hitbox", (0, 0, 0))                         # 2.5 x 2.75 블록
-M.cube("hitbox", "hitbox", (-20, 0, -20), (40, 44, 40), {"*": hitbox_px}, tiny_uv=True)
+# 히트박스: 몸통(다리 포함) + 머리 + 꼬리 앞쪽
+M.hitbox("b_body", "body", (-11, 0, -10), (22, 36, 22))
+M.hitbox("b_head", "hi_head", (-8, 27, -33), (16, 16, 18))
+M.hitbox("b_tail", "tail1", (-6, 24, 12), (12, 10, 12))
 
 
 # ---------------------------------------------------------------- 애니메이션

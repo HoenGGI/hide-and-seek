@@ -114,7 +114,7 @@ class Model:
             "origin": list(b["origin"]), "faces": faces, "type": "cube", "uuid": uid(),
             # 히트박스 큐브는 크기만 알려 주고 화면에는 그리지 않는다 (숨김).
             # BetterModel 은 숨기지 않은 히트박스 큐브를 그대로 그려 버린다.
-            "visibility": bone_name != "hitbox",
+            "visibility": not (bone_name == "hitbox" or bone_name.startswith("b_")),
         }
         self.elements.append(el)
         b["children"].append(el["uuid"])
@@ -133,6 +133,14 @@ class Model:
             "data_points": [{"x": fmt(x), "y": fmt(y), "z": fmt(z)}],
             "uuid": uid(), "time": round(t, 4), "color": -1, "interpolation": interp,
         }
+
+    def hitbox(self, name, parent, frm, size):
+        """BetterModel 히트박스 (b_ 뼈). 부모 뼈의 애니메이션을 따라 움직인다.
+        히트박스는 회전하지 않는 상자라서, 몹이 돌아도 어긋나지 않게
+        가로(x)와 세로(z)를 비슷하게 잡고 뼈 중심을 상자 한가운데에 둔다."""
+        pivot = (frm[0] + size[0] / 2, frm[1], frm[2] + size[2] / 2)
+        self.bone(name, pivot, parent=parent)
+        self.cube(name, name, frm, size, {"*": lambda *a: (200, 40, 40)}, tiny_uv=True)
 
     def anim(self, name, length, loop, tracks, interp="linear"):
         """tracks: {(뼈 이름, "rotation"|"position"): [(시간, (x, y, z)), ...]}
