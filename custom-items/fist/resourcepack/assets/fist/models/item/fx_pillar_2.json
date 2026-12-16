@@ -1,7 +1,7 @@
 {
  "textures": {
-  "0": "fist:item/fx/aura",
-  "particle": "fist:item/fx/aura"
+  "0": "fist:item/fx/pillar_2",
+  "particle": "fist:item/fx/pillar_2"
  },
  "elements": [
   {

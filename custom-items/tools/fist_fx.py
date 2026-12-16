@@ -12,12 +12,17 @@
   fx_preview/                       이펙트 그림 미리보기
 
 이펙트 (그림: 쓰는 곳)
-  aura   : 몸을 감싸고 타오르는 보라 불꽃 오라  - 모든 기술을 쓸 때 (항상 보는 사람 쪽을 향함)
-  impact : 만화 같은 충격 별 + 고리            - 연타 강타, 돌진 정권, 백열권 마무리
-  streak : 앞으로 뻗는 속도선                  - 돌진 정권, 백열권 마무리
-  rise   : 아래에서 위로 올려치는 초승달       - 어퍼컷
-  quake  : 바닥에 갈라지는 금 + 충격 고리      - 진각
-  fist   : 주먹 모양 (앞에서 본 주먹)          - 백열권 난타
+  aura0~2 : 몸을 감싸고 타오르는 보라 불꽃 (세 장을 2틱마다 번갈아 끼워 일렁임) - 모든 기술 (항상 보는 사람 쪽)
+  haze    : 오라 뒤에 깔리는 은은한 빛무리
+  kiring  : 발밑에서 돌며 퍼지는 기(氣) 고리
+  flash   : 맞는 순간 하얗게 번쩍이는 섬광
+  impact  : 만화 같은 충격 별                      - 연타 강타, 돌진 정권, 백열권 마무리
+  shock   : 퍼져 나가는 충격파 고리                - 강타, 음속 원뿔(돌진 정권, 백열권), 진각 바닥, 백열권 난타
+  streak  : 앞으로 뻗는 속도선                      - 돌진 정권, 백열권 마무리
+  rise    : 아래에서 위로 올려치는 초승달           - 어퍼컷 (두 겹)
+  pillar  : 솟아오르는 빛기둥                       - 어퍼컷, 진각
+  quake   : 바닥에 갈라지는 금 + 충격 고리          - 진각
+  fist    : 주먹 모양 (앞에서 본 주먹)              - 백열권 난타
 """
 
 import json
@@ -27,7 +32,8 @@ import random
 import shutil
 import sys
 
-from PIL import ImageDraw, Image
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -61,30 +67,108 @@ def flame(d, x, base, h, w, lean=0.0, steps=40):
     d.polygon(left + right[::-1], fill=255)
 
 
-def tex_aura():
-    """몸을 감싸는 오라: 가운데(몸 자리)는 비우고, 가늘고 긴 불꽃 여러 가닥이 양옆에서 위로 넘실대며 타오른다."""
+def mul_alpha(img, mask):
+    """알파에 다른 그레이 마스크(0~255)를 곱한다."""
+    out = img.copy()
+    a = np.asarray(img.getchannel("A"), dtype=np.uint16) * np.asarray(mask, dtype=np.uint16) // 255
+    out.putalpha(Image.fromarray(a.astype(np.uint8), "L"))
+    return out
+
+
+def tex_aura(seed):
+    """몸을 감싸는 오라 한 장면. 씨앗(seed)마다 불꽃 높이와 휘어짐이 달라서, 세 장을 번갈아 끼우면 일렁인다.
+    가운데(몸 자리)는 비우고 양옆에서 가늘고 긴 불꽃이 위로 넘실댄다. 아래가 진하고 끝으로 갈수록 옅다."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
-    rnd = random.Random(4)
+    rnd = random.Random(seed)
     base = S * 0.98
-    n = 17
+    n = 19
     for k in range(n):
         u = k / (n - 1)                                        # 0 = 왼쪽 끝, 1 = 오른쪽 끝
         side = abs(u - 0.5) * 2                                # 가장자리일수록 1
-        if side < 0.3:                                         # 몸 앞은 비운다
+        if side < 0.32:                                        # 몸 앞은 비운다
             continue
-        x = S * (0.1 + 0.8 * u) + rnd.uniform(-6, 6)
-        h = S * (0.35 + 0.55 * side ** 0.6) * rnd.uniform(0.75, 1.05)
-        w = S * rnd.uniform(0.022, 0.034)
-        lean = (u - 0.5) * -0.45 + rnd.uniform(-0.08, 0.08)
+        x = S * (0.08 + 0.84 * u) + rnd.uniform(-8, 8)
+        h = S * (0.3 + 0.6 * side ** 0.6) * rnd.uniform(0.7, 1.08)
+        w = S * rnd.uniform(0.02, 0.034)
+        lean = (u - 0.5) * -0.5 + rnd.uniform(-0.12, 0.12)
         flame(d, x, base, h, w, lean)
-    for _ in range(22):                                        # 위로 튀는 작은 불씨
-        x, y = rnd.uniform(0.1, 0.9) * S, rnd.uniform(0.04, 0.55) * S
-        if 0.32 * S < x < 0.68 * S and y > 0.25 * S:
+    for _ in range(26):                                        # 위로 튀는 작은 불씨
+        x, y = rnd.uniform(0.08, 0.92) * S, rnd.uniform(0.03, 0.6) * S
+        if 0.33 * S < x < 0.67 * S and y > 0.25 * S:
             continue
-        wf.rhombus(d, x, y, rnd.uniform(5, 10), -math.pi / 2, thin=0.45)
+        wf.rhombus(d, x, y, rnd.uniform(4, 10), -math.pi / 2, thin=0.45)
     sf.GLOW, sf.MID, sf.CORE = AURA
-    return sf.glow(m, glow_r=16, mid_r=3, core_shrink=9, glow_a=1.0)
+    img = sf.glow(m, glow_r=16, mid_r=3, core_shrink=9, glow_a=1.0)
+    grad = Image.linear_gradient("L").resize((S, S)).point(lambda v: int(255 * (0.4 + 0.6 * (v / 255) ** 0.8)))
+    return mul_alpha(img, grad)
+
+
+def tex_haze():
+    """오라 뒤에 깔리는 은은한 보라 빛무리 (세로로 긴 타원, 가장자리로 갈수록 사라짐)."""
+    m = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(m).ellipse((S * 0.18, S * 0.08, S * 0.82, S * 1.05), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(40))
+    img = Image.new("RGBA", (S, S), AURA[1] + (0,))
+    img.putalpha(m.point(lambda v: int(v * 0.55)))
+    core = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(core).ellipse((S * 0.33, S * 0.35, S * 0.67, S * 1.0), fill=255)
+    core = core.filter(ImageFilter.GaussianBlur(45))
+    hot = Image.new("RGBA", (S, S), AURA[2] + (0,))
+    hot.putalpha(core.point(lambda v: int(v * 0.35)))
+    img.alpha_composite(hot)
+    return img
+
+
+def tex_kiring():
+    """발밑의 기(氣) 고리: 굵은 고리 + 바깥 가는 고리 + 바깥을 향한 작은 수정 여덟 개 + 안쪽 눈금."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    sf.ring_line(d, C, C, S * 0.4, 9)
+    sf.ring_line(d, C, C, S * 0.46, 3)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        wf.rhombus(d, C + S * 0.46 * math.cos(a), C + S * 0.46 * math.sin(a), S * 0.035, a, thin=0.5)
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        r0, r1 = S * 0.31, S * (0.35 if k % 3 == 0 else 0.33)
+        d.line((C + r0 * math.cos(a), C + r0 * math.sin(a), C + r1 * math.cos(a), C + r1 * math.sin(a)), fill=255, width=4)
+    return paint(m, AURA, glow_r=10, mid_r=3, core_shrink=3)
+
+
+def tex_flash():
+    """맞는 순간의 섬광: 가운데가 하얗게 터지고 바깥으로 보라색이 사라지는 원."""
+    yy, xx = np.mgrid[0:S, 0:S]
+    r = np.sqrt((xx - C) ** 2 + (yy - C) ** 2) / (S * 0.5)
+    a = np.clip(1 - r, 0, 1) ** 1.6
+    w = np.clip(1 - r / 0.45, 0, 1) ** 1.2                        # 하얀 심
+    rgb = np.zeros((S, S, 3))
+    for i in range(3):
+        rgb[..., i] = AURA[1][i] * (1 - w) + 255 * w
+    arr = np.dstack([rgb, a * 255]).astype("uint8")
+    return Image.fromarray(arr, "RGBA")
+
+
+def tex_shock():
+    """퍼져 나가는 충격파 고리: 선명한 굵은 고리 + 안쪽에 옅은 고리."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    sf.ring_line(d, C, C, S * 0.45, 12)
+    sf.ring_line(d, C, C, S * 0.38, 3)
+    return paint(m, AURA, glow_r=10, mid_r=3, core_shrink=5, glow_a=0.9)
+
+
+def tex_pillar():
+    """빛기둥: 아래가 넓고 위로 가늘어지는 기둥 + 안쪽 세로 줄무늬, 위로 갈수록 사라짐."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    d.polygon([(C - S * 0.2, S), (C - S * 0.08, 0), (C + S * 0.08, 0), (C + S * 0.2, S)], fill=150)
+    for k, dx in enumerate((-0.11, -0.04, 0.03, 0.1)):
+        d.line((C + S * dx * 1.2, S, C + S * dx * 0.5, S * 0.05), fill=255, width=6 if k in (1, 2) else 4)
+    sf.GLOW, sf.MID, sf.CORE = AURA
+    img = sf.glow(m, glow_r=14, mid_r=4, core_shrink=5, glow_a=0.9)
+    grad = Image.linear_gradient("L").resize((S, S)).point(lambda v: int(255 * (v / 255) ** 0.9))
+    return mul_alpha(img, grad)
 
 
 def tex_impact():
@@ -154,24 +238,25 @@ def tex_quake():
 
 
 def tex_fist():
-    """앞에서 본 주먹: 손가락 네 마디가 둥글게 나란하고, 아래에 엄지가 가로지른다. 테두리만 굵게."""
+    """앞에서 본 주먹: 손가락 네 마디가 둥글게 나란하고, 아래에 엄지가 가로지른다. 안은 반투명하게 채운다."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
+    body = sf.new_mask()
+    ImageDraw.Draw(body).rounded_rectangle((S * 0.15, S * 0.17, S * 0.85, S * 0.82), radius=S * 0.12, fill=255)
     w = 10
     for k in range(4):                                         # 손가락 마디
         x0 = S * (0.18 + 0.165 * k)
         d.rounded_rectangle((x0, S * 0.2, x0 + S * 0.16, S * 0.52), radius=S * 0.07, outline=255, width=w)
+        d.line((x0 + S * 0.05, S * 0.27, x0 + S * 0.11, S * 0.27), fill=255, width=7)     # 마디 위 하이라이트
     d.rounded_rectangle((S * 0.2, S * 0.5, S * 0.68, S * 0.66), radius=S * 0.07, outline=255, width=w)   # 엄지
-    d.rounded_rectangle((S * 0.15, S * 0.17, S * 0.85, S * 0.82), radius=S * 0.12, outline=255, width=w)  # 주먹 테
-    for k in range(5):                                         # 마디 위 하이라이트
-        x = S * (0.26 + 0.165 * k)
-        if k < 4:
-            d.line((x - 12, S * 0.27, x + 12, S * 0.27), fill=255, width=6)
-    return paint(m, AURA, glow_r=10, mid_r=3, core_shrink=3)
+    d.rounded_rectangle((S * 0.15, S * 0.17, S * 0.85, S * 0.82), radius=S * 0.12, outline=255, width=w + 2)  # 주먹 테
+    sf.GLOW, sf.MID, sf.CORE = AURA
+    return sf.glow(m, glow_r=10, mid_r=3, core_shrink=3, fill=(AURA[1], 0.38, body))
 
 
-TEXTURES = {"aura": tex_aura, "impact": tex_impact, "streak": tex_streak, "rise": tex_rise,
-            "quake": tex_quake, "fist": tex_fist}
+TEXTURES = {"aura0": lambda: tex_aura(4), "aura1": lambda: tex_aura(9), "aura2": lambda: tex_aura(17),
+            "haze": tex_haze, "kiring": tex_kiring, "impact": tex_impact, "flash": tex_flash, "shock": tex_shock,
+            "streak": tex_streak, "rise": tex_rise, "pillar": tex_pillar, "quake": tex_quake, "fist": tex_fist}
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -242,36 +327,77 @@ def fade(name, a, b, k):
     return [(a, merge(model=f"{name}_1")), (b, merge(model=f"{name}_2")), (k, "kill @s")]
 
 
+def flicker(t0, t_end, f1, f2):
+    """오라 불꽃: 2틱마다 aura0 -> aura1 -> aura2 그림을 번갈아 끼워 일렁이게 하고, f1 / f2 틱부터는 옅은 그림으로."""
+    out = []
+    for i, t in enumerate(range(t0, t_end, 2)):
+        sfx = "" if t < f1 else "_1" if t < f2 else "_2"
+        out.append((t, merge(model=f"aura{(i + 1) % 3}{sfx}")))
+    return out + [(t_end, "kill @s")]
+
+
+def grow(delay, interp, scale, name, f1, f2, k, trans=None, left=None):
+    """delay 틱 뒤에 (아주 작은 크기에서) interp 틱 동안 scale 까지 커지고, f1 / f2 에 옅어져 k 에 사라진다."""
+    return [(1 + delay, merge(interp, scale=scale, trans=trans, left=left))] + fade(name, f1, f2, k)
+
+
 ANIM = {
-    # 오라: 발밑에서 솟아오르듯 세로로 커지고(바닥은 그대로) 잠깐 타오르다 사라진다
-    "aura": [(1, merge(3, scale=(2.6, 3.2, 1), trans=(0, 1.55, 0)))] + fade("aura", 8, 11, 14),
-    # 백열권 동안 계속 타오르는 오라 (조금 크게, 오래)
+    # ---- 오라 (세 겹: 일렁이는 불꽃 + 뒤에 깔리는 빛무리 + 발밑 기 고리)
+    # 불꽃: 발밑에서 솟아오르듯 세로로 커지고(바닥은 그대로), 2틱마다 그림이 바뀌며 일렁이다 사라진다
+    "aura": [(1, merge(3, scale=(2.6, 3.2, 1), trans=(0, 1.55, 0)))] + flicker(3, 15, 9, 12),
+    "haze": [(1, merge(3, scale=(2.4, 3.0, 1), trans=(0, 1.45, 0)))] + fade("haze", 9, 12, 15),
+    "kiring": [(1, merge(3, scale=(3.2, 1, 3.2), left=(60, Y))), (4, merge(8, left=(150, Y)))] + fade("kiring", 8, 11, 14),
+    # 백열권 동안 계속 타오르는 큰 오라 (크기가 숨 쉬듯 커졌다 작아졌다)
     "aura_long": [(1, merge(3, scale=(3, 3.6, 1), trans=(0, 1.75, 0))), (10, merge(3, scale=(3.2, 3.4, 1))),
-                  (16, merge(3, scale=(3, 3.6, 1))), (22, merge(3, scale=(3.2, 3.4, 1)))] + fade("aura", 28, 31, 34),
+                  (16, merge(3, scale=(3, 3.6, 1))), (22, merge(3, scale=(3.2, 3.4, 1)))] + flicker(3, 35, 28, 31),
+    "haze_long": [(1, merge(3, scale=(2.8, 3.4, 1), trans=(0, 1.65, 0)))] + fade("haze", 29, 32, 35),
+    "kiring_long": [(1, merge(3, scale=(3.6, 1, 3.6), left=(60, Y))), (4, merge(8, left=(150, Y))),
+                    (12, merge(8, left=(240, Y))), (20, merge(8, left=(330, Y)))] + fade("kiring", 28, 31, 34),
+    # ---- 타격 (섬광 + 충격 별 + 퍼지는 충격파 고리)
+    "flash": [(1, merge(1, scale=(1.8, 1.8, 1)))] + fade("flash", 2, 3, 4),
+    "flash_big": [(1, merge(1, scale=(3.2, 3.2, 1)))] + fade("flash", 2, 3, 5),
     "impact": [(1, merge(2, scale=(2.6, 2.6, 1), left=(20, Z)))] + fade("impact", 4, 6, 8),
     "impact_big": [(1, merge(2, scale=(4.6, 4.6, 1), left=(25, Z)))] + fade("impact", 5, 7, 9),
+    "shock": grow(0, 4, (3.6, 3.6, 1), "shock", 3, 5, 7),
+    "shock_s": grow(0, 3, (1.8, 1.8, 1), "shock", 2, 4, 5),
+    # 돌진 정권 / 백열권 마무리: 앞으로 고리 세 개가 1틱씩 늦게 터지는 음속 원뿔
+    "cone1": grow(0, 3, (2.4, 2.4, 1), "shock", 3, 5, 7),
+    "cone2": grow(1, 3, (3.2, 3.2, 1), "shock", 4, 6, 8),
+    "cone3": grow(2, 3, (4.2, 4.2, 1), "shock", 5, 7, 9),
+    # 진각: 바닥에 퍼지는 충격파 두 겹 (두 번째는 3틱 늦게)
+    "shock_g": grow(0, 4, (12, 1, 12), "shock", 3, 5, 7),
+    "shock_g2": grow(3, 4, (9, 1, 9), "shock", 6, 8, 10),
     "streak": [(1, merge(2, scale=(1.4, 1, 5)))] + fade("streak", 4, 6, 8),
-    # 어퍼컷: 초승달이 커지면서 위로 솟구친다
+    # 어퍼컷: 초승달이 커지면서 위로 솟구치고, 2틱 뒤 조금 작은 초승달이 한 번 더 / 빛기둥이 솟는다
     "rise": [(1, merge(3, scale=(3.4, 3.4, 1), trans=(0, 1.6, 0)))] + fade("rise", 4, 6, 8),
+    "rise2": grow(2, 3, (2.6, 2.6, 1), "rise", 6, 8, 10, trans=(0, 1.3, 0)),
+    "pillar": [(1, merge(3, scale=(1.5, 5.5, 1), trans=(0, 2.75, 0)))] + fade("pillar", 5, 7, 9),
     "quake": [(1, merge(4, scale=(10, 1, 10), left=(20, Y)))] + fade("quake", 10, 14, 18),
     # 백열권 주먹: 작게 나타나 커지며 앞으로 날아가고 금방 사라진다
     "fist": [(1, merge(2, scale=(1.1, 1.1, 1), trans=(0, 0, 0.9)))] + fade("fist", 3, 4, 5),
 }
 
+TINY = (0.01, 0.01, 1)
+TINY_FLAT = (0.01, 1, 0.01)
+
 # 백열권 주먹이 나타나는 자리 (플레이어 앞, 좌우 x, 높이 y, 앞 z)
 BARRAGE_SPOTS = [(-0.5, 1.5, 1.4), (0.45, 1.1, 1.5), (0, 1.7, 1.3), (-0.35, 0.9, 1.6), (0.55, 1.6, 1.35), (0.1, 1.2, 1.7)]
 
 
+def loc(x, y, z):
+    return "^%s ^%s ^%s" % tuple(f(v)[:-1] for v in (x, y, z))
+
+
 def barrage_hit():
-    lines = ["# 백열권 한 번 (2틱마다): 앞쪽 여기저기에 주먹 두 개가 날아간다",
+    lines = ["# 백열권 한 번 (2틱마다): 앞쪽 여기저기에 주먹 두 개가 날아가고, 그 자리에 작은 충격파",
              "execute store result score #r fist_age run random value 0..5"]
     for i, (x, y, z) in enumerate(BARRAGE_SPOTS):
         j = (i + 3) % len(BARRAGE_SPOTS)
         x2, y2, z2 = BARRAGE_SPOTS[j]
+        pre = f"execute if score #r fist_age matches {i} rotated ~ 0 run "
         for (a, b, c) in ((x, y, z), (x2 * 0.8, y2, z2 + 0.2)):
-            lines.append(f"execute if score #r fist_age matches {i} rotated ~ 0 run "
-                         + summon(f"^{f(a)[:-1]} ^{f(b)[:-1]} ^{f(c)[:-1]}", "fist", "fist", (0.35, 0.35, 1),
-                                  left=((i * 37) % 40 - 20, Z), right=VX))
+            lines.append(pre + summon(loc(a, b, c), "fist", "fist", (0.35, 0.35, 1), left=((i * 37) % 40 - 20, Z), right=VX))
+        lines.append(pre + summon(loc(x, y, z + 0.5), "shock_s", "shock", TINY, right=VX))
     lines += [FACE,
               SND % ("entity.player.attack.strong", 0.7, 1.5),
               SND % ("entity.player.attack.knockback", 0.5, 1.8),
@@ -280,10 +406,23 @@ def barrage_hit():
     return lines
 
 
+def aura_layers(long=False):
+    """오라 세 겹 (플레이어 자리, 보는 사람 쪽을 향함)."""
+    k = "_long" if long else ""
+    return [
+        summon("~ ~ ~", "haze" + k, "haze", (1.5, 0.5, 1), right=VX, extra=BILL, trans=(0, 0.25, 0)),
+        summon("~ ~ ~", "aura" + k, "aura0", (1.8 if long else 1.6, 0.4, 1), right=VX, extra=BILL, trans=(0, 0.2, 0)),
+        summon("~ ~0.05 ~", "kiring" + k, "kiring", (0.5, 1, 0.5)),
+    ]
+
+
+def cone(dist0=1.4):
+    """앞으로 음속 원뿔 (고리 세 개)."""
+    return [FWD + summon(f"^ ^1.2 ^{dist0 + 0.8 * i:.1f}", f"cone{i + 1}", "shock", TINY, right=VX) for i in range(3)]
+
+
 FUNCS = {
-    "aura": [
-        "# 기술을 쓸 때 몸을 감싸는 보라 오라 (플레이어 자리)",
-        summon("~ ~ ~", "aura", "aura", (1.6, 0.4, 1), right=VX, extra=BILL, trans=(0, 0.2, 0)),
+    "aura": ["# 기술을 쓸 때 몸을 감싸는 보라 오라 (일렁이는 불꽃 + 빛무리 + 발밑 기 고리)"] + aura_layers() + [
         f"particle {P_DUST} ~ ~1 ~ 0.4 0.6 0.4 0 20",
         "particle minecraft:witch ~ ~1 ~ 0.4 0.6 0.4 0.1 12",
         "particle minecraft:reverse_portal ~ ~0.2 ~ 0.4 0.1 0.4 0.05 20",
@@ -294,8 +433,10 @@ FUNCS = {
         f"particle {P_DUST} ~ ~1.1 ~ 0.2 0.3 0.2 0 4",
     ],
     "strike": [
-        "# 연타 강타 (3번째 주먹): 맞은 대상 앞, 가슴 높이에 충격 별",
+        "# 연타 강타 (3번째 주먹): 맞은 대상 앞, 가슴 높이에 섬광 + 충격 별 + 퍼지는 고리",
+        NEAR + "run " + summon("^ ^1.1 ^-0.65", "flash", "flash", (0.3, 0.3, 1), right=VX),
         NEAR + "run " + summon("^ ^1.1 ^-0.6", "impact", "impact", (0.4, 0.4, 1), right=VX),
+        NEAR + "run " + summon("^ ^1.1 ^-0.55", "shock", "shock", TINY, right=VX),
         FACE,
         SND % ("entity.player.attack.knockback", 1, 0.8),
         SND % ("entity.generic.explode", 0.25, 1.8),
@@ -311,8 +452,10 @@ FUNCS = {
         SND % ("entity.breeze.wind_burst", 0.8, 1.4),
     ],
     "dash_hit": [
-        "# 돌진 정권 꽂힘: 앞에 큰 충격 별 + 속도선",
+        "# 돌진 정권 꽂힘: 섬광 + 큰 충격 별 + 앞으로 터지는 음속 원뿔 + 속도선",
+        FWD + summon("^ ^1.2 ^1.3", "flash_big", "flash", (0.5, 0.5, 1), right=VX),
         FWD + summon("^ ^1.2 ^1.4", "impact_big", "impact", (0.6, 0.6, 1), right=VX),
+    ] + cone(1.6) + [
         FWD + summon("^ ^1.2 ^2.6", "streak", "streak", (0.6, 1, 2)),
         FACE,
         SND % ("entity.player.attack.knockback", 1.2, 0.6),
@@ -321,14 +464,19 @@ FUNCS = {
         FWD + "particle minecraft:sonic_boom ^ ^1.2 ^1.6 0 0 0 0 1",
     ],
     "upper": [
-        "# 어퍼컷: 오라 + 앞에서 아래에서 위로 솟구치는 초승달",
+        "# 어퍼컷: 오라 + 아래에서 위로 솟구치는 초승달 두 겹 + 앞에 빛기둥 + 섬광",
         "function fist:aura",
         FWD + summon("^ ^0.4 ^1.2", "rise", "rise", (0.8, 0.8, 1), right=VX),
+        FWD + summon("^ ^0.5 ^1.3", "rise2", "rise", TINY, left=(25, Z), right=VX),
+        FWD + summon("^ ^ ^1.7", "pillar", "pillar", (0.6, 0.2, 1), right=VX, extra=BILL, trans=(0, 0.1, 0)),
+        FWD + summon("^ ^1.1 ^1.3", "flash", "flash", (0.3, 0.3, 1), right=VX),
         FACE,
         SND % ("entity.player.attack.sweep", 1, 1.4),
         SND % ("entity.player.attack.knockback", 1, 0.9),
+        SND % ("entity.breeze.wind_burst", 0.6, 1.8),
         FWD + f"particle {P_DUST} ^ ^1 ^1.4 0.4 0.8 0.4 0 18",
         FWD + "particle minecraft:witch ^ ^1.5 ^1.4 0.3 0.8 0.3 0.3 10",
+        FWD + "particle minecraft:end_rod ^ ^0.5 ^1.6 0.2 0.1 0.2 0.25 8",
     ],
     "slam_start": [
         "# 진각 시작 (공중): 오라 + 내려꽂는 보라 꼬리",
@@ -338,20 +486,24 @@ FUNCS = {
     "slam_trail": [
         "# 진각으로 떨어지는 중 (매 틱)",
         f"particle {P_DUST} ~ ~1 ~ 0.2 0.5 0.2 0 6",
+        "particle minecraft:reverse_portal ~ ~1 ~ 0.2 0.4 0.2 0 6",
     ],
     "slam": [
-        "# 진각 착지: 바닥에 갈라지는 금과 충격 고리 + 오라",
+        "# 진각 착지: 갈라지는 바닥 + 충격파 두 겹 + 빛기둥 + 오라 + 튀는 돌 조각",
         summon("~ ~0.06 ~", "quake", "quake", (1.5, 1, 1.5)),
+        summon("~ ~0.1 ~", "shock_g", "shock", TINY_FLAT),
+        summon("~ ~0.12 ~", "shock_g2", "shock", TINY_FLAT),
+        summon("~ ~ ~", "pillar", "pillar", (0.8, 0.2, 1), right=VX, extra=BILL, trans=(0, 0.1, 0)),
         "function fist:aura",
         SND % ("entity.generic.explode", 1, 0.7),
         SND % ("entity.warden.attack_impact", 1, 0.8),
+        SND % ("block.deepslate.break", 1, 0.6),
         "particle minecraft:explosion ~ ~0.3 ~ 1.5 0.1 1.5 0 4",
         f"particle {P_DUST} ~ ~0.3 ~ 2.5 0.2 2.5 0 50",
         "particle minecraft:large_smoke ~ ~0.2 ~ 2 0.1 2 0.05 25",
+        "particle minecraft:block{block_state:{Name:\"minecraft:deepslate\"}} ~ ~0.2 ~ 2 0.2 2 0.5 80",
     ],
-    "barrage_start": [
-        "# 오의 백열권 시작: 오래 타오르는 큰 오라",
-        summon("~ ~ ~", "aura_long", "aura", (1.8, 0.4, 1), right=VX, extra=BILL, trans=(0, 0.2, 0)),
+    "barrage_start": ["# 오의 백열권 시작: 오래 타오르는 큰 오라 (세 겹)"] + aura_layers(long=True) + [
         f"particle {P_DUST} ~ ~1 ~ 0.5 0.8 0.5 0 30",
         "particle minecraft:witch ~ ~1 ~ 0.5 0.8 0.5 0.2 20",
         SND % ("block.beacon.activate", 0.8, 1.6),
@@ -359,8 +511,10 @@ FUNCS = {
     ],
     "barrage_hit": barrage_hit(),
     "barrage_end": [
-        "# 백열권 마지막 한 방: 큰 충격 별 + 속도선",
+        "# 백열권 마지막 한 방: 섬광 + 큰 충격 별 + 음속 원뿔 + 속도선",
+        FWD + summon("^ ^1.2 ^1.5", "flash_big", "flash", (0.5, 0.5, 1), right=VX),
         FWD + summon("^ ^1.2 ^1.6", "impact_big", "impact", (0.8, 0.8, 1), right=VX),
+    ] + cone(1.8) + [
         FWD + summon("^ ^1.2 ^3", "streak", "streak", (0.7, 1, 2.5)),
         FWD + summon("^ ^1.2 ^3", "streak", "streak", (0.7, 1, 2.5), right=(90, Z)),
         FACE,
