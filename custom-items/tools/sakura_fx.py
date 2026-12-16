@@ -33,7 +33,7 @@ import random
 import shutil
 import zipfile
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "cherry-blossom-sword")
@@ -43,13 +43,14 @@ NS = "sakura"
 
 S = 512                       # 모양을 그릴 때 크기. 저장할 때 이펙트마다 정한 작은 크기(도트)로 줄인다
 
-# 도트 팔레트 (바깥 -> 안)
-OUTLINE = (150, 28, 108)      # 모양 바깥 한 칸 (반투명)
-GLOW = (226, 54, 150)         # 굵은 모양의 테두리
-MID = (255, 122, 190)         # 벚꽃 분홍 (가는 선)
-LIGHT = (255, 196, 226)
-CORE = (255, 246, 250)        # 가운데 흰 심
-LEVELS = [GLOW, MID, LIGHT, CORE]
+# 도트 팔레트: (바깥 반투명 테, 굵은 모양 테두리, 가는 선·바깥쪽, 안쪽, 가운데 흰 심)
+SAKURA_PAL = ((150, 28, 108), (226, 54, 150), (255, 122, 190), (255, 196, 226), (255, 246, 250))
+
+# 옛 부드러운 빛 칠하기 (fist_fx, staffs_fx 가 아직 쓴다)
+FADES = (1.0, 0.6, 0.3)       # 사라질 때 바꿔 끼우는 투명도 단계 (fx_x, fx_x_1, fx_x_2)
+GLOW = (226, 54, 150)         # 바깥 빛: 진한 분홍·자주
+MID = (255, 122, 190)         # 중간: 벚꽃 분홍
+CORE = (255, 238, 246)        # 가운데: 거의 흰색
 
 # 4x4 바이어 행렬: 흩어지며 사라질 때 도트가 고르게 빠지게
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
@@ -58,6 +59,26 @@ BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 # ---------------------------------------------------------------- 그리기 도구
 def new_mask():
     return Image.new("L", (S, S), 0)
+
+
+def glow(mask, glow_r=14, mid_r=4, core_shrink=5, glow_a=0.85, fill=None):
+    """(옛 방식) 흰 마스크(모양)를 빛나는 3겹(바깥 빛 / 분홍 / 흰 심)으로 칠한다."""
+    out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    if fill is not None:                                   # 모양 안을 옅게 채우기
+        col, a, m = fill
+        out.alpha_composite(solid(col, m.point(lambda v: int(v * a))))
+    g = mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(glow_r))
+    out.alpha_composite(solid(GLOW, g.point(lambda v: int(min(255, v * 1.4) * glow_a))))
+    out.alpha_composite(solid(MID, mask.filter(ImageFilter.GaussianBlur(mid_r))))
+    core = mask.filter(ImageFilter.MinFilter(core_shrink)) if core_shrink > 1 else mask
+    out.alpha_composite(solid(CORE, core.filter(ImageFilter.GaussianBlur(1.2))))
+    return out
+
+
+def solid(color, alpha):
+    img = Image.new("RGBA", (S, S), color + (0,))
+    img.putalpha(alpha)
+    return img
 
 
 def crescent(draw, cx, cy, r, start, sweep, width, steps=90):
@@ -312,12 +333,19 @@ def color_of(dep, x, y, n):
 
 def frames_for(name):
     shape, n, frames = FX[name]
-    mask, fill, *rest = shape()
+    return pixel_frames(shape(), n, PROGRESS[name], frames, SAKURA_PAL)
+
+
+def pixel_frames(shape_out, n, prog, frames, pal):
+    """모양 (마스크, 옅게 채울 마스크, [흰 심 마스크]) -> 도트 프레임 그림들.
+    prog(u, v): 그림 각 점의 진행도 0~1. frames: (꼬리, 머리, 흩어짐) 목록. pal: SAKURA_PAL 같은 다섯 색."""
+    outline_c, fill_c = pal[0], pal[1]
+    levels = pal[1:]
+    mask, fill, *rest = shape_out
     on = pixelize(mask, n)
     con = pixelize(rest[0], n) if rest else None                     # 흰 심 (따로 정한 모양만)
     fon = pixelize(fill, n) if fill is not None else None
     dep = depth_map(on, n)
-    prog = PROGRESS[name]
     pv = [[prog((x + 0.5) / n, (y + 0.5) / n) for x in range(n)] for y in range(n)]
     out = []
     for tail, head, dis in frames:
@@ -340,9 +368,9 @@ def frames_for(name):
                     lv = 3 if con and con[y][x] else color_of(dep, x, y, n)
                     if head < 1 and pv[y][x] > head - HEAD_W:       # 뻗어 나가는 머리는 한 단계 밝게
                         lv = min(3, lv + 1)
-                    px[x, y] = LEVELS[lv] + (255,)
+                    px[x, y] = levels[lv] + (255,)
                 elif vis[y][x] and fon and fon[y][x]:
-                    px[x, y] = GLOW + (56,)                          # 꽃·마법진 안을 옅게
+                    px[x, y] = fill_c + (56,)                        # 꽃·마법진 안을 옅게
         halo = []
         for y in range(n):                                           # 바깥 한 칸 반투명 테
             for x in range(n):
@@ -352,7 +380,7 @@ def frames_for(name):
                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                     halo.append((x, y))
         for x, y in halo:
-            px[x, y] = OUTLINE + (150,)
+            px[x, y] = outline_c + (150,)
         out.append(img)
     return out
 

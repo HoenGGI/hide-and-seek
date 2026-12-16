@@ -1,8 +1,9 @@
 """검 세트 스킬 이펙트 생성: python3 custom-items/tools/swords_fx.py
 (먼저 sword_set.py 를 실행해 리소스팩 폴더를 만든 뒤 실행)
 
-벚꽃 검(sakura_fx.py)과 같은 방식: 빛나는 그림을 붙인 납작한 모델을 '아이템 디스플레이' 엔티티로 띄워
-커지고 / 돌고 / 흐려지며 사라지게 한다. 그리는 도구(빛나는 3겹 칠하기 등)는 sakura_fx 것을 빌려 쓰고,
+벚꽃 검(sakura_fx.py)과 같은 방식: 도트(픽셀 아트) 그림을 붙인 납작한 모델을 '아이템 디스플레이' 엔티티로 띄우고,
+매 틱 그림을 다음 프레임으로 바꿔 끼워 한쪽에서 그어져 나왔다가 꼬리부터 지워지게 한다.
+그리는 도구(도트 프레임 만들기 등)는 sakura_fx 것을 빌려 쓰고,
 엔티티 태그(swords_fx, wfx_*)와 점수판(swords_age)은 따로 써서 벚꽃 검 이펙트와 서로 건드리지 않는다.
 
 결과 (custom-items/swords/):
@@ -47,19 +48,27 @@ RP = os.path.join(OUT, "resourcepack")
 DP = os.path.join(OUT, "datapack")
 NS = "swords"
 S, C = sf.S, sf.C
-FADES = sf.FADES
 
-# 색 (바깥 빛, 중간, 가운데 심)
-STEEL = ((70, 120, 220), (170, 205, 255), (250, 252, 255))
-CRYSTAL = ((20, 150, 190), (110, 230, 240), (235, 255, 255))
-BLOOD = ((120, 8, 8), (215, 45, 35), (255, 205, 185))
-ROAR = ((160, 50, 10), (240, 125, 45), (255, 230, 200))
-JAW = ((150, 15, 15), (236, 222, 196), (255, 253, 245))   # 붉은 빛에 뼈빛 이빨
+# 도트 팔레트 (바깥 반투명 테, 굵은 테두리, 가는 선·바깥쪽, 안쪽, 가운데 심)
+STEEL = ((30, 50, 120), (70, 120, 220), (170, 205, 255), (215, 232, 255), (250, 252, 255))
+CRYSTAL = ((10, 80, 110), (20, 150, 190), (110, 230, 240), (180, 245, 250), (235, 255, 255))
+BLOOD = ((60, 0, 0), (120, 8, 8), (215, 45, 35), (240, 130, 110), (255, 205, 185))
+ROAR = ((90, 25, 5), (160, 50, 10), (240, 125, 45), (250, 180, 120), (255, 230, 200))
+JAW = ((80, 5, 5), (150, 15, 15), (236, 222, 196), (246, 238, 222), (255, 253, 245))   # 붉은 테에 뼈빛 이빨
 
 
 def paint(mask, colors, **kw):
+    """다섯 색 도트 팔레트면 모양(마스크)을 그대로 돌려주고(도트 프레임은 build_resources 가 만든다),
+    세 색(바깥 빛, 중간, 심)이면 옛 부드러운 빛으로 칠한 그림을 돌려준다 (fist_fx, staffs_fx 가 쓴다)."""
+    if len(colors) == 5:
+        return mask, None
     sf.GLOW, sf.MID, sf.CORE = colors
     return sf.glow(mask, **kw)
+
+
+def _pixel():
+    """수정 그림을 도트로 그리는 중인지 (staffs_fx 는 CRYSTAL 을 세 색 팔레트로 바꿔 옛 방식으로 쓴다)."""
+    return len(CRYSTAL) == 5
 
 
 def lens(d, x0, y0, x1, y1, width, jag=0.0, seed=0, steps=80):
@@ -106,7 +115,7 @@ def tex_heavy():
         a = rnd.uniform(0, 2 * math.pi)
         r0, r1 = S * rnd.uniform(0.1, 0.16), S * rnd.uniform(0.22, 0.34)
         d.line((C + r0 * math.cos(a), C + r0 * math.sin(a) * 0.6, C + r1 * math.cos(a), C + r1 * math.sin(a) * 0.6),
-               fill=255, width=4)
+               fill=255, width=10)
     return paint(m, STEEL, glow_r=12, mid_r=3, core_shrink=5)
 
 
@@ -138,7 +147,7 @@ def tex_shard():
         a = 2 * math.pi * k / 12 + rnd.uniform(-0.12, 0.12)
         r = S * (0.3 if k % 2 else 0.38)
         rhombus(d, C + r * math.cos(a), C + r * math.sin(a), S * (0.08 if k % 2 else 0.11), a, thin=0.3)
-    sf.ring_line(d, C, C, S * 0.18, 5)
+    sf.ring_line(d, C, C, S * 0.18, 12 if _pixel() else 5)
     rhombus(d, C, C, S * 0.09, math.pi / 4, thin=0.9)
     return paint(m, CRYSTAL, glow_r=10, mid_r=3, core_shrink=3)
 
@@ -200,7 +209,7 @@ def tex_slash():
     for _ in range(8):
         x = rnd.uniform(0.25, 0.75) * S
         y = C + S * rnd.uniform(0.06, 0.12) * rnd.choice((-1, 1))
-        r = rnd.uniform(4, 8)
+        r = rnd.uniform(8, 12)
         d.ellipse((x - r, y - r, x + r, y + r), fill=255)
     return paint(m, BLOOD, glow_r=10, mid_r=3, core_shrink=3)
 
@@ -209,8 +218,8 @@ def tex_roar():
     """바닥 충격파: 바깥으로 가시가 돋친 굵은 고리 + 안쪽 가는 고리."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
-    sf.ring_line(d, C, C, S * 0.4, 14)
-    sf.ring_line(d, C, C, S * 0.3, 4)
+    sf.ring_line(d, C, C, S * 0.4, 18)
+    sf.ring_line(d, C, C, S * 0.3, 9)
     for k in range(18):
         a = 2 * math.pi * k / 18
         r0, r1 = S * 0.4, S * (0.49 if k % 2 else 0.46)
@@ -224,7 +233,7 @@ def tex_ripple():
     """포효 음파: 겹친 고리 세 개 (안쪽일수록 가늘다)."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
-    for r, w in ((0.46, 12), (0.35, 8), (0.24, 5)):
+    for r, w in ((0.46, 16), (0.35, 12), (0.24, 10)):
         sf.ring_line(d, C, C, S * r, w)
     return paint(m, ROAR, glow_r=10, mid_r=3, core_shrink=3, glow_a=0.75)
 
@@ -254,7 +263,7 @@ def tex_whirl():
     for _ in range(16):
         a = rnd.uniform(0, 2 * math.pi)
         r = S * rnd.uniform(0.44, 0.48)
-        q = rnd.uniform(4, 8)
+        q = rnd.uniform(8, 12)
         d.ellipse((C + r * math.cos(a) - q, C + r * math.sin(a) - q, C + r * math.cos(a) + q, C + r * math.sin(a) + q), fill=255)
     return paint(m, BLOOD, glow_r=12, mid_r=3, core_shrink=5)
 
@@ -275,19 +284,19 @@ def tex_sigil():
     """수정 마법진: 바깥 원 + 육각형 + 육망성 + 꼭짓점마다 수정 + 가운데 큰 수정."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
-    sf.ring_line(d, C, C, S * 0.475, 7)
-    sf.ring_line(d, C, C, S * 0.43, 3)
-    outline(d, poly_pts(6, S * 0.43), 5)
+    sf.ring_line(d, C, C, S * 0.48, 12)
+    sf.ring_line(d, C, C, S * 0.43, 8)
+    outline(d, poly_pts(6, S * 0.43), 9)
     hexa = poly_pts(6, S * 0.36, -math.pi / 2)
-    outline(d, hexa[0::2], 4)
-    outline(d, hexa[1::2], 4)
-    sf.ring_line(d, C, C, S * 0.18, 4)
+    outline(d, hexa[0::2], 8)
+    outline(d, hexa[1::2], 8)
+    sf.ring_line(d, C, C, S * 0.18, 8)
     for k, (x, y) in enumerate(poly_pts(6, S * 0.43)):
         rhombus(d, x, y, S * 0.05, -math.pi / 2 + 2 * math.pi * k / 6, thin=0.55)
     for k in range(12):                                         # 안쪽 원 둘레 작은 눈금
         a = 2 * math.pi * k / 12
         d.line((C + S * 0.2 * math.cos(a), C + S * 0.2 * math.sin(a), C + S * 0.25 * math.cos(a), C + S * 0.25 * math.sin(a)),
-               fill=255, width=4)
+               fill=255, width=8)
     rhombus(d, C, C, S * 0.1, -math.pi / 2, thin=0.55)
     return paint(m, CRYSTAL, glow_r=10, mid_r=3, core_shrink=3)
 
@@ -309,7 +318,7 @@ def tex_spike():
         d.polygon(pts, fill=255)
         tips.append(((bx + ux * L, by + uy * L), (bx + ux * L * 0.1, by + uy * L * 0.1)))
     for tip, base in tips:                                  # 가운데 모서리를 파서 수정 면이 보이게
-        d.line((tip, base), fill=0, width=5)
+        d.line((tip, base), fill=0, width=10 if _pixel() else 5)
     return paint(m, CRYSTAL, glow_r=10, mid_r=3, core_shrink=3)
 
 
@@ -322,13 +331,47 @@ def tex_gem():
     d.polygon(pts, fill=255)
     for a, b in (((C - S * 0.3, mid), (C + S * 0.3, mid)), ((C - S * 0.17, top), (C - S * 0.08, mid)),
                  ((C + S * 0.17, top), (C + S * 0.08, mid)), ((C - S * 0.08, mid), (C, bot)), ((C + S * 0.08, mid), (C, bot))):
-        d.line((a, b), fill=0, width=6)                     # 보석 면을 나누는 선
+        d.line((a, b), fill=0, width=16)                    # 보석 면을 나누는 선
     return paint(m, CRYSTAL, glow_r=14, mid_r=4, core_shrink=3)
 
 
-TEXTURES = {"heavy": tex_heavy, "pierce": tex_pierce, "shard": tex_shard, "claw": tex_claw,
-            "jaw": tex_jaw, "slash": tex_slash, "roar": tex_roar, "ripple": tex_ripple,
-            "whirl": tex_whirl, "sigil": tex_sigil, "spike": tex_spike, "gem": tex_gem}
+# ---------------------------------------------------------------- 나타나고 사라지는 순서
+def _ang(u, v):
+    return math.degrees(math.atan2(v - 0.5, u - 0.5)) % 360
+
+
+def _r(u, v):
+    return min(1.0, math.hypot(u - 0.5, v - 0.5) / 0.5)
+
+
+def _clip(x):
+    return min(1.0, max(0.0, x))
+
+
+SLASH = sf.SLASH                                       # 그어져 나왔다가 꼬리부터 지워진다 (7장)
+DRAW = sf.DRAW                                         # 한 바퀴 그려지고 흩어진다 (9장)
+BURST = [(0, .4, 0), (0, .8, 0), (0, 1, 0), (.3, 1, 0), (.6, 1, 0), (.85, 1, 0)]   # 가운데에서 바깥으로 터진다
+WAVE = [(0, .6, 0), (0, 1, 0), (.35, 1, 0), (.6, 1, 0), (.85, 1, 0)]              # 퍼지며 안쪽부터 지워진다
+BITE = [(0, .55, 0), (0, 1, 0), (0, 1, .35), (0, 1, .65), (0, 1, .88)]            # 이빨이 돋고 흩어진다
+GROW = [(0, .4, 0), (0, .75, 0), (0, 1, 0), (0, 1, .4), (0, 1, .75)]              # 뿌리에서 솟고 흩어진다
+SPARK = [(0, 1, 0), (0, 1, .4), (0, 1, .75)]                                       # 그대로 있다가 흩어진다
+
+# 이름: (모양, 팔레트, 도트 크기, 진행도, 프레임)
+FX = {
+    "heavy": (tex_heavy, STEEL, 64, lambda u, v: u, SLASH),
+    "pierce": (tex_pierce, CRYSTAL, 48, lambda u, v: 1 - v, SLASH),          # 플레이어 쪽 -> 앞
+    "shard": (tex_shard, CRYSTAL, 64, _r, BURST),
+    "claw": (tex_claw, BLOOD, 64, lambda u, v: _clip((u + v - 0.35) / 1.3), SLASH),   # 왼쪽 위 -> 오른쪽 아래로 할퀸다
+    "jaw": (tex_jaw, JAW, 80, lambda u, v: _clip((v - 0.2) / 0.42), BITE),   # 잇몸에서 이빨 끝으로
+    "slash": (tex_slash, BLOOD, 72, lambda u, v: u, SLASH),
+    "roar": (tex_roar, ROAR, 128, _r, WAVE),
+    "ripple": (tex_ripple, ROAR, 96, _r, WAVE),
+    "whirl": (tex_whirl, BLOOD, 96, lambda u, v: _clip(((_ang(u, v) + 15) % 180) / 160), SLASH),
+    "sigil": (tex_sigil, CRYSTAL, 128, lambda u, v: ((_ang(u, v) + 90) % 360) / 360, DRAW),
+    "spike": (tex_spike, CRYSTAL, 64, lambda u, v: 1 - v, GROW),
+    "gem": (tex_gem, CRYSTAL, 40, _r, SPARK),
+}
+TEXTURES = list(FX)
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -346,22 +389,23 @@ def build_resources():
         raise SystemExit("먼저 sword_set.py 를 실행하세요")
     tex_dir = os.path.join(RP, f"assets/{NS}/textures/item/fx")
     prev_dir = os.path.join(OUT, "fx_preview")
-    if os.path.isdir(prev_dir):
-        shutil.rmtree(prev_dir)
-    os.makedirs(tex_dir, exist_ok=True)
-    os.makedirs(prev_dir, exist_ok=True)
-    for name, fn in TEXTURES.items():
-        img = fn().resize((S // 2, S // 2), Image.LANCZOS)
-        for i, a in enumerate(FADES):
-            sfx = "" if i == 0 else f"_{i}"
-            frame = img.copy()
-            frame.putalpha(img.getchannel("A").point(lambda v, a=a: int(v * a)))
-            frame.save(os.path.join(tex_dir, f"{name}{sfx}.png"))
-            write(os.path.join(RP, f"assets/{NS}/models/item/fx_{name}{sfx}.json"),
-                  json.dumps(plane_model(f"{name}{sfx}"), indent=1))
-            write(os.path.join(RP, f"assets/{NS}/items/fx_{name}{sfx}.json"),
-                  json.dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/fx_{name}{sfx}"}}, indent=2))
-        img.save(os.path.join(prev_dir, f"{name}.png"))
+    for d in (tex_dir, prev_dir):
+        if os.path.isdir(d):
+            shutil.rmtree(d)
+        os.makedirs(d)
+    for name, (shape, pal, n, prog, frames) in FX.items():
+        imgs = sf.pixel_frames(shape(), n, prog, frames, pal)
+        for i, img in enumerate(imgs):
+            img.save(os.path.join(tex_dir, f"{name}_{i}.png"))
+            write(os.path.join(RP, f"assets/{NS}/models/item/fx_{name}_{i}.json"),
+                  json.dumps(plane_model(f"{name}_{i}"), indent=1))
+            write(os.path.join(RP, f"assets/{NS}/items/fx_{name}_{i}.json"),
+                  json.dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/fx_{name}_{i}"}}, indent=2))
+        sheet = Image.new("RGBA", (len(imgs) * (n + 4), n), (24, 24, 32, 255))
+        for i, img in enumerate(imgs):
+            sheet.alpha_composite(img, (i * (n + 4), 0))
+        k = max(1, 192 // n)
+        sheet.resize((sheet.width * k, n * k), Image.NEAREST).save(os.path.join(prev_dir, f"{name}.png"))
 
 
 # ---------------------------------------------------------------- 데이터팩
@@ -371,7 +415,7 @@ f, rot = sf.f, sf.rot
 def summon(pos, kind, model, scale, left=None, right=None, extra="", trans=(0, 0, 0)):
     return ("summon minecraft:item_display %s {Tags:[\"swords_fx\",\"wfx_%s\",\"wfx_new\"],"
             "brightness:{sky:15,block:15},view_range:2f,%s"
-            "item:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"%s:fx_%s\"}},"
+            "item:{id:\"minecraft:paper\",count:1,components:{\"minecraft:item_model\":\"%s:fx_%s_0\"}},"
             "transformation:{left_rotation:%s,right_rotation:%s,translation:[%s],scale:[%s]}}"
             % (pos, kind, extra, NS, model, rot(left), rot(right), ",".join(f(t) for t in trans), ",".join(f(s) for s in scale)))
 
@@ -395,36 +439,40 @@ BLOOD_DUST = "minecraft:dust{color:[0.55f,0.02f,0.02f],scale:1.2f}"
 CRYSTAL_DUST = "minecraft:dust{color:[0.55f,0.95f,1.0f],scale:1.3f}"
 
 
-def fade(name, a, b, k):
-    return [(a, merge(model=f"{name}_1")), (b, merge(model=f"{name}_2")), (k, "kill @s")]
+def flip(tex, ticks):
+    """프레임 넘기기: ticks[i] 틱에 그림을 tex_{i+1} 로 바꾼다 (소환할 때는 tex_0)."""
+    return [(t, merge(model=f"{tex}_{i}")) for i, t in enumerate(ticks, 1)]
 
+
+SL = [1, 2, 3, 4, 5, 6]                    # SLASH 7장: 0~2틱 그어지고 3~6틱 꼬리부터 지워진다
 
 ANIM = {
-    "heavy": [(1, merge(2, scale=(3.6, 3.6, 1)))] + fade("heavy", 4, 6, 8),
-    "pierce": [(1, merge(2, scale=(0.9, 1, 3.2)))] + fade("pierce", 4, 6, 8),
-    "beam": [(1, merge(2, scale=(1.2, 1, 7)))] + fade("pierce", 4, 6, 8),
-    "shard": [(1, merge(3, scale=(3, 3, 1), left=(45, Z)))] + fade("shard", 5, 7, 9),
-    "claw": [(1, merge(2, scale=(2.4, 2.4, 1)))] + fade("claw", 4, 6, 8),
-    # 이빨: 위턱은 위에서, 아래턱은 아래에서 2틱 만에 다물고(3틱째 쾅) 살짝 커지며 사라진다
-    "jaw_t": [(1, merge(2, trans=(0, 0.15, 0))), (3, merge(1, scale=(4, 4, 1), model="jaw_1")),
-              (5, merge(model="jaw_2")), (7, "kill @s")],
-    "jaw_b": [(1, merge(2, trans=(0.3, -0.15, 0))), (3, merge(1, scale=(4, 4, 1), model="jaw_1")),
-              (5, merge(model="jaw_2")), (7, "kill @s")],
-    # X 두 획: 첫 획은 바로, 둘째 획은 2틱 뒤에 길이 방향으로 쭉 그어진다. 잠깐 남아 있다가 사라짐
+    "heavy": [(1, merge(3, scale=(3.6, 3.6, 1)))] + flip("heavy", SL) + [(7, "kill @s")],
+    "pierce": [(1, merge(3, scale=(0.9, 1, 3.2)))] + flip("pierce", SL) + [(7, "kill @s")],
+    "beam": [(1, merge(3, scale=(1.2, 1, 7)))] + flip("pierce", SL) + [(7, "kill @s")],
+    "shard": [(1, merge(4, scale=(3, 3, 1), left=(45, Z)))] + flip("shard", [1, 2, 5, 6, 7]) + [(9, "kill @s")],
+    "claw": [(1, merge(3, scale=(2.4, 2.4, 1)))] + flip("claw", SL) + [(7, "kill @s")],
+    # 이빨: 위턱은 위에서, 아래턱은 아래에서 2틱 만에 다물고(3틱째 쾅) 살짝 커지며 흩어진다
+    "jaw_t": [(1, merge(2, trans=(0, 0.15, 0))), (3, merge(1, scale=(4, 4, 1)))] + flip("jaw", [1, 4, 5, 6]) + [(7, "kill @s")],
+    "jaw_b": [(1, merge(2, trans=(0.3, -0.15, 0))), (3, merge(1, scale=(4, 4, 1)))] + flip("jaw", [1, 4, 5, 6]) + [(7, "kill @s")],
+    # X 두 획: 첫 획은 바로, 둘째 획은 2틱 뒤에 한쪽 끝에서 반대쪽 끝으로 그어진다. 잠깐 남아 있다가 꼬리부터 지워짐
+    "slash_a": [(1, merge(2, scale=(5.5, 3.2, 1)))] + flip("slash", [1, 2, 7, 8, 9, 10]) + [(11, "kill @s")],
+    "slash_b": [(3, merge(0, scale=(5.5, 3.2, 1)))] + flip("slash", [4, 5, 9, 10, 11, 12]) + [(13, "kill @s")],
     # 수정 찌르기: 출발 마법진(세움), 돌진 자취 보석, 도착 바닥 마법진, 솟아오르는 수정 가시
-    "sigil_v": [(1, merge(3, scale=(3, 3, 1), left=(60, Z))), (4, merge(5, left=(120, Z)))] + fade("sigil", 6, 9, 12),
-    "sigil_g": [(1, merge(3, scale=(7, 1, 7), left=(60, Y))), (4, merge(8, left=(120, Y)))] + fade("sigil", 10, 13, 16),
-    "gem": [(1, merge(5, scale=(0.15, 0.15, 1), left=(170, Z)))] + fade("gem", 3, 5, 7),
-    "spike": [(1, merge(2, scale=(1.8, 2.4, 1), trans=(0, 1.15, 0))), (8, merge(model="spike_1")),
-              (10, merge(3, scale=(1.8, 0.05, 1), trans=(0, 0, 0), model="spike_2")), (13, "kill @s")],
-    "slash_a": [(1, merge(2, scale=(5.5, 3.2, 1)))] + fade("slash", 8, 10, 12),
-    "slash_b": [(3, merge(2, scale=(5.5, 3.2, 1)))] + fade("slash", 10, 12, 14),
-    "roar": [(1, merge(6, scale=(14, 1, 14), left=(40, Y)))] + fade("roar", 7, 10, 13),
+    "sigil_v": [(1, merge(3, scale=(3, 3, 1), left=(60, Z))), (4, merge(5, left=(120, Z)))]
+    + flip("sigil", [1, 2, 3, 4, 5, 7, 9, 11]) + [(12, "kill @s")],
+    "sigil_g": [(1, merge(3, scale=(7, 1, 7), left=(60, Y))), (4, merge(8, left=(120, Y)))]
+    + flip("sigil", [1, 2, 3, 4, 5, 10, 12, 14]) + [(16, "kill @s")],
+    "gem": [(1, merge(5, scale=(0.15, 0.15, 1), left=(170, Z)))] + flip("gem", [3, 5]) + [(7, "kill @s")],
+    "spike": [(1, merge(2, scale=(1.8, 2.4, 1), trans=(0, 1.15, 0)))] + flip("spike", [1, 2, 8, 10])
+    + [(10, merge(3, scale=(1.8, 0.05, 1), trans=(0, 0, 0))), (13, "kill @s")],
+    "roar": [(1, merge(6, scale=(14, 1, 14), left=(40, Y)))] + flip("roar", [2, 7, 9, 11]) + [(13, "kill @s")],
     # 음파: 얼굴 앞에서 커지며 앞으로 0.5칸씩 나아간다
-    "ripple": [(1, merge(6, scale=(4.5, 4.5, 1))), ("1..8", "execute at @s run tp @s ^ ^ ^0.5")] + fade("ripple", 6, 8, 10),
+    "ripple": [(1, merge(6, scale=(4.5, 4.5, 1))), ("1..8", "execute at @s run tp @s ^ ^ ^0.5")]
+    + flip("ripple", [2, 5, 7, 9]) + [(10, "kill @s")],
     # 회전베기: 바닥과 나란한 판이 커지면서 한 바퀴 돈다 (보간은 가까운 쪽으로 돌기 때문에 90도씩 나눠서)
     "whirl": [(1, merge(2, scale=(10, 1, 10), left=(-90, Y))), (3, merge(2, left=(-180, Y))),
-              (5, merge(2, left=(-270, Y), model="whirl_1")), (7, merge(2, left=(-360, Y), model="whirl_2")), (9, "kill @s")],
+              (5, merge(2, left=(-270, Y))), (7, merge(2, left=(-360, Y)))] + flip("whirl", [1, 2, 3, 5, 6, 7]) + [(9, "kill @s")],
 }
 
 
@@ -440,7 +488,7 @@ def hit_at_victim(kind, model, scale, rolls, depth=-0.7):
 FUNCS = {
     # ---- 철 롱소드
     "heavy": ["# 내려베기 (철 롱소드 20%): 맞은 대상 앞에 세로로 굵은 베기 자국"]
-    + hit_at_victim("heavy", "heavy", (0.5, 0.5, 1), (75, 85, 100)) + [
+    + hit_at_victim("heavy", "heavy", (3.1, 3.1, 1), (75, 85, 100)) + [
         FACE,
         SND % ("entity.player.attack.crit", 1, 0.8),
         SND % ("block.anvil.land", 0.35, 1.7),
@@ -449,23 +497,23 @@ FUNCS = {
     # ---- 다이아 레이피어
     "pierce": [
         "# 찌를 때: 맞은 대상 앞, 가슴 높이에 짧은 찌르기 빔 (가로 + 세로 두 장)",
-        NEAR + "run " + summon("^ ^1.2 ^-0.4", "pierce", "pierce", (0.3, 1, 0.6)),
-        NEAR + "run " + summon("^ ^1.2 ^-0.4", "pierce", "pierce", (0.3, 1, 0.6), right=(90, Z)),
+        NEAR + "run " + summon("^ ^1.2 ^-0.4", "pierce", "pierce", (0.8, 1, 2.8)),
+        NEAR + "run " + summon("^ ^1.2 ^-0.4", "pierce", "pierce", (0.8, 1, 2.8), right=(90, Z)),
         FACE,
         SND % ("item.trident.hit", 0.6, 1.7),
     ],
     "pierce_max": [
         "# 연속 찌르기 3단계: 찌르기 빔 + 수정 조각",
         "function swords:pierce",
-        NEAR + "run " + summon("^ ^1.2 ^-0.6", "shard", "shard", (0.4, 0.4, 1), right=VX),
+        NEAR + "run " + summon("^ ^1.2 ^-0.6", "shard", "shard", (2, 2, 1), right=VX),
         FACE,
         SND % ("block.amethyst_block.chime", 1.2, 1.6),
     ],
     "lunge": [
         "# 수정 찌르기 출발: 앞에 수정 마법진이 펼쳐지며 돌고, 그 사이로 길게 뻗는 찌르기 빔",
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^0.8", "sigil_v", "sigil", (0.5, 0.5, 1), right=VX),
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^3", "beam", "pierce", (0.4, 1, 1.5)),
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^3", "beam", "pierce", (0.4, 1, 1.5), right=(90, Z)),
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^0.8", "sigil_v", "sigil", (2.5, 2.5, 1), right=VX),
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^3", "beam", "pierce", (1, 1, 6)),
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^3", "beam", "pierce", (1, 1, 6), right=(90, Z)),
         FACE,
         SND % ("item.trident.riptide_1", 1, 1.8),
         SND % ("block.amethyst_block.resonate", 1, 1.6),
@@ -482,8 +530,8 @@ FUNCS = {
     ],
     "lunge_hit": [
         "# 수정 찌르기 도착: 앞에 수정 조각이 터지고, 바닥에 마법진이 펼쳐지며 주변 여섯 군데에서 수정 가시가 솟는다",
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^1", "shard", "shard", (0.5, 0.5, 1), right=VX),
-        summon("~ ~0.05 ~", "sigil_g", "sigil", (1, 1, 1)),
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^1", "shard", "shard", (2, 2, 1), right=VX),
+        summon("~ ~0.05 ~", "sigil_g", "sigil", (6, 1, 6)),
     ] + ["execute rotated ~%d 0 run " % a + summon("^ ^ ^2.3", "spike", "spike", (1.8, 0.05, 1), right=VX,
                                                      extra="billboard:\"vertical\",") for a in range(0, 360, 60)] + [
         FACE,
@@ -498,7 +546,7 @@ FUNCS = {
     ],
     # ---- 폭군 쌍검
     "claw": ["# 때릴 때: 맞은 대상 앞에 세 줄 할퀸 자국"]
-    + hit_at_victim("claw", "claw", (0.4, 0.4, 1), (0, 30, -30)) + [
+    + hit_at_victim("claw", "claw", (2.1, 2.1, 1), (0, 30, -30)) + [
         FACE,
         SND % ("entity.ravager.attack", 0.35, 1.7),
         f"particle {BLOOD_DUST} ~ ~1 ~ 0.25 0.35 0.25 0 6",
@@ -519,7 +567,7 @@ FUNCS = {
     ],
     "xslash": [
         "# X자 베기 2: 이빨이 다문 자리에 쾅 + 가는 베기 두 획이 차례로 그어져 X",
-        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.1", "slash_a", "slash", (0.3, 3.2, 1), left=(-45, Z), right=VX),
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.1", "slash_a", "slash", (5, 3.2, 1), left=(-45, Z), right=VX),
         "execute rotated ~ 0 run " + summon("^ ^1.2 ^2.15", "slash_b", "slash", (0, 3.2, 1), left=(45, Z), right=VX),
         FACE,
         SND % ("entity.ravager.attack", 1, 0.9),
@@ -541,8 +589,8 @@ FUNCS = {
     ],
     "whirl": [
         "# 포효 뒤 회전베기: 허리 높이와 가슴 높이에 톱날 호 두 장이 엇갈려 돈다",
-        summon("~ ~0.8 ~", "whirl", "whirl", (1.5, 1, 1.5)),
-        summon("~ ~1.3 ~", "whirl", "whirl", (1.2, 1, 1.2), right=(90, Y)),
+        summon("~ ~0.8 ~", "whirl", "whirl", (8.5, 1, 8.5)),
+        summon("~ ~1.3 ~", "whirl", "whirl", (8.5, 1, 8.5), right=(90, Y)),
         SND % ("entity.player.attack.sweep", 1.2, 0.6),
         SND % ("entity.ravager.attack", 0.8, 1.0),
         SND % ("item.trident.riptide_1", 0.6, 0.7),
