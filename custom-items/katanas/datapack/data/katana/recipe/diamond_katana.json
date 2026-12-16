@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  M",
+    " M ",
+    "H  "
+  ],
+  "key": {
+    "M": "minecraft:diamond",
+    "H": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:diamond_sword",
+    "count": 1,
+    "components": {
+      "minecraft:item_model": "katana:diamond_katana",
+      "minecraft:custom_name": {
+        "text": "다이아도",
+        "color": "aqua",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "희귀 등급",
+          "color": "aqua",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

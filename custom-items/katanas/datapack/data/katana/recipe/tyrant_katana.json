@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  M",
+    " M ",
+    "H  "
+  ],
+  "key": {
+    "M": "minecraft:debug_stick",
+    "H": "minecraft:bone"
+  },
+  "result": {
+    "id": "minecraft:netherite_sword",
+    "count": 1,
+    "components": {
+      "minecraft:item_model": "katana:tyrant_katana",
+      "minecraft:custom_name": {
+        "text": "폭군도",
+        "color": "light_purple",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "영웅 등급",
+          "color": "light_purple",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

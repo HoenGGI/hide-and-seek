@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  M",
+    " M ",
+    "H  "
+  ],
+  "key": {
+    "M": "#minecraft:planks",
+    "H": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:wooden_sword",
+    "count": 1,
+    "components": {
+      "minecraft:item_model": "katana:wooden_katana",
+      "minecraft:custom_name": {
+        "text": "목도",
+        "color": "white",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "일반 등급",
+          "color": "white",
+          "italic": false
+        }
+      ]
+    }
+  }
+}
