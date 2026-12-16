@@ -1,0 +1,1 @@
+/give @s minecraft:elytra[minecraft:item_model="heaven:angel_wings",minecraft:equippable={slot:"chest",asset_id:"heaven:angel_wings",equip_sound:"minecraft:item.armor.equip_elytra",damage_on_hurt:false},minecraft:item_name={text:"천사의 날개",color:"gold",italic:false},minecraft:lore=[{text:"천국의 빛을 머금은 흰 깃털 날개",color:"gray",italic:false}],minecraft:rarity="epic"]
