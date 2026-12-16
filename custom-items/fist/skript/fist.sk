@@ -1,0 +1,325 @@
+# 무술 (주먹) - 보라색 기(오라)를 두르는 맨손 기술 (Skript 2.17 이상, Paper 26.3)
+# 넣을 곳: plugins/Skript/scripts/fist.sk  ->  /sk reload fist
+#
+# 기술은 아이템이 아니라 몸에 익힌다. 맨손(주 손이 빈 손)으로 생명체를 때릴 때마다 수련치가 1 오르고,
+# 수련치가 쌓이면 기술을 하나씩 깨닫는다. 익힌 기술은 맨손일 때 쓴다.
+#
+# 수련치   기술                조작                         효과
+# 0        연타 (기본)         맨손으로 때리기               3번째 주먹마다 강타: 피해 +3, 크게 밀어냄
+# 50       돌진 정권           달리면서 때리기               앞으로 뛰어들며 정권: 앞쪽 3.5칸 피해 6, 멀리 날려 보냄 (쿨타임 5초)
+# 150      어퍼컷              웅크리고 때리기 (땅에서)      앞쪽 3칸 피해 5, 하늘로 띄움 (쿨타임 6초)
+# 300      진각                공중에서 웅크리고 때리기      땅으로 내리꽂아 주변 4.5칸 피해 6, 띄우고 느리게 (쿨타임 9초)
+# 600      오의 · 백열권       맨손으로 F키                  1초 동안 주먹 10번 난타 (한 번에 피해 1) + 마지막 한 방 피해 6 (쿨타임 15초)
+# 그리고 수련 단계마다 맨손 공격력 +1 (돌진 정권을 깨치면 +1 ... 백열권까지 깨치면 +4)
+#
+# 모든 기술을 쓸 때 몸에 보라 오라가 타오른다. 이펙트는 '주먹_이펙트_데이터팩'의 function fist:* 가 그리고,
+# 그림은 '주먹_리소스팩'에 있다. 둘이 없으면 기술은 그대로 되지만 이펙트(오라 등)가 안 보인다.
+#
+# '때리기'는 허공에 휘둘러도 된다 (맨손 우클릭은 마인크래프트가 서버에 알리지 않아서 기술에 못 쓴다).
+# 맨손일 때 F키는 기술(백열권)에 쓰므로, 맨손 상태에서 F키로 왼손 아이템을 오른손에 옮기는 것은 막힌다 (백열권을 깨친 뒤부터).
+#
+# 명령어
+#   /무술                    내 수련치와 익힌 기술 보기
+#   /무술 전수 <플레이어>     (OP) 모든 기술을 익히게 하기 (테스트용)
+#   /무술 초기화 <플레이어>   (OP) 수련치를 0으로
+
+options:
+	# 기술(돌진 정권, 어퍼컷, 진각, 백열권)에 다른 플레이어도 맞게 하려면 true
+	pvp: false
+	# 기술을 깨닫는 수련치
+	xp_dash: 50
+	xp_upper: 150
+	xp_slam: 300
+	xp_barrage: 600
+	combo_window: 2
+	dash_cooldown: 5
+	upper_cooldown: 6
+	slam_cooldown: 9
+	barrage_cooldown: 15
+	barrage_hits: 10
+
+
+# ---------------------------------------------------------------- 공통
+function fistXp(p: player) :: number:
+	return {fist::xp::%uuid of {_p}%} ? 0
+
+# 수련 단계: 0 = 연타만, 1 = 돌진 정권, 2 = 어퍼컷, 3 = 진각, 4 = 백열권까지
+function fistStage(p: player) :: number:
+	set {_x} to fistXp({_p})
+	set {_s} to 0
+	if {_x} >= {@xp_dash}:
+		add 1 to {_s}
+	if {_x} >= {@xp_upper}:
+		add 1 to {_s}
+	if {_x} >= {@xp_slam}:
+		add 1 to {_s}
+	if {_x} >= {@xp_barrage}:
+		add 1 to {_s}
+	return {_s}
+
+function fistSkillName(n: number) :: text:
+	if {_n} is 1:
+		return "돌진 정권 &7(달리면서 때리기)"
+	if {_n} is 2:
+		return "어퍼컷 &7(웅크리고 때리기)"
+	if {_n} is 3:
+		return "진각 &7(공중에서 웅크리고 때리기)"
+	if {_n} is 4:
+		return "오의 · 백열권 &7(맨손으로 F키)"
+	return "연타 &7(맨손으로 때리기)"
+
+# 주 손이 비었는지 (맨손)
+function fistEmpty(p: player) :: boolean:
+	if tool of {_p} is air:
+		return true
+	return false
+
+function fistFx(e: entity, cmd: text):
+	execute console command "execute as %uuid of {_e}% at @s run %{_cmd}%"
+
+# 이펙트 함수 실행: 기술 쓴 플레이어로서, {_at} 엔티티 자리에서 function fist:<이름>
+function fistRun(p: player, at: entity, f: text):
+	execute console command "execute as %uuid of {_p}% at %uuid of {_at}% run function fist:%{_f}%"
+
+function fistCanHit(p: player, e: entity) :: boolean:
+	if {_e} is {_p}:
+		return false
+	if {_e} is an armor stand:
+		return false
+	if {_e} is a player:
+		return {@pvp}
+	return true
+
+function fistHit(p: player, e: living entity, hearts: number, fx: text):
+	set no damage ticks of {_e} to 0
+	damage {_e} by {_hearts}
+	fistRun({_p}, {_e}, {_fx})
+
+# 1틱 뒤 플레이어에게서 멀어지는 쪽으로 날려 보낸다 (h = 옆으로 세기, y = 위로 세기)
+function fistKnock(p: player, e: entity, h: number, y: number):
+	wait 1 tick
+	set {_v} to vector from location of {_p} to location of {_e}
+	set y component of {_v} to 0
+	if vector length of {_v} < 0.1:
+		set {_v} to vector(0, 0, 0)
+	else:
+		set vector length of {_v} to {_h}
+	set y component of {_v} to {_y}
+	set velocity of {_e} to {_v}
+
+function fistReady(p: player, key: text, cd: number, label: text) :: boolean:
+	set {_now} to unix timestamp of now
+	set {_end} to {-fist::cd::%{_key}%::%uuid of {_p}%}
+	if {_end} is set:
+		if {_end} > {_now}:
+			# 한 번 누를 때 이벤트가 두 번(때리기 + 휘두르기) 와도 쿨타임 메시지가 바로 뜨지 않게
+			if {_end} - {_now} < {_cd} - 0.3:
+				send action bar "%colored {_label}% &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
+			return false
+	set {-fist::cd::%{_key}%::%uuid of {_p}%} to {_now} + {_cd}
+	return true
+
+function fistFacing(p: player, e: entity) :: number:
+	set {_v} to vector from location of {_p} to location of {_e}
+	set y component of {_v} to 0
+	set {_len} to vector length of {_v}
+	if {_len} < 0.1:
+		return 1
+	set {_yaw} to yaw of {_p}
+	return ((-1 * sin({_yaw})) * (x component of {_v}) + cos({_yaw}) * (z component of {_v})) / {_len}
+
+# 수련치 1 올리기. 새 기술을 깨달으면 알려 준다
+function fistGain(p: player):
+	set {_before} to fistStage({_p})
+	add 1 to {fist::xp::%uuid of {_p}%}
+	set {_after} to fistStage({_p})
+	if {_after} > {_before}:
+		send title "&d&l기를 깨달았다" with subtitle "&f%colored fistSkillName({_after})%" to {_p} for 3 seconds
+		send "&5[무술] &d새 기술을 익혔다: &f%colored fistSkillName({_after})%" to {_p}
+		fistRun({_p}, {_p}, "aura")
+		execute console command "execute as %uuid of {_p}% at @s run playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1.2"
+
+
+# ---------------------------------------------------------------- 기술 고르기
+# 지금 자세(웅크림, 공중, 달리기)에 맞는 기술을 쓴다. 썼으면 true
+function fistTech(p: player) :: boolean:
+	set {_s} to fistStage({_p})
+	if {_p} is sneaking:
+		if {_p} is on ground:
+			if {_s} >= 2:
+				if fistReady({_p}, "upper", {@upper_cooldown}, "&d어퍼컷") is true:
+					fistUpper({_p})
+					return true
+			return false
+		if {_s} >= 3:
+			if fistReady({_p}, "slam", {@slam_cooldown}, "&d진각") is true:
+				fistSlam({_p})
+				return true
+		return false
+	if {_p} is sprinting:
+		if {_s} >= 1:
+			if fistReady({_p}, "dash", {@dash_cooldown}, "&d돌진 정권") is true:
+				fistDash({_p})
+				return true
+	return false
+
+
+# ---------------------------------------------------------------- 때릴 때
+on damage:
+	attacker is a player
+	victim is not attacker
+	fistEmpty(attacker) is true
+	set {_p} to attacker
+	if victim is not an armor stand:
+		fistGain({_p})
+	set {_s} to fistStage({_p})
+	if {_s} > 0:
+		add 0.5 * {_s} to damage
+	if fistTech({_p}) is true:
+		stop
+	# 연타: 앞 주먹에서 2초 안이면 이어지고, 3번째 주먹은 강타
+	set {_id} to uuid of {_p}
+	set {_now} to unix timestamp of now
+	set {_c} to 1
+	if {-fist::combo_at::%{_id}%} is set:
+		if {_now} - {-fist::combo_at::%{_id}%} <= {@combo_window}:
+			set {_c} to ({-fist::combo::%{_id}%} ? 0) + 1
+	set {-fist::combo_at::%{_id}%} to {_now}
+	if {_c} >= 3:
+		set {-fist::combo::%{_id}%} to 0
+		add 1.5 to damage
+		fistRun({_p}, victim, "strike")
+		fistKnock({_p}, victim, 0.9, 0.35)
+		send action bar "&d강타!" to {_p}
+	else:
+		set {-fist::combo::%{_id}%} to {_c}
+		fistRun({_p}, victim, "tap")
+
+# 허공에 휘두를 때도 기술이 나간다 (블록을 캘 때는 빼고)
+on left click:
+	fistEmpty(player) is true
+	if event-block is set:
+		if event-block is not air:
+			stop
+	set {_r} to fistTech(player)
+
+# 오의 · 백열권: 맨손으로 F키
+on swap hand items:
+	fistEmpty(player) is true
+	fistStage(player) >= 4
+	cancel event
+	fistReady(player, "barrage", {@barrage_cooldown}, "&5오의 · 백열권") is true
+	fistBarrage(player)
+
+# 진각으로 떨어질 때는 낙하 피해를 받지 않는다
+on damage:
+	victim is a player
+	damage cause is fall
+	{-fist::slam::%uuid of victim%} is set
+	cancel event
+
+
+# ---------------------------------------------------------------- 기술
+# 돌진 정권: 앞으로 뛰어들고, 0.15초 뒤 앞쪽 3.5칸 적에게 정권
+function fistDash(p: player):
+	send action bar "&d돌진 정권!" to {_p}
+	fistRun({_p}, {_p}, "dash")
+	push {_p} in horizontal direction of {_p} at speed 1.1
+	wait 3 ticks
+	if {_p} is not online:
+		stop
+	fistRun({_p}, {_p}, "dash_hit")
+	loop all living entities in radius 3.5 around location of {_p}:
+		if fistCanHit({_p}, loop-entity) is true:
+			if fistFacing({_p}, loop-entity) > 0.4:
+				fistHit({_p}, loop-entity, 3, "tap")
+				fistKnock({_p}, loop-entity, 1.6, 0.45)
+
+# 어퍼컷: 앞쪽 3칸 적을 하늘로 띄운다
+function fistUpper(p: player):
+	send action bar "&d어퍼컷!" to {_p}
+	fistRun({_p}, {_p}, "upper")
+	loop all living entities in radius 3 around location of {_p}:
+		if fistCanHit({_p}, loop-entity) is true:
+			if fistFacing({_p}, loop-entity) > 0.35:
+				fistHit({_p}, loop-entity, 2.5, "tap")
+				fistKnock({_p}, loop-entity, 0.2, 0.9)
+
+# 진각: 공중에서 땅으로 내리꽂고, 닿으면 주변 4.5칸에 충격파
+function fistSlam(p: player):
+	send action bar "&d진각!" to {_p}
+	set {-fist::slam::%uuid of {_p}%} to true
+	fistRun({_p}, {_p}, "slam_start")
+	set velocity of {_p} to vector(0, -1.6, 0)
+	loop 40 times:
+		wait 1 tick
+		if {_p} is not online:
+			delete {-fist::slam::%uuid of {_p}%}
+			stop
+		if {_p} is on ground:
+			exit loop
+		fistRun({_p}, {_p}, "slam_trail")
+	fistRun({_p}, {_p}, "slam")
+	loop all living entities in radius 4.5 around location of {_p}:
+		if fistCanHit({_p}, loop-entity) is true:
+			fistHit({_p}, loop-entity, 3, "tap")
+			fistFx(loop-entity, "effect give @s minecraft:slowness 2 1")
+			fistKnock({_p}, loop-entity, 0.5, 0.6)
+	wait 10 ticks
+	delete {-fist::slam::%uuid of {_p}%}
+
+# 오의 · 백열권: 제자리에서 버티며 2틱마다 앞쪽 3.5칸을 난타, 마지막에 크게 한 방
+function fistBarrage(p: player):
+	send action bar "&5&l오의 · 백열권!" to {_p}
+	fistRun({_p}, {_p}, "barrage_start")
+	fistFx({_p}, "effect give @s minecraft:slowness 2 3 true")
+	loop {@barrage_hits} times:
+		wait 2 ticks
+		if {_p} is not online:
+			stop
+		fistRun({_p}, {_p}, "barrage_hit")
+		loop all living entities in radius 3.5 around location of {_p}:
+			if fistCanHit({_p}, loop-entity) is true:
+				if fistFacing({_p}, loop-entity) > 0.45:
+					set no damage ticks of loop-entity to 0
+					damage loop-entity by 0.5
+	wait 3 ticks
+	if {_p} is not online:
+		stop
+	fistRun({_p}, {_p}, "barrage_end")
+	loop all living entities in radius 4 around location of {_p}:
+		if fistCanHit({_p}, loop-entity) is true:
+			if fistFacing({_p}, loop-entity) > 0.4:
+				fistHit({_p}, loop-entity, 3, "tap")
+				fistKnock({_p}, loop-entity, 1.4, 0.5)
+
+
+# ---------------------------------------------------------------- 명령어
+command /무술 [<text>] [<player>]:
+	trigger:
+		if arg-1 is not set:
+			set {_x} to fistXp(player)
+			set {_s} to fistStage(player)
+			send "&5&l[무술] &f수련치 &d%{_x}% &7(맨손 공격력 +%{_s}%)" to player
+			send "&a✔ &f%colored fistSkillName(0)%" to player
+			set {_need::1} to {@xp_dash}
+			set {_need::2} to {@xp_upper}
+			set {_need::3} to {@xp_slam}
+			set {_need::4} to {@xp_barrage}
+			loop 4 times:
+				if {_s} >= loop-number:
+					send "&a✔ &f%colored fistSkillName(loop-number)%" to player
+				else:
+					send "&8✖ %colored fistSkillName(loop-number)% &8- 수련치 %{_need::%loop-number%}%" to player
+			stop
+		player is op
+		if arg-2 is not set:
+			send "&c/무술 전수 <플레이어> 또는 /무술 초기화 <플레이어>" to player
+			stop
+		if arg-1 is "전수":
+			set {fist::xp::%uuid of arg-2%} to {@xp_barrage}
+			send "&5[무술] &f%arg-2%에게 모든 기술을 전수했다" to player
+			send "&5[무술] &d모든 기술을 익혔다. &7/무술 로 확인" to arg-2
+		else if arg-1 is "초기화":
+			delete {fist::xp::%uuid of arg-2%}
+			send "&5[무술] &f%arg-2%의 수련치를 0으로 만들었다" to player
