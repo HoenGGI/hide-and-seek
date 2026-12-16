@@ -1,7 +1,19 @@
-# 수정 찌르기 도착: 앞에 수정 조각이 터진다
+# 수정 찌르기 도착: 앞에 수정 조각이 터지고, 바닥에 마법진이 펼쳐지며 주변 여섯 군데에서 수정 가시가 솟는다
 execute rotated ~ 0 run summon minecraft:item_display ^ ^1.2 ^1 {Tags:["swords_fx","wfx_shard","wfx_new"],brightness:{sky:15,block:15},view_range:2f,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_shard"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[0.5f,0.5f,1f]}}
+summon minecraft:item_display ~ ~0.05 ~ {Tags:["swords_fx","wfx_sigil_g","wfx_new"],brightness:{sky:15,block:15},view_range:2f,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_sigil"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}
+execute rotated ~0 0 run summon minecraft:item_display ^ ^ ^2.3 {Tags:["swords_fx","wfx_spike","wfx_new"],brightness:{sky:15,block:15},view_range:2f,billboard:"vertical",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_spike"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[1.8f,0.05f,1f]}}
+execute rotated ~60 0 run summon minecraft:item_display ^ ^ ^2.3 {Tags:["swords_fx","wfx_spike","wfx_new"],brightness:{sky:15,block:15},view_range:2f,billboard:"vertical",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_spike"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[1.8f,0.05f,1f]}}
+execute rotated ~120 0 run summon minecraft:item_display ^ ^ ^2.3 {Tags:["swords_fx","wfx_spike","wfx_new"],brightness:{sky:15,block:15},view_range:2f,billboard:"vertical",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_spike"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[1.8f,0.05f,1f]}}
+execute rotated ~180 0 run summon minecraft:item_display ^ ^ ^2.3 {Tags:["swords_fx","wfx_spike","wfx_new"],brightness:{sky:15,block:15},view_range:2f,billboard:"vertical",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_spike"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[1.8f,0.05f,1f]}}
+execute rotated ~240 0 run summon minecraft:item_display ^ ^ ^2.3 {Tags:["swords_fx","wfx_spike","wfx_new"],brightness:{sky:15,block:15},view_range:2f,billboard:"vertical",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_spike"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[1.8f,0.05f,1f]}}
+execute rotated ~300 0 run summon minecraft:item_display ^ ^ ^2.3 {Tags:["swords_fx","wfx_spike","wfx_new"],brightness:{sky:15,block:15},view_range:2f,billboard:"vertical",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"swords:fx_spike"}},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:{angle:1.5708f,axis:[1f,0f,0f]},translation:[0f,0f,0f],scale:[1.8f,0.05f,1f]}}
 execute rotated as @s rotated ~ 0 as @e[type=minecraft:item_display,tag=wfx_new] positioned as @s run tp @s ~ ~ ~ facing ^ ^ ^1
 tag @e[type=minecraft:item_display,tag=wfx_new] remove wfx_new
 playsound minecraft:block.amethyst_block.break player @a ~ ~ ~ 1.2 1.2
+playsound minecraft:block.amethyst_cluster.break player @a ~ ~ ~ 1.2 0.8
+playsound minecraft:block.glass.break player @a ~ ~ ~ 0.6 1.4
 playsound minecraft:entity.player.attack.strong player @a ~ ~ ~ 0.8 1.6
 execute rotated ~ 0 run particle minecraft:end_rod ^ ^1.2 ^1 0.4 0.4 0.4 0.08 12
+particle minecraft:end_rod ~ ~0.5 ~ 1.6 0.3 1.6 0.12 30
+particle minecraft:dust{color:[0.55f,0.95f,1.0f],scale:1.3f} ~ ~0.3 ~ 2 0.1 2 0 40
+particle minecraft:electric_spark ~ ~1 ~ 1.5 0.6 1.5 0.2 20

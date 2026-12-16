@@ -1,0 +1,5 @@
+execute if score @s swords_age matches 1 run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{scale:[3f,3f,1f],left_rotation:{angle:1.0472f,axis:[0f,0f,1f]}}}
+execute if score @s swords_age matches 4 run data merge entity @s {start_interpolation:0,interpolation_duration:5,transformation:{left_rotation:{angle:2.0944f,axis:[0f,0f,1f]}}}
+execute if score @s swords_age matches 6 run data merge entity @s {item:{components:{"minecraft:item_model":"swords:fx_sigil_1"}}}
+execute if score @s swords_age matches 9 run data merge entity @s {item:{components:{"minecraft:item_model":"swords:fx_sigil_2"}}}
+execute if score @s swords_age matches 12 run kill @s

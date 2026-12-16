@@ -15,6 +15,9 @@
 이펙트 (그림: 쓰는 곳)
   heavy  : 강철빛 굵은 베기 자국          - 철 롱소드 내려베기
   pierce : 가늘고 긴 수정빛 찌르기 빔     - 다이아 레이피어 찌를 때, 수정 찌르기
+  sigil  : 육각 수정 마법진              - 수정 찌르기 출발(세워서), 도착(바닥에 펼쳐)
+  spike  : 땅에서 솟는 수정 가시 다발     - 수정 찌르기 도착 (주변 여섯 군데)
+  gem    : 다이아몬드 보석 하나          - 수정 찌르기 돌진 자취
   shard  : 사방으로 튀는 수정 조각        - 연속 찌르기 3단계, 수정 찌르기 도착
   claw   : 세 줄 핏빛 할퀸 자국           - 폭군 쌍검 때릴 때
   jaw    : 송곳니가 난 턱 (뼈빛)           - 폭군 쌍검 X자 베기 처음의 이빨 임팩트 (위턱 + 뒤집은 아래턱이 다문다)
@@ -256,9 +259,76 @@ def tex_whirl():
     return paint(m, BLOOD, glow_r=12, mid_r=3, core_shrink=5)
 
 
+def outline(d, pts, w):
+    """닫힌 다각형 테두리 (모서리가 끊기지 않게 각 점에 동그라미)."""
+    for i in range(len(pts)):
+        d.line((pts[i], pts[(i + 1) % len(pts)]), fill=255, width=w)
+        x, y = pts[i]
+        d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=255)
+
+
+def poly_pts(n, r, a0=-math.pi / 2):
+    return [(C + r * math.cos(a0 + 2 * math.pi * k / n), C + r * math.sin(a0 + 2 * math.pi * k / n)) for k in range(n)]
+
+
+def tex_sigil():
+    """수정 마법진: 바깥 원 + 육각형 + 육망성 + 꼭짓점마다 수정 + 가운데 큰 수정."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    sf.ring_line(d, C, C, S * 0.475, 7)
+    sf.ring_line(d, C, C, S * 0.43, 3)
+    outline(d, poly_pts(6, S * 0.43), 5)
+    hexa = poly_pts(6, S * 0.36, -math.pi / 2)
+    outline(d, hexa[0::2], 4)
+    outline(d, hexa[1::2], 4)
+    sf.ring_line(d, C, C, S * 0.18, 4)
+    for k, (x, y) in enumerate(poly_pts(6, S * 0.43)):
+        rhombus(d, x, y, S * 0.05, -math.pi / 2 + 2 * math.pi * k / 6, thin=0.55)
+    for k in range(12):                                         # 안쪽 원 둘레 작은 눈금
+        a = 2 * math.pi * k / 12
+        d.line((C + S * 0.2 * math.cos(a), C + S * 0.2 * math.sin(a), C + S * 0.25 * math.cos(a), C + S * 0.25 * math.sin(a)),
+               fill=255, width=4)
+    rhombus(d, C, C, S * 0.1, -math.pi / 2, thin=0.55)
+    return paint(m, CRYSTAL, glow_r=10, mid_r=3, core_shrink=3)
+
+
+def tex_spike():
+    """땅에서 솟는 수정 가시 다발: 아래 가운데에 뿌리를 두고 부채꼴로 뻗은 길쭉한 수정 다섯 개."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    bx, by = C, S * 0.98
+    tips = []
+    for ang, L, w in ((-40, 0.5, 0.055), (40, 0.55, 0.055), (-20, 0.72, 0.065), (21, 0.66, 0.06), (0, 0.92, 0.08)):
+        a = math.radians(ang)
+        ux, uy = math.sin(a), -math.cos(a)                      # 위쪽(바깥) 방향
+        px, py = -uy, ux                                         # 옆 방향
+        L, w = L * S, w * S
+        pts = [(bx + px * w * 0.7, by + py * w * 0.7), (bx + px * w + ux * L * 0.72, by + py * w + uy * L * 0.72),
+               (bx + ux * L, by + uy * L),
+               (bx - px * w + ux * L * 0.72, by - py * w + uy * L * 0.72), (bx - px * w * 0.7, by - py * w * 0.7)]
+        d.polygon(pts, fill=255)
+        tips.append(((bx + ux * L, by + uy * L), (bx + ux * L * 0.1, by + uy * L * 0.1)))
+    for tip, base in tips:                                  # 가운데 모서리를 파서 수정 면이 보이게
+        d.line((tip, base), fill=0, width=5)
+    return paint(m, CRYSTAL, glow_r=10, mid_r=3, core_shrink=3)
+
+
+def tex_gem():
+    """돌진 자취에 남는 다이아몬드 보석 하나 (면이 보이게 안쪽에 가는 선)."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    top, mid, bot = S * 0.2, S * 0.4, S * 0.85
+    pts = [(C - S * 0.3, mid), (C - S * 0.17, top), (C + S * 0.17, top), (C + S * 0.3, mid), (C, bot)]
+    d.polygon(pts, fill=255)
+    for a, b in (((C - S * 0.3, mid), (C + S * 0.3, mid)), ((C - S * 0.17, top), (C - S * 0.08, mid)),
+                 ((C + S * 0.17, top), (C + S * 0.08, mid)), ((C - S * 0.08, mid), (C, bot)), ((C + S * 0.08, mid), (C, bot))):
+        d.line((a, b), fill=0, width=6)                     # 보석 면을 나누는 선
+    return paint(m, CRYSTAL, glow_r=14, mid_r=4, core_shrink=3)
+
+
 TEXTURES = {"heavy": tex_heavy, "pierce": tex_pierce, "shard": tex_shard, "claw": tex_claw,
             "jaw": tex_jaw, "slash": tex_slash, "roar": tex_roar, "ripple": tex_ripple,
-            "whirl": tex_whirl}
+            "whirl": tex_whirl, "sigil": tex_sigil, "spike": tex_spike, "gem": tex_gem}
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -322,6 +392,7 @@ VX, Y, Z = sf.VX, sf.Y, sf.Z
 NEAR = "execute rotated as @s rotated ~ 0 "        # 맞은 대상에서 공격한 쪽으로 당겨 띄울 때
 SND = "playsound minecraft:%s player @a ~ ~ ~ %s %s"
 BLOOD_DUST = "minecraft:dust{color:[0.55f,0.02f,0.02f],scale:1.2f}"
+CRYSTAL_DUST = "minecraft:dust{color:[0.55f,0.95f,1.0f],scale:1.3f}"
 
 
 def fade(name, a, b, k):
@@ -340,6 +411,12 @@ ANIM = {
     "jaw_b": [(1, merge(2, trans=(0.3, -0.15, 0))), (3, merge(1, scale=(4, 4, 1), model="jaw_1")),
               (5, merge(model="jaw_2")), (7, "kill @s")],
     # X 두 획: 첫 획은 바로, 둘째 획은 2틱 뒤에 길이 방향으로 쭉 그어진다. 잠깐 남아 있다가 사라짐
+    # 수정 찌르기: 출발 마법진(세움), 돌진 자취 보석, 도착 바닥 마법진, 솟아오르는 수정 가시
+    "sigil_v": [(1, merge(3, scale=(3, 3, 1), left=(60, Z))), (4, merge(5, left=(120, Z)))] + fade("sigil", 6, 9, 12),
+    "sigil_g": [(1, merge(3, scale=(7, 1, 7), left=(60, Y))), (4, merge(8, left=(120, Y)))] + fade("sigil", 10, 13, 16),
+    "gem": [(1, merge(5, scale=(0.15, 0.15, 1), left=(170, Z)))] + fade("gem", 3, 5, 7),
+    "spike": [(1, merge(2, scale=(1.8, 2.4, 1), trans=(0, 1.15, 0))), (8, merge(model="spike_1")),
+              (10, merge(3, scale=(1.8, 0.05, 1), trans=(0, 0, 0), model="spike_2")), (13, "kill @s")],
     "slash_a": [(1, merge(2, scale=(5.5, 3.2, 1)))] + fade("slash", 8, 10, 12),
     "slash_b": [(3, merge(2, scale=(5.5, 3.2, 1)))] + fade("slash", 10, 12, 14),
     "roar": [(1, merge(6, scale=(14, 1, 14), left=(40, Y)))] + fade("roar", 7, 10, 13),
@@ -385,20 +462,39 @@ FUNCS = {
         SND % ("block.amethyst_block.chime", 1.2, 1.6),
     ],
     "lunge": [
-        "# 수정 찌르기 출발: 앞으로 길게 뻗는 찌르기 빔",
+        "# 수정 찌르기 출발: 앞에 수정 마법진이 펼쳐지며 돌고, 그 사이로 길게 뻗는 찌르기 빔",
+        "execute rotated ~ 0 run " + summon("^ ^1.2 ^0.8", "sigil_v", "sigil", (0.5, 0.5, 1), right=VX),
         "execute rotated ~ 0 run " + summon("^ ^1.2 ^3", "beam", "pierce", (0.4, 1, 1.5)),
         "execute rotated ~ 0 run " + summon("^ ^1.2 ^3", "beam", "pierce", (0.4, 1, 1.5), right=(90, Z)),
         FACE,
         SND % ("item.trident.riptide_1", 1, 1.8),
         SND % ("block.amethyst_block.resonate", 1, 1.6),
+        SND % ("block.beacon.power_select", 0.6, 2),
+        "execute rotated ~ 0 run particle minecraft:end_rod ^ ^1.2 ^0.8 0.5 0.5 0.1 0.05 15",
+    ],
+    "lunge_trail": [
+        "# 수정 찌르기 돌진 중 (매 틱): 도는 보석 하나 + 반짝이",
+        summon("~ ~1.1 ~", "gem", "gem", (0.7, 0.7, 1), right=VX),
+        FACE,
+        f"particle {CRYSTAL_DUST} ~ ~1 ~ 0.25 0.35 0.25 0 8",
+        "particle minecraft:end_rod ~ ~1 ~ 0.2 0.3 0.2 0.02 3",
+        "particle minecraft:electric_spark ~ ~1 ~ 0.3 0.3 0.3 0.1 4",
     ],
     "lunge_hit": [
-        "# 수정 찌르기 도착: 앞에 수정 조각이 터진다",
+        "# 수정 찌르기 도착: 앞에 수정 조각이 터지고, 바닥에 마법진이 펼쳐지며 주변 여섯 군데에서 수정 가시가 솟는다",
         "execute rotated ~ 0 run " + summon("^ ^1.2 ^1", "shard", "shard", (0.5, 0.5, 1), right=VX),
+        summon("~ ~0.05 ~", "sigil_g", "sigil", (1, 1, 1)),
+    ] + ["execute rotated ~%d 0 run " % a + summon("^ ^ ^2.3", "spike", "spike", (1.8, 0.05, 1), right=VX,
+                                                     extra="billboard:\"vertical\",") for a in range(0, 360, 60)] + [
         FACE,
         SND % ("block.amethyst_block.break", 1.2, 1.2),
+        SND % ("block.amethyst_cluster.break", 1.2, 0.8),
+        SND % ("block.glass.break", 0.6, 1.4),
         SND % ("entity.player.attack.strong", 0.8, 1.6),
         "execute rotated ~ 0 run particle minecraft:end_rod ^ ^1.2 ^1 0.4 0.4 0.4 0.08 12",
+        "particle minecraft:end_rod ~ ~0.5 ~ 1.6 0.3 1.6 0.12 30",
+        f"particle {CRYSTAL_DUST} ~ ~0.3 ~ 2 0.1 2 0 40",
+        "particle minecraft:electric_spark ~ ~1 ~ 1.5 0.6 1.5 0.2 20",
     ],
     # ---- 폭군 쌍검
     "claw": ["# 때릴 때: 맞은 대상 앞에 세 줄 할퀸 자국"]
