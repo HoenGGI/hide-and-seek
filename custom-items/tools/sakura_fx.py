@@ -326,7 +326,7 @@ Y, Z = (0, 1, 0), (0, 0, 1)
 
 # 이펙트별 시간표: 나이(틱) -> 명령
 ANIM = {
-    "cut": [(1, merge(2, scale=(2.6, 2.6, 1))), (4, merge(model="cut_1")), (6, merge(model="cut_2")), (8, "kill @s")],
+    "cut": [(1, merge(2, scale=(3.8, 3.8, 1))), (4, merge(model="cut_1")), (6, merge(model="cut_2")), (8, "kill @s")],
     "flower": [(1, merge(4, scale=(2.2, 2.2, 1), left=(72, Z))), (6, merge(model="flower_1")),
                (9, merge(model="flower_2")), (12, "kill @s")],
     "streak": [(1, merge(2, scale=(1.6, 1, 8))), (4, merge(model="streak_1")), (6, merge(model="streak_2")), (8, "kill @s")],
