@@ -42,10 +42,10 @@ TRex:
   # 평화로울 때 가끔 냄새 맡기
   - skill{s=TRex_Sniff} @self ~onTimer:160 0.5
   - sound{s=entity.ender_dragon.growl;v=2;p=0.6} @self ~onDeath
-  # 티렉스 이빨 (폭군도 재료, custom-items/katanas): 죽으면 1개, 30% 확률로 1개 더.
-  #  모양은 동양도 리소스팩이 입힌다. 바탕 아이템 debug_stick 은 서바이벌에서 구할 수 없어서 조합법이 헷갈리지 않는다.
-  - command{c="summon minecraft:item <caster.l.x> <caster.l.y> <caster.l.z> {Item:{id:'minecraft:debug_stick',count:1,components:{'minecraft:item_model':'katana:trex_fang','minecraft:custom_name':{text:'티렉스 이빨',color:'light_purple',italic:false},'minecraft:lore':[{text:'티라노사우루스에게서 얻은 거대한 이빨',color:'gray',italic:false},{text:'폭군도의 재료',color:'gray',italic:false}],'minecraft:enchantment_glint_override':false,'minecraft:max_stack_size':64}}}"} @self ~onDeath
-  - command{c="summon minecraft:item <caster.l.x> <caster.l.y> <caster.l.z> {Item:{id:'minecraft:debug_stick',count:1,components:{'minecraft:item_model':'katana:trex_fang','minecraft:custom_name':{text:'티렉스 이빨',color:'light_purple',italic:false},'minecraft:lore':[{text:'티라노사우루스에게서 얻은 거대한 이빨',color:'gray',italic:false},{text:'폭군도의 재료',color:'gray',italic:false}],'minecraft:enchantment_glint_override':false,'minecraft:max_stack_size':64}}}"} @self ~onDeath 0.3
+  # 티렉스 이빨 (폭군 대검 재료, custom-items/swords): 죽으면 1개, 30% 확률로 1개 더.
+  #  모양은 검 세트 리소스팩이 입힌다. 바탕 아이템 debug_stick 은 서바이벌에서 구할 수 없어서 조합법이 헷갈리지 않는다.
+  - command{c="summon minecraft:item <caster.l.x> <caster.l.y> <caster.l.z> {Item:{id:'minecraft:debug_stick',count:1,components:{'minecraft:item_model':'swords:trex_fang','minecraft:custom_name':{text:'티렉스 이빨',color:'light_purple',italic:false},'minecraft:lore':[{text:'티라노사우루스에게서 얻은 거대한 이빨',color:'gray',italic:false},{text:'폭군 대검의 재료',color:'gray',italic:false}],'minecraft:enchantment_glint_override':false,'minecraft:max_stack_size':64}}}"} @self ~onDeath
+  - command{c="summon minecraft:item <caster.l.x> <caster.l.y> <caster.l.z> {Item:{id:'minecraft:debug_stick',count:1,components:{'minecraft:item_model':'swords:trex_fang','minecraft:custom_name':{text:'티렉스 이빨',color:'light_purple',italic:false},'minecraft:lore':[{text:'티라노사우루스에게서 얻은 거대한 이빨',color:'gray',italic:false},{text:'폭군 대검의 재료',color:'gray',italic:false}],'minecraft:enchantment_glint_override':false,'minecraft:max_stack_size':64}}}"} @self ~onDeath 0.3
   Drops:
   - bone 4to8 1
   - leather 2to5 1

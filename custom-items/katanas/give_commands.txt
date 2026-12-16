@@ -1,5 +1,0 @@
-/give @s minecraft:wooden_sword[minecraft:item_model="katana:wooden_katana",minecraft:custom_name={text:"목도",color:"white",italic:false},minecraft:lore=[{text:"일반 등급",color:"white",italic:false}]]
-/give @s minecraft:iron_sword[minecraft:item_model="katana:iron_katana",minecraft:custom_name={text:"철도",color:"green",italic:false},minecraft:lore=[{text:"고급 등급",color:"green",italic:false}]]
-/give @s minecraft:diamond_sword[minecraft:item_model="katana:diamond_katana",minecraft:custom_name={text:"다이아도",color:"aqua",italic:false},minecraft:lore=[{text:"희귀 등급",color:"aqua",italic:false}]]
-/give @s minecraft:netherite_sword[minecraft:item_model="katana:tyrant_katana",minecraft:custom_name={text:"폭군도",color:"light_purple",italic:false},minecraft:lore=[{text:"영웅 등급",color:"light_purple",italic:false}]]
-/give @s minecraft:debug_stick[minecraft:item_model="katana:trex_fang",minecraft:custom_name={text:"티렉스 이빨",color:"light_purple",italic:false},minecraft:lore=[{text:"티라노사우루스에게서 얻은 거대한 이빨",color:"gray",italic:false},{text:"폭군도의 재료",color:"gray",italic:false}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64]

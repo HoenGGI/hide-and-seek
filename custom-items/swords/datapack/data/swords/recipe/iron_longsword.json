@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  M",
+    " M ",
+    "H  "
+  ],
+  "key": {
+    "M": "minecraft:iron_ingot",
+    "H": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:iron_sword",
+    "count": 1,
+    "components": {
+      "minecraft:item_model": "swords:iron_longsword",
+      "minecraft:custom_name": {
+        "text": "철 롱소드",
+        "color": "green",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "고급 등급",
+          "color": "green",
+          "italic": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,5 @@
+/give @s minecraft:wooden_sword[minecraft:item_model="swords:wooden_club",minecraft:custom_name={text:"나무 몽둥이검",color:"white",italic:false},minecraft:lore=[{text:"일반 등급",color:"white",italic:false}]]
+/give @s minecraft:iron_sword[minecraft:item_model="swords:iron_longsword",minecraft:custom_name={text:"철 롱소드",color:"green",italic:false},minecraft:lore=[{text:"고급 등급",color:"green",italic:false}]]
+/give @s minecraft:diamond_sword[minecraft:item_model="swords:diamond_rapier",minecraft:custom_name={text:"다이아 레이피어",color:"aqua",italic:false},minecraft:lore=[{text:"희귀 등급",color:"aqua",italic:false}]]
+/give @s minecraft:netherite_sword[minecraft:item_model="swords:tyrant_greatsword",minecraft:custom_name={text:"폭군 대검",color:"light_purple",italic:false},minecraft:lore=[{text:"영웅 등급",color:"light_purple",italic:false}]]
+/give @s minecraft:debug_stick[minecraft:item_model="swords:trex_fang",minecraft:custom_name={text:"티렉스 이빨",color:"light_purple",italic:false},minecraft:lore=[{text:"티라노사우루스에게서 얻은 거대한 이빨",color:"gray",italic:false},{text:"폭군 대검의 재료",color:"gray",italic:false}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64]
