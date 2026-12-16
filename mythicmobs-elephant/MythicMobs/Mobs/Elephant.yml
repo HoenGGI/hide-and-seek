@@ -1,4 +1,4 @@
-# 코끼리 (MythicMobs 5 + ModelEngine 4)
+# 코끼리 (MythicMobs 5 + BetterModel)
 # 평소엔 풀을 뜯으며 얌전히 돌아다니고, 맞으면 반격하는 중립 몹.
 # 소환: /mm mobs spawn Elephant
 Elephant:
@@ -24,10 +24,10 @@ Elephant:
   - lookatplayers
   - randomlookaround
   Skills:
-  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생.
+  #  청크를 다시 불러오거나 서버를 껐다 켜도 모델은 BetterModel 이 알아서 되살린다)
   - model{mid=elephant} @self ~onSpawn
-  - model{mid=elephant} @self ~onLoad
-  - state{mid=elephant;s=spawn;li=0;lo=3} @self ~onSpawn
+  - state{mid=elephant;s=appear;li=0;lo=3} @self ~onSpawn
   - sound{s=entity.ravager.roar;v=1;p=1.2} @self ~onSpawn
   # 근접 공격 / 맞았을 때
   - state{mid=elephant;s=attack;li=2;lo=2} @self ~onAttack

@@ -12,3 +12,9 @@ python3 mythicmobs-tools/bluewhale.py  # -> mythicmobs-bluewhale/bluewhale.bbmod
 - `bbmodel_lib.py`: 공통 라이브러리. 큐브, 뼈, 박스 UV 텍스처 배치, 애니메이션 저장을 담당합니다.
 - 크기, 색, 애니메이션 각도를 바꾸려면 각 스크립트의 숫자를 고치고 다시 실행하면 됩니다.
 - 스크립트를 다시 실행하면 `.bbmodel`이 덮어써집니다. Blockbench에서 직접 고친 내용은 사라지니, 둘 중 한 가지 방법으로만 고치세요.
+
+## 참고
+- BetterModel 기준입니다. `idle`, `walk`, `death`는 BetterModel이 자동으로 재생하고, 청크를 다시 불러오거나 서버를 재시작해도 모델을 알아서 되살립니다.
+- 머리 뼈는 `hi_head`입니다. BetterModel에서 `hi_`는 머리와 그 아래 뼈(턱, 코 등)가 함께 시선을 따라 돌게 합니다. `h_`로 두면 머리만 돌고 턱 같은 자식 뼈가 따라오지 않습니다.
+- 등장 애니메이션 이름은 `appear`입니다. BetterModel은 `spawn`이라는 이름의 애니메이션을 모델이 생길 때마다 자동 재생하기 때문에, 청크를 불러올 때마다 다시 재생되지 않도록 이름을 바꿨습니다. 소환될 때만 스킬로 재생합니다.
+- 모델만 따로 보고 싶으면 `/bettermodel spawn <모델이름>`을 쓰세요.

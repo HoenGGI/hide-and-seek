@@ -1,4 +1,4 @@
-# 티라노사우루스 (MythicMobs 5 + ModelEngine 4)
+# 티라노사우루스 (MythicMobs 5 + BetterModel)
 # 플레이어를 보면 먼저 덤비는 보스급 몹.
 # 소환: /mm mobs spawn TRex
 TRex:
@@ -31,9 +31,9 @@ TRex:
   - lookatplayers
   - randomlookaround
   Skills:
-  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생.
+  #  청크를 다시 불러오거나 서버를 껐다 켜도 모델은 BetterModel 이 알아서 되살린다)
   - model{mid=trex} @self ~onSpawn
-  - model{mid=trex} @self ~onLoad
   - skill{s=TRex_Spawn} @self ~onSpawn
   # 근접 공격(물기) / 맞았을 때
   - state{mid=trex;s=attack;li=1;lo=2} @self ~onAttack

@@ -1,4 +1,4 @@
-# 코끼리 커스텀 몹 (MythicMobs + ModelEngine)
+# 코끼리 커스텀 몹 (MythicMobs + BetterModel)
 
 ![애니메이션](animations.gif)
 
@@ -6,7 +6,7 @@
 
 | 파일 | 넣을 곳 | 설명 |
 |---|---|---|
-| `elephant.bbmodel` | `plugins/ModelEngine/blueprints/` | Blockbench 모델. 텍스처와 애니메이션 10개 포함 |
+| `elephant.bbmodel` | `plugins/BetterModel/models/` | Blockbench 모델. 텍스처와 애니메이션 10개 포함 |
 | `MythicMobs/Mobs/Elephant.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/ElephantSkills.yml` | `plugins/MythicMobs/Skills/` | 내려찍기, 돌진, 물 뿜기, 울부짖기, 풀 뜯기 |
 | `elephant.png` | (서버에 넣지 않음) | 텍스처만 따로 뽑은 파일 |
@@ -16,9 +16,9 @@
 
 ## 설치
 
-1. 서버에 MythicMobs와 ModelEngine 4를 설치합니다.
+1. 서버에 MythicMobs와 BetterModel을 설치합니다.
 2. 위 표대로 파일을 넣습니다.
-3. `/meg reload`를 실행합니다. 리소스팩이 `plugins/ModelEngine/resource pack.zip`으로 만들어집니다.
+3. `/bettermodel reload`를 실행합니다. 리소스팩이 `plugins/BetterModel/build`(설정에 따라 `build.zip`)로 만들어집니다.
 4. 이 리소스팩을 플레이어에게 적용합니다.
 5. `/mm reload`를 실행한 뒤 `/mm mobs spawn Elephant`로 소환합니다.
 
@@ -27,7 +27,7 @@
 - 바닐라 몹 스타일입니다. 큐브 크기가 모두 정수이고, 모델 1픽셀이 텍스처 1픽셀이며, 박스 UV를 씁니다. 윗면은 밝게, 아랫면은 어둡게 칠했습니다.
 - 눈, 발톱, 주름, 귀 안쪽은 텍스처에 직접 그렸습니다.
 - 크기: 높이 약 2.1블록, 길이 약 3블록. 히트박스 2 × 2.25블록
-- 뼈: `root`, `body`, `h_head`(바라보는 방향을 따라 돎), `ear_l/r`, `tusk_l/r`, `trunk1~3`, `tail`, `leg_fl/fr/bl/br`, `hitbox`
+- 뼈: `root`, `body`, `hi_head`(바라보는 방향을 따라 돎), `ear_l/r`, `tusk_l/r`, `trunk1~3`, `tail`, `leg_fl/fr/bl/br`, `hitbox`
 
 ## 애니메이션
 
@@ -41,7 +41,7 @@
 | `spray` | 한 번 | 코를 땅에 댔다가 0.8초에 앞으로 물 뿜기 | 물 뿜기 |
 | `graze` | 한 번 | 코로 풀을 집어 입으로 가져가기 | 평화로울 때 |
 | `hurt` | 한 번 | 움찔 | 맞을 때 |
-| `spawn` | 한 번 | 몸을 부르르 털기 | 소환될 때 |
+| `appear` | 한 번 | 몸을 부르르 털기 | 소환될 때 |
 | `death` | 자세 유지 | 휘청이다 옆으로 쓰러짐 | 자동 |
 
 ## 몹 동작
@@ -60,3 +60,7 @@
   - 1.20.4 이하에서는 `SLOWNESS`를 `SLOW`로, `RESISTANCE`를 `DAMAGE_RESISTANCE`로 바꾸세요.
   - 파티클 `splash`, `block`이 안 되면 콘솔 오류를 보고 이름을 맞춰 주세요.
 - 인게임에서 뒤로 걷는다면 Blockbench에서 `root`와 `hitbox`를 Y축으로 180도 돌리세요.
+- BetterModel 기준입니다. `idle`, `walk`, `death`는 BetterModel이 자동으로 재생하고, 청크를 다시 불러오거나 서버를 재시작해도 모델을 알아서 되살립니다.
+- 머리 뼈는 `hi_head`입니다. BetterModel에서 `hi_`는 머리와 그 아래 뼈(턱, 코 등)가 함께 시선을 따라 돌게 합니다. `h_`로 두면 머리만 돌고 턱 같은 자식 뼈가 따라오지 않습니다.
+- 등장 애니메이션 이름은 `appear`입니다. BetterModel은 `spawn`이라는 이름의 애니메이션을 모델이 생길 때마다 자동 재생하기 때문에, 청크를 불러올 때마다 다시 재생되지 않도록 이름을 바꿨습니다. 소환될 때만 스킬로 재생합니다.
+- 모델만 따로 보고 싶으면 `/bettermodel spawn <모델이름>`을 쓰세요.

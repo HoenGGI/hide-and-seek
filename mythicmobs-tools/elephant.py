@@ -137,24 +137,24 @@ M.bone("root", (-10, 0, 0))                         # 쓰러질 때 회전축 (�
 M.bone("body", (0, 21, 0), parent="root")
 M.cube("body", "body", (-10, 13, -14), (20, 17, 28), {**SKIN, "*": body_side})
 
-M.bone("h_head", (0, 26, -14), parent="body")       # h_ : 바라보는 방향을 따라 돈다
-M.cube("h_head", "head", (-7, 19, -26), (14, 14, 12), {**SKIN, "north": head_front})
+M.bone("hi_head", (0, 26, -14), parent="body")       # h_ : 바라보는 방향을 따라 돈다
+M.cube("hi_head", "head", (-7, 19, -26), (14, 14, 12), {**SKIN, "north": head_front})
 
 # 귀: 두께 1 판. 앞쪽(바깥으로 펼쳐진 면)은 분홍, 뒤쪽은 회색
-M.bone("ear_l", (-7, 33, -22), ry(-50), parent="h_head")
+M.bone("ear_l", (-7, 33, -22), ry(-50), parent="hi_head")
 M.cube("ear_l", "ear_l", (-8, 18, -22), (1, 15, 12), {"*": ear_outer, "west": ear_inner})
-M.bone("ear_r", (7, 33, -22), ry(50), parent="h_head")
+M.bone("ear_r", (7, 33, -22), ry(50), parent="hi_head")
 M.cube("ear_r", "ear_r", (7, 18, -22), (1, 15, 12), {"*": ear_outer, "east": ear_inner})
 
 # 상아: 앞아래로 뻗다가 끝이 위로
 for s, x0 in (("l", -6), ("r", 4)):
-    M.bone(f"tusk_{s}", (x0 + 1, 21, -25), rx(-22), parent="h_head")
+    M.bone(f"tusk_{s}", (x0 + 1, 21, -25), rx(-22), parent="hi_head")
     M.cube(f"tusk_{s}", f"tusk_{s}", (x0, 20, -32), (2, 2, 7), {"*": ivory})
     M.bone(f"tusk_{s}_tip", (x0 + 1, 21, -32), rx(40), parent=f"tusk_{s}")
     M.cube(f"tusk_{s}_tip", f"tusk_{s}_tip", (x0 + 0.5, 20.5, -35), (1, 1, 3), {"*": ivory_tip})
 
 # 코: 세 마디, 갈수록 가늘고 끝이 살짝 앞으로 말림
-M.bone("trunk1", (0, 21, -25.5), parent="h_head")
+M.bone("trunk1", (0, 21, -25.5), parent="hi_head")
 M.cube("trunk1", "trunk1", (-2.5, 14, -28), (5, 7, 5), {"*": trunk, "up": top})
 M.bone("trunk2", (0, 14, -25.5), rx(8), parent="trunk1")
 M.cube("trunk2", "trunk2", (-2, 8, -27.5), (4, 6, 4), {"*": trunk})
@@ -171,7 +171,7 @@ for name, cx, cz in (("leg_fl", -6.5, -8.5), ("leg_fr", 6.5, -8.5),
     M.cube(name, name, (cx - 3.5, 0, cz - 3.5), (7, 14, 7),
            {"*": leg_side, "north": leg_front, "up": base, "down": lambda *a: "deep"})
 
-M.bone("hitbox", (0, 0, 0))                         # ModelEngine 이 읽고 그리지 않음 (2 x 2.25 블록)
+M.bone("hitbox", (0, 0, 0))                         # BetterModel 이 히트박스로 읽고 그리지 않음 (2 x 2.25 블록)
 M.cube("hitbox", "hitbox", (-16, 0, -16), (32, 36, 32), {"*": hitbox_px}, tiny_uv=True)
 
 
@@ -195,7 +195,7 @@ def ears(times, vals):
 L = 3.0
 M.anim("idle", L, "loop", {
     ("body", "position"): wave(L, lambda p: py(0.3 * S(p))),
-    ("h_head", "rotation"): wave(L, lambda p: rx(2 * S(p, 0.1))),
+    ("hi_head", "rotation"): wave(L, lambda p: rx(2 * S(p, 0.1))),
     ("ear_l", "rotation"): wave(L, lambda p: ry(-7 * S(p, 0, 2))),
     ("ear_r", "rotation"): wave(L, lambda p: ry(7 * S(p, 0.1, 2))),
     ("trunk1", "rotation"): wave(L, lambda p: (3 * S(p), 0, 4 * S(p, 0.25))),
@@ -222,7 +222,7 @@ def gait(L, amp, bob, extra):
 # walk: 대각선 다리끼리 같이
 L = 1.6
 M.anim("walk", L, "loop", gait(L, 22, 0.5, {
-    ("h_head", "rotation"): wave(L, lambda p: rx(3 * S(p, 0.1, 2))),
+    ("hi_head", "rotation"): wave(L, lambda p: rx(3 * S(p, 0.1, 2))),
     ("ear_l", "rotation"): wave(L, lambda p: ry(-8 * S(p))),
     ("ear_r", "rotation"): wave(L, lambda p: ry(8 * S(p, 0.5))),
     ("trunk1", "rotation"): wave(L, lambda p: (6 * S(p), 0, 3 * S(p, 0.25))),
@@ -234,7 +234,7 @@ M.anim("walk", L, "loop", gait(L, 22, 0.5, {
 L = 0.8
 M.anim("run", L, "loop", gait(L, 35, 1.2, {
     ("body", "rotation"): wave(L, lambda p: (-3 + 3 * S(p, 0.25, 2), 0, 3 * S(p))),
-    ("h_head", "rotation"): wave(L, lambda p: rx(-8 + 4 * S(p, 0.1, 2))),
+    ("hi_head", "rotation"): wave(L, lambda p: rx(-8 + 4 * S(p, 0.1, 2))),
     ("ear_l", "rotation"): wave(L, lambda p: ry(28 + 4 * S(p, 0, 2))),
     ("ear_r", "rotation"): wave(L, lambda p: ry(-28 - 4 * S(p, 0, 2))),
     ("trunk1", "rotation"): wave(L, lambda p: rx(25 + 5 * S(p))),
@@ -251,7 +251,7 @@ M.anim("attack", 1.25, "once", {
     **per(("leg_fl", "leg_fr"), T, [Z, rx(45), rx(50), rx(-5), Z], [Z, rx(40), rx(46), rx(-5), Z]),
     ("leg_fl", "position"): keys(T, [Z, py(6), py(7), Z, Z]),
     ("leg_fr", "position"): keys(T, [Z, py(6), py(7), Z, Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(15), rx(18), rx(-18), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(15), rx(18), rx(-18), Z]),
     **per(TRUNK, T, [Z, rx(35), rx(40), rx(-8), Z], [Z, rx(45), rx(50), rx(-6), Z],
           [Z, rx(50), rx(55), rx(-6), Z]),
     **ears(T, [0, -30, -32, -20, 0]),
@@ -269,7 +269,7 @@ M.anim("trumpet", 2.0, "once", {
     ("leg_fr", "position"): keys(T, [Z, py(7), py(8), py(8), py(1), Z]),
     **per(("leg_bl", "leg_br"), T, [Z, rx(-14), rx(-16), rx(-16), rx(-4), Z],
           [Z, rx(-14), rx(-16), rx(-16), rx(-4), Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(20), rx(25), rx(25), rx(6), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(20), rx(25), rx(25), rx(6), Z]),
     ("trunk1", "rotation"): keys(T, [Z, rx(45), rx(55), rx(55), rx(15), Z]),
     ("trunk2", "rotation"): keys(T, [Z, rx(50), rx(60), rx(60), rx(15), Z]),
     ("trunk3", "rotation"): keys([0, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.7, 2.0],
@@ -282,7 +282,7 @@ M.anim("trumpet", 2.0, "once", {
 # spray: 코를 땅에 대고 물을 빨아들였다가 앞으로 뿜기 (0.8초에 발사)
 T = [0, 0.35, 0.6, 0.8, 1.3, 1.5, 1.8]
 M.anim("spray", 1.8, "once", {
-    ("h_head", "rotation"): keys(T, [Z, rx(-15), rx(-15), rx(10), rx(10), rx(5), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(-15), rx(-15), rx(10), rx(10), rx(5), Z]),
     ("body", "rotation"): keys(T, [Z, rx(-4), rx(-4), rx(3), rx(3), rx(1), Z]),
     ("trunk1", "rotation"): keys(T, [Z, rx(-10), rx(-10), rx(50), rx(50), rx(20), Z]),
     ("trunk2", "rotation"): keys(T, [Z, rx(-5), rx(-8), rx(40), rx(42), rx(15), Z]),
@@ -295,7 +295,7 @@ M.anim("spray", 1.8, "once", {
 # graze: 고개 숙여 코로 풀을 집어 입으로 가져가기 (평화로울 때)
 T = [0, 0.5, 0.8, 1.1, 1.5, 1.9, 2.2, 2.6]
 M.anim("graze", 2.6, "once", {
-    ("h_head", "rotation"): keys(T, [Z, rx(-12), rx(-12), rx(-12), Z, rx(2), rx(2), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(-12), rx(-12), rx(-12), Z, rx(2), rx(2), Z]),
     ("trunk1", "rotation"): keys(T, [Z, rx(-8), rx(-8), rx(-8), rx(-25), rx(-30), rx(-10), Z]),
     ("trunk2", "rotation"): keys(T, [Z, Z, rx(8), Z, rx(-40), rx(-45), rx(-15), Z]),
     ("trunk3", "rotation"): keys(T, [Z, rx(5), (15, 0, 10), (5, 0, -10), rx(-50), rx(-55),
@@ -309,17 +309,17 @@ T = [0, 0.1, 0.25, 0.5]
 M.anim("hurt", 0.5, "once", {
     ("body", "rotation"): keys(T, [Z, rz(-6), rz(3), Z]),
     ("body", "position"): keys(T, [Z, py(1), Z, Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(8), rx(-3), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(8), rx(-3), Z]),
     ("trunk1", "rotation"): keys(T, [Z, rx(15), Z, Z]),
     **ears(T, [0, -20, -5, 0]),
 })
 
-# spawn: 나타나서 몸을 부르르 털기
+# appear: 나타나서 몸을 부르르 털기
 T = [0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95, 1.1, 1.6]
-M.anim("spawn", 1.6, "once", {
+M.anim("appear", 1.6, "once", {
     ("body", "rotation"): keys(T, [Z, Z, rz(8), rz(-8), rz(8), rz(-6), rz(4), Z, Z]),
     ("body", "position"): keys(T, [py(-2), py(-2), Z, Z, Z, Z, Z, Z, Z]),
-    ("h_head", "rotation"): keys(T, [Z, Z, rz(-10), rz(10), rz(-10), rz(8), rz(-5), Z, Z]),
+    ("hi_head", "rotation"): keys(T, [Z, Z, rz(-10), rz(10), rz(-10), rz(8), rz(-5), Z, Z]),
     ("trunk1", "rotation"): keys(T, [Z, rx(10), rx(25), rx(15), rx(25), rx(15), rx(10), Z, Z]),
     ("trunk3", "rotation"): keys(T, [Z, Z, rz(15), rz(-15), rz(15), rz(-10), rz(5), Z, Z]),
     **ears(T, [0, -10, -30, 0, -30, 0, -20, 0, 0]),
@@ -330,7 +330,7 @@ M.anim("spawn", 1.6, "once", {
 T = [0, 0.3, 1.1, 1.3, 1.5, 2.0]
 M.anim("death", 2.0, "hold", {
     ("root", "rotation"): keys(T, [Z, rz(-5), rz(90), rz(84), rz(88), rz(88)]),
-    ("h_head", "rotation"): keys(T, [Z, rx(10), rx(-5), rx(-12), rx(-14), rx(-14)]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(10), rx(-5), rx(-12), rx(-14), rx(-14)]),
     **per(TRUNK, T, [Z, rx(20), Z, rx(-10), rx(-10), rx(-10)],
           [Z, rx(25), Z, rx(-8), rx(-8), rx(-8)], [Z, rx(25), Z, rx(-14), rx(-14), rx(-14)]),
     ("leg_fl", "rotation"): keys(T, [Z, rx(8), rx(-10), rx(-14), rx(-14), rx(-14)]),

@@ -1,4 +1,4 @@
-# 상어 (MythicMobs 5 + ModelEngine 4)
+# 상어 (MythicMobs 5 + BetterModel)
 # 물속에서 플레이어를 보면 쫓아와 무는 적대 몹. 물 밖에서는 오래 못 버틴다.
 # 소환: 물속에서 /mm mobs spawn Shark
 Shark:
@@ -18,10 +18,10 @@ Shark:
   - attacker
   - players                   # 플레이어를 먼저 노린다
   Skills:
-  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생.
+  #  청크를 다시 불러오거나 서버를 껐다 켜도 모델은 BetterModel 이 알아서 되살린다)
   - model{mid=shark} @self ~onSpawn
-  - model{mid=shark} @self ~onLoad
-  - state{mid=shark;s=spawn;li=0;lo=3} @self ~onSpawn
+  - state{mid=shark;s=appear;li=0;lo=3} @self ~onSpawn
   # 물기 / 맞았을 때
   - state{mid=shark;s=attack;li=1;lo=2} @self ~onAttack
   - sound{s=entity.guardian.attack;v=1;p=1.6} @self ~onAttack

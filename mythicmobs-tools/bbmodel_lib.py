@@ -1,4 +1,4 @@
-"""Blockbench(.bbmodel) 몹 모델을 코드로 만드는 작은 라이브러리 (ModelEngine 4 용).
+"""Blockbench(.bbmodel) 몹 모델을 코드로 만드는 작은 라이브러리 (BetterModel 용).
 
 - 좌표 단위는 픽셀(16px = 1블록). 몹은 북쪽(-Z)을 바라본다.
 - 바닐라 몹처럼 큐브 크기는 정수, 모델 1픽셀 = 텍스처 1픽셀, 박스 UV 배치.

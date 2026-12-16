@@ -141,16 +141,16 @@ M.bone("root", (0, 20, 0))                          # 몸 한가운데: 점프, 
 M.bone("body", (0, 20, 0), parent="root")
 M.cube("body", "body", (-18, 3, -40), (36, 34, 60), SKIN)
 
-M.bone("h_head", (0, 20, -40), parent="body")
-M.cube("h_head", "head", (-16, 7, -72), (32, 24, 32),
+M.bone("hi_head", (0, 20, -40), parent="body")
+M.cube("hi_head", "head", (-16, 7, -72), (32, 24, 32),
        {"*": side(0), "west": head_side(True), "east": head_side(False), "up": top,
         "down": baleen})
-M.cube("h_head", "snout", (-13, 8, -82), (26, 20, 10),
+M.cube("hi_head", "snout", (-13, 8, -82), (26, 20, 10),
        {"*": side(0), "up": top, "down": baleen,
         "north": lambda x, y, w, h: "baleen" if y == h - 1 else mottled(x, y)})
-M.cube("h_head", "blowhole", (-3, 31, -52), (6, 2, 6), {"*": side(0), "up": blowhole})
+M.cube("hi_head", "blowhole", (-3, 31, -52), (6, 2, 6), {"*": side(0), "up": blowhole})
 
-M.bone("jaw", (0, 7, -42), parent="h_head")         # 아래턱: 먹이 삼킬 때 크게 벌어짐
+M.bone("jaw", (0, 7, -42), parent="hi_head")         # 아래턱: 먹이 삼킬 때 크게 벌어짐
 M.cube("jaw", "jaw", (-15, 0, -82), (30, 8, 42), {"*": jaw_side, "up": jaw_top, "down": pleats})
 
 # 가슴지느러미: 길고 가는 판, 끝과 아랫면은 흰색
@@ -226,7 +226,7 @@ T = [0, 0.6, 1.0, 1.6, 2.0, 2.4, 3.0]
 M.anim("feed", 3.0, "once", {
     ("jaw", "rotation"): keys(T, [Z, rx(-30), rx(-38), rx(-38), rx(-5), Z, Z]),
     ("jaw", "position"): keys(T, [Z, py(-2), py(-4), py(-4), py(-1), Z, Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(6), rx(8), rx(8), rx(2), Z, Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(6), rx(8), rx(8), rx(2), Z, Z]),
     ("tail1", "rotation"): keys(T, [Z, rx(6), rx(-6), rx(4), rx(-3), Z, Z]),
     ("fluke", "rotation"): keys(T, [Z, rx(12), rx(-12), rx(8), rx(-5), Z, Z]),
     **fins(T, [0, -10, -15, -15, -5, 0, 0]),
@@ -236,7 +236,7 @@ M.anim("feed", 3.0, "once", {
 T = [0, 0.6, 1.0, 1.6, 2.0, 2.4]
 M.anim("spout", 2.4, "once", {
     ("root", "position"): keys(T, [Z, py(4), py(6), py(6), py(3), Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(4), rx(6), rx(6), rx(2), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(4), rx(6), rx(6), rx(2), Z]),
     ("body", "rotation"): keys(T, [Z, rx(3), rx(4), rx(4), rx(1), Z]),
     ("fluke", "rotation"): keys(T, [Z, rx(8), rx(-6), rx(6), rx(-3), Z]),
     **fins(T, [0, -5, -8, -8, -3, 0]),
@@ -261,9 +261,9 @@ M.anim("hurt", 0.6, "once", {
     **fins(T, [0, -15, 5, 0]),
 })
 
-# spawn: 깊은 바다에서 천천히 떠오른다
+# appear: 깊은 바다에서 천천히 떠오른다
 T = [0, 0.6, 1.4, 2.0, 2.4]
-M.anim("spawn", 2.4, "once", {
+M.anim("appear", 2.4, "once", {
     ("root", "position"): keys(T, [py(-24), py(-18), py(-6), Z, Z]),
     ("root", "rotation"): keys(T, [rx(-10), rx(-8), rx(-3), Z, Z]),
     ("tail2", "rotation"): keys(T, [Z, rx(10), rx(-10), rx(5), Z]),

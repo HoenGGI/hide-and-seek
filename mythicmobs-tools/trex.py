@@ -151,16 +151,16 @@ M.cube("body", "body", (-7, 20, -9), (14, 15, 20), {"*": side(4), "up": back, "d
 M.bone("neck", (0, 31, -7), rx(20), parent="body")
 M.cube("neck", "neck", (-5, 26, -15), (10, 10, 9), {"*": side(3), "up": back, "down": belly})
 
-# 머리 (h_ : 바라보는 방향을 따라 돈다). 목 기울기를 상쇄해 수평
-M.bone("h_head", (0, 34, -14), rx(-20), parent="neck")
-M.cube("h_head", "skull", (-7, 31, -22), (14, 11, 8),
+# 머리 (hi_ : 자식 뼈까지 함께 바라보는 방향을 따라 돈다). 목 기울기를 상쇄해 수평
+M.bone("hi_head", (0, 34, -14), rx(-20), parent="neck")
+M.cube("hi_head", "skull", (-7, 31, -22), (14, 11, 8),
        {"*": side(0, 2), "west": skull_side(True), "east": skull_side(False), "up": back})
-M.cube("h_head", "snout", (-5.5, 32, -33), (11, 8, 11),
+M.cube("hi_head", "snout", (-5.5, 32, -33), (11, 8, 11),
        {"*": snout_side, "north": snout_front, "up": back, "down": mouth})
-M.cube("h_head", "brow_l", (-6, 42, -22), (2, 1, 4), {"*": stripe})
-M.cube("h_head", "brow_r", (4, 42, -22), (2, 1, 4), {"*": stripe})
+M.cube("hi_head", "brow_l", (-6, 42, -22), (2, 1, 4), {"*": stripe})
+M.cube("hi_head", "brow_r", (4, 42, -22), (2, 1, 4), {"*": stripe})
 
-M.bone("jaw", (0, 32, -17), parent="h_head")
+M.bone("jaw", (0, 32, -17), parent="hi_head")
 M.cube("jaw", "jaw", (-5, 28, -32), (10, 4, 15),
        {"*": jaw_side, "north": jaw_front, "up": mouth, "down": belly})
 
@@ -225,7 +225,7 @@ L = 3.0
 M.anim("idle", L, "loop", {
     ("body", "position"): wave(L, lambda p: py(0.3 * S(p))),
     ("neck", "rotation"): wave(L, lambda p: rx(2 * S(p))),
-    ("h_head", "rotation"): wave(L, lambda p: (-2 * S(p, 0.1), 3 * S(p, 0.3), 0)),
+    ("hi_head", "rotation"): wave(L, lambda p: (-2 * S(p, 0.1), 3 * S(p, 0.3), 0)),
     ("jaw", "rotation"): wave(L, lambda p: rx(-3 * (0.5 + 0.5 * S(p, 0.25)))),
     ("tail1", "rotation"): wave(L, lambda p: ry(4 * S(p))),
     ("tail2", "rotation"): wave(L, lambda p: ry(5 * S(p, 0.15))),
@@ -241,7 +241,7 @@ M.anim("walk", L, "loop", {
     ("body", "position"): wave(L, lambda p: py(0.8 * S(p, 0.25, 2))),
     ("body", "rotation"): wave(L, lambda p: (0, 3 * S(p), 3 * S(p))),
     ("neck", "rotation"): wave(L, lambda p: rx(3 * S(p, 0.1, 2))),
-    ("h_head", "rotation"): wave(L, lambda p: ry(-3 * S(p))),
+    ("hi_head", "rotation"): wave(L, lambda p: ry(-3 * S(p))),
     ("tail1", "rotation"): wave(L, lambda p: ry(-4 * S(p))),
     ("tail2", "rotation"): wave(L, lambda p: ry(-6 * S(p, 0.1))),
     ("tail3", "rotation"): wave(L, lambda p: ry(-8 * S(p, 0.2))),
@@ -256,7 +256,7 @@ M.anim("run", L, "loop", {
     ("body", "position"): wave(L, lambda p: py(1.5 * S(p, 0.25, 2))),
     ("body", "rotation"): wave(L, lambda p: (-10 + 2 * S(p, 0, 2), 2 * S(p), 2 * S(p))),
     ("neck", "rotation"): wave(L, lambda p: rx(-8 + 3 * S(p, 0.1, 2))),
-    ("h_head", "rotation"): wave(L, lambda p: rx(-4 + 2 * S(p, 0.2, 2))),
+    ("hi_head", "rotation"): wave(L, lambda p: rx(-4 + 2 * S(p, 0.2, 2))),
     ("jaw", "rotation"): wave(L, lambda p: rx(-8 - 4 * S(p, 0, 2))),
     ("tail1", "rotation"): wave(L, lambda p: (-6, -3 * S(p), 0)),
     ("tail2", "rotation"): wave(L, lambda p: (2, -4 * S(p, 0.1), 0)),
@@ -269,7 +269,7 @@ M.anim("run", L, "loop", {
 T = [0, 0.3, 0.5, 0.65, 1.0]
 M.anim("attack", 1.0, "once", {
     ("neck", "rotation"): keys(T, [Z, rx(12), rx(-18), rx(-15), Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(10), rx(-8), rx(-6), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(10), rx(-8), rx(-6), Z]),
     ("jaw", "rotation"): keys(T, [Z, rx(-38), Z, Z, Z]),
     ("body", "rotation"): keys(T, [Z, rx(3), rx(-6), rx(-5), Z]),
     ("tail1", "rotation"): keys(T, [Z, rx(-4), rx(6), rx(5), Z]),
@@ -284,7 +284,7 @@ M.anim("roar", 2.2, "once", {
     **same(ARMS, T, [Z, rx(35), rx(40), rx(40), rx(10), Z]),
     **per(("tail1", "tail2"), T, [Z, rx(-8), rx(-10), rx(-10), rx(-3), Z],
           [Z, rx(-5), rx(-6), rx(-6), rx(-2), Z]),
-    ("h_head", "rotation"): keys(
+    ("hi_head", "rotation"): keys(
         [0, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.9, 2.2],
         [Z, rx(18), rx(22), (22, 0, 7), (22, 0, -7), (22, 0, 7), (22, 0, -7), rx(22), rx(5), Z]),
 })
@@ -318,7 +318,7 @@ M.anim("stomp", 1.4, "once", {
 T = [0, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.2, 2.6]
 M.anim("sniff", 2.6, "once", {
     ("neck", "rotation"): keys(T, [Z] + [rx(-28)] * 7 + [rx(-5), Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(-10), (-14, 8, 0), (-10, 8, 0), (-14, -8, 0),
+    ("hi_head", "rotation"): keys(T, [Z, rx(-10), (-14, 8, 0), (-10, 8, 0), (-14, -8, 0),
                                      (-10, -8, 0), rx(-14), rx(-10), Z, Z]),
     ("body", "rotation"): keys(T, [Z] + [rx(-6)] * 7 + [rx(-1), Z]),
     ("tail1", "rotation"): keys(T, [Z] + [rx(-8)] * 7 + [rx(-2), Z]),
@@ -330,16 +330,16 @@ T = [0, 0.1, 0.25, 0.5]
 M.anim("hurt", 0.5, "once", {
     ("body", "rotation"): keys(T, [Z, rz(-5), rz(2), Z]),
     ("neck", "rotation"): keys(T, [Z, rx(-10), rx(3), Z]),
-    ("h_head", "rotation"): keys(T, [Z, rz(10), rz(-4), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rz(10), rz(-4), Z]),
     ("jaw", "rotation"): keys(T, [Z, rx(-20), rx(-5), Z]),
     ("tail1", "rotation"): keys(T, [Z, ry(10), ry(-4), Z]),
 })
 
-# spawn (등장): 웅크린 채 고개를 숙이고 있다가 일어나며 포효
+# appear (등장): 웅크린 채 고개를 숙이고 있다가 일어나며 포효
 T = [0, 0.4, 0.8, 1.0, 1.5, 2.0]
-M.anim("spawn", 2.0, "once", {
+M.anim("appear", 2.0, "once", {
     ("neck", "rotation"): keys(T, [rx(-30), rx(-30), rx(15), rx(25), rx(25), Z]),
-    ("h_head", "rotation"): keys([0, 0.4, 0.8, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 2.0],
+    ("hi_head", "rotation"): keys([0, 0.4, 0.8, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 2.0],
                                  [rx(-15), rx(-15), rx(5), rx(15), (15, 0, 6), (15, 0, -6),
                                   (15, 0, 6), (15, 0, -6), rx(15), Z]),
     ("jaw", "rotation"): keys(T, [Z, Z, rx(-20), rx(-40), rx(-40), Z]),
@@ -353,7 +353,7 @@ T = [0, 0.4, 1.2, 1.4, 1.6, 2.2]
 M.anim("death", 2.2, "hold", {
     ("root", "rotation"): keys(T, [Z, rz(-6), rz(90), rz(84), rz(88), rz(88)]),
     ("neck", "rotation"): keys(T, [Z, rx(15), rx(-10), rx(-15), rx(-15), rx(-15)]),
-    ("h_head", "rotation"): keys(T, [Z, rx(10), rx(-5), rx(-10), rx(-10), rx(-10)]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(10), rx(-5), rx(-10), rx(-10), rx(-10)]),
     ("jaw", "rotation"): keys(T, [Z, rx(-30), rx(-20), rx(-25), rx(-25), rx(-25)]),
     ("tail1", "rotation"): keys(T, [Z, rx(-10), rx(5), rx(8), rx(8), rx(8)]),
     **same(ARMS, T, [Z, rx(40), rx(10), rx(10), rx(10), rx(10)]),

@@ -1,4 +1,4 @@
-# 대왕고래 (MythicMobs 5 + ModelEngine 4)
+# 대왕고래 (MythicMobs 5 + BetterModel)
 # 넓은 바다를 천천히 헤엄치는 거대한 중립 몹. 공격받으면 반격한다.
 # 소환: 깊고 넓은 바다에서 /mm mobs spawn BlueWhale
 BlueWhale:
@@ -21,10 +21,10 @@ BlueWhale:
     Color: BLUE
     Style: SOLID
   Skills:
-  # 모델 입히기 (idle, walk, death 는 ModelEngine 이 알아서 재생)
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생.
+  #  청크를 다시 불러오거나 서버를 껐다 켜도 모델은 BetterModel 이 알아서 되살린다)
   - model{mid=bluewhale} @self ~onSpawn
-  - model{mid=bluewhale} @self ~onLoad
-  - state{mid=bluewhale;s=spawn;li=0;lo=6} @self ~onSpawn
+  - state{mid=bluewhale;s=appear;li=0;lo=6} @self ~onSpawn
   - skill{s=Whale_Song} @self ~onSpawn
   # 근접 공격 = 꼬리 내려치기 / 맞았을 때
   - skill{s=Whale_TailSlap} @self ~onAttack

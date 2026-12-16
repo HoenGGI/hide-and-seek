@@ -146,13 +146,13 @@ M.bone("body", (0, 8, -2), parent="root")
 M.cube("body", "body", (-7, 1, -12), (14, 14, 22),
        {"*": side(), "west": body_side(True), "east": body_side(False), "up": top, "down": belly})
 
-M.bone("h_head", (0, 8, -12), parent="body")
-M.cube("h_head", "head", (-6, 4, -24), (12, 10, 12),
+M.bone("hi_head", (0, 8, -12), parent="body")
+M.cube("hi_head", "head", (-6, 4, -24), (12, 10, 12),
        {"*": side(0.3), "west": head_side(True), "east": head_side(False), "up": top,
         "down": mouth})
-M.cube("h_head", "snout", (-5, 5, -30), (10, 8, 6),
+M.cube("hi_head", "snout", (-5, 5, -30), (10, 8, 6),
        {"*": snout_side, "north": snout_front, "up": top, "down": mouth})
-M.bone("jaw", (0, 4, -14), parent="h_head")
+M.bone("jaw", (0, 4, -14), parent="hi_head")
 M.cube("jaw", "jaw", (-5, 1, -28), (10, 3, 14), {"*": jaw_front, "west": jaw_side(True), "east": jaw_side(False),
         "south": lambda *a: "belly", "up": mouth, "down": belly})
 
@@ -194,7 +194,7 @@ def swim(L, amps, body_amp, extra=None, steps=8):
     tr = {(n, "rotation"): wave(L, (lambda a, sh: lambda p: ry(a * S(p, sh)))(a, i * 0.15), steps)
           for i, (n, a) in enumerate(zip(TAIL, amps))}
     tr[("body", "rotation")] = wave(L, lambda p: ry(-body_amp * S(p, -0.1)), steps)
-    tr[("h_head", "rotation")] = wave(L, lambda p: ry(body_amp * 0.5 * S(p, -0.2)), steps)
+    tr[("hi_head", "rotation")] = wave(L, lambda p: ry(body_amp * 0.5 * S(p, -0.2)), steps)
     tr[("fin_l", "rotation")] = wave(L, lambda p: rz(4 * S(p, 0.25)), steps)
     tr[("fin_r", "rotation")] = wave(L, lambda p: rz(-4 * S(p, 0.25)), steps)
     tr.update(extra or {})
@@ -220,7 +220,7 @@ M.anim("run", L, "loop", swim(L, (18, 24, 30), 6, {
 # attack (물기): 주둥이를 들며 입을 쩍 벌렸다가 0.4초에 덥석
 T = [0, 0.25, 0.4, 0.55, 0.8]
 M.anim("attack", 0.8, "once", {
-    ("h_head", "rotation"): keys(T, [Z, rx(14), rx(-4), rx(-2), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(14), rx(-4), rx(-2), Z]),
     ("jaw", "rotation"): keys(T, [Z, rx(-40), Z, Z, Z]),
     ("body", "position"): keys(T, [Z, (0, 0, 1), (0, 0, -6), (0, 0, -5), Z]),
     ("tail1", "rotation"): keys(T, [Z, ry(10), ry(-10), ry(5), Z]),
@@ -231,7 +231,7 @@ T = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2]
 M.anim("thrash", 1.2, "once", {
     ("jaw", "rotation"): keys(T, [Z, rx(-35), Z, Z, Z, Z, Z, rx(-15), Z]),
     ("body", "rotation"): keys(T, [Z, Z, rz(25), rz(-25), rz(25), rz(-25), rz(15), Z, Z]),
-    ("h_head", "rotation"): keys(T, [Z, rx(10), ry(15), ry(-15), ry(15), ry(-15), ry(8), Z, Z]),
+    ("hi_head", "rotation"): keys(T, [Z, rx(10), ry(15), ry(-15), ry(15), ry(-15), ry(8), Z, Z]),
     ("tail1", "rotation"): keys(T, [Z, Z, ry(-20), ry(20), ry(-20), ry(20), ry(-10), Z, Z]),
     ("tail2", "rotation"): keys(T, [Z, Z, ry(-25), ry(25), ry(-25), ry(25), ry(-12), Z, Z]),
 })
@@ -252,14 +252,14 @@ M.anim("breach", 1.2, "once", {
 T = [0, 0.1, 0.25, 0.4]
 M.anim("hurt", 0.4, "once", {
     ("body", "rotation"): keys(T, [Z, rz(-10), rz(4), Z]),
-    ("h_head", "rotation"): keys(T, [Z, ry(10), ry(-4), Z]),
+    ("hi_head", "rotation"): keys(T, [Z, ry(10), ry(-4), Z]),
     ("tail1", "rotation"): keys(T, [Z, ry(-15), ry(5), Z]),
     ("jaw", "rotation"): keys(T, [Z, rx(-15), Z, Z]),
 })
 
-# spawn: 깊은 곳에서 꼬리를 흔들며 떠오른다
+# appear: 깊은 곳에서 꼬리를 흔들며 떠오른다
 T = [0, 0.3, 0.6, 0.9, 1.2, 1.5]
-M.anim("spawn", 1.5, "once", {
+M.anim("appear", 1.5, "once", {
     ("root", "position"): keys(T, [py(-10), py(-8), py(-4), py(-1), Z, Z]),
     ("root", "rotation"): keys(T, [rx(20), rx(15), rx(8), rx(3), Z, Z]),
     ("tail1", "rotation"): keys(T, [Z, ry(15), ry(-15), ry(12), ry(-6), Z]),

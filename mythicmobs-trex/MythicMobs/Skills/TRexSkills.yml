@@ -4,7 +4,7 @@
 # 등장: 웅크렸다 일어나며 포효
 TRex_Spawn:
   Skills:
-  - state{mid=trex;s=spawn;li=0;lo=4} @self
+  - state{mid=trex;s=appear;li=0;lo=4} @self
   - potion{type=SLOWNESS;duration=40;level=10} @self
   - delay 18
   - sound{s=entity.ravager.roar;v=3;p=0.5} @self
