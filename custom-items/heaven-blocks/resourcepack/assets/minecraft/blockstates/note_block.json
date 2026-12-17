@@ -1,0 +1,128 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "OR": [
+          {
+            "instrument": "!banjo"
+          },
+          {
+            "instrument": "banjo",
+            "note": "0|13|14|15|16|17|18|19|20|21|22|23|24"
+          }
+        ]
+      },
+      "apply": {
+        "model": "minecraft:block/note_block"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "1"
+      },
+      "apply": {
+        "model": "heavenblocks:block/cloud"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "2"
+      },
+      "apply": {
+        "model": "heavenblocks:block/cloud_bricks"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "3"
+      },
+      "apply": {
+        "model": "heavenblocks:block/marble"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "4"
+      },
+      "apply": {
+        "model": "heavenblocks:block/marble_bricks"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "5"
+      },
+      "apply": {
+        "model": "heavenblocks:block/marble_chiseled"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "6"
+      },
+      "apply": {
+        "model": "heavenblocks:block/marble_pillar"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "7"
+      },
+      "apply": {
+        "model": "heavenblocks:block/marble_tiles"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "8"
+      },
+      "apply": {
+        "model": "heavenblocks:block/gilded_marble"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "9"
+      },
+      "apply": {
+        "model": "heavenblocks:block/sky_stone"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "10"
+      },
+      "apply": {
+        "model": "heavenblocks:block/sky_bricks"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "11"
+      },
+      "apply": {
+        "model": "heavenblocks:block/sky_tiles"
+      }
+    },
+    {
+      "when": {
+        "instrument": "banjo",
+        "note": "12"
+      },
+      "apply": {
+        "model": "heavenblocks:block/starlight"
+      }
+    }
+  ]
+}

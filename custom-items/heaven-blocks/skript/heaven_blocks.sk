@@ -1,0 +1,418 @@
+# 천국 건축 블록 (Skript 2.17 이상, Paper 26.3). custom-items/tools/heaven_blocks.py 가 만든다. 직접 고치지 말고 그쪽을 고치세요.
+# 넣을 곳: plugins/Skript/scripts/heaven_blocks.sk  ->  /sk reload heaven_blocks
+#
+# 소리 블록(note_block) 중 instrument=banjo, note=1~12 상태를 천국 블록으로 쓴다 (리소스팩이 그림을 입힌다).
+# 꼭 필요한 서버 설정: config/paper-global.yml 의 block-updates.disable-noteblock-updates: true
+#   (꺼져 있으면 옆 블록이 바뀌거나 레드스톤이 닿을 때 상태가 바뀌어 다른 블록이나 소리 블록으로 변한다)
+#
+#   천국 블록 아이템을 놓으면  -> 1틱 뒤 그 블록의 상태로 바꾼다
+#   천국 블록을 부수면         -> 소리 블록 대신 그 천국 블록 아이템을 떨군다
+#   banjo 소리 블록 우클릭   -> 막는다 (음을 바꾸면 다른 천국 블록이 되므로). 웅크리고 블록을 들면 옆에 놓을 수 있다
+#   /천국블록                  제작 메뉴 (작업대 근처에서 만들기)
+#   /천국블록 줘 <이름> [개수] [플레이어]   (오피) 바로 주기. 이름은 띄어쓰기 없이 (예: 천상대리석)
+
+options:
+	# 작업대 몇 칸 안에서 만들 수 있나 (0 이면 아무 데서나)
+	table_radius: 5
+
+on load:
+	delete {-hb::*}
+	add "cloud" to {-hb::ids::*}
+	set {-hb::name::cloud} to "구름 블록"
+	set {-hb::desc::cloud} to "뭉게뭉게 솟은 구름을 굳힌 블록"
+	set {-hb::note::cloud} to 1
+	set {-hb::bynote::1} to "cloud"
+	set {-hb::byname::구름 블록} to "cloud"
+	set {-hb::bykey::구름블록} to "cloud"
+	set {-hb::count::cloud} to 8
+	set {-hb::slot::10} to "cloud"
+	set {-hb::needitem::cloud::1} to white wool
+	set {-hb::needcount::cloud::1} to 8
+	set {-hb::needname::cloud::1} to "흰색 양털"
+	set {-hb::needitem::cloud::2} to feather
+	set {-hb::needcount::cloud::2} to 1
+	set {-hb::needname::cloud::2} to "깃털"
+	add "cloud_bricks" to {-hb::ids::*}
+	set {-hb::name::cloud_bricks} to "구름 벽돌"
+	set {-hb::desc::cloud_bricks} to "구름 블록을 반듯하게 다듬어 쌓은 벽돌"
+	set {-hb::note::cloud_bricks} to 2
+	set {-hb::bynote::2} to "cloud_bricks"
+	set {-hb::byname::구름 벽돌} to "cloud_bricks"
+	set {-hb::bykey::구름벽돌} to "cloud_bricks"
+	set {-hb::count::cloud_bricks} to 4
+	set {-hb::slot::11} to "cloud_bricks"
+	set {-hb::needblock::cloud_bricks::1} to "cloud"
+	set {-hb::needcount::cloud_bricks::1} to 4
+	set {-hb::needname::cloud_bricks::1} to "구름 블록"
+	add "marble" to {-hb::ids::*}
+	set {-hb::name::marble} to "천상 대리석"
+	set {-hb::desc::marble} to "금빛 결이 흐르는 하얀 대리석"
+	set {-hb::note::marble} to 3
+	set {-hb::bynote::3} to "marble"
+	set {-hb::byname::천상 대리석} to "marble"
+	set {-hb::bykey::천상대리석} to "marble"
+	set {-hb::count::marble} to 8
+	set {-hb::slot::12} to "marble"
+	set {-hb::needitem::marble::1} to calcite
+	set {-hb::needcount::marble::1} to 8
+	set {-hb::needname::marble::1} to "방해석"
+	set {-hb::needitem::marble::2} to nether quartz
+	set {-hb::needcount::marble::2} to 1
+	set {-hb::needname::marble::2} to "네더 석영"
+	add "marble_bricks" to {-hb::ids::*}
+	set {-hb::name::marble_bricks} to "천상 대리석 벽돌"
+	set {-hb::desc::marble_bricks} to "크게 깎아 쌓은 대리석 마름돌"
+	set {-hb::note::marble_bricks} to 4
+	set {-hb::bynote::4} to "marble_bricks"
+	set {-hb::byname::천상 대리석 벽돌} to "marble_bricks"
+	set {-hb::bykey::천상대리석벽돌} to "marble_bricks"
+	set {-hb::count::marble_bricks} to 4
+	set {-hb::slot::13} to "marble_bricks"
+	set {-hb::needblock::marble_bricks::1} to "marble"
+	set {-hb::needcount::marble_bricks::1} to 4
+	set {-hb::needname::marble_bricks::1} to "천상 대리석"
+	add "marble_chiseled" to {-hb::ids::*}
+	set {-hb::name::marble_chiseled} to "깎은 천상 대리석"
+	set {-hb::desc::marble_chiseled} to "가운데에 금빛 해 문양을 새겼다"
+	set {-hb::note::marble_chiseled} to 5
+	set {-hb::bynote::5} to "marble_chiseled"
+	set {-hb::byname::깎은 천상 대리석} to "marble_chiseled"
+	set {-hb::bykey::깎은천상대리석} to "marble_chiseled"
+	set {-hb::count::marble_chiseled} to 4
+	set {-hb::slot::14} to "marble_chiseled"
+	set {-hb::needblock::marble_chiseled::1} to "marble_bricks"
+	set {-hb::needcount::marble_chiseled::1} to 4
+	set {-hb::needname::marble_chiseled::1} to "천상 대리석 벽돌"
+	set {-hb::needitem::marble_chiseled::2} to gold ingot
+	set {-hb::needcount::marble_chiseled::2} to 1
+	set {-hb::needname::marble_chiseled::2} to "금 주괴"
+	add "marble_pillar" to {-hb::ids::*}
+	set {-hb::name::marble_pillar} to "천상 대리석 기둥"
+	set {-hb::desc::marble_pillar} to "세로 홈과 금 띠를 두른 기둥 (세워서만 놓인다)"
+	set {-hb::note::marble_pillar} to 6
+	set {-hb::bynote::6} to "marble_pillar"
+	set {-hb::byname::천상 대리석 기둥} to "marble_pillar"
+	set {-hb::bykey::천상대리석기둥} to "marble_pillar"
+	set {-hb::count::marble_pillar} to 2
+	set {-hb::slot::15} to "marble_pillar"
+	set {-hb::needblock::marble_pillar::1} to "marble"
+	set {-hb::needcount::marble_pillar::1} to 2
+	set {-hb::needname::marble_pillar::1} to "천상 대리석"
+	add "marble_tiles" to {-hb::ids::*}
+	set {-hb::name::marble_tiles} to "천상 대리석 타일"
+	set {-hb::desc::marble_tiles} to "금 선을 두른 네모 타일"
+	set {-hb::note::marble_tiles} to 7
+	set {-hb::bynote::7} to "marble_tiles"
+	set {-hb::byname::천상 대리석 타일} to "marble_tiles"
+	set {-hb::bykey::천상대리석타일} to "marble_tiles"
+	set {-hb::count::marble_tiles} to 4
+	set {-hb::slot::16} to "marble_tiles"
+	set {-hb::needblock::marble_tiles::1} to "marble"
+	set {-hb::needcount::marble_tiles::1} to 4
+	set {-hb::needname::marble_tiles::1} to "천상 대리석"
+	add "gilded_marble" to {-hb::ids::*}
+	set {-hb::name::gilded_marble} to "금테 대리석"
+	set {-hb::desc::gilded_marble} to "두 줄 금테를 두른 대리석"
+	set {-hb::note::gilded_marble} to 8
+	set {-hb::bynote::8} to "gilded_marble"
+	set {-hb::byname::금테 대리석} to "gilded_marble"
+	set {-hb::bykey::금테대리석} to "gilded_marble"
+	set {-hb::count::gilded_marble} to 8
+	set {-hb::slot::20} to "gilded_marble"
+	set {-hb::needblock::gilded_marble::1} to "marble"
+	set {-hb::needcount::gilded_marble::1} to 8
+	set {-hb::needname::gilded_marble::1} to "천상 대리석"
+	set {-hb::needitem::gilded_marble::2} to gold ingot
+	set {-hb::needcount::gilded_marble::2} to 1
+	set {-hb::needname::gilded_marble::2} to "금 주괴"
+	add "sky_stone" to {-hb::ids::*}
+	set {-hb::name::sky_stone} to "하늘 돌"
+	set {-hb::desc::sky_stone} to "바람결이 스친 옅은 하늘빛 돌"
+	set {-hb::note::sky_stone} to 9
+	set {-hb::bynote::9} to "sky_stone"
+	set {-hb::byname::하늘 돌} to "sky_stone"
+	set {-hb::bykey::하늘돌} to "sky_stone"
+	set {-hb::count::sky_stone} to 8
+	set {-hb::slot::21} to "sky_stone"
+	set {-hb::needitem::sky_stone::1} to calcite
+	set {-hb::needcount::sky_stone::1} to 8
+	set {-hb::needname::sky_stone::1} to "방해석"
+	set {-hb::needitem::sky_stone::2} to light blue dye
+	set {-hb::needcount::sky_stone::2} to 1
+	set {-hb::needname::sky_stone::2} to "하늘색 염료"
+	add "sky_bricks" to {-hb::ids::*}
+	set {-hb::name::sky_bricks} to "하늘 돌 벽돌"
+	set {-hb::desc::sky_bricks} to "하늘 돌을 잘라 쌓은 벽돌"
+	set {-hb::note::sky_bricks} to 10
+	set {-hb::bynote::10} to "sky_bricks"
+	set {-hb::byname::하늘 돌 벽돌} to "sky_bricks"
+	set {-hb::bykey::하늘돌벽돌} to "sky_bricks"
+	set {-hb::count::sky_bricks} to 4
+	set {-hb::slot::22} to "sky_bricks"
+	set {-hb::needblock::sky_bricks::1} to "sky_stone"
+	set {-hb::needcount::sky_bricks::1} to 4
+	set {-hb::needname::sky_bricks::1} to "하늘 돌"
+	add "sky_tiles" to {-hb::ids::*}
+	set {-hb::name::sky_tiles} to "하늘 타일"
+	set {-hb::desc::sky_tiles} to "하늘색 마름모를 박은 대리석 타일"
+	set {-hb::note::sky_tiles} to 11
+	set {-hb::bynote::11} to "sky_tiles"
+	set {-hb::byname::하늘 타일} to "sky_tiles"
+	set {-hb::bykey::하늘타일} to "sky_tiles"
+	set {-hb::count::sky_tiles} to 4
+	set {-hb::slot::23} to "sky_tiles"
+	set {-hb::needblock::sky_tiles::1} to "sky_stone"
+	set {-hb::needcount::sky_tiles::1} to 2
+	set {-hb::needname::sky_tiles::1} to "하늘 돌"
+	set {-hb::needblock::sky_tiles::2} to "marble"
+	set {-hb::needcount::sky_tiles::2} to 2
+	set {-hb::needname::sky_tiles::2} to "천상 대리석"
+	add "starlight" to {-hb::ids::*}
+	set {-hb::name::starlight} to "별빛 블록"
+	set {-hb::desc::starlight} to "밤하늘과 별자리를 담은 블록"
+	set {-hb::note::starlight} to 12
+	set {-hb::bynote::12} to "starlight"
+	set {-hb::byname::별빛 블록} to "starlight"
+	set {-hb::bykey::별빛블록} to "starlight"
+	set {-hb::count::starlight} to 4
+	set {-hb::slot::24} to "starlight"
+	set {-hb::needblock::starlight::1} to "sky_stone"
+	set {-hb::needcount::starlight::1} to 4
+	set {-hb::needname::starlight::1} to "하늘 돌"
+	set {-hb::needitem::starlight::2} to lapis lazuli
+	set {-hb::needcount::starlight::2} to 2
+	set {-hb::needname::starlight::2} to "청금석"
+	set {-hb::needitem::starlight::3} to gold nugget
+	set {-hb::needcount::starlight::3} to 2
+	set {-hb::needname::starlight::3} to "금 조각"
+
+# ---------------------------------------------------------------- 아이템
+function hbItem(id: text, n: number) :: item:
+	set {_i} to note block with item model "heavenblocks:%{_id}%"
+	set name of {_i} to "&f%{-hb::name::%{_id}%}%"
+	set lore of {_i} to "&b천국 블록 · 건축" and "&7%{-hb::desc::%{_id}%}%"
+	set item amount of {_i} to {_n}
+	return {_i}
+
+# 천국 블록 아이템이면 아이디, 아니면 없음
+function hbIdOf(i: item) :: text:
+	{_i} is a note block
+	set {_lore::*} to lore of {_i}
+	uncolored {_lore::1} is "천국 블록 · 건축"
+	return {-hb::byname::%uncolored name of {_i}%}
+
+# 놓인 블록이 banjo 소리 블록이면 음(note) 숫자, 아니면 없음
+function hbNoteOf(b: block) :: number:
+	{_b} is a note block
+	set {_d} to "%block data of {_b}%"
+	{_d} contains "instrument=banjo"
+	set {_k} to index of "note=" in {_d}
+	{_k} is set
+	set {_s} to subtext of {_d} from characters ({_k} + 5) to ({_k} + 6)
+	replace all "," and ";" and "]" and " " in {_s} with ""
+	return {_s} parsed as number
+
+function hbGive(p: player, id: text, n: number):
+	set {_i} to hbItem({_id}, {_n})
+	if {_p} can hold {_i}:
+		give {_i} to {_p}
+	else:
+		drop {_i} at {_p}
+
+
+# ---------------------------------------------------------------- 놓기 / 부수기 / 조율 막기
+on place of note block:
+	set {_id} to hbIdOf(player's tool)
+	if {_id} is not set:
+		set {_id} to hbIdOf(player's offhand tool)
+	{_id} is set
+	set {_n} to {-hb::note::%{_id}%}
+	set {_x} to x-coordinate of event-block
+	set {_y} to y-coordinate of event-block
+	set {_z} to z-coordinate of event-block
+	set {_loc} to location of event-block
+	set {_p} to player
+	wait 1 tick
+	block at {_loc} is a note block
+	execute console command "execute as %uuid of {_p}% at @s run setblock %{_x}% %{_y}% %{_z}% minecraft:note_block[instrument=banjo,note=%{_n}%,powered=false]"
+	play sound "block.stone.place" with volume 0.8 at {_loc}
+
+on break of note block:
+	set {_n} to hbNoteOf(event-block)
+	{_n} is set
+	{_n} > 0
+	set {_id} to {-hb::bynote::%{_n}%}
+	{_id} is set
+	cancel the drops of items
+	player's gamemode is not creative
+	drop hbItem({_id}, 1) at event-block
+
+# 음을 바꾸면 다른 천국 블록(또는 소리 블록)이 되므로 banjo 소리 블록은 조율을 막는다.
+# 블록을 들고 웅크리면 바닐라처럼 옆에 놓을 수 있다
+on right click on note block:
+	hbNoteOf(event-block) is set
+	if player is sneaking:
+		if player's tool is not air:
+			stop
+	cancel event
+
+
+# ---------------------------------------------------------------- 제작 메뉴
+function hbNearTable(p: player) :: boolean:
+	if {@table_radius} <= 0:
+		return true
+	loop blocks in radius {@table_radius} around {_p}:
+		if loop-block is a crafting table:
+			return true
+	return false
+
+# 재료 k 번째를 몇 개 가졌나. 바닐라는 이름 없는 것만, 천국 블록은 같은 블록만
+function hbHas(p: player, id: text, k: number) :: number:
+	set {_n} to 0
+	set {_b} to {-hb::needblock::%{_id}%::%{_k}%}
+	loop items in {_p}'s inventory:
+		if {_b} is set:
+			if hbIdOf(loop-item) is {_b}:
+				add item amount of loop-item to {_n}
+		else if loop-item is {-hb::needitem::%{_id}%::%{_k}%}:
+			if name of loop-item is not set:
+				add item amount of loop-item to {_n}
+	return {_n}
+
+function hbCanMake(p: player, id: text) :: boolean:
+	loop {-hb::needcount::%{_id}%::*}:
+		if hbHas({_p}, {_id}, loop-index parsed as number) < loop-value:
+			return false
+	return true
+
+function hbTake(p: player, id: text):
+	loop {-hb::needcount::%{_id}%::*}:
+		set {_k} to loop-index
+		set {_left} to loop-value
+		set {_b} to {-hb::needblock::%{_id}%::%{_k}%}
+		loop items in {_p}'s inventory:
+			if {_left} > 0:
+				set {_ok} to false
+				if {_b} is set:
+					if hbIdOf(loop-item) is {_b}:
+						set {_ok} to true
+				else if loop-item is {-hb::needitem::%{_id}%::%{_k}%}:
+					if name of loop-item is not set:
+						set {_ok} to true
+				if {_ok} is true:
+					set {_a} to min(item amount of loop-item, {_left})
+					set {_one} to 1 of loop-item
+					remove {_a} of {_one} from {_p}'s inventory
+					remove {_a} from {_left}
+
+function hbIcon(p: player, id: text) :: item:
+	set {_i} to hbItem({_id}, {-hb::count::%{_id}%})
+	set {_lore::*} to lore of {_i}
+	add "" to {_lore::*}
+	add "&e재료 &7(만들면 %{-hb::count::%{_id}%}%개)" to {_lore::*}
+	loop {-hb::needcount::%{_id}%::*}:
+		set {_h} to hbHas({_p}, {_id}, loop-index parsed as number)
+		set {_nm} to {-hb::needname::%{_id}%::%loop-index%}
+		if {_h} >= loop-value:
+			add "&a  ✔ %{_nm}% %{_h}%/%loop-value%" to {_lore::*}
+		else:
+			add "&c  ✘ %{_nm}% %{_h}%/%loop-value%" to {_lore::*}
+	add "" to {_lore::*}
+	if hbCanMake({_p}, {_id}) is true:
+		add "&a▶ 눌러서 만들기 &7(웅크리고 누르면 여러 번)" to {_lore::*}
+	else:
+		add "&c재료가 모자라요" to {_lore::*}
+	set lore of {_i} to {_lore::*}
+	return {_i}
+
+function hbMenu(p: player):
+	set {_inv} to chest inventory with 4 rows named "천국 블록 만들기"
+	set {_pane} to light blue stained glass pane named " "
+	loop 36 times:
+		set {_s} to loop-value - 1
+		set {_id} to {-hb::slot::%{_s}%}
+		if {_id} is set:
+			set slot {_s} of {_inv} to hbIcon({_p}, {_id})
+		else:
+			set slot {_s} of {_inv} to {_pane}
+	set {_info} to crafting table named "&b&l천국 블록"
+	set lore of {_info} to "&7천국 섬을 꾸미는 건축 블록" and "&7작업대 근처({@table_radius}칸 안)에서 만들 수 있다" and "&7재료는 인벤토리에서 빠진다"
+	set slot 4 of {_inv} to {_info}
+	open {_inv} to {_p}
+	set {-hbmenu::%uuid of {_p}%} to true
+
+on inventory close:
+	delete {-hbmenu::%uuid of player%}
+
+on inventory click:
+	{-hbmenu::%uuid of player%} is set
+	cancel event
+	event-inventory is not player's inventory
+	set {_id} to {-hb::slot::%index of event-slot%}
+	{_id} is set
+	if hbNearTable(player) is false:
+		send action bar "&c작업대 근처({@table_radius}칸 안)에서 만들 수 있어요" to player
+		play sound "block.note_block.bass" to player
+		stop
+	if hbCanMake(player, {_id}) is false:
+		send action bar "&c재료가 모자라요" to player
+		play sound "block.note_block.bass" to player
+		stop
+	set {_times} to 1
+	if player is sneaking:
+		set {_times} to 64
+	set {_made} to 0
+	loop {_times} times:
+		if hbCanMake(player, {_id}) is true:
+			hbTake(player, {_id})
+			hbGive(player, {_id}, {-hb::count::%{_id}%})
+			add 1 to {_made}
+	play sound "block.amethyst_block.chime" with volume 0.8 to player
+	send action bar "&b%{-hb::name::%{_id}%}% &f%{_made} * {-hb::count::%{_id}%}%개를 만들었어요" to player
+	set slot (index of event-slot) of event-inventory to hbIcon(player, {_id})
+
+
+# ---------------------------------------------------------------- 명령어
+command /천국블록 [<text>] [<text>] [<number>] [<player>]:
+	aliases: /heavenblocks, /천국건축
+	trigger:
+		if arg-1 is not set:
+			if sender is not a player:
+				send "&c콘솔에서는 /천국블록 줘 <이름> [개수] <플레이어>"
+				stop
+			hbMenu(player)
+			stop
+		if arg-1 is "목록":
+			send "&b&l[천국 블록] &f%size of {-hb::ids::*}%종 &7(/천국블록 으로 제작 메뉴)" to sender
+			loop {-hb::ids::*}:
+				send "&f- %{-hb::name::%loop-value%}% &8(%{-hb::desc::%loop-value%}%)" to sender
+			stop
+		if arg-1 is "줘":
+			if sender is a player:
+				if player is not op:
+					send "&c오피만 쓸 수 있어요"
+					stop
+			if arg-2 is not set:
+				send "&c/천국블록 줘 <이름> [개수] [플레이어]  (이름은 띄어쓰기 없이, 예: 천상대리석)"
+				stop
+			set {_key} to arg-2
+			replace all " " in {_key} with ""
+			set {_id} to {-hb::bykey::%{_key}%}
+			if {_id} is not set:
+				if {-hb::name::%{_key}%} is set:
+					set {_id} to {_key}
+			if {_id} is not set:
+				send "&c그런 천국 블록이 없어요. /천국블록 목록"
+				stop
+			set {_n} to arg-3 ? 64
+			if arg-4 is set:
+				set {_p} to arg-4
+			else if sender is a player:
+				set {_p} to player
+			else:
+				send "&c플레이어를 적어 주세요"
+				stop
+			hbGive({_p}, {_id}, {_n})
+			send "&b[천국 블록] &f%{_p}%에게 %{-hb::name::%{_id}%}% %{_n}%개를 줬어요"
+			stop
+		send "&c/천국블록, /천국블록 목록, /천국블록 줘 <이름> [개수] [플레이어]"

@@ -19,7 +19,7 @@
    plugins/MythicMobs/Mobs/         몹 설정
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
-   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 조리 기구, 대장간, 경지, 종족 (.sk)
+   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족 (.sk)
    world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)
    ```
    기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.
@@ -29,7 +29,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 10개를 하나로 합친 팩입니다 (파일 1337개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문 리소스팩 11개를 하나로 합친 팩입니다 (파일 1375개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -49,6 +49,7 @@
 | 몹 전리품 (갑옷 재료 50종, 몹 25종이 떨굼) | O | - | - | `custom-items/mob-loot/README.md` |
 | 몹 갑옷 세트 (7벌, 여러 몹 재료를 섞어 제작, 세트 효과) | O | - | `mob_armor.sk` | `custom-items/mob-armor/README.md` |
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴) | O | - | `cooking_food.sk` | `custom-items/custom-food/README.md` |
+| 천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태 사용) | O | - | `heaven_blocks.sk` | `custom-items/heaven-blocks/README.md` |
 
 ### 천국 차원
 
@@ -126,6 +127,11 @@ Skript 없이 주려면 `아이템_지급_명령어.txt`의 `/give` 명령어를
 
 통나무 그루터기 위에 무쇠 모루와 망치가 놓인 MythicMobs 가구입니다. 오피가 `/대장간`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.
 모루를 우클릭하면 제작 메뉴가 열려 몹 갑옷 7세트(28부위), 검 4자루(목도, 철 롱소드, 다이아 레이피어, 폭군 쌍검), 지팡이 5개(견습, 화염, 서리, 뇌전, 성좌, **엘프만**)를 만듭니다. 누르면 재료가 빠지고 망치질 애니메이션 뒤에 아이템이 들어옵니다 (`smith_anvil.sk`, `mob_armor.sk`, 지팡이는 `race.sk`도 함께 있어야 함). 재료는 `smithing/README.md`.
+
+## 8-2. 천국 블록 (천국 섬 건축 블록)
+
+구름 블록, 천상 대리석(벽돌·깎은 것·기둥·타일·금테), 하늘 돌(벽돌·타일), 별빛 블록 등 12종입니다. 소리 블록의 상태에 그림을 입힌 진짜 블록이라 많이 깔아도 가볍습니다 (`heaven_blocks.sk`).
+**꼭** `config/paper-global.yml`의 `block-updates.disable-noteblock-updates`를 `true`로 켜고 서버를 다시 켜야 합니다 (안 켜면 블록이 다른 블록으로 바뀜). 작업대 근처에서 `/천국블록`으로 만들고, 오피는 `/천국블록 줘 <이름> [개수]`. 자세한 내용은 `custom-items/heaven-blocks/README.md`.
 
 ## 9. 경지 (맷집 · 힘 · 기술)
 

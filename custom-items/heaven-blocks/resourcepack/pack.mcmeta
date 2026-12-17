@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "천국 건축 블록 (heavenblocks:*, 소리 블록 banjo 상태)",
+    "pack_format": 46,
+    "supported_formats": {
+      "min_inclusive": 46,
+      "max_inclusive": 999
+    },
+    "min_format": 46,
+    "max_format": 999
+  }
+}
