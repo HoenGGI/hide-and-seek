@@ -555,6 +555,8 @@ def build_datapack():
 def main():
     build_resources()
     build_datapack()
+    import hud                                          # 핫바 오른쪽 쿨타임 칸 (글꼴 fist:hud)
+    hud.build_set("fist", RP)
     sf.zipdir(RP, os.path.join(OUT, "주먹_리소스팩.zip"))
     sf.zipdir(DP, os.path.join(OUT, "주먹_이펙트_데이터팩.zip"))
     print("saved fx:", ", ".join(TEXTURES), "->", os.path.relpath(OUT))

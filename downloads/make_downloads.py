@@ -98,6 +98,7 @@ def server_bundle(mob_list):
                 add(os.path.join(base, dp), "world/datapacks/" + dp)
             if sk:
                 add(os.path.join(base, sk), "plugins/Skript/scripts/" + os.path.basename(sk))
+        add(os.path.join(ROOT, "custom-items", "give", "give_items.sk"), "plugins/Skript/scripts/give_items.sk")
         add(os.path.join(ROOT, "dimension-heaven", "천국_데이터팩.zip"), "world/datapacks/천국_데이터팩.zip")
         add(os.path.join(ROOT, "dimension-heaven", "skript", "heaven.sk"), "plugins/Skript/scripts/heaven.sk")
     return buf.getvalue()
@@ -105,7 +106,12 @@ def server_bundle(mob_list):
 
 def give_commands():
     lines = ["# 아이템 지급 명령어 모음 (오피 전용, 채팅창이나 콘솔에 붙여 넣기)",
-             "# 콘솔에서 쓸 때는 @s 를 플레이어 이름으로 바꾸세요.", ""]
+             "# 콘솔에서 쓸 때는 @s 를 플레이어 이름으로 바꾸세요.", "",
+             "## 가장 쉬운 방법: /무기 (give_items.sk, Skript)",
+             "/무기                      받을 수 있는 아이템 목록",
+             "/무기 <이름> [플레이어]    아이템 주기 (이름은 띄어쓰기 없이, 예: /무기 폭군쌍검)",
+             "/무기 전부 [플레이어]      전부 한 개씩",
+             "# 아래 /give 줄들은 Skript 없이 바닐라로 줄 때 씁니다. 256자보다 긴 줄은 채팅 말고 명령 블록에 넣으세요.", ""]
     for folder, name, _, _, _ in ITEMS:
         with open(os.path.join(ROOT, "custom-items", folder, "README.md"), encoding="utf-8") as f:
             text = f.read()
@@ -191,7 +197,13 @@ def readme(mob_list, n_files):
     w("")
     w("## 4. 아이템 받기")
     w("")
-    w("`아이템_지급_명령어.txt`에 모든 아이템의 `/give` 명령어가 있습니다. 오피가 게임 안에서 붙여 넣으면 됩니다.")
+    w("서버에 `give_items.sk`가 들어 있으면 오피가 `/무기`로 목록을 보고 `/무기 <이름> [플레이어]`로 받을 수 있습니다 (이름은 띄어쓰기 없이, 예: `/무기 폭군쌍검`).")
+    w("")
+    w("Skript 없이 주려면 `아이템_지급_명령어.txt`의 `/give` 명령어를 쓰면 됩니다.")
+    w("")
+    w("## 5. 쿨타임 표시")
+    w("")
+    w("스킬이 있는 무기를 들면 핫바 바로 오른쪽에 스킬 칸이 떠서 쿨타임이 보입니다. 플러그인 없이 리소스팩 글꼴로 그리므로 플레이어는 **새 통합 리소스팩**을 받아야 합니다.")
     w("")
     w("## 다시 만들기")
     w("")

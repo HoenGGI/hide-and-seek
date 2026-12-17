@@ -685,8 +685,8 @@ def zipdir(src, dst):
 def main():
     build_resources()
     build_datapack()
-    import sakura_hud                                   # 핫바 오른쪽 쿨타임 칸 (글꼴 sakura:hud)
-    sakura_hud.build(RP)
+    import hud                                          # 핫바 오른쪽 쿨타임 칸 (글꼴 sakura:hud)
+    hud.build_set("sakura", RP)
     zipdir(RP, os.path.join(OUT, "벚꽃검_리소스팩.zip"))
     zipdir(DP, os.path.join(OUT, "벚꽃검_데이터팩.zip"))
     print("saved fx:", ", ".join(TEXTURES), "->", os.path.relpath(OUT))

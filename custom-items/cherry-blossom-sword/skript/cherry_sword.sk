@@ -238,12 +238,11 @@ function sakuraFinisher(p: player):
 					sakuraHit({_p}, loop-entity, {@wave_damage})
 
 # ---------------------------------------------------------------- 쿨타임 표시 (핫바 오른쪽 스킬 칸)
-# 액션바(핫바 위 글자 자리)에 리소스팩 글꼴 sakura:hud 의 글자를 보낸다. 이 글자들은 사실 스킬 아이콘 그림이고,
-# 글꼴 설정으로 핫바와 같은 높이, 핫바 바로 오른쪽에 그려진다 (custom-items/tools/sakura_hud.py 참고).
-# 스킬마다 그림 31장: 첫 글자 = 준비됨, n 번째 다음 글자 = 남은 시간 n초 (30초까지)
-# 맨 앞 글자(U+E000)는 오른쪽으로 미는 빈칸, 사이 글자(U+E001)는 아이콘 사이 틈, 맨 뒤 글자(U+E002)는 되돌리는 빈칸이다.
+# 액션바(핫바 위 글자 자리)에 리소스팩 글꼴 sakura:hud 의 글자를 보낸다. 이 글자들은 사실 스킬 칸 그림이고,
+# 글꼴 설정으로 핫바와 같은 높이, 핫바 바로 오른쪽에 그려진다 (custom-items/tools/hud.py 참고).
+# 스킬마다 글자 31개: 첫 글자 = 준비됨, n 번째 다음 글자 = 남은 시간 n초 (30초까지)
 # 리소스팩이 없는 플레이어에게는 네모 글자가 보이니, 그럴 땐 위 options 의 hud 를 false 로 바꾸면 된다.
-function sakuraHudGlyph(p: player, key: text, glyphs: text) :: text:
+function sakuraHudSlot(p: player, key: text, glyphs: text) :: text:
 	set {_n} to 0
 	set {_end} to {-sakura::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
@@ -255,19 +254,30 @@ function sakuraHudGlyph(p: player, key: text, glyphs: text) :: text:
 	set {_i} to {_n} + 1
 	return subtext of {_glyphs} from character {_i} to character {_i}
 
+# 칸 글자를 이어 붙이고, 앞에 오른쪽으로 미는 빈칸(U+E000), 사이에 틈(U+E001),
+# 뒤에 되돌리는 빈칸(U+E004, U+E003 x 칸 수-1, U+E002)을 넣어 전체 폭을 0 으로 만든다
+function sakuraHudLine(g: texts) :: text:
+	set {_s} to join {_g::*} with ""
+	set {_s} to "%{_s}%"
+	loop (size of {_g::*}) - 1 times:
+		set {_s} to "%{_s}%"
+	return "%{_s}%"
+
 every 5 ticks:
 	{@hud} is true
 	loop all players:
 		set {_p} to loop-player
 		set {_id} to uuid of {_p}
+		delete {_g::*}
 		if isSakura(tool of {_p}) is true:
+			add sakuraHudSlot({_p}, "dash", "") to {_g::*}
+			add sakuraHudSlot({_p}, "storm", "") to {_g::*}
+			add sakuraHudSlot({_p}, "wave", "") to {_g::*}
+		if size of {_g::*} > 0:
 			set {-sakurahud::%{_id}%} to true
-			set {_a} to sakuraHudGlyph({_p}, "dash", "")
-			set {_b} to sakuraHudGlyph({_p}, "storm", "")
-			set {_c} to sakuraHudGlyph({_p}, "wave", "")
-			send action bar "<font:sakura:hud>%{_a}%%{_b}%%{_c}%" to {_p}
+			send action bar "<font:sakura:hud>%sakuraHudLine({_g::*})%" to {_p}
 		else if {-sakurahud::%{_id}%} is set:
-			# 매화도를 내려놓으면 바로 지운다
+			# 무기를 내려놓으면 바로 지운다
 			delete {-sakurahud::%{_id}%}
 			send action bar " " to {_p}
 

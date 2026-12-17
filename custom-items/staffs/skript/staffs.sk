@@ -19,6 +19,10 @@
 options:
 	# 스킬에 다른 플레이어도 맞게 하려면 true
 	pvp: false
+	# 지팡이를 들고 있으면 핫바 바로 오른쪽에 스킬 칸(쿨타임)을 띄울지. 리소스팩(글꼴 staffs:hud)이 필요하다
+	hud: true
+	# 쿨타임일 때 핫바 위에 "N초 뒤에 다시 쓸 수 있어요" 를 띄울지 (hud 를 끄면 true 로 두는 것을 추천)
+	cooldown_message: false
 	bolt_cooldown: 1
 	fire_cooldown: 3
 	lance_cooldown: 4
@@ -102,15 +106,17 @@ function staffPush(from: location, e: entity, h: number, y: number):
 	set y component of {_v} to {_y}
 	set velocity of {_e} to {_v}
 
-# 쿨타임 확인: 쓸 수 있으면 쿨타임을 시작하고 true, 아니면 남은 시간을 알려 주고 false
+# 쿨타임 확인: 쓸 수 있으면 쿨타임을 시작하고 true, 아니면 false
+# 쿨타임이 끝나는 시각은 {-staffs::cd::<키>::<uuid>} 에 있다 (맨 아래 쿨타임 표시가 읽는다)
 function staffReady(p: player, key: text, cd: number, label: text) :: boolean:
 	set {_now} to unix timestamp of now
 	set {_end} to {-staffs::cd::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
 		if {_end} > {_now}:
 			# 한 번 클릭에 이벤트가 두 번(양손) 올 때 쿨타임 메시지가 바로 뜨지 않게
-			if {_end} - {_now} < {_cd} - 0.3:
-				send action bar "%colored {_label}% &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
+			if {@cooldown_message} is true:
+				if {_end} - {_now} < {_cd} - 0.3:
+					send action bar "%colored {_label}% &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
 			return false
 	set {-staffs::cd::%{_key}%::%uuid of {_p}%} to {_now} + {_cd}
 	return true
@@ -163,7 +169,6 @@ on right click:
 		staffMissile(player, "bolt")
 	else if {_k} is "fire":
 		staffReady(player, "fire", {@fire_cooldown}, "&6화염구") is true
-		send action bar "&6화염구!" to player
 		staffRun(player, "cast_f")
 		staffMissile(player, "fire")
 	else if {_k} is "frost":
@@ -172,7 +177,6 @@ on right click:
 			frostGlacier(player)
 		else:
 			staffReady(player, "lance", {@lance_cooldown}, "&b얼음 창") is true
-			send action bar "&b얼음 창!" to player
 			staffRun(player, "cast_i")
 			staffMissile(player, "lance")
 	else if {_k} is "thunder":
@@ -257,7 +261,6 @@ function staffMissileEnd(p: player, kind: text, l: location, yaw: number):
 # ---------------------------------------------------------------- 서리 지팡이: 빙결
 # 바라보는 곳 바닥에 눈꽃 결계가 펼쳐지고 0.2초 뒤 얼음 가시가 솟으며 주변 3.5칸 적을 3초 동안 얼린다
 function frostGlacier(p: player):
-	send action bar "&b빙결!" to {_p}
 	staffRun({_p}, "cast_i")
 	set {_g} to staffTarget({_p}, 16)
 	set {_yaw} to yaw of {_p}
@@ -299,7 +302,6 @@ on damage:
 
 # 연쇄 번개: 지팡이 끝에서 앞의 적에게 번개가 꽂히고, 0.15초마다 아직 안 맞은 가장 가까운 적(6칸 안)에게 튄다
 function thunderChain(p: player):
-	send action bar "&e연쇄 번개!" to {_p}
 	staffRun({_p}, "cast_l")
 	set {_d} to staffDir(yaw of {_p}, pitch of {_p})
 	set {_tip} to location of {_p} ~ vector(0, 1.4, 0)
@@ -358,7 +360,6 @@ function thunderChain(p: player):
 
 # 천둥벼락: 바라보는 곳 바닥에 번개 마법진, 0.3초 뒤부터 0.25초마다 벼락 세 번 (첫 번째는 가운데, 나머지는 근처 아무 데나)
 function thunderStorm(p: player):
-	send action bar "&e천둥벼락!" to {_p}
 	staffRun({_p}, "cast_l")
 	set {_g} to staffTarget({_p}, 20)
 	set {_yaw} to yaw of {_p}
@@ -377,3 +378,57 @@ function thunderStorm(p: player):
 					staffHit({_p}, loop-entity, 2.5, "zap_hit")
 					staffPush({_s}, loop-entity, 0.3, 0.4)
 		wait 5 ticks
+
+# ---------------------------------------------------------------- 쿨타임 표시 (핫바 오른쪽 스킬 칸)
+# 액션바(핫바 위 글자 자리)에 리소스팩 글꼴 staffs:hud 의 글자를 보낸다. 이 글자들은 사실 스킬 칸 그림이고,
+# 글꼴 설정으로 핫바와 같은 높이, 핫바 바로 오른쪽에 그려진다 (custom-items/tools/hud.py 참고).
+# 스킬마다 글자 31개: 첫 글자 = 준비됨, n 번째 다음 글자 = 남은 시간 n초 (30초까지)
+# 리소스팩이 없는 플레이어에게는 네모 글자가 보이니, 그럴 땐 위 options 의 hud 를 false 로 바꾸면 된다.
+function staffHudSlot(p: player, key: text, glyphs: text) :: text:
+	set {_n} to 0
+	set {_end} to {-staffs::cd::%{_key}%::%uuid of {_p}%}
+	if {_end} is set:
+		set {_left} to {_end} - (unix timestamp of now)
+		if {_left} > 0:
+			set {_n} to ceil({_left})
+			if {_n} > 30:
+				set {_n} to 30
+	set {_i} to {_n} + 1
+	return subtext of {_glyphs} from character {_i} to character {_i}
+
+# 칸 글자를 이어 붙이고, 앞에 오른쪽으로 미는 빈칸(U+E000), 사이에 틈(U+E001),
+# 뒤에 되돌리는 빈칸(U+E004, U+E003 x 칸 수-1, U+E002)을 넣어 전체 폭을 0 으로 만든다
+function staffHudLine(g: texts) :: text:
+	set {_s} to join {_g::*} with ""
+	set {_s} to "%{_s}%"
+	loop (size of {_g::*}) - 1 times:
+		set {_s} to "%{_s}%"
+	return "%{_s}%"
+
+every 5 ticks:
+	{@hud} is true
+	loop all players:
+		set {_p} to loop-player
+		set {_id} to uuid of {_p}
+		delete {_g::*}
+		set {_k} to staffKind(tool of {_p})
+		if {_k} is "apprentice":
+			add staffHudSlot({_p}, "bolt", "") to {_g::*}
+		else if {_k} is "fire":
+			add staffHudSlot({_p}, "fire", "") to {_g::*}
+		else if {_k} is "frost":
+			add staffHudSlot({_p}, "lance", "") to {_g::*}
+			add staffHudSlot({_p}, "glacier", "") to {_g::*}
+		else if {_k} is "thunder":
+			add staffHudSlot({_p}, "chain", "") to {_g::*}
+			add staffHudSlot({_p}, "storm", "") to {_g::*}
+		if size of {_g::*} > 0:
+			set {-staffshud::%{_id}%} to true
+			send action bar "<font:staffs:hud>%staffHudLine({_g::*})%" to {_p}
+		else if {-staffshud::%{_id}%} is set:
+			# 무기를 내려놓으면 바로 지운다
+			delete {-staffshud::%{_id}%}
+			send action bar " " to {_p}
+
+on quit:
+	delete {-staffshud::%uuid of player%}

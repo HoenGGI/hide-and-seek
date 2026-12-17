@@ -1,0 +1,88 @@
+# 커스텀 아이템 지급 명령어 (Skript 2.17 이상, Paper 26.3)
+# 넣을 곳: plugins/Skript/scripts/give_items.sk  ->  /sk reload give_items
+# 이 파일은 custom-items/tools/make_give.py 가 각 아이템 README 의 /give 줄로 만든다. 직접 고치지 말고 그쪽을 고치세요.
+#
+#   /무기                     받을 수 있는 아이템 목록
+#   /무기 <이름> [플레이어]   아이템 주기 (이름의 띄어쓰기는 없어도 된다. 플레이어를 안 쓰면 나에게)
+#   /무기 전부 [플레이어]     전부 한 개씩
+# 오피(또는 customitems.give 권한)만 쓸 수 있다. 콘솔에서는 플레이어를 꼭 적는다.
+
+# 아이템 주기. 이름(띄어쓰기 뺀 것)을 모르면 false
+function giveCustomItem(p: player, key: text) :: boolean:
+	if {_key} is "매화도" or "벚꽃검":
+		execute console command "give %{_p}% minecraft:diamond_sword[minecraft:item_model=""sakura:cherry_blossom_sword"",minecraft:custom_name={text:""매화도"",color:""light_purple"",bold:true,italic:false},minecraft:lore=[{text:"""",italic:false,extra:[{text:""✦ "",color:""gold""},{text:""전설의 유물"",color:""gold"",bold:true}]},{text:""⚔ 한손 검"",color:""gray"",italic:false},{text:"""",italic:false},{text:"""",italic:false,extra:[{text:""➹ 공격력    "",color:""gray""},{text:""10"",color:""white""}]},{text:"""",italic:false,extra:[{text:""⌛ 공격속도  "",color:""gray""},{text:""1.8"",color:""white""}]},{text:"""",italic:false,extra:[{text:""➤ 이동속도  "",color:""gray""},{text:""+15%%"",color:""white""}]},{text:"""",italic:false},{text:""▌ 고유 능력"",color:""light_purple"",bold:true,italic:false},{text:""❀ 매화 베기"",color:""light_purple"",italic:false},{text:""  때릴 때 피해 +4, 허공에 휘둘러도 베기 자국"",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""❀ 낙매"",color:""light_purple""},{text:""  25%% 확률"",color:""dark_gray""}]},{text:""  피해 +6 더, 상대 구속 II 2초"",color:""gray"",italic:false},{text:""❀ 매향"",color:""light_purple"",italic:false},{text:""  손에 들면 이동 속도 +15%%"",color:""gray"",italic:false},{text:"""",italic:false},{text:""▌ 스킬"",color:""light_purple"",bold:true,italic:false},{text:"""",italic:false,extra:[{text:""❀ 암향 섬보 "",color:""light_purple""},{text:""[우클릭]"",color:""gold""},{text:""  쿨타임 6초"",color:""dark_gray""}]},{text:""  앞으로 돌진해 도착한 곳 3.5칸에 피해 12"",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""❀ 설중매 회오리 "",color:""light_purple""},{text:""[웅크리고 우클릭]"",color:""gold""},{text:""  쿨타임 12초"",color:""dark_gray""}]},{text:""  주변 6.5칸 적을 세 번 베고(피해 8씩) 밀어낸다"",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""❀ 매화난무 "",color:""light_purple""},{text:""[F키]"",color:""gold""},{text:""  쿨타임 10초"",color:""dark_gray""}]},{text:""  다섯 번 휘둘러 앞 6칸에 피해 4씩,"",color:""gray"",italic:false},{text:""  마지막 X자 검기로 지나가는 적에게 피해 16"",color:""gray"",italic:false},{text:"""",italic:false},{text:""눈 속에서 가장 먼저 피어 꺾이지 않는 꽃"",color:""dark_gray"",italic:true}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:9.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.2,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""},{type:""minecraft:movement_speed"",amount:0.15,operation:""add_multiplied_base"",slot:""mainhand"",id:""sakura:spring_breeze""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]}] 1"
+		return true
+	if {_key} is "목도":
+		execute console command "give %{_p}% minecraft:wooden_sword[minecraft:item_model=""swords:wooden_katana"",minecraft:custom_name={text:""목도"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급"",color:""white"",italic:false}]] 1"
+		return true
+	if {_key} is "철롱소드":
+		execute console command "give %{_p}% minecraft:iron_sword[minecraft:item_model=""swords:iron_longsword"",minecraft:custom_name={text:""철 롱소드"",color:""green"",italic:false},minecraft:lore=[{text:""고급 등급"",color:""green"",italic:false},{text:"""",italic:false},{text:""때리기: 20%% 확률로 내려베기 (피해 +3, 상대를 1초 묶음)"",color:""gray"",italic:false}]] 1"
+		return true
+	if {_key} is "다이아레이피어":
+		execute console command "give %{_p}% minecraft:diamond_sword[minecraft:item_model=""swords:diamond_rapier"",minecraft:custom_name={text:""다이아 레이피어"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급"",color:""aqua"",italic:false},{text:"""",italic:false},{text:""때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +1, 공격 속도 증가)"",color:""gray"",italic:false},{text:""우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 6, 쿨타임 7초)"",color:""gray"",italic:false}]] 1"
+		return true
+	if {_key} is "폭군쌍검":
+		execute console command "give %{_p}% minecraft:netherite_sword[minecraft:item_model=""swords:tyrant_twinblade"",minecraft:custom_name={text:""폭군 쌍검"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",italic:false},{text:""때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 0.5)"",color:""gray"",italic:false},{text:""우클릭: X자 베기 (앞쪽 피해 6, 출혈 2중첩, 쿨타임 8초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)"",color:""gray"",italic:false},{text:""  이어서 회전베기 (주변 5칸 피해 6, 출혈 2중첩, 밀어냄)"",color:""gray"",italic:false},{text:""왼손에도 쌍검을 들면 X자 베기가 더 강해진다"",color:""gray"",italic:false}]] 2"
+		return true
+	if {_key} is "티렉스이빨":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""swords:trex_fang"",minecraft:custom_name={text:""티렉스 이빨"",color:""light_purple"",italic:false},minecraft:lore=[{text:""티라노사우루스에게서 얻은 거대한 이빨"",color:""gray"",italic:false},{text:""폭군 쌍검의 재료"",color:""gray"",italic:false}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64] 1"
+		return true
+	if {_key} is "견습지팡이":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:apprentice_staff"",minecraft:custom_name={text:""견습 지팡이"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급"",color:""white"",italic:false},{text:"""",italic:false},{text:""우클릭: 마법탄 (빛 구슬 한 발, 피해 4, 쿨타임 1초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+		return true
+	if {_key} is "화염지팡이":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:fire_staff"",minecraft:custom_name={text:""화염 지팡이"",color:""green"",italic:false},minecraft:lore=[{text:""고급 등급"",color:""green"",italic:false},{text:"""",italic:false},{text:""우클릭: 화염구 (맞은 자리 3칸 폭발, 피해 6, 불 붙음, 쿨타임 3초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+		return true
+	if {_key} is "서리지팡이":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:frost_staff"",minecraft:custom_name={text:""서리 지팡이"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급"",color:""aqua"",italic:false},{text:"""",italic:false},{text:""우클릭: 얼음 창 (꿰뚫고 날아가 지나간 적 모두 피해 5, 구속 2초, 쿨타임 4초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 빙결 (바라보는 곳에 얼음 가시, 주변 3.5칸 피해 6, 3초 얼림, 쿨타임 12초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+		return true
+	if {_key} is "뇌전지팡이":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:thunder_staff"",minecraft:custom_name={text:""뇌전 지팡이"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",italic:false},{text:""때리기: 감전 (맞은 적 주변 4칸의 다른 적에게 전기가 튀어 피해 2)"",color:""gray"",italic:false},{text:""우클릭: 연쇄 번개 (앞의 적을 치고 가까운 적에게 3번 튄다, 한 번에 피해 5, 쿨타임 5초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 천둥벼락 (바라보는 곳에 벼락 세 번, 한 번에 주변 3칸 피해 5, 쿨타임 15초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+		return true
+	if {_key} is "강철건틀릿":
+		execute console command "give %{_p}% minecraft:iron_ingot[minecraft:item_model=""gauntlet:steel_gauntlet"",minecraft:custom_name={text:""강철 건틀릿"",color:""gray"",italic:false},minecraft:max_stack_size=1] 1"
+		return true
+	if {_key} is "천사의날개":
+		execute console command "give %{_p}% minecraft:elytra[minecraft:item_model=""heaven:angel_wings"",minecraft:equippable={slot:""chest"",asset_id:""heaven:angel_wings"",equip_sound:""minecraft:item.armor.equip_elytra"",damage_on_hurt:false},minecraft:item_name={text:""천사의 날개"",color:""gold"",italic:false},minecraft:lore=[{text:""천국의 빛을 머금은 흰 깃털 날개"",color:""gray"",italic:false}],minecraft:rarity=""epic""] 1"
+		return true
+	return false
+
+command /무기 [<text>] [<player>]:
+	aliases: /weapon, /커스텀아이템
+	permission: customitems.give
+	trigger:
+		if arg-1 is not set:
+			send "&6&l[무기] &f받을 수 있는 아이템 &7(/무기 <이름> [플레이어])" to sender
+			send "&e검: &f매화도, 목도, 철 롱소드, 다이아 레이피어, 폭군 쌍검, 티렉스 이빨" to sender
+			send "&e지팡이: &f견습 지팡이, 화염 지팡이, 서리 지팡이, 뇌전 지팡이" to sender
+			send "&e장비: &f강철 건틀릿, 천사의 날개" to sender
+			send "&7전부 한 개씩: /무기 전부 [플레이어]" to sender
+			stop
+		set {_p} to arg-2
+		if {_p} is not set:
+			if sender is a player:
+				set {_p} to player
+			else:
+				send "&c콘솔에서는 받을 플레이어를 적어 주세요: /무기 <이름> <플레이어>" to sender
+				stop
+		set {_key} to arg-1
+		replace all " " in {_key} with ""
+		if {_key} is "전부" or "all":
+			set {_ok} to giveCustomItem({_p}, "매화도")
+			set {_ok} to giveCustomItem({_p}, "목도")
+			set {_ok} to giveCustomItem({_p}, "철롱소드")
+			set {_ok} to giveCustomItem({_p}, "다이아레이피어")
+			set {_ok} to giveCustomItem({_p}, "폭군쌍검")
+			set {_ok} to giveCustomItem({_p}, "티렉스이빨")
+			set {_ok} to giveCustomItem({_p}, "견습지팡이")
+			set {_ok} to giveCustomItem({_p}, "화염지팡이")
+			set {_ok} to giveCustomItem({_p}, "서리지팡이")
+			set {_ok} to giveCustomItem({_p}, "뇌전지팡이")
+			set {_ok} to giveCustomItem({_p}, "강철건틀릿")
+			set {_ok} to giveCustomItem({_p}, "천사의날개")
+			send "&6[무기] &f%{_p}%에게 아이템을 전부 줬어요." to sender
+			stop
+		if giveCustomItem({_p}, {_key}) is true:
+			send "&6[무기] &f%{_p}%에게 &e%arg-1%&f을(를) 줬어요." to sender
+		else:
+			send "&c[무기] 그런 아이템이 없어요: %arg-1% &7(/무기 로 목록 보기)" to sender
