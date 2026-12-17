@@ -45,3 +45,48 @@ Bison:
   - leather 2to4 1
   - beef 2to4 1
   - brown_wool 1to2 0.5
+
+# 무리를 따라다니는 들소. 우두머리와 똑같지만 다른 들소를 데려오지 않는다.
+# (우두머리의 Bison_Herd 가 소환한다. 직접 소환할 일은 없음)
+BisonFollower:
+  Type: IRON_GOLEM            # 크고 근접 공격이 되며 해에 타지 않는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&6들소'
+  Health: 80
+  Damage: 8
+  Armor: 4
+  Options:
+    MovementSpeed: 0.25
+    KnockbackResistance: 0.8
+    FollowRange: 24
+    Silent: true              # 철골렘 소리 끄기
+    PreventOtherDrops: true   # 철괴, 양귀비 안 떨어뜨리기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker                  # 때린 상대만 노린다
+  AIGoalSelectors:
+  - clear
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=bison} @self ~onSpawn
+  - state{mid=bison;s=appear;li=0;lo=3} @self ~onSpawn
+  # 근접 공격 / 맞았을 때
+  - state{mid=bison;s=attack;li=0;lo=2} @self ~onAttack
+  - sound{s=entity.cow.hurt;v=1;p=0.6} @self ~onAttack
+  - state{mid=bison;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.cow.hurt;v=1.2;p=0.5} @self ~onDamaged
+  # 특수 공격 (전투 중)
+  - skill{s=Bison_Toss} @self ~onTimer:30
+  - skill{s=Bison_Charge} @self ~onTimer:50
+  # 평화로울 때 가끔 풀 뜯기, 흙 목욕
+  - skill{s=Bison_Graze} @self ~onTimer:200 0.5
+  - skill{s=Bison_Wallow} @self ~onTimer:400 0.3
+  - sound{s=entity.cow.death;v=1.5;p=0.5} @self ~onDeath
+  Drops:
+  - leather 2to4 1
+  - beef 2to4 1
+  - brown_wool 1to2 0.5

@@ -16,5 +16,5 @@ MammothSnow:
   Priority: 1
   Cooldown: 90                 # 한 번 나오면 90초 동안 다시 안 나옴
   Conditions:
-  - mobsinradius{m=Mammoth;a=<3;r=96} true
+  - mobsinradius{types=Mammoth;a=<3;r=96} true
   - outside true               # 동굴 안에서는 안 나옴

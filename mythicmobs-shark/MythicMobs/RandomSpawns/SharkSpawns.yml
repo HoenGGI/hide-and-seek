@@ -15,4 +15,4 @@ SharkOcean:
   Priority: 1
   Cooldown: 120
   Conditions:
-  - mobsinradius{m=Shark;a=<2;r=64} true
+  - mobsinradius{types=Shark;a=<2;r=64} true

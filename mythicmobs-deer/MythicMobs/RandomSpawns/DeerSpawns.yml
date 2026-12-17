@@ -17,5 +17,5 @@ DeerForest:
   Priority: 1
   Cooldown: 90
   Conditions:
-  - mobsinradius{m=Deer;a=<4;r=64} true
+  - mobsinradius{types=Deer,DeerFollower;a=<4;r=64} true
   - outside true

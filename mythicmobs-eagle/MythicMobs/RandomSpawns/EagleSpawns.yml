@@ -17,5 +17,5 @@ EagleMountain:
   Priority: 1
   Cooldown: 120
   Conditions:
-  - mobsinradius{m=Eagle;a=<2;r=128} true
+  - mobsinradius{types=Eagle;a=<2;r=128} true
   - outside true

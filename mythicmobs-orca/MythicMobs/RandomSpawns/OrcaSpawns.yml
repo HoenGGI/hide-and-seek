@@ -15,4 +15,4 @@ OrcaColdOcean:
   Priority: 1
   Cooldown: 180
   Conditions:
-  - mobsinradius{m=Orca;a=<3;r=96} true
+  - mobsinradius{types=Orca,OrcaFollower;a=<3;r=96} true

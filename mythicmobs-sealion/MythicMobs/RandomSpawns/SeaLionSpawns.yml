@@ -14,5 +14,5 @@ SeaLionBeach:
   Priority: 1
   Cooldown: 90
   Conditions:
-  - mobsinradius{m=SeaLion;a=<4;r=64} true
+  - mobsinradius{types=SeaLion,SeaLionFollower;a=<4;r=64} true
   - outside true

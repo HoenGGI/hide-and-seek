@@ -12,7 +12,7 @@ CrocodileSwamp:
   Priority: 1
   Cooldown: 60
   Conditions:
-  - mobsinradius{m=Crocodile;a=<3;r=64} true
+  - mobsinradius{types=Crocodile;a=<3;r=64} true
   - outside true
 
 CrocodileRiver:
@@ -28,4 +28,4 @@ CrocodileRiver:
   Priority: 1
   Cooldown: 120
   Conditions:
-  - mobsinradius{m=Crocodile;a=<3;r=64} true
+  - mobsinradius{types=Crocodile;a=<3;r=64} true

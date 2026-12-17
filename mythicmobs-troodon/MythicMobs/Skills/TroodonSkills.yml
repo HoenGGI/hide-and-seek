@@ -2,29 +2,22 @@
 # 애니메이션 시간과 맞춘 delay: 20틱 = 1초
 
 # ---------------------------------------------------------------- 무리
-# 소환될 때 주변 16칸에 트로오돈이 3마리 미만이면 한 마리를 더 데려온다 (최대 3마리 무리)
+# 우두머리가 소환될 때 따라다니는 트로오돈 2마리를 한 번만 데려온다 (무리 3마리).
+# 따라온 트로오돈(TroodonFollower)은 이 스킬이 없어서 연쇄로 불어나지 않는다.
 Troodon_Pack:
-  Conditions:
-  - mobsinradius{m=Troodon;a=<3;r=16} true
   Skills:
   - delay 10
-  - summon{m=Troodon;a=1;noise=3} @self
+  - summon{m=TroodonFollower;a=2;noise=1} @self
 
-# 무리 부르기: 맞으면 고개를 쳐들고 울어 동료를 부른다 (주변 16칸에 5마리 미만일 때만 1마리)
+# 무리 부르기: 맞으면 고개를 쳐들고 울어, 주변 16칸의 동료들이 4초 동안 빨라진다.
+# (새 트로오돈은 부르지 않는다. 끼임·질식 피해로 연쇄 소환되던 문제를 막기 위해)
 Troodon_Call:
   Cooldown: 20
   Skills:
   - state{mid=troodon;s=call;li=0;lo=2} @self
   - delay 8
   - sound{s=entity.fox.screech;v=2;p=0.8} @self
-  - delay 12
-  - skill{s=Troodon_CallHelp} @self
-
-Troodon_CallHelp:
-  Conditions:
-  - mobsinradius{m=Troodon;a=<5;r=16} true
-  Skills:
-  - summon{m=Troodon;a=1;noise=6} @self
+  - potion{type=SPEED;duration=80;level=1;hasParticles=false} @MobsInRadius{r=16;types=Troodon,TroodonFollower}
 
 # ---------------------------------------------------------------- 공격
 # 덮치기: 4~9칸 떨어진 상대에게 웅크렸다 뛰어올라 낫 발톱으로 덮친다 (애니메이션 0.6초에 착지)

@@ -14,5 +14,5 @@ SnowLeopardPeaks:
   Priority: 1
   Cooldown: 120
   Conditions:
-  - mobsinradius{m=SnowLeopard;a=<2;r=96} true
+  - mobsinradius{types=SnowLeopard;a=<2;r=96} true
   - outside true

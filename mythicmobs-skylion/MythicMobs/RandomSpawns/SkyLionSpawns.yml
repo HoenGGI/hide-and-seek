@@ -13,5 +13,5 @@ SkyLionHeaven:
   Priority: 1
   Cooldown: 120
   Conditions:
-  - mobsinradius{m=SkyLion;a=<2;r=96} true
+  - mobsinradius{types=SkyLion;a=<2;r=96} true
   - outside true

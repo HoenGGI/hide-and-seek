@@ -16,4 +16,4 @@ EnderLeviathanOuterEnd:
   Priority: 1
   Cooldown: 600
   Conditions:
-  - mobsinradius{m=EnderLeviathan;a=<1;r=200} true
+  - mobsinradius{types=EnderLeviathan;a=<1;r=200} true

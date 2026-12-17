@@ -13,5 +13,5 @@ SkyMantaHeaven:
   Priority: 1
   Cooldown: 60
   Conditions:
-  - mobsinradius{m=SkyManta;a=<3;r=96} true
+  - mobsinradius{types=SkyManta;a=<3;r=96} true
   - outside true

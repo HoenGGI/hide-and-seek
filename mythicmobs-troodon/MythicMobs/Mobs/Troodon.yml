@@ -27,8 +27,53 @@ Troodon:
   # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
   - model{mid=troodon} @self ~onSpawn
   - state{mid=troodon;s=appear;li=0;lo=3} @self ~onSpawn
-  # 혼자 나오지 않고 무리(최대 3마리)로 나온다
+  # 혼자 나오지 않고 무리로 나온다: 무리 우두머리(이 몹)가 따라다니는 트로오돈 2마리를 한 번만 데려온다.
+  # 따라온 트로오돈(TroodonFollower)은 아무도 데려오지 않아서 무리가 끝없이 불어나지 않는다.
   - skill{s=Troodon_Pack} @self ~onSpawn
+  # 물기 / 맞았을 때
+  - state{mid=troodon;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.fox.bite;v=1;p=1.2} @self ~onAttack
+  - state{mid=troodon;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.fox.hurt;v=1;p=0.9} @self ~onDamaged
+  # 특수 행동
+  - skill{s=Troodon_Pounce} @self ~onTimer:30
+  - skill{s=Troodon_Call} @self ~onDamaged 0.3
+  - skill{s=Troodon_Dark} @self ~onTimer:40
+  - skill{s=Troodon_Light} @self ~onTimer:40
+  - skill{s=Troodon_Listen} @self ~onTimer:160 0.5
+  - sound{s=entity.fox.death;v=1;p=0.8} @self ~onDeath
+  Drops:
+  - feather 1to3 1
+  - bone 1 0.4
+
+# 무리를 따라다니는 트로오돈. 우두머리와 똑같지만 다른 트로오돈을 데려오지 않는다.
+# (우두머리의 Troodon_Pack 이 소환한다. 직접 소환할 일은 없음)
+TroodonFollower:
+  Type: ZOMBIE                # 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&6트로오돈'
+  Health: 30
+  Damage: 5
+  Armor: 2
+  Options:
+    MovementSpeed: 0.32       # 좀비(0.23)보다 훨씬 빠름
+    KnockbackResistance: 0.1
+    FollowRange: 24
+    Silent: true              # 좀비 소리 끄기
+    PreventOtherDrops: true   # 썩은 살 등 안 떨어뜨리기
+    PreventSunburn: true      # 낮에 타지 않게
+    PreventItemPickup: true
+    PreventConversion: true   # 물에 빠져도 드라운드로 변하지 않게
+    ReinforcementsChance: 0   # 좀비 지원군 안 부르기
+    PreventRandomEquipment: true  # 칼, 갑옷 등을 들고 나오지 않게
+    Despawn: true             # 동굴 몹이라 바닐라 몹처럼 멀어지면 사라짐
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=troodon} @self ~onSpawn
+  - state{mid=troodon;s=appear;li=0;lo=3} @self ~onSpawn
   # 물기 / 맞았을 때
   - state{mid=troodon;s=attack;li=0;lo=1} @self ~onAttack
   - sound{s=entity.fox.bite;v=1;p=1.2} @self ~onAttack

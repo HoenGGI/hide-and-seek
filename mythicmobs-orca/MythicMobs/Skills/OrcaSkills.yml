@@ -2,24 +2,23 @@
 # 애니메이션 시간과 맞춘 delay: 20틱 = 1초
 
 # ---------------------------------------------------------------- 무리
-# 소환될 때 주변 24칸에 범고래가 3마리 미만이면 한 마리를 더 데려온다
+# 우두머리가 소환될 때 따라다니는 범고래 2마리를 한 번만 데려온다 (무리 3마리).
+# 따라온 범고래(OrcaFollower)는 이 스킬이 없어서 연쇄로 불어나지 않는다.
 Orca_Pod:
-  Conditions:
-  - mobsinradius{m=Orca;a=<3;r=24} true
   Skills:
   - delay 10
-  - summon{m=Orca;a=1;noise=5} @self
+  - summon{m=OrcaFollower;a=2;noise=3} @self
 
-# 동료 부르기: 맞으면 길게 울어 동료를 부른다 (주변 32칸에 4마리 미만일 때만 1마리)
+# 동료 부르기: 맞으면 길게 울어, 주변 32칸의 범고래들이 5초 동안 빨라진다.
+# (새 범고래는 부르지 않는다. 연쇄 소환으로 너무 많아지는 것을 막기 위해)
 Orca_Call:
   Cooldown: 30
-  Conditions:
-  - mobsinradius{m=Orca;a=<4;r=32} true
   Skills:
   - sound{s=entity.dolphin.ambient;v=2;p=0.5} @self
   - sound{s=entity.elder_guardian.ambient;v=1;p=1.6} @self
   - delay 20
-  - summon{m=Orca;a=1;noise=8} @self
+  - potion{type=DOLPHINS_GRACE;duration=100;level=0;hasParticles=false} @MobsInRadius{r=32;types=Orca,OrcaFollower}
+  - potion{type=SPEED;duration=100;level=1;hasParticles=false} @MobsInRadius{r=32;types=Orca,OrcaFollower}
 
 # ---------------------------------------------------------------- 공격
 # 들이받기: 3~10칸 떨어진 상대에게 머리로 들이받아 멀리 날려 보낸다 (ram 1초, 0.5초 = 10틱에 부딪힘)

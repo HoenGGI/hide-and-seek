@@ -14,5 +14,5 @@ TRexJungle:
   Priority: 1
   Cooldown: 600                # 한 번 나오면 10분 동안 다시 안 나옴
   Conditions:
-  - mobsinradius{m=TRex;a=<1;r=192} true
+  - mobsinradius{types=TRex;a=<1;r=192} true
   - outside true

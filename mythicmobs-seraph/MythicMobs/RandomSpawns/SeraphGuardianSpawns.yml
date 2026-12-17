@@ -13,5 +13,5 @@ SeraphGuardianHeaven:
   Priority: 1
   Cooldown: 300
   Conditions:
-  - mobsinradius{m=SeraphGuardian;a=<1;r=128} true
+  - mobsinradius{types=SeraphGuardian;a=<1;r=128} true
   - outside true

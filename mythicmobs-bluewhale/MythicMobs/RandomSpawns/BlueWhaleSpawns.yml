@@ -14,4 +14,4 @@ BlueWhaleDeepOcean:
   Priority: 1
   Cooldown: 900                # 한 번 나오면 15분 동안 다시 안 나옴
   Conditions:
-  - mobsinradius{m=BlueWhale;a=<1;r=256} true
+  - mobsinradius{types=BlueWhale;a=<1;r=256} true

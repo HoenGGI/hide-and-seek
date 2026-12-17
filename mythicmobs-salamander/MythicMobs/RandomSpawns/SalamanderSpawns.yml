@@ -13,4 +13,4 @@ SalamanderLushCave:
   Cooldown: 30
   Conditions:
   - outside false
-  - mobsinradius{m=Salamander;a=<4;r=32} true
+  - mobsinradius{types=Salamander;a=<4;r=32} true

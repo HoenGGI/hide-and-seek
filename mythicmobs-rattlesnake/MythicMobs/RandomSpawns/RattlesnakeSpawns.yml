@@ -14,5 +14,5 @@ RattlesnakeDesert:
   Priority: 1
   Cooldown: 60
   Conditions:
-  - mobsinradius{m=Rattlesnake;a=<3;r=48} true
+  - mobsinradius{types=Rattlesnake;a=<3;r=48} true
   - outside true               # 동굴 안에서는 안 나옴
