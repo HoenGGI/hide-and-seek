@@ -295,6 +295,13 @@ every 5 ticks:
 			add sakuraHudSlot({_p}, "dash", "") to {_g::*}
 			add sakuraHudSlot({_p}, "storm", "") to {_g::*}
 			add sakuraHudSlot({_p}, "wave", "") to {_g::*}
+		# 극복의 힘(realm.sk)을 가졌으면 스킬 칸 뒤에 한 칸 더: 꺼져 있으면 회색, 체력 30% 이하로 켜지면 보라색
+		if size of {_g::*} > 0:
+			if {realm::overcome::%{_id}%} is set:
+				if health of {_p} <= max health of {_p} * ({realm::overcome_hp} ? 0.3):
+					add "" to {_g::*}
+				else:
+					add "" to {_g::*}
 		if size of {_g::*} > 0:
 			set {-sakurahud::%{_id}%} to true
 			# Skript 2.15 부터 <font:> 태그는 formatted 로 감싸야 글꼴이 바뀐다 (안 감싸면 태그가 글자 그대로 보인다)

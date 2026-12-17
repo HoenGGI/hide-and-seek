@@ -40,6 +40,9 @@ options:
 	# 극복의 힘 (인간 + 세 경지 모두 도달): 체력이 이 비율 이하일 때 주는 피해 배율
 	overcome_hp: 0.3
 	overcome_mul: 3
+	# 극복의 힘을 가졌으면 핫바 오른쪽(스킬 쿨타임 칸 자리)에 극복의 힘 칸을 띄울지 (꺼짐 회색 / 켜짐 보라색).
+	# 리소스팩(글꼴 fist:hud)이 필요하다. 리소스팩이 없는 사람에게는 네모 글자가 보인다
+	overcome_hud: true
 	# 누가 경지에 도달하면 서버 전체에 알릴지
 	broadcast: true
 
@@ -258,17 +261,56 @@ on damage with priority highest:
 	set damage to damage * {realm::overcome::%uuid of {_p}%}
 	realmOvercomeFx({_p}, victim)
 
-# 종족이 바뀌었을 때(/종족 설정) 극복의 힘을 붙이거나 떼고, 터지는 중이면 액션바로 알려 준다
+# 스킬 스크립트(무술, 검, 지팡이, 매화도)가 지금 핫바 오른쪽에 스킬 칸을 띄우고 있는지
+function realmSkillHud(id: text) :: boolean:
+	if {-fisthud::%{_id}%} is set:
+		return true
+	if {-swordshud::%{_id}%} is set:
+		return true
+	if {-staffshud::%{_id}%} is set:
+		return true
+	if {-sakurahud::%{_id}%} is set:
+		return true
+	return false
+
+# 종족이 바뀌었을 때(/종족 설정) 극복의 힘을 붙이거나 떼기
 every 1 second:
 	loop all players:
 		realmOvercomeCheck(loop-player)
-		if realmOvercomeLow(loop-player) is true:
-			send action bar "&4&l극복의 힘 &c피해 x{@overcome_mul}" to loop-player
-			if {-realm::overlow::%uuid of loop-player%} is not set:
-				set {-realm::overlow::%uuid of loop-player%} to true
-				execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:entity.warden.heartbeat player @s ~ ~ ~ 1 1"
+
+# 극복의 힘이 켜지는 순간(체력이 30% 이하로 떨어짐) 몸에서 보라 오라가 타오르고, 켜져 있는 동안 보라 기운이 피어오른다
+# (무술 이펙트 데이터팩의 function fist:over_on / fist:over_tick).
+# 쿨타임 칸: 스킬 칸이 떠 있으면 각 스킬 스크립트가 그 뒤에 극복의 힘 칸을 붙이고,
+# 스킬 칸이 없을 때는 여기서 극복의 힘 칸 하나만 핫바 오른쪽에 띄운다 (글꼴 fist:hud, U+E0F0 꺼짐 회색 / U+E0F1 켜짐 보라색)
+every 5 ticks:
+	loop all players:
+		set {_p} to loop-player
+		set {_id} to "%uuid of {_p}%"
+		if realmOvercomeLow({_p}) is true:
+			if {-realm::overlow::%{_id}%} is not set:
+				set {-realm::overlow::%{_id}%} to true
+				execute console command "execute as %{_id}% at @s run function fist:over_on"
+			else:
+				execute console command "execute as %{_id}% at @s run function fist:over_tick"
 		else:
-			delete {-realm::overlow::%uuid of loop-player%}
+			delete {-realm::overlow::%{_id}%}
+		if {@overcome_hud} is true:
+			if {realm::overcome::%{_id}%} is set:
+				if realmSkillHud({_id}) is false:
+					set {-realm::hud::%{_id}%} to true
+					if {-realm::overlow::%{_id}%} is set:
+						send action bar formatted "<font:fist:hud>" to {_p}
+					else:
+						send action bar formatted "<font:fist:hud>" to {_p}
+					continue
+			if {-realm::hud::%{_id}%} is set:
+				delete {-realm::hud::%{_id}%}
+				if realmSkillHud({_id}) is false:
+					send action bar " " to {_p}
+
+on quit:
+	delete {-realm::hud::%uuid of player%}
+	delete {-realm::overlow::%uuid of player%}
 
 
 # ---------------------------------------------------------------- 보기

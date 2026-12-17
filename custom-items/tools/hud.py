@@ -16,6 +16,10 @@
         U+E003 = -(ADV + GAP) (칸이 n 개면 n-1 번)
         U+E002 = -SHIFT       (맨 끝)
   예) 칸 셋: E000 a E001 b E001 c E004 E003 E003 E002  -> 전체 폭 0
+
+극복의 힘 칸 (realm.sk, 네 글꼴 모두에 들어 있다)
+  U+E0F0 = 꺼짐 (회색), U+E0F1 = 켜짐 (보라색, 체력 30% 이하로 3배 피해 중)
+  스킬 칸 뒤에 한 칸 더 붙인다. 스킬 칸이 없을 때는 realm.sk 가 fist:hud 글꼴로 이 칸만 띄운다.
 """
 
 import json
@@ -369,6 +373,59 @@ def icon(sym, sec, cd, hint, pal):
     return im.resize((PX, PX), Image.LANCZOS)
 
 
+# ---------------------------------------------------------------- 극복의 힘 칸
+OVER_OFF, OVER_ON = "\ue0f0", "\ue0f1"
+
+
+def over_icon(on):
+    """극복의 힘: 금이 간 심장을 위로 꿰뚫고 솟는 번개. 꺼져 있으면 회색, 켜지면 보라색으로 빛난다."""
+    s = SS
+    w = s
+    if on:
+        bg, edge, c1, c2, c3 = (52, 16, 84, 235), (214, 140, 255, 255), (186, 96, 255, 255), (248, 230, 255, 255), (110, 30, 170, 255)
+    else:
+        bg, edge, c1, c2, c3 = (30, 30, 34, 225), (92, 92, 100, 255), (104, 104, 112, 255), (150, 150, 158, 255), (64, 64, 70, 255)
+    im = Image.new("RGBA", (PX * s, PX * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, PX * s - 1, PX * s - 1], 12 * s, fill=bg)
+    if on:                                              # 안쪽에서 번지는 보라 빛
+        glow = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(glow).ellipse(P(w, 8, 10, 56, 58), fill=(150, 60, 230, 120))
+        from PIL import ImageFilter
+        glow = glow.filter(ImageFilter.GaussianBlur(9 * s))
+        mask = Image.new("L", im.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle([2 * s, 2 * s, PX * s - 1 - 2 * s, PX * s - 1 - 2 * s], 10 * s, fill=255)
+        im.paste(glow, (0, 0), Image.composite(glow, Image.new("RGBA", im.size, (0, 0, 0, 0)), mask))
+        d = ImageDraw.Draw(im)
+    d.rounded_rectangle([2 * s, 2 * s, PX * s - 1 - 2 * s, PX * s - 1 - 2 * s], 10 * s, outline=edge, width=3 * s)
+    # 심장 (둥근 두 덩이 + 아래 꼭짓점), 짙은 테두리 한 겹 위에 주색
+    def heart(m, col):
+        d.ellipse(P(w, 8 + m, 11 + m, 33 - m, 36 - m), fill=col)
+        d.ellipse(P(w, 31 + m, 11 + m, 56 - m, 36 - m), fill=col)
+        d.polygon(P(w, 9.5 + m, 29, 32, 56 - m * 1.4, 54.5 - m, 29, 32, 20), fill=col)
+    heart(0, c3)
+    heart(3, c1)
+    d.arc(P(w, 14, 17, 28, 31), 190, 250, fill=c2, width=3 * w)                         # 왼쪽 위 빛
+    # 가운데를 위로 꿰뚫는 번개 (심장이 갈라진 금이 그대로 번개가 되어 위로 솟는다)
+    bolt = [(30, 58), (36, 38), (28, 38), (38, 4), (34, 28), (42, 28)]
+    d.polygon(P(w, *[v for xy in bolt for v in xy]), fill=c3)
+    bolt_in = [(31.5, 52), (35, 36), (30.5, 36), (36.5, 12), (34.5, 30), (40, 30)]
+    d.polygon(P(w, *[v for xy in bolt_in for v in xy]), fill=c2)
+    f = ImageFont.truetype(FONT_B, 13 * s)
+    hint = "x3"
+    bb = d.textbbox((0, 0), hint, font=f, stroke_width=2 * s)
+    d.text((PX * s - 6 * s - bb[2], PX * s - 5 * s - bb[3]), hint, font=f,
+           fill=((255, 220, 255) if on else (130, 130, 136)) + (255,), stroke_width=2 * s, stroke_fill=(20, 10, 24, 255))
+    return im.resize((PX, PX), Image.LANCZOS)
+
+
+def over_sheet():
+    img = Image.new("RGBA", (PX * 2, PX), (0, 0, 0, 0))
+    img.paste(over_icon(False), (0, 0))
+    img.paste(over_icon(True), (PX, 0))
+    return img
+
+
 # ---------------------------------------------------------------- 세트별 칸 목록
 # 팔레트: (주색, 밝은색, 짙은 강조색, 준비됐을 때 테두리)
 PINK = ((255, 150, 196), (255, 222, 236), (196, 64, 118), (255, 150, 196))
@@ -438,6 +495,8 @@ def font_json(ns, skills):
     for i, (key, *_rest) in enumerate(skills):
         providers.append({"type": "bitmap", "file": f"{ns}:font/hud_{key}.png", "height": HEIGHT, "ascent": ASCENT,
                           "chars": [glyphs(i)]})
+    providers.append({"type": "bitmap", "file": f"{ns}:font/hud_overcome.png", "height": HEIGHT, "ascent": ASCENT,
+                      "chars": [OVER_OFF + OVER_ON]})
     providers.append({"type": "space", "advances": {
         "\ue000": SHIFT, "\ue001": GAP, "\ue002": -SHIFT, "\ue003": -(ADV + GAP), "\ue004": -ADV}})
     return {"providers": providers}
@@ -451,6 +510,7 @@ def build_set(name, rp=None):
     os.makedirs(tex, exist_ok=True)
     for key, sym, cd, hint, pal in skills:
         sheet(sym, cd, hint, pal).save(os.path.join(tex, f"hud_{key}.png"))
+    over_sheet().save(os.path.join(tex, "hud_overcome.png"))
     fdir = os.path.join(rp, f"assets/{ns}/font")
     os.makedirs(fdir, exist_ok=True)
     with open(os.path.join(fdir, "hud.json"), "w", encoding="utf-8") as f:
@@ -471,6 +531,14 @@ def preview(path):
         for j, n in enumerate((0, min(3, cd))):
             g = icon(sym, n, cd, hint, pal).resize((W - 8, W - 8), Image.LANCZOS)
             img.alpha_composite(g, (8 + c * (W * cols + 16) + j * W, 8 + r * (W + 8)))
+    g = over_sheet().resize((2 * (W - 8), W - 8), Image.LANCZOS)          # 마지막 줄 끝: 극복의 힘 꺼짐 / 켜짐
+    k = len(rows)
+    r, c = divmod(k, per_row)
+    if r >= nrow:
+        big = Image.new("RGBA", (img.width, img.height + W + 8), (60, 80, 52, 255))
+        big.paste(img, (0, 0))
+        img = big
+    img.alpha_composite(g, (8 + c * (W * cols + 16), 8 + r * (W + 8)))
     img.save(path)
 
 

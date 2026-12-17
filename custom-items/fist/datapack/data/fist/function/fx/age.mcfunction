@@ -26,4 +26,7 @@ execute if entity @s[tag=ffx_over_flash] run function fist:fx/over_flash
 execute if entity @s[tag=ffx_over_impact] run function fist:fx/over_impact
 execute if entity @s[tag=ffx_over_crack] run function fist:fx/over_crack
 execute if entity @s[tag=ffx_over_shock] run function fist:fx/over_shock
+execute if entity @s[tag=ffx_over_aura] run function fist:fx/over_aura
+execute if entity @s[tag=ffx_over_haze] run function fist:fx/over_haze
+execute if entity @s[tag=ffx_over_kiring] run function fist:fx/over_kiring
 kill @s[scores={fist_age=100..}]

@@ -28,6 +28,15 @@
    ]
   },
   {
+   "type": "bitmap",
+   "file": "sakura:font/hud_overcome.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue0f0\ue0f1"
+   ]
+  },
+  {
    "type": "space",
    "advances": {
     "\ue000": 98,

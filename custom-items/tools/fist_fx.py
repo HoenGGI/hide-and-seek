@@ -77,7 +77,7 @@ def mul_alpha(img, mask):
     return out
 
 
-def tex_aura(seed):
+def tex_aura(seed, pal=AURA, sparks=True):
     """몸을 감싸는 오라 한 장면. 씨앗(seed)마다 불꽃 높이와 휘어짐이 달라서, 세 장을 번갈아 끼우면 일렁인다.
     가운데(몸 자리)는 비우고 양옆에서 가늘고 긴 불꽃이 위로 넘실댄다. 아래가 진하고 끝으로 갈수록 옅다."""
     m = sf.new_mask()
@@ -95,34 +95,34 @@ def tex_aura(seed):
         w = S * rnd.uniform(0.02, 0.034)
         lean = (u - 0.5) * -0.5 + rnd.uniform(-0.12, 0.12)
         flame(d, x, base, h, w, lean)
-    for _ in range(26):                                        # 위로 튀는 작은 불씨
+    for _ in range(26 if sparks else 0):                       # 위로 튀는 작은 불씨 (보라 오라는 없음)
         x, y = rnd.uniform(0.08, 0.92) * S, rnd.uniform(0.03, 0.6) * S
         if 0.33 * S < x < 0.67 * S and y > 0.25 * S:
             continue
         wf.rhombus(d, x, y, rnd.uniform(4, 10), -math.pi / 2, thin=0.45)
-    sf.GLOW, sf.MID, sf.CORE = AURA
+    sf.GLOW, sf.MID, sf.CORE = pal
     img = sf.glow(m, glow_r=16, mid_r=3, core_shrink=9, glow_a=1.0)
     grad = Image.linear_gradient("L").resize((S, S)).point(lambda v: int(255 * (0.4 + 0.6 * (v / 255) ** 0.8)))
     return mul_alpha(img, grad)
 
 
-def tex_haze():
+def tex_haze(pal=AURA):
     """오라 뒤에 깔리는 은은한 하얀 빛무리 (세로로 긴 타원, 가장자리로 갈수록 사라짐)."""
     m = Image.new("L", (S, S), 0)
     ImageDraw.Draw(m).ellipse((S * 0.18, S * 0.08, S * 0.82, S * 1.05), fill=255)
     m = m.filter(ImageFilter.GaussianBlur(40))
-    img = Image.new("RGBA", (S, S), AURA[1] + (0,))
+    img = Image.new("RGBA", (S, S), pal[1] + (0,))
     img.putalpha(m.point(lambda v: int(v * 0.55)))
     core = Image.new("L", (S, S), 0)
     ImageDraw.Draw(core).ellipse((S * 0.33, S * 0.35, S * 0.67, S * 1.0), fill=255)
     core = core.filter(ImageFilter.GaussianBlur(45))
-    hot = Image.new("RGBA", (S, S), AURA[2] + (0,))
+    hot = Image.new("RGBA", (S, S), pal[2] + (0,))
     hot.putalpha(core.point(lambda v: int(v * 0.35)))
     img.alpha_composite(hot)
     return img
 
 
-def tex_kiring():
+def tex_kiring(pal=AURA):
     """발밑의 기(氣) 고리: 굵은 고리 + 바깥 가는 고리 + 바깥을 향한 작은 수정 여덟 개 + 안쪽 눈금."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
@@ -135,7 +135,7 @@ def tex_kiring():
         a = 2 * math.pi * k / 24
         r0, r1 = S * 0.31, S * (0.35 if k % 3 == 0 else 0.33)
         d.line((C + r0 * math.cos(a), C + r0 * math.sin(a), C + r1 * math.cos(a), C + r1 * math.sin(a)), fill=255, width=4)
-    return paint(m, AURA, glow_r=10, mid_r=3, core_shrink=3)
+    return paint(m, pal, glow_r=10, mid_r=3, core_shrink=3)
 
 
 def tex_flash(pal=AURA):
@@ -278,7 +278,10 @@ TEXTURES = {"aura0": lambda: tex_aura(4), "aura1": lambda: tex_aura(9), "aura2":
             "haze": tex_haze, "kiring": tex_kiring, "impact": tex_impact, "flash": tex_flash, "shock": tex_shock,
             "streak": tex_streak, "rise": tex_rise, "pillar": tex_pillar, "quake": tex_quake, "fist": tex_fist,
             "over_flash": lambda: tex_flash(VIOLET), "over_impact": lambda: tex_impact(VIOLET),
-            "over_shock": lambda: tex_shock(VIOLET), "over_crack": tex_over_crack}
+            "over_shock": lambda: tex_shock(VIOLET), "over_crack": tex_over_crack,
+            "over_aura0": lambda: tex_aura(4, VIOLET, sparks=False), "over_aura1": lambda: tex_aura(9, VIOLET, sparks=False),
+            "over_aura2": lambda: tex_aura(17, VIOLET, sparks=False), "over_haze": lambda: tex_haze(VIOLET),
+            "over_kiring": lambda: tex_kiring(VIOLET)}
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -316,6 +319,28 @@ def build_resources():
             write(os.path.join(RP, f"assets/{NS}/items/fx_{name}{sfx}.json"),
                   json.dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/fx_{name}{sfx}"}}, indent=2))
         img.save(os.path.join(prev_dir, f"{name}.png"))
+    over_preview(prev_dir)
+
+
+def over_preview(prev_dir, W=256):
+    """극복의 힘 그림 미리보기: 임팩트 네 장 + 겹친 임팩트 / 오라 세 장 + 빛무리 + 고리 + 겹친 오라"""
+    def load(n, size):
+        return Image.open(os.path.join(prev_dir, f"{n}.png")).convert("RGBA").resize(size, Image.LANCZOS)
+    out = Image.new("RGBA", (W * 5, W * 2), (30, 32, 40, 255))
+    for i, n in enumerate(("over_flash", "over_impact", "over_crack", "over_shock")):
+        out.alpha_composite(load(n, (W, W)), (i * W, 0))
+    for n, sc in (("over_crack", 1.0), ("over_flash", 0.8), ("over_impact", 0.75), ("over_shock", 0.95)):
+        im = load(n, (int(W * sc), int(W * sc)))
+        out.alpha_composite(im, (4 * W + (W - im.width) // 2, (W - im.height) // 2))
+    for i, n in enumerate(("over_aura0", "over_aura1", "over_aura2", "over_haze")):
+        out.alpha_composite(load(n, (W, W)), (i * W, W))
+    comb = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    ring = load("over_kiring", (W, W // 3))
+    comb.alpha_composite(ring, (0, W - ring.height))
+    for n in ("over_haze", "over_aura1"):
+        comb.alpha_composite(load(n, (W, W)))
+    out.alpha_composite(comb, (4 * W, W))
+    out.save(os.path.join(prev_dir, "over_preview.png"))
 
 
 # ---------------------------------------------------------------- 데이터팩
@@ -349,12 +374,12 @@ def fade(name, a, b, k):
     return [(a, merge(model=f"{name}_1")), (b, merge(model=f"{name}_2")), (k, "kill @s")]
 
 
-def flicker(t0, t_end, f1, f2):
+def flicker(t0, t_end, f1, f2, pre=""):
     """오라 불꽃: 2틱마다 aura0 -> aura1 -> aura2 그림을 번갈아 끼워 일렁이게 하고, f1 / f2 틱부터는 옅은 그림으로."""
     out = []
     for i, t in enumerate(range(t0, t_end, 2)):
         sfx = "" if t < f1 else "_1" if t < f2 else "_2"
-        out.append((t, merge(model=f"aura{(i + 1) % 3}{sfx}")))
+        out.append((t, merge(model=f"{pre}aura{(i + 1) % 3}{sfx}")))
     return out + [(t_end, "kill @s")]
 
 
@@ -402,6 +427,12 @@ ANIM = {
     "over_impact": [(1, merge(2, scale=(2.8, 2.8, 1), left=(30, Z)))] + fade("over_impact", 4, 6, 8),
     "over_crack": [(1, merge(2, scale=(3.6, 3.6, 1)))] + fade("over_crack", 5, 7, 9),
     "over_shock": grow(1, 4, (4.2, 4.2, 1), "over_shock", 4, 6, 8),
+    # 극복의 힘이 켜질 때 몸에서 확 타오르는 보라 오라 (약 1.5초, 크기가 한 번 숨 쉬듯 출렁)
+    "over_aura": [(1, merge(3, scale=(3.0, 3.7, 1), trans=(0, 1.8, 0))), (10, merge(4, scale=(3.3, 3.4, 1))),
+                  (16, merge(4, scale=(3.0, 3.7, 1)))] + flicker(3, 30, 22, 26, "over_"),
+    "over_haze": [(1, merge(3, scale=(2.9, 3.5, 1), trans=(0, 1.7, 0)))] + fade("over_haze", 23, 26, 30),
+    "over_kiring": [(1, merge(3, scale=(3.8, 1, 3.8), left=(60, Y))), (4, merge(8, left=(150, Y))),
+                    (12, merge(8, left=(240, Y))), (20, merge(8, left=(330, Y)))] + fade("over_kiring", 22, 25, 28),
 }
 
 TINY = (0.01, 0.01, 1)
@@ -537,6 +568,26 @@ FUNCS = {
         SND % ("entity.warden.sonic_charge", 0.6, 1.6),
     ],
     "barrage_hit": barrage_hit(),
+    "over_on": [
+        "# 극복의 힘이 켜질 때 (realm.sk, 체력이 30% 이하로 떨어진 순간): 몸에서 보라 오라가 확 타오른다",
+        "# execute as <플레이어> at @s run function fist:over_on",
+        summon("~ ~ ~", "over_haze", "over_haze", (1.5, 0.5, 1), right=VX, extra=BILL, trans=(0, 0.25, 0)),
+        summon("~ ~ ~", "over_aura", "over_aura0", (1.8, 0.4, 1), right=VX, extra=BILL, trans=(0, 0.2, 0)),
+        summon("~ ~0.05 ~", "over_kiring", "over_kiring", (0.5, 1, 0.5)),
+        "tag @e[type=minecraft:item_display,tag=ffx_new] remove ffx_new",
+        "particle minecraft:dust{color:[0.72f,0.35f,1.0f],scale:1.6f} ~ ~1 ~ 0.5 0.9 0.5 0 40",
+        "particle minecraft:reverse_portal ~ ~1 ~ 0.4 0.8 0.4 0.3 40",
+        "particle minecraft:dragon_breath ~ ~0.3 ~ 0.6 0.1 0.6 0.02 20",
+        SND % ("entity.warden.heartbeat", 1.2, 0.9),
+        SND % ("block.beacon.activate", 0.7, 0.7),
+        SND % ("entity.wither.ambient", 0.35, 1.6),
+    ],
+    "over_tick": [
+        "# 극복의 힘이 켜져 있는 동안 (realm.sk 가 0.25초마다): 몸을 따라 피어오르는 보라 기운",
+        "particle minecraft:dust_color_transition{from_color:[0.78f,0.42f,1.0f],to_color:[0.32f,0.06f,0.55f],scale:1.3f} ~ ~0.9 ~ 0.28 0.55 0.28 0 4",
+        "particle minecraft:witch ~ ~1.2 ~ 0.3 0.5 0.3 0 1",
+        "particle minecraft:reverse_portal ~ ~0.1 ~ 0.25 0.05 0.25 0.02 2",
+    ],
     "over": [
         "# 극복의 힘 (realm.sk): 3배 피해가 들어갈 때 맞은 대상 앞, 가슴 높이에 보라색 임팩트",
         "# execute as <때린 플레이어> at <맞은 대상> run function fist:over",
