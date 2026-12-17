@@ -29,6 +29,7 @@
 | `cherry_blossom_sword.json`, `.png` | Blockbench로 열어 보거나 고칠 수 있는 모델과 텍스처 |
 | `preview.png` | 미리보기 |
 | `skript/cherry_sword.sk` | 능력 스크립트 (Skript) |
+| `skript/cherry_sword_hud.sk` | 화면 오른쪽 쿨타임 표시 (Skript + SkBee, 없어도 됨) |
 
 모델은 `../tools/cherry_sword.py`, 스킬 이펙트와 데이터팩은 `../tools/sakura_fx.py`로 만듭니다.
 색이나 모양을 바꾸려면 스크립트를 고치고 두 개를 차례로 다시 실행하세요.
@@ -80,6 +81,7 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 설치:
 1. 서버에 Skript를 설치합니다.
 2. `cherry_sword.sk`를 `plugins/Skript/scripts/`에 넣습니다.
+   화면 오른쪽 쿨타임 표시를 쓰려면 [SkBee](https://modrinth.com/plugin/skbee) 3.26 이상을 설치하고 `cherry_sword_hud.sk`도 같이 넣습니다.
 3. `벚꽃검_데이터팩.zip`을 서버의 `world/datapacks/` 폴더에 넣습니다. (압축을 풀지 않아도 됩니다)
 4. 서버에서 `/reload`(또는 서버 재시작) 후 `/sk reload cherry_sword`를 실행합니다. (오류가 나면 채팅에 빨간 글씨로 줄 번호가 나옵니다)
 5. 플레이어는 새 `벚꽃검_리소스팩.zip`을 다시 받아 켜야 이펙트 그림이 보입니다. 옛 팩이면 이펙트가 보라·검정 체크무늬로 보입니다.
@@ -90,6 +92,30 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 
 이펙트가 혹시 사라지지 않고 남으면 `/function sakura:clear`로 모두 지울 수 있습니다.
 데이터팩만 있으면 `/function sakura:storm`처럼 이펙트만 따로 시험해 볼 수도 있습니다. (`hit`, `proc`, `dash`, `dash_hit`, `storm`, `storm_pulse`, `flurry_start`, `flurry_1`~`flurry_5`, `wave`, `wave_end`)
+
+## 쿨타임 표시
+
+스킬 이름이나 "N초 뒤에 다시 쓸 수 있어요" 같은 글자는 핫바 위에 띄우지 않습니다.
+대신 매화도를 손에 들면 화면 오른쪽(점수판 자리)에 쿨타임이 뜹니다. 내려놓으면 꺼집니다.
+
+![쿨타임 표시 미리보기](hud_preview.png)
+
+(브라우저로 흉내 낸 그림입니다)
+
+```
+❀ 매화도
+──────────────
+암향 섬보 우클릭  준비
+설중매 회오리 웅크리고  8초
+매화난무 F키  3.4초
+──────────────
+```
+
+- `cherry_sword_hud.sk`와 Skript 애드온 **SkBee 3.26 이상**이 있어야 합니다. 사람마다 따로 보이는 점수판이라 다른 사람 화면에는 영향이 없습니다.
+- SkBee가 없으면 `cherry_sword_hud.sk`만 오류가 나고 매화도 능력은 그대로 됩니다. 그때는 그 파일을 지우고,
+  `cherry_sword.sk` 맨 위 `cooldown_message: false`를 `true`로 바꾸면 예전처럼 핫바 위에 남은 시간이 뜹니다.
+- 서버에서 SkBee 점수판을 다른 용도(서버 정보 등)로 쓰고 있으면, 매화도를 드는 동안 그 점수판을 덮어씁니다.
+- 줄 순서가 위아래 거꾸로 보이면 알려 주세요 (SkBee 줄 번호가 어느 쪽부터인지 직접 확인하지 못했습니다).
 
 ## 아이템 설명 (툴팁) 구조
 

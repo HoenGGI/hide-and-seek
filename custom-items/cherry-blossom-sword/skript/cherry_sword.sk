@@ -28,6 +28,9 @@ options:
 	wave_cooldown: 10
 	# 설중매 회오리 범위 (칸). 이펙트 그림은 6.5칸에 맞춰져 있다
 	storm_radius: 6.5
+	# 쿨타임일 때 핫바 위에 "N초 뒤에 다시 쓸 수 있어요" 를 띄울지.
+	# 화면 오른쪽 쿨타임 표시(cherry_sword_hud.sk, SkBee 필요)를 쓰면 false 로 두면 된다
+	cooldown_message: false
 	# 피해량 (하트 단위: 1 = 피해 2). 바꾸면 아래 give 줄의 아이템 설명 숫자도 같이 고쳐 주세요
 	hit_bonus: 2
 	proc_bonus: 3
@@ -98,7 +101,6 @@ on damage:
 		# X 자 두 줄 베기 + 꽃 문양
 		sakuraRun(attacker, victim, "proc")
 		sakuraFx(victim, "effect give @s minecraft:slowness 2 1")
-		send action bar "&d낙매!" to attacker
 	else:
 		# 대각선 베기 자국 하나
 		sakuraRun(attacker, victim, "hit")
@@ -122,15 +124,17 @@ on left click:
 
 
 # ---------------------------------------------------------------- 우클릭 스킬
-# 쿨타임 확인: 쓸 수 있으면 쿨타임을 시작하고 true, 아니면 남은 시간을 알려 주고 false
+# 쿨타임 확인: 쓸 수 있으면 쿨타임을 시작하고 true, 아니면 false
+# 쿨타임이 끝나는 시각은 {-sakura::<dash|storm|wave>::<uuid>} 에 있다 (cherry_sword_hud.sk 가 이걸 읽어 화면에 보여 준다)
 function sakuraReady(p: player, key: text, cd: number) :: boolean:
 	set {_now} to unix timestamp of now
 	set {_end} to {-sakura::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
 		if {_end} > {_now}:
 			# 한 번 클릭에 이벤트가 두 번(양손) 올 때 쿨타임 메시지가 바로 뜨지 않게
-			if {_end} - {_now} < {_cd} - 0.3:
-				send action bar "&d매화도 &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
+			if {@cooldown_message} is true:
+				if {_end} - {_now} < {_cd} - 0.3:
+					send action bar "&d매화도 &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
 			return false
 	set {-sakura::%{_key}%::%uuid of {_p}%} to {_now} + {_cd}
 	return true
@@ -153,7 +157,6 @@ on swap hand items:
 
 # 암향 섬보: 앞으로 미끄러지듯 돌진, 0.2초 뒤 도착한 곳 주변을 벤다
 function sakuraDash(p: player):
-	send action bar "&d암향 섬보!" to {_p}
 	# 앞으로 길게 뻗는 검기 빔
 	sakuraRun({_p}, {_p}, "dash")
 	push {_p} in horizontal direction of {_p} at speed 1.6
@@ -168,7 +171,6 @@ function sakuraDash(p: player):
 
 # 설중매 회오리: 마법진을 펼친 뒤 0.5초 간격으로 세 번, 주변 적을 베고 바깥으로 밀어낸다
 function sakuraStorm(p: player):
-	send action bar "&d설중매 회오리!" to {_p}
 	# 바닥 마법진 + 등 뒤에 세운 마법진 (약 2초 동안 돌다가 사라짐)
 	sakuraRun({_p}, {_p}, "storm")
 	wait 4 ticks
@@ -193,7 +195,6 @@ function sakuraHit(p: player, e: living entity, hearts: number):
 
 # 매화난무: 발밑 마법진 -> 0.15초 간격으로 다섯 번 크게 휘두르기 -> X자 초승달 검기 발사
 function sakuraWave(p: player):
-	send action bar "&d매화난무!" to {_p}
 	sakuraRun({_p}, {_p}, "flurry_start")
 	set {_i} to 0
 	loop 5 times:
