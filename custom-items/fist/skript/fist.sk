@@ -91,7 +91,7 @@ function fistCanHit(p: player, e: entity) :: boolean:
 	return true
 
 function fistHit(p: player, e: living entity, hearts: number, fx: text):
-	set no damage ticks of {_e} to 0
+	set invulnerability time of {_e} to 0 ticks
 	damage {_e} by {_hearts}
 	fistRun({_p}, {_e}, {_fx})
 
@@ -281,7 +281,7 @@ function fistBarrage(p: player):
 		loop all living entities in radius 3.5 around location of {_p}:
 			if fistCanHit({_p}, loop-entity) is true:
 				if fistFacing({_p}, loop-entity) > 0.45:
-					set no damage ticks of loop-entity to 0
+					set invulnerability time of loop-entity to 0 ticks
 					damage loop-entity by 0.5
 	wait 3 ticks
 	if {_p} is not online:

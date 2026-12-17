@@ -86,7 +86,7 @@ function staffCanHit(p: player, e: entity) :: boolean:
 
 # 스킬 피해: 연속으로 맞아도 들어가도록 무적 시간을 없애고 넣는다. fx 는 맞은 자리에 띄울 이펙트 ("" 이면 없음)
 function staffHit(p: player, e: living entity, hearts: number, fx: text):
-	set no damage ticks of {_e} to 0
+	set invulnerability time of {_e} to 0 ticks
 	damage {_e} by {_hearts}
 	if {_fx} is not "":
 		staffRunOn({_p}, {_e}, {_fx})

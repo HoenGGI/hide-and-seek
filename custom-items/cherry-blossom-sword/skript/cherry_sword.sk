@@ -29,7 +29,6 @@ options:
 command /벚꽃검 [<player>]:
 	aliases: /sakurasword
 	permission: sakura.give
-	permission message: &c오피만 쓸 수 있어요.
 	trigger:
 		set {_p} to arg-1 ? player
 		if {_p} is not set:
@@ -154,7 +153,7 @@ function sakuraStorm(p: player):
 
 # 스킬 피해: 연속으로 때려도 들어가도록 맞은 뒤 무적 시간(0.5초)을 없애고 넣는다
 function sakuraHit(p: player, e: living entity, hearts: number):
-	set no damage ticks of {_e} to 0
+	set invulnerability time of {_e} to 0 ticks
 	damage {_e} by {_hearts}
 	sakuraRun({_p}, {_e}, "hit")
 

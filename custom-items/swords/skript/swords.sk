@@ -75,7 +75,7 @@ function swordCanHit(p: player, e: entity) :: boolean:
 
 # 스킬 피해: 연속으로 맞아도 들어가도록 무적 시간을 없애고 넣는다. fx 는 맞은 자리에 띄울 이펙트
 function swordHit(p: player, e: living entity, hearts: number, fx: text):
-	set no damage ticks of {_e} to 0
+	set invulnerability time of {_e} to 0 ticks
 	damage {_e} by {_hearts}
 	swordRun({_p}, {_e}, {_fx})
 
@@ -191,7 +191,7 @@ function tyrantBleed(e: entity, n: number):
 	while {-swords::bleed_left::%{_id}%} > 0:
 		wait 1 second
 		if {_e} is alive:
-			set no damage ticks of {_e} to 0
+			set invulnerability time of {_e} to 0 ticks
 			damage {_e} by 0.25 * {-swords::bleed::%{_id}%}
 			swordFx({_e}, "function swords:bleed")
 			remove 1 from {-swords::bleed_left::%{_id}%}

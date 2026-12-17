@@ -65,7 +65,7 @@
 ## 참고
 
 - 실제 서버에서는 아직 테스트하지 않았습니다. 미리보기는 모델 파일을 직접 렌더링한 것입니다.
-- `PreventConversion`, `ReinforcementsChance`, `Reason`, `height`, `lightlevel`, `hastarget`은 MythicMobs 버전에 따라 이름이 다를 수 있습니다. `/mm reload` 때 오류가 나면 콘솔 메시지를 보내 주세요.
+- `PreventConversion`, `ReinforcementsChance`, `Reason`, `height`, `lightlevel`, `targetwithin`은 MythicMobs 버전에 따라 이름이 다를 수 있습니다. `/mm reload` 때 오류가 나면 콘솔 메시지를 보내 주세요.
 - 1.20.4 이하에서는 `SLOWNESS`를 `SLOW`로 바꾸세요.
 - BetterModel 기준입니다. `idle`, `walk`, `death`는 BetterModel이 자동으로 재생하고, 청크를 다시 불러오거나 서버를 재시작해도 모델을 알아서 되살립니다.
 - 머리 뼈는 `hi_head`입니다. 턱과 볏도 머리와 함께 시선을 따라 돕니다.
