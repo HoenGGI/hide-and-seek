@@ -1,0 +1,39 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "sakura:font/hud_dash.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue100\ue101\ue102\ue103\ue104\ue105\ue106\ue107\ue108\ue109\ue10a\ue10b\ue10c\ue10d\ue10e\ue10f\ue110\ue111\ue112\ue113\ue114\ue115\ue116\ue117\ue118\ue119\ue11a\ue11b\ue11c\ue11d\ue11e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "sakura:font/hud_storm.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue140\ue141\ue142\ue143\ue144\ue145\ue146\ue147\ue148\ue149\ue14a\ue14b\ue14c\ue14d\ue14e\ue14f\ue150\ue151\ue152\ue153\ue154\ue155\ue156\ue157\ue158\ue159\ue15a\ue15b\ue15c\ue15d\ue15e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "sakura:font/hud_wave.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue180\ue181\ue182\ue183\ue184\ue185\ue186\ue187\ue188\ue189\ue18a\ue18b\ue18c\ue18d\ue18e\ue18f\ue190\ue191\ue192\ue193\ue194\ue195\ue196\ue197\ue198\ue199\ue19a\ue19b\ue19c\ue19d\ue19e"
+   ]
+  },
+  {
+   "type": "space",
+   "advances": {
+    "\ue000": 98,
+    "\ue001": 2,
+    "\ue002": -165
+   }
+  }
+ ]
+}

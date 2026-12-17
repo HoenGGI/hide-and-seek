@@ -98,9 +98,6 @@ def server_bundle(mob_list):
                 add(os.path.join(base, dp), "world/datapacks/" + dp)
             if sk:
                 add(os.path.join(base, sk), "plugins/Skript/scripts/" + os.path.basename(sk))
-                hud = os.path.join(base, sk[:-3] + "_hud.sk")      # 화면 쿨타임 표시 (SkBee 필요, 없어도 됨)
-                if os.path.exists(hud):
-                    add(hud, "plugins/Skript/scripts/" + os.path.basename(hud))
         add(os.path.join(ROOT, "dimension-heaven", "천국_데이터팩.zip"), "world/datapacks/천국_데이터팩.zip")
         add(os.path.join(ROOT, "dimension-heaven", "skript", "heaven.sk"), "plugins/Skript/scripts/heaven.sk")
     return buf.getvalue()
@@ -145,9 +142,6 @@ def readme(mob_list, n_files):
     w("## 1. 서버 (`서버용_전체.zip`)")
     w("")
     w("필요한 플러그인: **MythicMobs, BetterModel, Skript (2.17 이상)**. 서버는 Paper 26.3 기준입니다.")
-    w("")
-    w("있으면 좋은 플러그인: **SkBee (3.26 이상)**. 매화도를 들면 화면 오른쪽에 스킬 쿨타임이 뜹니다 (`cherry_sword_hud.sk`).")
-    w("SkBee가 없으면 `cherry_sword_hud.sk` 하나만 오류가 나고 나머지는 그대로 됩니다. 오류가 싫으면 그 파일을 지우세요.")
     w("")
     w("1. 서버를 끕니다.")
     w("2. `서버용_전체.zip`을 서버 폴더에 풉니다. 이런 구조로 들어갑니다:")
