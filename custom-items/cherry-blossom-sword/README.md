@@ -1,4 +1,6 @@
-# 벚꽃 검 (커스텀 아이템 모델)
+# 매화도 (커스텀 아이템 모델)
+
+> 예전 이름은 "벚꽃 검"이었습니다. 파일 이름(`벚꽃검_*.zip`)과 내부 이름(`sakura:*`)은 그대로 둡니다.
 
 ![미리보기](preview.png)
 
@@ -59,16 +61,16 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 
 | 능력 | 쓰는 법 | 효과 |
 |---|---|---|
-| 벚꽃 베기 | 때리기 / 좌클릭 | 피해 +2. 상대 앞에 대각선 베기 자국. 허공이나 블록에 좌클릭해도 앞 약 2칸에 베기 자국이 나감 (그림과 휘두르는 소리만, 0.35초에 한 번) |
-| 꽃보라 | 때릴 때 25% 확률 | 피해 +3 더, 상대 구속 II 2초. X자 두 줄 베기 + 벚꽃 문양 |
-| 벚꽃 돌진 | 우클릭 (쿨타임 6초) | 앞으로 8칸 길이의 검기 빔을 뻗으며 돌진, 도착한 곳에 큰 베기 궤적. 주변 3.5칸 적에게 피해 6 |
-| 벚꽃 난무 | F키 (양손 바꾸기, 쿨타임 10초) | 발밑에 작은 마법진을 펼치고 0.15초 간격으로 다섯 번 크게 휘두름. 휘두를 때마다 지름 약 11칸의 초승달 궤적이 생기고 앞쪽 반원 6칸 안의 적에게 한 번에 피해 2. 마지막에 X자 초승달 검기를 날려 약 17칸 안에서 지나가는 적 모두에게 피해 8. 검기는 벽에 닿으면 벚꽃 문양으로 흩어짐 |
-| 꽃보라 회오리 | 웅크리고 우클릭 (쿨타임 12초) | 바닥(지름 13칸)과 등 뒤에 벚꽃 마법진이 돌며 나타나고, 세 갈래 원형 베기로 주변 6.5칸 적을 세 번 베고(피해 4씩) 밀어냄. 범위는 스크립트의 `storm_radius`로 바꿀 수 있음 |
-| 봄바람 | 손에 들고 있기 | 이동 속도 +15% (아이템 능력치라 스크립트 없이도 적용) |
+| 매화 베기 | 때리기 / 좌클릭 | 피해 +2. 상대 앞에 대각선 베기 자국. 허공이나 블록에 좌클릭해도 앞 약 2칸에 베기 자국이 나감 (그림과 휘두르는 소리만, 0.35초에 한 번) |
+| 낙매 | 때릴 때 25% 확률 | 피해 +3 더, 상대 구속 II 2초. X자 두 줄 베기 + 꽃 문양 |
+| 암향 섬보 | 우클릭 (쿨타임 6초) | 앞으로 8칸 길이의 검기 빔을 뻗으며 돌진, 도착한 곳에 큰 베기 궤적. 주변 3.5칸 적에게 피해 6 |
+| 매화난무 | F키 (양손 바꾸기, 쿨타임 10초) | 발밑에 작은 마법진을 펼치고 0.15초 간격으로 다섯 번 크게 휘두름. 휘두를 때마다 지름 약 11칸의 초승달 궤적이 생기고 앞쪽 반원 6칸 안의 적에게 한 번에 피해 2. 마지막에 X자 초승달 검기를 날려 약 17칸 안에서 지나가는 적 모두에게 피해 8. 검기는 벽에 닿으면 꽃 문양으로 흩어짐 |
+| 설중매 회오리 | 웅크리고 우클릭 (쿨타임 12초) | 바닥(지름 13칸)과 등 뒤에 꽃 마법진이 돌며 나타나고, 세 갈래 원형 베기로 주변 6.5칸 적을 세 번 베고(피해 4씩) 밀어냄. 범위는 스크립트의 `storm_radius`로 바꿀 수 있음 |
+| 매향 | 손에 들고 있기 | 이동 속도 +15% (아이템 능력치라 스크립트 없이도 적용) |
 
 - 기본 능력치: 공격력 7(다이아몬드 검과 같음), 공격 속도 1.8(다이아몬드 검 1.6보다 조금 빠름)
-- 벚꽃 검을 든 채 F키를 누르면 검이 왼손으로 넘어가지 않고 벚꽃 난무가 나갑니다. 다른 아이템은 F키가 원래대로 됩니다.
-- 벚꽃 난무는 연속으로 맞히려고 맞은 직후의 무적 시간(0.5초)을 없애고 피해를 넣습니다.
+- 매화도를 든 채 F키를 누르면 검이 왼손으로 넘어가지 않고 매화난무가 나갑니다. 다른 아이템은 F키가 원래대로 됩니다.
+- 매화난무는 연속으로 맞히려고 맞은 직후의 무적 시간(0.5초)을 없애고 피해를 넣습니다.
 - 돌진, 회오리, 난무는 기본으로 다른 플레이어를 때리지 않습니다. 맞게 하려면 스크립트 맨 위 `pvp: false`를 `true`로 바꾸세요.
 - 쿨타임과 피해량도 스크립트 맨 위 `options`와 각 줄의 숫자로 바꿀 수 있습니다. Skript의 `damage`는 하트 단위라서 1 = 피해 2입니다.
 
@@ -80,26 +82,71 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 5. 플레이어는 새 `벚꽃검_리소스팩.zip`을 다시 받아 켜야 이펙트 그림이 보입니다. 옛 팩이면 이펙트가 보라·검정 체크무늬로 보입니다.
 
 스킬을 추가하거나 바꾼 뒤에는 **스크립트, 데이터팩, 리소스팩을 모두 새 파일로** 바꿔 주세요. (`/reload`, `/sk reload cherry_sword`, 플레이어 팩 다시 받기)
-이미 가지고 있는 벚꽃 검도 새 스킬을 그대로 쓸 수 있습니다. 설명 줄에 F키 안내만 없을 뿐입니다.
+이미 가지고 있는 벚꽃 검(이름 바꾸기 전 아이템)도 능력을 그대로 쓸 수 있습니다. 이름과 설명만 예전 그대로입니다.
+새 이름과 새 설명으로 바꾸려면 `/매화도 <플레이어>`로 새로 받으세요.
 
 이펙트가 혹시 사라지지 않고 남으면 `/function sakura:clear`로 모두 지울 수 있습니다.
 데이터팩만 있으면 `/function sakura:storm`처럼 이펙트만 따로 시험해 볼 수도 있습니다. (`hit`, `proc`, `dash`, `dash_hit`, `storm`, `storm_pulse`, `flurry_start`, `flurry_1`~`flurry_5`, `wave`, `wave_end`)
+
+## 아이템 설명 (툴팁) 구조
+
+![툴팁 미리보기](tooltip_preview.png)
+
+(미리보기는 브라우저로 흉내 낸 그림이라 실제 게임 글꼴·아이콘 모양과 조금 다릅니다)
+
+```
+매화도                                   (분홍, 굵게)
+✦ 전설의 유물                            (등급)
+⚔ 한손 검                                (종류)
+
+➹ 공격력    7                            (능력치)
+⌛ 공격속도  1.8
+➤ 이동속도  +15%
+
+▌ 고유 능력
+❀ 매화 베기
+  때릴 때 피해 +2, 허공에 휘둘러도 베기 자국
+❀ 낙매  25% 확률
+  피해 +3 더, 상대 구속 II 2초
+❀ 매향
+  손에 들면 이동 속도 +15%
+
+▌ 스킬
+❀ 암향 섬보 [우클릭]  쿨타임 6초
+  앞으로 돌진해 도착한 곳 3.5칸에 피해 6
+❀ 설중매 회오리 [웅크리고 우클릭]  쿨타임 12초
+  주변 6.5칸 적을 세 번 베고(피해 4씩) 밀어낸다
+❀ 매화난무 [F키]  쿨타임 10초
+  다섯 번 휘둘러 앞 6칸에 피해 2씩,
+  마지막 X자 검기로 지나가는 적에게 피해 8
+
+눈 속에서 가장 먼저 피어 꺾이지 않는 꽃    (기울임, 어두운 회색)
+```
+
+- 다른 아이템도 같은 틀(등급 → 종류 → 능력치 → 고유 능력 → 스킬 → 한 줄 소개)로 맞추면 됩니다.
+- 착용 레벨, 귀속, 내구도 같은 줄은 그 기능이 실제로 있어야 의미가 있어서 지금은 넣지 않았습니다.
+  레벨 제한이나 귀속(죽어도 안 떨어짐, 버리기 막기) 기능을 Skript로 만들면 그때 같은 자리에 줄을 더하면 됩니다.
 
 ## 아이템 받기
 
 Skript를 넣었으면 이 명령어가 가장 쉽습니다. (오피만)
 
 ```
-/벚꽃검 <플레이어>
+/매화도 <플레이어>
 ```
 
-Skript 없이 바닐라 명령어로 받으려면 (1.21.5 이상, 26.x 포함):
+예전 명령어 `/벚꽃검`, `/sakurasword`도 같은 아이템을 줍니다.
+
+Skript 없이 바닐라 명령어로 받으려면 (1.21.5 이상, 26.x 포함). 채팅 글자 수 제한(256자)보다 길어서 **명령 블록**에 넣어 실행해야 합니다:
 
 ```
-/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"벚꽃 검",color:"gold",italic:false},minecraft:lore=[{text:"전설 등급",color:"gold",italic:false},{text:"봄바람에 흩날리는 꽃잎처럼 가볍다",color:"gray",italic:false},{text:"",italic:false},{text:"때리기: 벚꽃 베기, 25% 확률로 꽃보라",color:"light_purple",italic:false},{text:"우클릭: 벚꽃 돌진 (쿨타임 6초)",color:"light_purple",italic:false},{text:"웅크리고 우클릭: 꽃보라 회오리 (쿨타임 12초)",color:"light_purple",italic:false},{text:"F키: 벚꽃 난무 (쿨타임 10초)",color:"light_purple",italic:false}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:6.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.2,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"},{type:"minecraft:movement_speed",amount:0.15,operation:"add_multiplied_base",slot:"mainhand",id:"sakura:spring_breeze"}]]
+/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"매화도",color:"light_purple",bold:true,italic:false},minecraft:lore=[{text:"",italic:false,extra:[{text:"✦ ",color:"gold"},{text:"전설의 유물",color:"gold",bold:true}]},{text:"⚔ 한손 검",color:"gray",italic:false},{text:"",italic:false},{text:"",italic:false,extra:[{text:"➹ 공격력    ",color:"gray"},{text:"7",color:"white"}]},{text:"",italic:false,extra:[{text:"⌛ 공격속도  ",color:"gray"},{text:"1.8",color:"white"}]},{text:"",italic:false,extra:[{text:"➤ 이동속도  ",color:"gray"},{text:"+15%",color:"white"}]},{text:"",italic:false},{text:"▌ 고유 능력",color:"light_purple",bold:true,italic:false},{text:"❀ 매화 베기",color:"light_purple",italic:false},{text:"  때릴 때 피해 +2, 허공에 휘둘러도 베기 자국",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 낙매",color:"light_purple"},{text:"  25% 확률",color:"dark_gray"}]},{text:"  피해 +3 더, 상대 구속 II 2초",color:"gray",italic:false},{text:"❀ 매향",color:"light_purple",italic:false},{text:"  손에 들면 이동 속도 +15%",color:"gray",italic:false},{text:"",italic:false},{text:"▌ 스킬",color:"light_purple",bold:true,italic:false},{text:"",italic:false,extra:[{text:"❀ 암향 섬보 ",color:"light_purple"},{text:"[우클릭]",color:"gold"},{text:"  쿨타임 6초",color:"dark_gray"}]},{text:"  앞으로 돌진해 도착한 곳 3.5칸에 피해 6",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 설중매 회오리 ",color:"light_purple"},{text:"[웅크리고 우클릭]",color:"gold"},{text:"  쿨타임 12초",color:"dark_gray"}]},{text:"  주변 6.5칸 적을 세 번 베고(피해 4씩) 밀어낸다",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 매화난무 ",color:"light_purple"},{text:"[F키]",color:"gold"},{text:"  쿨타임 10초",color:"dark_gray"}]},{text:"  다섯 번 휘둘러 앞 6칸에 피해 2씩,",color:"gray",italic:false},{text:"  마지막 X자 검기로 지나가는 적에게 피해 8",color:"gray",italic:false},{text:"",italic:false},{text:"눈 속에서 가장 먼저 피어 꺾이지 않는 꽃",color:"dark_gray",italic:true}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:6.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.2,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"},{type:"minecraft:movement_speed",amount:0.15,operation:"add_multiplied_base",slot:"mainhand",id:"sakura:spring_breeze"}],minecraft:tooltip_display={hidden_components:["minecraft:attribute_modifiers"]}]
 ```
 
-- 스크립트는 아이템 이름 "벚꽃 검"과 첫 줄 설명 "봄바람에 흩날리는 꽃잎처럼 가볍다"로 벚꽃 검을 알아봅니다. 둘 중 하나라도 바꾸면 능력이 안 나옵니다.
+- 스크립트는 아이템 이름 "매화도"와 마지막 줄 설명 "눈 속에서 가장 먼저 피어 꺾이지 않는 꽃"으로 매화도를 알아봅니다. 둘 중 하나라도 바꾸면 능력이 안 나옵니다.
+  (예전 아이템은 이름 "벚꽃 검" + 설명 "봄바람에 흩날리는 꽃잎처럼 가볍다"로 알아봅니다)
+- 바닐라 능력치 줄("주로 사용하는 손에 있을 때: ...")은 `tooltip_display`로 숨기고, 설명에 직접 쓴 공격력·공격속도·이동속도 줄로 대신 보여 줍니다.
+  그래서 `attribute_modifiers`의 숫자를 바꾸면 설명의 숫자도 같이 고쳐야 합니다.
 - 모양은 `item_model="sakura:cherry_blossom_sword"`가 정합니다. 바탕 아이템(`diamond_sword`)은 바꿔도 됩니다.
 
 ## 참고

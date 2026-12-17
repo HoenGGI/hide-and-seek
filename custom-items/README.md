@@ -2,7 +2,7 @@
 
 | 아이템 | 폴더 | 아이템 모델 ID |
 |---|---|---|
-| 벚꽃 검 (전설) | `cherry-blossom-sword/` | `sakura:cherry_blossom_sword` |
+| 매화도 (전설, 예전 이름 벚꽃 검) | `cherry-blossom-sword/` | `sakura:cherry_blossom_sword` |
 | 강철 건틀릿 | `gauntlet/` | `gauntlet:steel_gauntlet` |
 | 검 세트 (일반 목도 · 고급 철 롱소드 · 희귀 다이아 레이피어 · 영웅 폭군 쌍검) | `swords/` | `swords:wooden_katana` 등 |
 | 무술 (맨손 주먹 기술, 보라 오라) | `fist/` | (아이템 없음, 몸에 익히는 기술) |

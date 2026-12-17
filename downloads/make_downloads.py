@@ -22,7 +22,7 @@ FIXED_TIME = (2026, 1, 1, 0, 0, 0)       # 내용이 같으면 zip 도 같게 (�
 
 # 커스텀 아이템: (폴더, 이름, 리소스팩, 데이터팩, 스크립트)
 ITEMS = [
-    ("cherry-blossom-sword", "벚꽃 검", "벚꽃검_리소스팩.zip", "벚꽃검_데이터팩.zip", "skript/cherry_sword.sk"),
+    ("cherry-blossom-sword", "매화도 (예전 이름 벚꽃 검)", "벚꽃검_리소스팩.zip", "벚꽃검_데이터팩.zip", "skript/cherry_sword.sk"),
     ("swords", "검 세트 (목도 · 철 롱소드 · 다이아 레이피어 · 폭군 쌍검 · 티렉스 이빨)",
      "검세트_리소스팩.zip", "검세트_이펙트_데이터팩.zip", "skript/swords.sk"),
     ("staffs", "지팡이 세트 (견습 · 화염 · 서리 · 뇌전)",
@@ -112,7 +112,8 @@ def give_commands():
         gives = [l for l in text.splitlines() if l.startswith("/give ")]
         extra = []
         if folder == "cherry-blossom-sword":
-            extra = ["/벚꽃검 <플레이어>    (Skript 명령어, 가장 쉬움)"]
+            extra = ["/매화도 <플레이어>    (Skript 명령어, 가장 쉬움. 예전 /벚꽃검 도 됨)",
+                     "# 아래 /give 는 256자보다 길어서 채팅 말고 명령 블록에 넣어야 합니다."]
         if folder == "fist":
             extra = ["# 무술은 아이템이 아니라 맨손으로 때려 수련치를 쌓아 익힙니다.",
                      "/무술                  내 수련치와 익힌 기술 보기",
@@ -159,7 +160,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 벚꽃 검, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")

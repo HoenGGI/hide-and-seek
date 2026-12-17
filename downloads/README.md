@@ -29,7 +29,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 벚꽃 검, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 천국문 리소스팩 7개를 하나로 합친 팩입니다 (파일 725개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 천국문 리소스팩 7개를 하나로 합친 팩입니다 (파일 725개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -40,7 +40,7 @@
 
 | 아이템 | 리소스팩 | 데이터팩 (이펙트) | 스크립트 | 자세한 설명 |
 |---|---|---|---|---|
-| 벚꽃 검 | O | O | `cherry_sword.sk` | `custom-items/cherry-blossom-sword/README.md` |
+| 매화도 (예전 이름 벚꽃 검) | O | O | `cherry_sword.sk` | `custom-items/cherry-blossom-sword/README.md` |
 | 검 세트 (목도 · 철 롱소드 · 다이아 레이피어 · 폭군 쌍검 · 티렉스 이빨) | O | O | `swords.sk` | `custom-items/swords/README.md` |
 | 지팡이 세트 (견습 · 화염 · 서리 · 뇌전) | O | O | `staffs.sk` | `custom-items/staffs/README.md` |
 | 무술 (주먹 기술) | O | O | `fist.sk` | `custom-items/fist/README.md` |
