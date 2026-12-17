@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import armor_recipes as AR                               # noqa: E402
 import mob_loot as ml                                    # noqa: E402
-from mob_loot import mix   # noqa: E402
+from loot_icons import mix   # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
