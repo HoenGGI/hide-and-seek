@@ -61,6 +61,7 @@ function raceLines(r: text) :: texts:
 		add "&a+ &f무술(주먹 기술)은 인간만 익힐 수 있다" to {_l::*}
 		add "&a+ &f맨손·장갑 피해 +2" to {_l::*}
 		add "&a+ &f맷집·힘·기술의 경지가 1.25배 빨리 쌓인다" to {_l::*}
+		add "&a+ &f인간인 채로 세 경지에 모두 도달하면 &c극복의 힘&f (체력 30%% 이하일 때 피해 x3)" to {_l::*}
 		add "&7약점 없음. 무엇이든 될 수 있는 종족" to {_l::*}
 	else if {_r} is "elf":
 		add "&e잘 쓰는 것: &f지팡이 (마법), 활" to {_l::*}

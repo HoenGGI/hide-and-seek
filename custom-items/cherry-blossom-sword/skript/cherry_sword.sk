@@ -175,7 +175,7 @@ function sakuraDash(p: player):
 	sakuraRun({_p}, {_p}, "dash_hit")
 	loop all living entities in radius 3.5 around location of {_p}:
 		if sakuraCanHit({_p}, loop-entity) is true:
-			damage loop-entity by {@dash_damage}
+			damage loop-entity by ({@dash_damage} * sakuraOver({_p}))
 			sakuraRun({_p}, loop-entity, "hit")
 
 # 설중매 회오리: 마법진을 펼친 뒤 0.5초 간격으로 세 번, 주변 적을 베고 바깥으로 밀어낸다
@@ -188,7 +188,7 @@ function sakuraStorm(p: player):
 		sakuraRun({_p}, {_p}, "storm_pulse")
 		loop all living entities in radius {@storm_radius} around location of {_p}:
 			if sakuraCanHit({_p}, loop-entity) is true:
-				damage loop-entity by {@storm_damage}
+				damage loop-entity by ({@storm_damage} * sakuraOver({_p}))
 				set {_v} to vector from location of {_p} to location of loop-entity
 				if vector length of {_v} > 0.1:
 					set vector length of {_v} to 0.8
@@ -196,10 +196,19 @@ function sakuraStorm(p: player):
 					set velocity of loop-entity to {_v}
 		wait 10 ticks
 
+# 극복의 힘(realm.sk): 인간 + 세 경지 도달이고 체력이 30% 이하면 스킬 피해 x3 (realm.sk 가 없으면 1)
+function sakuraOver(p: player) :: number:
+	set {_m} to {realm::overcome::%uuid of {_p}%}
+	if {_m} is not set:
+		return 1
+	if health of {_p} > max health of {_p} * ({realm::overcome_hp} ? 0.3):
+		return 1
+	return {_m}
+
 # 스킬 피해: 연속으로 때려도 들어가도록 맞은 뒤 무적 시간(0.5초)을 없애고 넣는다
 function sakuraHit(p: player, e: living entity, hearts: number):
 	set invulnerability time of {_e} to 0 ticks
-	damage {_e} by {_hearts}
+	damage {_e} by ({_hearts} * sakuraOver({_p}))
 	sakuraRun({_p}, {_e}, "hit")
 
 # 매화난무: 발밑 마법진 -> 0.15초 간격으로 다섯 번 크게 휘두르기 -> X자 초승달 검기 발사

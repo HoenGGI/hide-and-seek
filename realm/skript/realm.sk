@@ -19,6 +19,11 @@
 #   /경지 보기 <플레이어>                         다른 사람 경지 보기
 #   /경지 설정 <플레이어> <맷집|힘|기술> <횟수>   (OP) 횟수 정하기 (테스트용)
 #   /경지 초기화 <플레이어>                       (OP) 세 경지 모두 0으로
+#
+# 극복의 힘: 종족이 인간인 채로 세 경지에 모두 도달하면 생긴다.
+#   체력이 30% 이하일 때 주는 피해 x3 (근접, 활, 스킬 모두). 인간이 아니게 되면 사라진다.
+#   {realm::overcome::<uuid>} 에 배율(3)을 남겨 두고, 스킬 스크립트(swords, staffs, cherry_sword, fist)가
+#   스킬 피해에 같은 배율을 곱한다. 체력 기준은 {realm::overcome_hp} (0.3).
 
 options:
 	# 경지에 도달하는 데 필요한 누적 횟수
@@ -31,6 +36,9 @@ options:
 	power_damage: 2.5
 	power_knockback: 0.5
 	tech_cooldown: 0.2
+	# 극복의 힘 (인간 + 세 경지 모두 도달): 체력이 이 비율 이하일 때 주는 피해 배율
+	overcome_hp: 0.3
+	overcome_mul: 3
 	# 누가 경지에 도달하면 서버 전체에 알릴지
 	broadcast: true
 
@@ -125,6 +133,8 @@ function realmBreak(p: player, kind: text):
 	send title "&e&l경지 도달" with subtitle "%{_c}%%{_t}%" to {_p} for 4 seconds
 	send "&6[경지] %{_c}%%{_t}%&f에 도달했다. &7(%realmPerk({_kind})%)" to {_p}
 	set {_u} to uuid of {_p}
+	# 극복의 힘 연출은 이 연출이 끝난 뒤(3초)에 나오게 잠깐 미룬다
+	set {-realm::overwait::%{_u}%} to now
 	execute console command "execute as %{_u}% at @s run playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1"
 	execute console command "execute as %{_u}% at @s run playsound minecraft:block.beacon.power_select player @a ~ ~ ~ 1 1.2"
 	if {_kind} is "body":
@@ -136,6 +146,49 @@ function realmBreak(p: player, kind: text):
 	execute console command "execute as %{_u}% at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.6 0.4 0.4 40 normal"
 	if {@broadcast} is true:
 		broadcast "&6[경지] &f%{_p}%님이 %{_c}%%{_t}%&f에 도달했습니다."
+
+# ---------------------------------------------------------------- 극복의 힘
+# 인간인 채로 세 경지에 모두 도달했는지
+function realmOvercomeHas(p: player) :: boolean:
+	{race::%uuid of {_p}%} is "human"
+	realmReached({_p}, "body") is true
+	realmReached({_p}, "power") is true
+	realmReached({_p}, "tech") is true
+	return true
+
+# 지금 상태에 맞춰 극복의 힘을 붙이거나 뗀다. 새로 얻거나 잃을 때만 알린다
+function realmOvercomeCheck(p: player):
+	set {_id} to uuid of {_p}
+	if {-realm::overwait::%{_id}%} is set:
+		difference between {-realm::overwait::%{_id}%} and now >= 3 seconds
+		delete {-realm::overwait::%{_id}%}
+	set {_has} to realmOvercomeHas({_p})
+	if {_has} is not set:
+		set {_has} to false
+	if {_has} is true:
+		{realm::overcome::%{_id}%} is not set
+		set {realm::overcome::%{_id}%} to {@overcome_mul}
+		send title "&4&l극복의 힘" with subtitle "&f인간의 몸으로 세 경지를 넘었다" to {_p} for 5 seconds
+		send "&4[경지] &c&l극복의 힘&f을 얻었다. &7(%realmOvercomePerk()%)" to {_p}
+		execute console command "execute as %{_id}% at @s run playsound minecraft:entity.wither.spawn player @a ~ ~ ~ 0.8 1.4"
+		execute console command "execute as %{_id}% at @s run playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 0.8"
+		execute console command "execute as %{_id}% at @s run particle minecraft:dust{color:[0.7,0.05,0.05],scale:1.6} ~ ~1 ~ 0.5 1 0.5 0 120 normal"
+		execute console command "execute as %{_id}% at @s run particle minecraft:flame ~ ~1 ~ 0.4 0.9 0.4 0.08 60 normal"
+		if {@broadcast} is true:
+			broadcast "&4[경지] &f%{_p}%님이 인간의 몸으로 세 경지를 모두 넘어 &c&l극복의 힘&f을 얻었습니다."
+	else:
+		{realm::overcome::%{_id}%} is set
+		delete {realm::overcome::%{_id}%}
+		send "&8[경지] &7극복의 힘이 사라졌다. &8(인간이고 세 경지에 모두 도달해 있어야 한다)" to {_p}
+
+function realmOvercomePerk() :: text:
+	return "체력 %{@overcome_hp} * 100%%% 이하일 때 주는 피해 x{@overcome_mul}"
+
+# 극복의 힘이 지금 터지는 중인지 (체력이 기준 이하)
+function realmOvercomeLow(p: player) :: boolean:
+	{realm::overcome::%uuid of {_p}%} is set
+	health of {_p} <= max health of {_p} * {@overcome_hp}
+	return true
 
 function realmPerk(kind: text) :: text:
 	if {_kind} is "body":
@@ -178,6 +231,34 @@ on join:
 	realmApply(player, "body")
 	realmApply(player, "power")
 	realmApply(player, "tech")
+	realmOvercomeCheck(player)
+
+on load:
+	set {realm::overcome_hp} to {@overcome_hp}
+
+# 극복의 힘: 체력이 기준 이하일 때 플레이어가 주는 피해 x3 (근접, 활 등 플레이어가 때린 것).
+# 다른 스크립트가 더한 피해(종족 맨손 +2 등)까지 곱하도록 가장 늦게 돈다.
+# 스킬 피해는 때린 사람이 안 잡히므로 스킬 스크립트가 직접 곱한다
+on damage with priority highest:
+	attacker is a player
+	attacker is not victim
+	damage > 0
+	set {_p} to attacker
+	realmOvercomeLow({_p}) is true
+	set damage to damage * {realm::overcome::%uuid of {_p}%}
+	execute console command "execute at %uuid of victim% run particle minecraft:dust{color:[0.75,0.05,0.05],scale:1.2} ~ ~1 ~ 0.3 0.5 0.3 0 12 normal"
+
+# 종족이 바뀌었을 때(/종족 설정) 극복의 힘을 붙이거나 떼고, 터지는 중이면 액션바로 알려 준다
+every 1 second:
+	loop all players:
+		realmOvercomeCheck(loop-player)
+		if realmOvercomeLow(loop-player) is true:
+			send action bar "&4&l극복의 힘 &c피해 x{@overcome_mul}" to loop-player
+			if {-realm::overlow::%uuid of loop-player%} is not set:
+				set {-realm::overlow::%uuid of loop-player%} to true
+				execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:entity.warden.heartbeat player @s ~ ~ ~ 1 1"
+		else:
+			delete {-realm::overlow::%uuid of loop-player%}
 
 
 # ---------------------------------------------------------------- 보기
@@ -211,6 +292,10 @@ function realmShow(s: command sender, p: player):
 	realmLine({_s}, {_p}, "body")
 	realmLine({_s}, {_p}, "power")
 	realmLine({_s}, {_p}, "tech")
+	if {realm::overcome::%uuid of {_p}%} is set:
+		send "&4&l극복의 힘 &e보유 &8(%realmOvercomePerk()%)" to {_s}
+	else:
+		send "&8&l극복의 힘 &7없음 &8(인간인 채로 세 경지 모두 도달하면: %realmOvercomePerk()%)" to {_s}
 	send "&8맷집: 맞은 횟수  힘: 근접 공격 횟수  기술: 스킬 쓴 횟수" to {_s}
 
 command /경지 [<text>] [<player>] [<text>] [<number>]:
@@ -243,6 +328,7 @@ command /경지 [<text>] [<player>] [<text>] [<number>]:
 			realmApply({_p}, "body")
 			realmApply({_p}, "power")
 			realmApply({_p}, "tech")
+			realmOvercomeCheck({_p})
 			send "&6[경지] &f%{_p}%의 경지를 모두 0으로 돌렸어요."
 			stop
 		if arg-1 is "설정":
@@ -264,6 +350,7 @@ command /경지 [<text>] [<player>] [<text>] [<number>]:
 			if {_was} is false:
 				if realmReached({_p}, {_k}) is true:
 					realmBreak({_p}, {_k})
+			realmOvercomeCheck({_p})
 			send "&6[경지] &f%{_p}%의 %realmName({_k})% 횟수를 %arg-4%로 정했어요."
 			stop
 		send "&c/경지, /경지 보기 <플레이어>, /경지 설정 ..., /경지 초기화 ..."

@@ -105,9 +105,18 @@ function fistCanHit(p: player, e: entity) :: boolean:
 		return {@pvp}
 	return true
 
+# 극복의 힘(realm.sk): 인간 + 세 경지 도달이고 체력이 30% 이하면 스킬 피해 x3 (realm.sk 가 없으면 1)
+function fistOver(p: player) :: number:
+	set {_m} to {realm::overcome::%uuid of {_p}%}
+	if {_m} is not set:
+		return 1
+	if health of {_p} > max health of {_p} * ({realm::overcome_hp} ? 0.3):
+		return 1
+	return {_m}
+
 function fistHit(p: player, e: living entity, hearts: number, fx: text):
 	set invulnerability time of {_e} to 0 ticks
-	damage {_e} by {_hearts}
+	damage {_e} by ({_hearts} * fistOver({_p}))
 	fistRun({_p}, {_e}, {_fx})
 
 # 1틱 뒤 플레이어에게서 멀어지는 쪽으로 날려 보낸다 (h = 옆으로 세기, y = 위로 세기)
@@ -300,7 +309,7 @@ function fistBarrage(p: player):
 			if fistCanHit({_p}, loop-entity) is true:
 				if fistFacing({_p}, loop-entity) > 0.45:
 					set invulnerability time of loop-entity to 0 ticks
-					damage loop-entity by 1
+					damage loop-entity by fistOver({_p})
 	wait 3 ticks
 	if {_p} is not online:
 		stop

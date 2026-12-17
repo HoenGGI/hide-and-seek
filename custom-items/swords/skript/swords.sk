@@ -77,10 +77,19 @@ function swordCanHit(p: player, e: entity) :: boolean:
 		return {@pvp}
 	return true
 
+# 극복의 힘(realm.sk): 인간 + 세 경지 도달이고 체력이 30% 이하면 스킬 피해 x3 (realm.sk 가 없으면 1)
+function swordOver(p: player) :: number:
+	set {_m} to {realm::overcome::%uuid of {_p}%}
+	if {_m} is not set:
+		return 1
+	if health of {_p} > max health of {_p} * ({realm::overcome_hp} ? 0.3):
+		return 1
+	return {_m}
+
 # 스킬 피해: 연속으로 맞아도 들어가도록 무적 시간을 없애고 넣는다. fx 는 맞은 자리에 띄울 이펙트
 function swordHit(p: player, e: living entity, hearts: number, fx: text):
 	set invulnerability time of {_e} to 0 ticks
-	damage {_e} by {_hearts}
+	damage {_e} by ({_hearts} * swordOver({_p}))
 	swordRun({_p}, {_e}, {_fx})
 
 # 쿨타임 확인: 쓸 수 있으면 쿨타임을 시작하고 true, 아니면 false
