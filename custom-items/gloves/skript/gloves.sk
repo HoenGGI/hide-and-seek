@@ -1,93 +1,27 @@
 # 장갑 (Skript 2.17 이상, Paper 26.3). custom-items/tools/gloves.py 가 만든다. 직접 고치지 말고 그쪽을 고치세요.
 # 넣을 곳: plugins/Skript/scripts/gloves.sk  ->  /sk reload gloves
-# 모양은 장갑 리소스팩(gloves:*), 재료 일부는 몹 전리품(loot:*) 이다.
+# 모양은 장갑 리소스팩(gloves:*) 이 있어야 보인다.
 #
-# 장갑을 주 손에 끼면 맨손으로 치는 것과 같다: 무술(fist.sk) 기술이 그대로 나가고 수련치도 오른다.
-# 무술 기술은 인간만 쓴다 (race.sk). 다른 종족이 끼면 공격력과 고유 능력만 받는다.
+# 평범한 장갑이라 공격력이나 특수 능력은 없다. 주 손에 끼어도 맨손으로 보므로 무술(fist.sk) 기술이 그대로 나간다.
+# (fist.sk, race.sk 가 설명 첫 줄 '<등급> 등급 · 장갑' 으로 알아본다)
 #
-#   /장갑                       장갑 목록 (누르면 재료와 능력 보기)
-#   /장갑 <이름>                재료와 능력
-#   /장갑 <이름> 만들기         만들기 (대장장이 작업대 근처에서, 재료는 인벤토리에서 빠진다)
+#   /장갑                       장갑 목록
+#   /장갑 <이름>                재료 보기
+#   /장갑 <이름> 만들기         만들기 (작업대 근처에서, 재료는 인벤토리에서 빠진다)
 #   /장갑 <이름> 줘 [플레이어]  (오피) 재료 없이 주기
-#
-# 무술(fist.sk)이 읽는 값: {-glove::<값>::<uuid>} (5틱마다, 손에 든 것을 바꿀 때 다시 정한다)
-#   xpchance 수련치 1 더 오를 확률, strike 강타 피해 더, skillmul 기술 피해 배수, cdmul 기술 쿨타임 배수,
-#   hits 백열권 난타 더, heal 강타할 때 회복 (하트 단위)
 
 options:
-	# 대장장이 작업대 몇 칸 안에서만 만들 수 있나 (0 이면 아무 데서나)
+	# 작업대 몇 칸 안에서만 만들 수 있나 (0 이면 아무 데서나)
 	table_radius: 5
-	# 맹수 발톱 장갑 할퀴기 확률(%)
-	claw_chance: 30
-	# 화산 건틀릿 불 붙이는 시간
-	burn_time: 3 seconds
 
-# ---------------------------------------------------------------- 장갑 정보
 on load:
-	delete {-glove::list::*}
-	add "training_wraps" to {-glove::list::*}
-	set {-glove::title::training_wraps} to "수련 붕대"
-	set {-glove::color::training_wraps} to "&f"
-	set {-glove::tier::training_wraps} to "일반"
-	set {-glove::byname::수련 붕대} to "training_wraps"
-	set {-glove::key::수련붕대} to "training_wraps"
-	set {-glove::needtext::training_wraps} to "실 4, 흰색 양털 2, 가죽 1"
-	set {-glove::stattext::training_wraps} to "공격력 +1"
-	set {-glove::abil::training_wraps::1} to "무술 수련치가 50%% 확률로 1 더 오른다"
-	add "steel_gauntlet" to {-glove::list::*}
-	set {-glove::title::steel_gauntlet} to "강철 건틀릿"
-	set {-glove::color::steel_gauntlet} to "&a"
-	set {-glove::tier::steel_gauntlet} to "고급"
-	set {-glove::byname::강철 건틀릿} to "steel_gauntlet"
-	set {-glove::key::강철건틀릿} to "steel_gauntlet"
-	set {-glove::needtext::steel_gauntlet} to "철 주괴 6, 금 주괴 2, 가죽 2, 레드스톤 가루 1"
-	set {-glove::stattext::steel_gauntlet} to "공격력 +2, 밀쳐내기 저항 +10%%"
-	set {-glove::abil::steel_gauntlet::1} to "무술 연타의 강타(3번째 주먹) 피해 +6"
-	add "beast_claw" to {-glove::list::*}
-	set {-glove::title::beast_claw} to "맹수 발톱 장갑"
-	set {-glove::color::beast_claw} to "&b"
-	set {-glove::tier::beast_claw} to "희귀"
-	set {-glove::byname::맹수 발톱 장갑} to "beast_claw"
-	set {-glove::key::맹수발톱장갑} to "beast_claw"
-	set {-glove::needtext::beast_claw} to "회색곰 털가죽 3, 회색곰 발톱 2, 눈표범 송곳니 1"
-	set {-glove::stattext::beast_claw} to "공격력 +3"
-	set {-glove::abil::beast_claw::1} to "때릴 때 30%% 확률로 할퀴기: 0.5초마다 피해 2씩 3번 (출혈)"
-	add "volcano_gauntlet" to {-glove::list::*}
-	set {-glove::title::volcano_gauntlet} to "화산 건틀릿"
-	set {-glove::color::volcano_gauntlet} to "&d"
-	set {-glove::tier::volcano_gauntlet} to "영웅"
-	set {-glove::byname::화산 건틀릿} to "volcano_gauntlet"
-	set {-glove::key::화산건틀릿} to "volcano_gauntlet"
-	set {-glove::needtext::volcano_gauntlet} to "화산 등껍질 조각 3, 불꽃 분비샘 2, 불도롱뇽 점액 4"
-	set {-glove::stattext::volcano_gauntlet} to "공격력 +4, 불에 타는 시간 -50%%"
-	set {-glove::abil::volcano_gauntlet::1} to "때린 적에게 3초 동안 불을 붙인다"
-	set {-glove::abil::volcano_gauntlet::2} to "이미 불붙은 적은 피해 +2"
-	set {-glove::abil::volcano_gauntlet::3} to "무술 기술 피해 +25%%"
-	add "celestial_gauntlet" to {-glove::list::*}
-	set {-glove::title::celestial_gauntlet} to "천상의 권갑"
-	set {-glove::color::celestial_gauntlet} to "&6"
-	set {-glove::tier::celestial_gauntlet} to "전설"
-	set {-glove::byname::천상의 권갑} to "celestial_gauntlet"
-	set {-glove::key::천상의권갑} to "celestial_gauntlet"
-	set {-glove::needtext::celestial_gauntlet} to "수호자의 깃털 4, 후광 조각 1, 금빛 사자 심장 1, 구름 결정 2"
-	set {-glove::stattext::celestial_gauntlet} to "공격력 +5, 이동 속도 +5%%"
-	set {-glove::abil::celestial_gauntlet::1} to "무술 기술 쿨타임 -20%%"
-	set {-glove::abil::celestial_gauntlet::2} to "무술 기술 피해 +20%%"
-	set {-glove::abil::celestial_gauntlet::3} to "오의 · 백열권 난타 +5번"
-	set {-glove::abil::celestial_gauntlet::4} to "강타(3번째 주먹)할 때 체력 2 회복"
-
-# 아이템이 어느 장갑인지 (이름과 '<등급> 등급 · 장갑' 설명 줄로 알아본다). 장갑이 아니면 ""
-function gloveKind(i: item) :: text:
-	set {_n} to uncolored name of {_i}
-	if {_n} is not set:
-		return ""
-	set {_k} to {-glove::byname::%{_n}%}
-	if {_k} is not set:
-		return ""
-	loop lore of {_i}:
-		if uncolored loop-value is "%{-glove::tier::%{_k}%}% 등급 · 장갑":
-			return {_k}
-	return ""
+	delete {-glove::*}
+	add "leather_glove" to {-glove::list::*}
+	set {-glove::title::leather_glove} to "가죽 장갑"
+	set {-glove::color::leather_glove} to "&f"
+	set {-glove::key::가죽장갑} to "leather_glove"
+	set {-glove::needtext::leather_glove} to "가죽 3, 실 1"
+	set {-glove::desc::leather_glove} to "손에 꼭 맞는 평범한 가죽 장갑"
 
 # 입력한 이름(띄어쓰기 없어도 됨) -> 장갑 아이디, 없으면 ""
 function gloveFind(t: text) :: text:
@@ -98,143 +32,51 @@ function gloveFind(t: text) :: text:
 		return {_t}
 	return ""
 
-# 몹 재료 세기 / 빼기: 바탕이 debug_stick 이고 이름이 같은 것 (몹 갑옷과 같은 방법)
-function gloveLootCount(p: player, name: text) :: number:
-	set {_n} to 0
-	loop items in {_p}'s inventory:
-		if loop-item is a debug stick:
-			if uncolored name of loop-item is {_name}:
-				add item amount of loop-item to {_n}
-	return {_n}
-
-function gloveLootTake(p: player, name: text, n: number):
-	set {_left} to {_n}
-	loop items in {_p}'s inventory:
-		{_left} > 0
-		loop-item is a debug stick
-		uncolored name of loop-item is {_name}
-		set {_a} to min(item amount of loop-item, {_left})
-		set {_one} to 1 of loop-item
-		remove {_a} of {_one} from {_p}'s inventory
-		remove {_a} from {_left}
-
 function gloveCanMake(p: player, k: text) :: boolean:
-	if {_k} is "training_wraps":
-		if {_p} does not have 4 string:
+	if {_k} is "leather_glove":
+		if {_p} does not have 3 leather:
 			return false
-		if {_p} does not have 2 white wool:
-			return false
-		if {_p} does not have 1 leather:
-			return false
-		return true
-	if {_k} is "steel_gauntlet":
-		if {_p} does not have 6 iron ingot:
-			return false
-		if {_p} does not have 2 gold ingot:
-			return false
-		if {_p} does not have 2 leather:
-			return false
-		if {_p} does not have 1 redstone:
-			return false
-		return true
-	if {_k} is "beast_claw":
-		if gloveLootCount({_p}, "회색곰 털가죽") < 3:
-			return false
-		if gloveLootCount({_p}, "회색곰 발톱") < 2:
-			return false
-		if gloveLootCount({_p}, "눈표범 송곳니") < 1:
-			return false
-		return true
-	if {_k} is "volcano_gauntlet":
-		if gloveLootCount({_p}, "화산 등껍질 조각") < 3:
-			return false
-		if gloveLootCount({_p}, "불꽃 분비샘") < 2:
-			return false
-		if gloveLootCount({_p}, "불도롱뇽 점액") < 4:
-			return false
-		return true
-	if {_k} is "celestial_gauntlet":
-		if gloveLootCount({_p}, "수호자의 깃털") < 4:
-			return false
-		if gloveLootCount({_p}, "후광 조각") < 1:
-			return false
-		if gloveLootCount({_p}, "금빛 사자 심장") < 1:
-			return false
-		if gloveLootCount({_p}, "구름 결정") < 2:
+		if {_p} does not have 1 string:
 			return false
 		return true
 	return false
 
 function gloveTake(p: player, k: text):
-	if {_k} is "training_wraps":
-		remove 4 string from {_p}'s inventory
-		remove 2 white wool from {_p}'s inventory
-		remove 1 leather from {_p}'s inventory
-	if {_k} is "steel_gauntlet":
-		remove 6 iron ingot from {_p}'s inventory
-		remove 2 gold ingot from {_p}'s inventory
-		remove 2 leather from {_p}'s inventory
-		remove 1 redstone from {_p}'s inventory
-	if {_k} is "beast_claw":
-		gloveLootTake({_p}, "회색곰 털가죽", 3)
-		gloveLootTake({_p}, "회색곰 발톱", 2)
-		gloveLootTake({_p}, "눈표범 송곳니", 1)
-	if {_k} is "volcano_gauntlet":
-		gloveLootTake({_p}, "화산 등껍질 조각", 3)
-		gloveLootTake({_p}, "불꽃 분비샘", 2)
-		gloveLootTake({_p}, "불도롱뇽 점액", 4)
-	if {_k} is "celestial_gauntlet":
-		gloveLootTake({_p}, "수호자의 깃털", 4)
-		gloveLootTake({_p}, "후광 조각", 1)
-		gloveLootTake({_p}, "금빛 사자 심장", 1)
-		gloveLootTake({_p}, "구름 결정", 2)
+	if {_k} is "leather_glove":
+		remove 3 leather from {_p}'s inventory
+		remove 1 string from {_p}'s inventory
 
 function gloveGive(p: player, k: text):
-	if {_k} is "training_wraps":
-		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:training_wraps"",minecraft:custom_name={text:""수련 붕대"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급 · 장갑"",color:""white"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼면 맨손처럼 무술 기술이 나간다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""능력치"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""공격력 +1"",color:""white"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""고유 능력"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 수련치가 50%% 확률로 1 더 오른다"",color:""aqua"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""주먹을 처음 단련할 때 손에 감는 천"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:1.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]},minecraft:custom_data={glove:{id:""training_wraps""}}]"
-	if {_k} is "steel_gauntlet":
-		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:steel_gauntlet"",minecraft:custom_name={text:""강철 건틀릿"",color:""green"",italic:false},minecraft:lore=[{text:""고급 등급 · 장갑"",color:""green"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼면 맨손처럼 무술 기술이 나간다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""능력치"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""공격력 +2"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""밀쳐내기 저항 +10%%"",color:""white"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""고유 능력"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 연타의 강타(3번째 주먹) 피해 +6"",color:""aqua"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""금테 두른 손등 판과 금 돌기가 박힌 너클"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:2.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:knockback_resistance"",amount:0.1,operation:""add_value"",slot:""mainhand"",id:""gloves:knockback_resistance""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]},minecraft:custom_data={glove:{id:""steel_gauntlet""}}]"
-	if {_k} is "beast_claw":
-		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:beast_claw"",minecraft:custom_name={text:""맹수 발톱 장갑"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급 · 장갑"",color:""aqua"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼면 맨손처럼 무술 기술이 나간다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""능력치"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""공격력 +3"",color:""white"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""고유 능력"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""때릴 때 30%% 확률로 할퀴기: 0.5초마다 피해 2씩 3번 (출혈)"",color:""aqua"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""회색곰 털가죽에 발톱 세 개를 박았다. 손목엔 눈표범 송곳니"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:3.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]},minecraft:custom_data={glove:{id:""beast_claw""}}]"
-	if {_k} is "volcano_gauntlet":
-		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:volcano_gauntlet"",minecraft:custom_name={text:""화산 건틀릿"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급 · 장갑"",color:""light_purple"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼면 맨손처럼 무술 기술이 나간다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""능력치"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""공격력 +4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""불에 타는 시간 -50%%"",color:""white"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""고유 능력"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""때린 적에게 3초 동안 불을 붙인다"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""이미 불붙은 적은 피해 +2"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 기술 피해 +25%%"",color:""aqua"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""판 사이 틈으로 용암이 비친다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:4.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:burning_time"",amount:-0.5,operation:""add_value"",slot:""mainhand"",id:""gloves:burning_time""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]},minecraft:custom_data={glove:{id:""volcano_gauntlet""}}]"
-	if {_k} is "celestial_gauntlet":
-		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:celestial_gauntlet"",minecraft:custom_name={text:""천상의 권갑"",color:""gold"",italic:false},minecraft:lore=[{text:""전설 등급 · 장갑"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼면 맨손처럼 무술 기술이 나간다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""능력치"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""공격력 +5"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""이동 속도 +5%%"",color:""white"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""고유 능력"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 기술 쿨타임 -20%%"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 기술 피해 +20%%"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""오의 · 백열권 난타 +5번"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""강타(3번째 주먹)할 때 체력 2 회복"",color:""aqua"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""천국의 수호자가 끼던 권갑. 손목에 작은 날개가 달렸다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1,minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:5.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:movement_speed"",amount:0.05,operation:""add_multiplied_base"",slot:""mainhand"",id:""gloves:movement_speed""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]},minecraft:custom_data={glove:{id:""celestial_gauntlet""}}]"
+	if {_k} is "leather_glove":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:leather_glove"",minecraft:custom_name={text:""가죽 장갑"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급 · 장갑"",color:""white"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""손에 꼭 맞는 평범한 가죽 장갑"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:""leather_glove""}}]"
 
 function gloveNearTable(p: player) :: boolean:
 	if {@table_radius} <= 0:
 		return true
 	loop blocks in radius {@table_radius} around {_p}:
-		if loop-block is a smithing table:
+		if loop-block is a crafting table:
 			return true
 	return false
 
-function gloveInfo(s: command sender, k: text):
-	send "%{-glove::color::%{_k}%}%&l%{-glove::title::%{_k}%}% &7(%{-glove::tier::%{_k}%}% 등급 장갑)" to {_s}
-	send "&6능력치: &f%{-glove::stattext::%{_k}%}%" to {_s}
-	send "&6고유 능력:" to {_s}
-	loop {-glove::abil::%{_k}%::*}:
-		send "&8  · &b%loop-value%" to {_s}
-	send "&e재료: &f%{-glove::needtext::%{_k}%}%" to {_s}
-	if {_s} is a player:
-		send formatted "<cmd:/장갑 %{_k}% 만들기><tooltip:대장장이 작업대 근처에서 누르기><yellow><u>[만들기]</u>" to {_s}
-
 command /장갑 [<text>] [<text>] [<player>]:
-	aliases: /gloves, /장갑제작
+	aliases: /gloves
 	trigger:
 		if arg-1 is not set:
-			send "&6&l[장갑] &f주먹에 끼는 장비 &7(이름을 누르면 재료와 능력 보기, 대장장이 작업대 근처에서 만들기)" to sender
+			send "&6&l[장갑] &f손에 끼는 장갑 &7(이름을 누르면 재료 보기)" to sender
 			loop {-glove::list::*}:
 				set {_k} to loop-value
-				send formatted "<cmd:/장갑 %{_k}%><tooltip:%{-glove::needtext::%{_k}%}%>%{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%<reset> &8- &7%{-glove::stattext::%{_k}%}%, %{-glove::abil::%{_k}%::1}%" to sender
-			send "&7/장갑 <이름> 으로 재료 보기, /장갑 <이름> 만들기 로 만들기" to sender
+				send formatted "<cmd:/장갑 %{_k}%><tooltip:%{-glove::needtext::%{_k}%}%>%{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%<reset> &8- &7%{-glove::desc::%{_k}%}%" to sender
 			stop
 		set {_k} to gloveFind(arg-1)
 		if {_k} is "":
 			send "&c[장갑] 그런 장갑이 없어요: %arg-1% &7(/장갑 으로 목록 보기)" to sender
 			stop
 		if arg-2 is not set:
-			gloveInfo(sender, {_k})
+			send "%{-glove::color::%{_k}%}%&l%{-glove::title::%{_k}%}% &7- %{-glove::desc::%{_k}%}%" to sender
+			send "&7주 손에 끼어도 맨손과 같아요 (무술 기술도 그대로)." to sender
+			send "&e재료: &f%{-glove::needtext::%{_k}%}% &7(작업대 근처에서)" to sender
+			if sender is a player:
+				send formatted "<cmd:/장갑 %{_k}% 만들기><tooltip:작업대 근처에서 누르기><yellow><u>[만들기]</u>" to sender
 			stop
 		if arg-2 is "줘" or "give" or "주기":
 			if sender does not have permission "customitems.give":
@@ -254,87 +96,12 @@ command /장갑 [<text>] [<text>] [<player>]:
 			send "&c[장갑] 만들기는 플레이어만 할 수 있어요." to sender
 			stop
 		if gloveNearTable(player) is false:
-			send "&c[장갑] 대장장이 작업대 근처({@table_radius}칸 안)에서 만들 수 있어요." to player
+			send "&c[장갑] 작업대 근처({@table_radius}칸 안)에서 만들 수 있어요." to player
 			stop
 		if gloveCanMake(player, {_k}) is false:
 			send "&c[장갑] 재료가 모자라요: &f%{-glove::needtext::%{_k}%}%" to player
 			stop
 		gloveTake(player, {_k})
 		gloveGive(player, {_k})
-		play sound "block.smithing_table.use" with volume 1 and pitch 1 at player
-		send "&6[장갑] %{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%&f을(를) 만들었어요! &7주 손에 끼고 싸우세요." to player
-
-# ---------------------------------------------------------------- 무술이 읽는 값
-function gloveRefresh(p: player):
-	set {_id} to uuid of {_p}
-	set {_k} to gloveKind(tool of {_p})
-	set {_old} to {-glove::cur::%{_id}%} ? ""
-	if {_old} is {_k}:
-		stop
-	delete {-glove::xpchance::%{_id}%}
-	delete {-glove::strike::%{_id}%}
-	delete {-glove::skillmul::%{_id}%}
-	delete {-glove::cdmul::%{_id}%}
-	delete {-glove::hits::%{_id}%}
-	delete {-glove::heal::%{_id}%}
-	if {_k} is "":
-		delete {-glove::cur::%{_id}%}
-		stop
-	set {-glove::cur::%{_id}%} to {_k}
-	if {_k} is "training_wraps":
-		set {-glove::xpchance::%{_id}%} to 0.5
-	if {_k} is "steel_gauntlet":
-		set {-glove::strike::%{_id}%} to 3
-	if {_k} is "volcano_gauntlet":
-		set {-glove::skillmul::%{_id}%} to 1.25
-	if {_k} is "celestial_gauntlet":
-		set {-glove::skillmul::%{_id}%} to 1.2
-		set {-glove::cdmul::%{_id}%} to 0.8
-		set {-glove::hits::%{_id}%} to 5
-		set {-glove::heal::%{_id}%} to 1
-
-every 5 ticks:
-	loop all players:
-		gloveRefresh(loop-player)
-
-on tool change:
-	wait 1 tick
-	player is online
-	gloveRefresh(player)
-
-on quit:
-	loop "xpchance", "strike", "skillmul", "cdmul", "hits", "heal", "cur":
-		delete {-glove::%loop-value%::%uuid of player%}
-
-# ---------------------------------------------------------------- 때릴 때 (고유 능력)
-on damage:
-	attacker is a player
-	victim is not attacker
-	victim is not an armor stand
-	damage cause is attack or sweep attack
-	set {_p} to attacker
-	set {_k} to gloveKind(tool of {_p})
-	{_k} is not ""
-	if {_k} is "beast_claw":
-		if chance of {@claw_chance}%:
-			gloveBleed({_p}, victim)
-	else if {_k} is "volcano_gauntlet":
-		if victim is burning:
-			add 1 to damage
-		ignite victim for {@burn_time}
-		execute console command "execute at %uuid of victim% run particle minecraft:flame ~ ~1 ~ 0.3 0.4 0.3 0.03 12"
-		execute console command "execute at %uuid of victim% run particle minecraft:lava ~ ~1 ~ 0.2 0.3 0.2 0 2"
-	else if {_k} is "celestial_gauntlet":
-		execute console command "execute at %uuid of victim% run particle minecraft:end_rod ~ ~1 ~ 0.25 0.4 0.25 0.04 6"
-
-# 할퀴기: 0.5초마다 피해 2 (1하트) 씩 3번, 붉은 출혈 입자
-function gloveBleed(p: player, e: living entity):
-	execute console command "execute at %uuid of {_e}% run particle minecraft:sweep_attack ~ ~1 ~ 0.1 0.1 0.1 0 1"
-	execute console command "execute as %uuid of {_p}% at @s run playsound minecraft:entity.ravager.attack player @a ~ ~ ~ 0.6 1.6"
-	loop 3 times:
-		wait 10 ticks
-		if {_e} is not alive:
-			stop
-		set invulnerability time of {_e} to 0 ticks
-		damage {_e} by 1
-		execute console command "execute at %uuid of {_e}% run particle minecraft:dust{color:[0.62,0.04,0.06],scale:1.2} ~ ~1 ~ 0.25 0.45 0.25 0 10"
+		play sound "item.armor.equip_leather" with volume 1 and pitch 1 at player
+		send "&6[장갑] %{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%&f을(를) 만들었어요!" to player

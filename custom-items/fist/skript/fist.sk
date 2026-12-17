@@ -5,8 +5,7 @@
 #
 # 기술은 아이템이 아니라 몸에 익힌다. 맨손(주 손이 빈 손)으로 생명체를 때릴 때마다 수련치가 1 오르고,
 # 수련치가 쌓이면 기술을 하나씩 깨닫는다. 익힌 기술은 맨손일 때 쓴다.
-# 장갑(gloves.sk, 설명 첫 줄이 '… 등급 · 장갑')을 주 손에 끼어도 맨손과 같다. 장갑 능력 중 무술에 붙는 것은
-# gloves.sk 가 정한 {-glove::<값>::<uuid>} 를 여기서 읽는다 (gloves.sk 가 없으면 그 값이 없어서 그냥 맨손과 같다).
+# 장갑(gloves.sk, 설명 첫 줄이 '… 등급 · 장갑')을 주 손에 끼어도 맨손과 같다.
 #
 # 수련치   기술                조작                         효과
 # 0        연타 (기본)         맨손으로 때리기               3번째 주먹마다 강타: 피해 +5, 크게 밀어냄
@@ -90,10 +89,6 @@ function fistEmpty(p: player) :: boolean:
 			return true
 	return false
 
-# 장갑 값 (gloves.sk 가 정한다. 없으면 기본값)
-function fistGlove(p: player, key: text, def: number) :: number:
-	return {-glove::%{_key}%::%uuid of {_p}%} ? {_def}
-
 function fistFx(e: entity, cmd: text):
 	execute console command "execute as %uuid of {_e}% at @s run %{_cmd}%"
 
@@ -112,8 +107,7 @@ function fistCanHit(p: player, e: entity) :: boolean:
 
 function fistHit(p: player, e: living entity, hearts: number, fx: text):
 	set invulnerability time of {_e} to 0 ticks
-	# 장갑: 기술 피해 배수
-	damage {_e} by ({_hearts} * fistGlove({_p}, "skillmul", 1))
+	damage {_e} by {_hearts}
 	fistRun({_p}, {_e}, {_fx})
 
 # 1틱 뒤 플레이어에게서 멀어지는 쪽으로 날려 보낸다 (h = 옆으로 세기, y = 위로 세기)
@@ -135,8 +129,6 @@ function fistReady(p: player, key: text, cd: number, label: text) :: boolean:
 	# 기술의 경지(realm.sk): 단계마다 쿨타임이 줄어든다 (realm.sk 가 없으면 그대로)
 	if {realm::cdmul::%uuid of {_p}%} is set:
 		set {_cd} to {_cd} * {realm::cdmul::%uuid of {_p}%}
-	# 장갑(천상의 권갑): 쿨타임 배수
-	set {_cd} to {_cd} * fistGlove({_p}, "cdmul", 1)
 	set {_end} to {-fist::cd::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
 		if {_end} > {_now}:
@@ -163,9 +155,6 @@ function fistFacing(p: player, e: entity) :: number:
 function fistGain(p: player):
 	set {_before} to fistStage({_p})
 	add 1 to {fist::xp::%uuid of {_p}%}
-	# 장갑(수련 붕대): 확률로 1 더
-	if (random number between 0 and 1) < fistGlove({_p}, "xpchance", 0):
-		add 1 to {fist::xp::%uuid of {_p}%}
 	set {_after} to fistStage({_p})
 	if {_after} > {_before}:
 		send title "&f&l기를 깨달았다" with subtitle "&f%colored fistSkillName({_after})%" to {_p} for 3 seconds
@@ -221,10 +210,7 @@ on damage:
 	set {-fist::combo_at::%{_id}%} to {_now}
 	if {_c} >= 3:
 		set {-fist::combo::%{_id}%} to 0
-		# 장갑: 강타 피해 더 (강철 건틀릿), 강타하면 회복 (천상의 권갑)
-		add (2.5 + fistGlove({_p}, "strike", 0)) to damage
-		if fistGlove({_p}, "heal", 0) > 0:
-			heal {_p} by fistGlove({_p}, "heal", 0)
+		add 2.5 to damage
 		fistRun({_p}, victim, "strike")
 		fistKnock({_p}, victim, 0.9, 0.35)
 	else:
@@ -305,8 +291,7 @@ function fistSlam(p: player):
 function fistBarrage(p: player):
 	fistRun({_p}, {_p}, "barrage_start")
 	fistFx({_p}, "effect give @s minecraft:slowness 2 3 true")
-	# 장갑(천상의 권갑): 난타 횟수 더
-	loop ({@barrage_hits} + fistGlove({_p}, "hits", 0)) times:
+	loop {@barrage_hits} times:
 		wait 2 ticks
 		if {_p} is not online:
 			stop
@@ -315,7 +300,7 @@ function fistBarrage(p: player):
 			if fistCanHit({_p}, loop-entity) is true:
 				if fistFacing({_p}, loop-entity) > 0.45:
 					set invulnerability time of loop-entity to 0 ticks
-					damage loop-entity by fistGlove({_p}, "skillmul", 1)
+					damage loop-entity by 1
 	wait 3 ticks
 	if {_p} is not online:
 		stop
