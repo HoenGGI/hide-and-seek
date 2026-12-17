@@ -74,36 +74,36 @@ TIERS = {"일반": "white", "고급": "green", "희귀": "aqua", "영웅": "ligh
 # count: give 명령어로 주는 개수 (쌍검은 양손에 하나씩 들도록 두 자루)
 SWORDS = [
     {
-        "id": "wooden_katana", "name": "목도", "tier": "일반", "base": "wooden_sword", "shape": "bokken",
+        "id": "wooden_katana", "name": "목도", "tier": "일반", "base": "wooden_sword", "shape": "bokken", "damage": 6,
         "desc": "두툼한 한 덩어리 나무 칼. 살짝 휜 날, 둥근 끝, 작은 쓰바, 손잡이에 삼끈 두 줄",
         "pal": {"mune": (120, 84, 50), "ji": (176, 132, 82), "ji_hi": (198, 156, 102), "hamon": (160, 116, 70),
                 "edge": (214, 176, 122), "lacquer": (84, 58, 36), "lacq_hi": (112, 80, 50), "heart": (50, 34, 22),
                 "ito": (196, 170, 120), "ito_d": (160, 134, 90)},
     },
     {
-        "id": "iron_longsword", "name": "철 롱소드", "tier": "고급", "base": "iron_sword", "shape": "longsword",
-        "skills": ["때리기: 20% 확률로 내려베기 (피해 +3, 상대를 1초 묶음)"],
+        "id": "iron_longsword", "name": "철 롱소드", "tier": "고급", "base": "iron_sword", "shape": "longsword", "damage": 8,
+        "skills": ["때리기: 20% 확률로 내려베기 (피해 +5, 상대를 1초 묶음)"],
         "desc": "곧은 양날에 가운데 홈, 길게 뻗은 십자 가드, 가죽 손잡이, 붉은 보석을 박은 팔각 폼멜",
         "pal": {"steel": (196, 200, 208), "steel_hi": (226, 230, 236), "edge": (246, 248, 250), "fuller": (140, 146, 156),
                 "metal": (150, 154, 162), "metal_hi": (190, 194, 200), "metal_d": (96, 100, 108),
                 "leather": (110, 70, 44), "leather_d": (78, 48, 30), "gem": (170, 40, 44)},
     },
     {
-        "id": "diamond_rapier", "name": "다이아 레이피어", "tier": "희귀", "base": "diamond_sword", "shape": "rapier",
-        "skills": ["때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +1, 공격 속도 증가)",
-                   "우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 6, 쿨타임 7초)"],
+        "id": "diamond_rapier", "name": "다이아 레이피어", "tier": "희귀", "base": "diamond_sword", "shape": "rapier", "damage": 9,
+        "skills": ["때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +2, 공격 속도 증가)",
+                   "우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 12, 쿨타임 7초)"],
         "desc": "가늘고 긴 다이아몬드 날, S자 금 가드와 손등을 감싸는 고리, 청록 철사 손잡이, 보석 폼멜",
         "pal": {"dia": (110, 220, 226), "dia_hi": (200, 250, 252), "dia_d": (54, 150, 160),
                 "gold": (236, 196, 84), "gold_hi": (255, 232, 140), "gold_d": (184, 136, 48),
                 "wire": (40, 140, 148), "wire_d": (24, 96, 104)},
     },
     {
-        "id": "tyrant_twinblade", "name": "폭군 쌍검", "tier": "영웅", "base": "netherite_sword", "shape": "twin",
+        "id": "tyrant_twinblade", "name": "폭군 쌍검", "tier": "영웅", "base": "netherite_sword", "shape": "twin", "damage": 11,
         "count": 2,
-        "skills": ["때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 0.5)",
-                   "우클릭: X자 베기 (앞쪽 피해 6, 출혈 2중첩, 쿨타임 8초)",
+        "skills": ["때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 1)",
+                   "우클릭: X자 베기 (앞쪽 피해 12, 출혈 2중첩, 쿨타임 8초)",
                    "웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)",
-                   "  이어서 회전베기 (주변 5칸 피해 6, 출혈 2중첩, 밀어냄)",
+                   "  이어서 회전베기 (주변 5칸 피해 12, 출혈 2중첩, 밀어냄)",
                    "왼손에도 쌍검을 들면 X자 베기가 더 강해진다"],
         "desc": "티렉스 이빨로 만든 짧은 뼈 칼 두 자루. 세 단으로 깎인 휜 날, 등의 톱니, 뼈 마디, 등뼈 가드와 갈고리, 발톱 자루 끝",
         "pal": {"bone": (222, 208, 174), "bone_hi": (240, 232, 206), "bone_d": (168, 150, 112), "edge": (248, 244, 230),
@@ -135,6 +135,12 @@ def sword_components(k):
         "minecraft:lore": [{"text": f"{k['tier']} 등급", "color": color, "italic": False}]
         + ([{"text": "", "italic": False}] + [{"text": t, "color": "gray", "italic": False} for t in k["skills"]]
            if k.get("skills") else []),
+        # 공격력 (바닐라 검보다 높게). 공격 속도는 바닐라 검과 같은 1.6
+        "minecraft:attribute_modifiers": [
+            {"type": "minecraft:attack_damage", "amount": float(k["damage"] - 1), "operation": "add_value",
+             "slot": "mainhand", "id": "minecraft:base_attack_damage"},
+            {"type": "minecraft:attack_speed", "amount": -2.4, "operation": "add_value",
+             "slot": "mainhand", "id": "minecraft:base_attack_speed"}],
     }
 
 

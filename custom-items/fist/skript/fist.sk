@@ -5,12 +5,12 @@
 # 수련치가 쌓이면 기술을 하나씩 깨닫는다. 익힌 기술은 맨손일 때 쓴다.
 #
 # 수련치   기술                조작                         효과
-# 0        연타 (기본)         맨손으로 때리기               3번째 주먹마다 강타: 피해 +3, 크게 밀어냄
-# 50       돌진 정권           달리면서 때리기               앞으로 뛰어들며 정권: 앞쪽 3.5칸 피해 6, 멀리 날려 보냄 (쿨타임 5초)
-# 150      어퍼컷              웅크리고 때리기 (땅에서)      앞쪽 3칸 피해 5, 하늘로 띄움 (쿨타임 6초)
-# 300      진각                공중에서 웅크리고 때리기      땅으로 내리꽂아 주변 4.5칸 피해 6, 띄우고 느리게 (쿨타임 9초)
-# 600      오의 · 백열권       맨손으로 F키                  1초 동안 주먹 10번 난타 (한 번에 피해 1) + 마지막 한 방 피해 6 (쿨타임 15초)
-# 그리고 수련 단계마다 맨손 공격력 +1 (돌진 정권을 깨치면 +1 ... 백열권까지 깨치면 +4)
+# 0        연타 (기본)         맨손으로 때리기               3번째 주먹마다 강타: 피해 +5, 크게 밀어냄
+# 50       돌진 정권           달리면서 때리기               앞으로 뛰어들며 정권: 앞쪽 3.5칸 피해 11, 멀리 날려 보냄 (쿨타임 5초)
+# 150      어퍼컷              웅크리고 때리기 (땅에서)      앞쪽 3칸 피해 10, 하늘로 띄움 (쿨타임 6초)
+# 300      진각                공중에서 웅크리고 때리기      땅으로 내리꽂아 주변 4.5칸 피해 12, 띄우고 느리게 (쿨타임 9초)
+# 600      오의 · 백열권       맨손으로 F키                  1초 동안 주먹 10번 난타 (한 번에 피해 2) + 마지막 한 방 피해 12 (쿨타임 15초)
+# 그리고 수련 단계마다 맨손 공격력 +2 (돌진 정권을 깨치면 +2 ... 백열권까지 깨치면 +8)
 #
 # 모든 기술을 쓸 때 몸에 보라 오라가 타오른다. 이펙트는 '주먹_이펙트_데이터팩'의 function fist:* 가 그리고,
 # 그림은 '주먹_리소스팩'에 있다. 둘이 없으면 기술은 그대로 되지만 이펙트(오라 등)가 안 보인다.
@@ -181,7 +181,7 @@ on damage:
 		fistGain({_p})
 	set {_s} to fistStage({_p})
 	if {_s} > 0:
-		add 0.5 * {_s} to damage
+		add {_s} to damage
 	if fistTech({_p}) is true:
 		stop
 	# 연타: 앞 주먹에서 2초 안이면 이어지고, 3번째 주먹은 강타
@@ -194,7 +194,7 @@ on damage:
 	set {-fist::combo_at::%{_id}%} to {_now}
 	if {_c} >= 3:
 		set {-fist::combo::%{_id}%} to 0
-		add 1.5 to damage
+		add 2.5 to damage
 		fistRun({_p}, victim, "strike")
 		fistKnock({_p}, victim, 0.9, 0.35)
 	else:
@@ -237,7 +237,7 @@ function fistDash(p: player):
 	loop all living entities in radius 3.5 around location of {_p}:
 		if fistCanHit({_p}, loop-entity) is true:
 			if fistFacing({_p}, loop-entity) > 0.4:
-				fistHit({_p}, loop-entity, 3, "tap")
+				fistHit({_p}, loop-entity, 5.5, "tap")
 				fistKnock({_p}, loop-entity, 1.6, 0.45)
 
 # 어퍼컷: 앞쪽 3칸 적을 하늘로 띄운다
@@ -246,7 +246,7 @@ function fistUpper(p: player):
 	loop all living entities in radius 3 around location of {_p}:
 		if fistCanHit({_p}, loop-entity) is true:
 			if fistFacing({_p}, loop-entity) > 0.35:
-				fistHit({_p}, loop-entity, 2.5, "tap")
+				fistHit({_p}, loop-entity, 5, "tap")
 				fistKnock({_p}, loop-entity, 0.2, 0.9)
 
 # 진각: 공중에서 땅으로 내리꽂고, 닿으면 주변 4.5칸에 충격파
@@ -265,7 +265,7 @@ function fistSlam(p: player):
 	fistRun({_p}, {_p}, "slam")
 	loop all living entities in radius 4.5 around location of {_p}:
 		if fistCanHit({_p}, loop-entity) is true:
-			fistHit({_p}, loop-entity, 3, "tap")
+			fistHit({_p}, loop-entity, 6, "tap")
 			fistFx(loop-entity, "effect give @s minecraft:slowness 2 1")
 			fistKnock({_p}, loop-entity, 0.5, 0.6)
 	wait 10 ticks
@@ -284,7 +284,7 @@ function fistBarrage(p: player):
 			if fistCanHit({_p}, loop-entity) is true:
 				if fistFacing({_p}, loop-entity) > 0.45:
 					set invulnerability time of loop-entity to 0 ticks
-					damage loop-entity by 0.5
+					damage loop-entity by 1
 	wait 3 ticks
 	if {_p} is not online:
 		stop
@@ -292,7 +292,7 @@ function fistBarrage(p: player):
 	loop all living entities in radius 4 around location of {_p}:
 		if fistCanHit({_p}, loop-entity) is true:
 			if fistFacing({_p}, loop-entity) > 0.4:
-				fistHit({_p}, loop-entity, 3, "tap")
+				fistHit({_p}, loop-entity, 6, "tap")
 				fistKnock({_p}, loop-entity, 1.4, 0.5)
 
 
@@ -302,7 +302,7 @@ command /무술 [<text>] [<player>]:
 		if arg-1 is not set:
 			set {_x} to fistXp(player)
 			set {_s} to fistStage(player)
-			send "&5&l[무술] &f수련치 &d%{_x}% &7(맨손 공격력 +%{_s}%)" to player
+			send "&5&l[무술] &f수련치 &d%{_x}% &7(맨손 공격력 +%{_s} * 2%)" to player
 			send "&a✔ &f%colored fistSkillName(0)%" to player
 			set {_need::1} to {@xp_dash}
 			set {_need::2} to {@xp_upper}

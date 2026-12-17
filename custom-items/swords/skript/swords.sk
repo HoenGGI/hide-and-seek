@@ -2,15 +2,15 @@
 # 넣을 곳: plugins/Skript/scripts/swords.sk  ->  /sk reload swords
 #
 # 등급   검               능력
-# 일반   목도             없음
-# 고급   철 롱소드        내려베기   : 때릴 때 20% 확률로 피해 +3, 상대를 1초 묶는다 (구속 X)
-# 희귀   다이아 레이피어  연속 찌르기: 2초 안에 이어서 찌르면 최대 3단계. 단계마다 피해 +1, 성급함(공격 속도)
-#                         수정 찌르기: 우클릭. 앞으로 돌진하며 찌르고 도착한 곳 주변 3칸 적에게 피해 6 (쿨타임 7초)
-# 영웅   폭군 쌍검        출혈       : 때릴 때마다 출혈 1중첩 (최대 5). 3초 동안 1초마다 중첩당 피해 0.5
-#                         X자 베기   : 우클릭. 이빨이 콱 다문 뒤 X 자 베기. 앞쪽 4.5칸 적에게 피해 6 + 출혈 2중첩 (쿨타임 8초)
-#                                      왼손에도 쌍검을 들고 있으면 피해 8 + 출혈 3중첩
+# 일반   목도             없음 (공격력 6)
+# 고급   철 롱소드        (공격력 8) 내려베기: 때릴 때 20% 확률로 피해 +5, 상대를 1초 묶는다 (구속 X)
+# 희귀   다이아 레이피어  연속 찌르기: 2초 안에 이어서 찌르면 최대 3단계. 단계마다 피해 +2, 성급함(공격 속도)
+#                         수정 찌르기: 우클릭. 앞으로 돌진하며 찌르고 도착한 곳 주변 3칸 적에게 피해 12 (쿨타임 7초)
+# 영웅   폭군 쌍검        출혈       : 때릴 때마다 출혈 1중첩 (최대 5). 3초 동안 1초마다 중첩당 피해 1
+#                         X자 베기   : 우클릭. 이빨이 콱 다문 뒤 X 자 베기. 앞쪽 4.5칸 적에게 피해 12 + 출혈 2중첩 (쿨타임 8초)
+#                                      왼손에도 쌍검을 들고 있으면 피해 16 + 출혈 3중첩
 #                         폭군의 포효: 웅크리고 우클릭. 주변 7칸 적에게 구속 II, 나약함 4초 (쿨타임 15초)
-#                                      0.4초 뒤 이어서 회전베기: 주변 5칸 적에게 피해 6 + 출혈 2중첩, 바깥으로 밀어냄
+#                                      0.4초 뒤 이어서 회전베기: 주변 5칸 적에게 피해 12 + 출혈 2중첩, 바깥으로 밀어냄
 # (전설 벚꽃 검은 cherry_sword.sk)
 #
 # 검은 아이템 이름과 설명 첫 줄("고급 등급" 같은 것)로 알아본다. 지급 명령어는 swords/README.md 에 있다.
@@ -32,9 +32,9 @@ options:
 	lunge_cooldown: 7
 	xslash_cooldown: 8
 	roar_cooldown: 15
-	# 포효 뒤 회전베기: 범위(칸), 피해(하트, 3 = 피해 6), 출혈 중첩
+	# 포효 뒤 회전베기: 범위(칸), 피해(하트, 6 = 피해 12), 출혈 중첩
 	whirl_radius: 5
-	whirl_hearts: 3
+	whirl_hearts: 6
 	whirl_bleed: 2
 	bleed_max: 5
 	bleed_seconds: 3
@@ -118,7 +118,7 @@ on damage:
 	if {_k} is "longsword":
 		# 내려베기
 		if chance of {@heavy_chance}%:
-			add 1.5 to damage
+			add 2.5 to damage
 			swordRun(attacker, victim, "heavy")
 			swordFx(victim, "effect give @s minecraft:slowness 1 9 true")
 	else if {_k} is "rapier":
@@ -133,7 +133,7 @@ on damage:
 		set {-swords::combo::%{_id}%} to {_s}
 		set {-swords::combo_at::%{_id}%} to {_now}
 		if {_s} > 0:
-			add 0.5 * {_s} to damage
+			add {_s} to damage
 			# 성급함은 공격 속도도 올린다 (단계 1~3 -> 성급함 I~III, 2초)
 			swordFx(attacker, "effect give @s minecraft:haste 2 %{_s} - 1% true")
 		if {_s} is 3:
@@ -177,7 +177,7 @@ function rapierLunge(p: player):
 	swordRun({_p}, {_p}, "lunge_hit")
 	loop all living entities in radius 3 around location of {_p}:
 		if swordCanHit({_p}, loop-entity) is true:
-			swordHit({_p}, loop-entity, 3, "pierce")
+			swordHit({_p}, loop-entity, 6, "pierce")
 
 
 # ---------------------------------------------------------------- 폭군 쌍검
@@ -193,7 +193,7 @@ function tyrantBleed(e: entity, n: number):
 		wait 1 second
 		if {_e} is alive:
 			set invulnerability time of {_e} to 0 ticks
-			damage {_e} by 0.25 * {-swords::bleed::%{_id}%}
+			damage {_e} by 0.5 * {-swords::bleed::%{_id}%}
 			swordFx({_e}, "function swords:bleed")
 			remove 1 from {-swords::bleed_left::%{_id}%}
 		else:
@@ -204,10 +204,10 @@ function tyrantBleed(e: entity, n: number):
 # X자 베기: 먼저 앞에 티렉스 이빨이 나타나 콱 다물고(0.15초), 그 순간 앞쪽(정면에서 약 70도 안) 4.5칸 적이 맞으며
 # 그 자리에 베기 두 획이 차례로 그어져 X 가 남는다. 왼손에도 쌍검이면 더 강하게
 function tyrantX(p: player):
-	set {_hearts} to 3
+	set {_hearts} to 6
 	set {_stacks} to 2
 	if swordKind(offhand tool of {_p}) is "twin":
-		set {_hearts} to 4
+		set {_hearts} to 8
 		set {_stacks} to 3
 	swordRun({_p}, {_p}, "xbite")
 	wait 3 ticks

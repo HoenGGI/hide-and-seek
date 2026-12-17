@@ -27,12 +27,13 @@
 
 | 등급 | 지팡이 | 때릴 때 (패시브) | 우클릭 | 웅크리고 우클릭 |
 |---|---|---|---|---|
-| 일반 | 견습 지팡이 | 없음 | **마법탄**: 지팡이 끝에 마법진이 펼쳐지며 빛 구슬이 날아감 (24칸). 처음 맞은 적에게 피해 4 (쿨타임 1초) | 없음 |
-| 고급 | 화염 지팡이 | 없음 | **화염구**: 소용돌이치는 불덩이가 날아가 적이나 벽에 닿으면 폭발. 주변 3칸 피해 6 + 3초 불, 밀어냄. 바닥에 불꽃 고리가 퍼짐 (쿨타임 3초) | 없음 |
-| 희귀 | 서리 지팡이 | 없음 | **얼음 창**: 아주 빠른 얼음 창이 적을 꿰뚫고 날아감. 지나간 적 모두 피해 5 + 구속 2초 (쿨타임 4초) | **빙결**: 바라보는 곳(최대 16칸) 바닥에 눈꽃 결계가 펼쳐지고 둘레에서 얼음 가시가 솟음. 주변 3.5칸 피해 6 + 3초 동안 얼림(거의 못 움직임) (쿨타임 12초) |
-| 영웅 | 뇌전 지팡이 | **감전**: 지팡이로 때린 적 주변 4칸의 다른 적(최대 2)에게 전기가 튀어 피해 2 | **연쇄 번개**: 앞의 적(18칸)에게 번개가 꽂히고, 0.15초마다 가장 가까운 다른 적(6칸 안)에게 3번 더 튐. 한 번에 피해 5 (쿨타임 5초) | **천둥벼락**: 바라보는 곳(최대 20칸) 바닥에 번개 마법진, 0.3초 뒤 하늘에서 벼락이 세 번 내리꽂힘. 한 번에 주변 3칸 피해 5 (쿨타임 15초) |
+| 일반 | 견습 지팡이 | 없음 | **마법탄**: 지팡이 끝에 마법진이 펼쳐지며 빛 구슬이 날아감 (24칸). 처음 맞은 적에게 피해 7 (쿨타임 1초) | 없음 |
+| 고급 | 화염 지팡이 | 없음 | **화염구**: 소용돌이치는 불덩이가 날아가 적이나 벽에 닿으면 폭발. 주변 3칸 피해 11 + 3초 불, 밀어냄. 바닥에 불꽃 고리가 퍼짐 (쿨타임 3초) | 없음 |
+| 희귀 | 서리 지팡이 | 없음 | **얼음 창**: 아주 빠른 얼음 창이 적을 꿰뚫고 날아감. 지나간 적 모두 피해 9 + 구속 2초 (쿨타임 4초) | **빙결**: 바라보는 곳(최대 16칸) 바닥에 눈꽃 결계가 펼쳐지고 둘레에서 얼음 가시가 솟음. 주변 3.5칸 피해 12 + 3초 동안 얼림(거의 못 움직임) (쿨타임 12초) |
+| 영웅 | 뇌전 지팡이 | **감전**: 지팡이로 때린 적 주변 4칸의 다른 적(최대 2)에게 전기가 튀어 피해 4 | **연쇄 번개**: 앞의 적(18칸)에게 번개가 꽂히고, 0.15초마다 가장 가까운 다른 적(6칸 안)에게 3번 더 튐. 한 번에 피해 9 (쿨타임 5초) | **천둥벼락**: 바라보는 곳(최대 20칸) 바닥에 번개 마법진, 0.3초 뒤 하늘에서 벼락이 세 번 내리꽂힘. 한 번에 주변 3칸 피해 9 (쿨타임 15초) |
 
-- 피해 숫자는 체력 칸 기준입니다 (피해 6 = 하트 3개).
+- 피해 숫자는 체력 칸 기준입니다 (피해 6 = 하트 3개). 지팡이로 직접 때리면 맨손과 같은 피해 1입니다.
+- 아이템 설명의 숫자는 받을 때 정해집니다. 예전에 받은 지팡이도 새 피해로 나가지만 설명은 옛 숫자이니, `/무기 <이름>`으로 새로 받으면 맞춰집니다.
 - 날아가는 마법(마법탄, 화염구, 얼음 창)은 실제로 매 틱 앞으로 나아가며 블록에 막히고, 지나가는 길의 적을 맞힙니다.
 - 마법은 기본적으로 다른 플레이어에게는 맞지 않습니다. 맞게 하려면 `staffs.sk` 맨 위 `pvp: false`를 `true`로 바꿉니다. 쿨타임과 연쇄 번개 횟수도 같은 곳에서 바꿀 수 있습니다.
 - 지팡이는 이름과 설명 첫 줄(`희귀 등급` 같은 것)로 알아봅니다.
@@ -78,10 +79,10 @@
 ## 아이템 받기 (바닐라 명령어)
 
 ```
-/give @s minecraft:stick[minecraft:item_model="staffs:apprentice_staff",minecraft:custom_name={text:"견습 지팡이",color:"white",italic:false},minecraft:lore=[{text:"일반 등급",color:"white",italic:false},{text:"",italic:false},{text:"우클릭: 마법탄 (빛 구슬 한 발, 피해 4, 쿨타임 1초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
-/give @s minecraft:stick[minecraft:item_model="staffs:fire_staff",minecraft:custom_name={text:"화염 지팡이",color:"green",italic:false},minecraft:lore=[{text:"고급 등급",color:"green",italic:false},{text:"",italic:false},{text:"우클릭: 화염구 (맞은 자리 3칸 폭발, 피해 6, 불 붙음, 쿨타임 3초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
-/give @s minecraft:stick[minecraft:item_model="staffs:frost_staff",minecraft:custom_name={text:"서리 지팡이",color:"aqua",italic:false},minecraft:lore=[{text:"희귀 등급",color:"aqua",italic:false},{text:"",italic:false},{text:"우클릭: 얼음 창 (꿰뚫고 날아가 지나간 적 모두 피해 5, 구속 2초, 쿨타임 4초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 빙결 (바라보는 곳에 얼음 가시, 주변 3.5칸 피해 6, 3초 얼림, 쿨타임 12초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
-/give @s minecraft:stick[minecraft:item_model="staffs:thunder_staff",minecraft:custom_name={text:"뇌전 지팡이",color:"light_purple",italic:false},minecraft:lore=[{text:"영웅 등급",color:"light_purple",italic:false},{text:"",italic:false},{text:"때리기: 감전 (맞은 적 주변 4칸의 다른 적에게 전기가 튀어 피해 2)",color:"gray",italic:false},{text:"우클릭: 연쇄 번개 (앞의 적을 치고 가까운 적에게 3번 튄다, 한 번에 피해 5, 쿨타임 5초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 천둥벼락 (바라보는 곳에 벼락 세 번, 한 번에 주변 3칸 피해 5, 쿨타임 15초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
+/give @s minecraft:stick[minecraft:item_model="staffs:apprentice_staff",minecraft:custom_name={text:"견습 지팡이",color:"white",italic:false},minecraft:lore=[{text:"일반 등급",color:"white",italic:false},{text:"",italic:false},{text:"우클릭: 마법탄 (빛 구슬 한 발, 피해 7, 쿨타임 1초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
+/give @s minecraft:stick[minecraft:item_model="staffs:fire_staff",minecraft:custom_name={text:"화염 지팡이",color:"green",italic:false},minecraft:lore=[{text:"고급 등급",color:"green",italic:false},{text:"",italic:false},{text:"우클릭: 화염구 (맞은 자리 3칸 폭발, 피해 11, 불 붙음, 쿨타임 3초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
+/give @s minecraft:stick[minecraft:item_model="staffs:frost_staff",minecraft:custom_name={text:"서리 지팡이",color:"aqua",italic:false},minecraft:lore=[{text:"희귀 등급",color:"aqua",italic:false},{text:"",italic:false},{text:"우클릭: 얼음 창 (꿰뚫고 날아가 지나간 적 모두 피해 9, 구속 2초, 쿨타임 4초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 빙결 (바라보는 곳에 얼음 가시, 주변 3.5칸 피해 12, 3초 얼림, 쿨타임 12초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
+/give @s minecraft:stick[minecraft:item_model="staffs:thunder_staff",minecraft:custom_name={text:"뇌전 지팡이",color:"light_purple",italic:false},minecraft:lore=[{text:"영웅 등급",color:"light_purple",italic:false},{text:"",italic:false},{text:"때리기: 감전 (맞은 적 주변 4칸의 다른 적에게 전기가 튀어 피해 4)",color:"gray",italic:false},{text:"우클릭: 연쇄 번개 (앞의 적을 치고 가까운 적에게 3번 튄다, 한 번에 피해 9, 쿨타임 5초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 천둥벼락 (바라보는 곳에 벼락 세 번, 한 번에 주변 3칸 피해 9, 쿨타임 15초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
 ```
 
 ## 참고

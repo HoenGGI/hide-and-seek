@@ -62,15 +62,15 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 
 | 능력 | 쓰는 법 | 효과 |
 |---|---|---|
-| 매화 베기 | 때리기 / 좌클릭 | 피해 +4. 상대 앞에 대각선 베기 자국. 허공이나 블록에 좌클릭해도 앞 약 2칸에 베기 자국이 나감 (그림과 휘두르는 소리만, 0.35초에 한 번) |
-| 낙매 | 때릴 때 25% 확률 | 피해 +6 더, 상대 구속 II 2초. X자 두 줄 베기 + 꽃 문양 |
-| 암향 섬보 | 우클릭 (쿨타임 6초) | 앞으로 8칸 길이의 검기 빔을 뻗으며 돌진, 도착한 곳에 큰 베기 궤적. 주변 3.5칸 적에게 피해 12 |
-| 매화난무 | F키 (양손 바꾸기, 쿨타임 10초) | 발밑에 작은 마법진을 펼치고 0.15초 간격으로 다섯 번 크게 휘두름. 휘두를 때마다 지름 약 11칸의 초승달 궤적이 생기고 앞쪽 반원 6칸 안의 적에게 한 번에 피해 4. 마지막에 X자 초승달 검기를 날려 약 17칸 안에서 지나가는 적 모두에게 피해 16. 검기는 벽에 닿으면 꽃 문양으로 흩어짐 |
-| 설중매 회오리 | 웅크리고 우클릭 (쿨타임 12초) | 바닥(지름 13칸)과 등 뒤에 꽃 마법진이 돌며 나타나고, 세 갈래 원형 베기로 주변 6.5칸 적을 세 번 베고(피해 8씩) 밀어냄. 범위는 스크립트의 `storm_radius`로 바꿀 수 있음 |
+| 매화 베기 | 때리기 / 좌클릭 | 피해 +5. 상대 앞에 대각선 베기 자국. 허공이나 블록에 좌클릭해도 앞 약 2칸에 베기 자국이 나감 (그림과 휘두르는 소리만, 0.35초에 한 번) |
+| 낙매 | 때릴 때 25% 확률 | 피해 +8 더, 상대 구속 II 2초. X자 두 줄 베기 + 꽃 문양 |
+| 암향 섬보 | 우클릭 (쿨타임 6초) | 앞으로 8칸 길이의 검기 빔을 뻗으며 돌진, 도착한 곳에 큰 베기 궤적. 주변 3.5칸 적에게 피해 15 |
+| 매화난무 | F키 (양손 바꾸기, 쿨타임 10초) | 발밑에 작은 마법진을 펼치고 0.15초 간격으로 다섯 번 크게 휘두름. 휘두를 때마다 지름 약 11칸의 초승달 궤적이 생기고 앞쪽 반원 6칸 안의 적에게 한 번에 피해 5. 마지막에 X자 초승달 검기를 날려 약 17칸 안에서 지나가는 적 모두에게 피해 20. 검기는 벽에 닿으면 꽃 문양으로 흩어짐 |
+| 설중매 회오리 | 웅크리고 우클릭 (쿨타임 12초) | 바닥(지름 13칸)과 등 뒤에 꽃 마법진이 돌며 나타나고, 세 갈래 원형 베기로 주변 6.5칸 적을 세 번 베고(피해 10씩) 밀어냄. 범위는 스크립트의 `storm_radius`로 바꿀 수 있음 |
 | 매향 | 손에 들고 있기 | 이동 속도 +15% (아이템 능력치라 스크립트 없이도 적용) |
 
-- 기본 능력치: 공격력 10(네더라이트 검 8보다 높음), 공격 속도 1.8(다이아몬드 검 1.6보다 조금 빠름)
-- 평타 한 방: 10 + 매화 베기 4 = 피해 14, 낙매가 터지면 20 (방어구가 없을 때)
+- 기본 능력치: 공격력 12(폭군 쌍검 11보다 높음), 공격 속도 1.8(다이아몬드 검 1.6보다 조금 빠름)
+- 평타 한 방: 12 + 매화 베기 5 = 피해 17, 낙매가 터지면 25 (방어구가 없을 때)
 - 매화도를 든 채 F키를 누르면 검이 왼손으로 넘어가지 않고 매화난무가 나갑니다. 다른 아이템은 F키가 원래대로 됩니다.
 - 매화난무는 연속으로 맞히려고 맞은 직후의 무적 시간(0.5초)을 없애고 피해를 넣습니다.
 - 돌진, 회오리, 난무는 기본으로 다른 플레이어를 때리지 않습니다. 맞게 하려면 스크립트 맨 위 `pvp: false`를 `true`로 바꾸세요.
@@ -124,26 +124,26 @@ BetterModel이 만드는 서버 리소스팩(`build.zip`)에는 다른 팩을 �
 ✦ 전설의 유물                            (등급)
 ⚔ 한손 검                                (종류)
 
-➹ 공격력    10                           (능력치)
+➹ 공격력    12                           (능력치)
 ⌛ 공격속도  1.8
 ➤ 이동속도  +15%
 
 ▌ 고유 능력
 ❀ 매화 베기
-  때릴 때 피해 +4, 허공에 휘둘러도 베기 자국
+  때릴 때 피해 +5, 허공에 휘둘러도 베기 자국
 ❀ 낙매  25% 확률
-  피해 +6 더, 상대 구속 II 2초
+  피해 +8 더, 상대 구속 II 2초
 ❀ 매향
   손에 들면 이동 속도 +15%
 
 ▌ 스킬
 ❀ 암향 섬보 [우클릭]  쿨타임 6초
-  앞으로 돌진해 도착한 곳 3.5칸에 피해 12
+  앞으로 돌진해 도착한 곳 3.5칸에 피해 15
 ❀ 설중매 회오리 [웅크리고 우클릭]  쿨타임 12초
-  주변 6.5칸 적을 세 번 베고(피해 8씩) 밀어낸다
+  주변 6.5칸 적을 세 번 베고(피해 10씩) 밀어낸다
 ❀ 매화난무 [F키]  쿨타임 10초
-  다섯 번 휘둘러 앞 6칸에 피해 4씩,
-  마지막 X자 검기로 지나가는 적에게 피해 16
+  다섯 번 휘둘러 앞 6칸에 피해 5씩,
+  마지막 X자 검기로 지나가는 적에게 피해 20
 
 눈 속에서 가장 먼저 피어 꺾이지 않는 꽃    (기울임, 어두운 회색)
 ```
@@ -165,7 +165,7 @@ Skript를 넣었으면 이 명령어가 가장 쉽습니다. (오피만)
 Skript 없이 바닐라 명령어로 받으려면 (1.21.5 이상, 26.x 포함). 채팅 글자 수 제한(256자)보다 길어서 **명령 블록**에 넣어 실행해야 합니다:
 
 ```
-/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"매화도",color:"light_purple",bold:true,italic:false},minecraft:lore=[{text:"",italic:false,extra:[{text:"✦ ",color:"gold"},{text:"전설의 유물",color:"gold",bold:true}]},{text:"⚔ 한손 검",color:"gray",italic:false},{text:"",italic:false},{text:"",italic:false,extra:[{text:"➹ 공격력    ",color:"gray"},{text:"10",color:"white"}]},{text:"",italic:false,extra:[{text:"⌛ 공격속도  ",color:"gray"},{text:"1.8",color:"white"}]},{text:"",italic:false,extra:[{text:"➤ 이동속도  ",color:"gray"},{text:"+15%",color:"white"}]},{text:"",italic:false},{text:"▌ 고유 능력",color:"light_purple",bold:true,italic:false},{text:"❀ 매화 베기",color:"light_purple",italic:false},{text:"  때릴 때 피해 +4, 허공에 휘둘러도 베기 자국",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 낙매",color:"light_purple"},{text:"  25% 확률",color:"dark_gray"}]},{text:"  피해 +6 더, 상대 구속 II 2초",color:"gray",italic:false},{text:"❀ 매향",color:"light_purple",italic:false},{text:"  손에 들면 이동 속도 +15%",color:"gray",italic:false},{text:"",italic:false},{text:"▌ 스킬",color:"light_purple",bold:true,italic:false},{text:"",italic:false,extra:[{text:"❀ 암향 섬보 ",color:"light_purple"},{text:"[우클릭]",color:"gold"},{text:"  쿨타임 6초",color:"dark_gray"}]},{text:"  앞으로 돌진해 도착한 곳 3.5칸에 피해 12",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 설중매 회오리 ",color:"light_purple"},{text:"[웅크리고 우클릭]",color:"gold"},{text:"  쿨타임 12초",color:"dark_gray"}]},{text:"  주변 6.5칸 적을 세 번 베고(피해 8씩) 밀어낸다",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 매화난무 ",color:"light_purple"},{text:"[F키]",color:"gold"},{text:"  쿨타임 10초",color:"dark_gray"}]},{text:"  다섯 번 휘둘러 앞 6칸에 피해 4씩,",color:"gray",italic:false},{text:"  마지막 X자 검기로 지나가는 적에게 피해 16",color:"gray",italic:false},{text:"",italic:false},{text:"눈 속에서 가장 먼저 피어 꺾이지 않는 꽃",color:"dark_gray",italic:true}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:9.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.2,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"},{type:"minecraft:movement_speed",amount:0.15,operation:"add_multiplied_base",slot:"mainhand",id:"sakura:spring_breeze"}],minecraft:tooltip_display={hidden_components:["minecraft:attribute_modifiers"]}]
+/give @s minecraft:diamond_sword[minecraft:item_model="sakura:cherry_blossom_sword",minecraft:custom_name={text:"매화도",color:"light_purple",bold:true,italic:false},minecraft:lore=[{text:"",italic:false,extra:[{text:"✦ ",color:"gold"},{text:"전설의 유물",color:"gold",bold:true}]},{text:"⚔ 한손 검",color:"gray",italic:false},{text:"",italic:false},{text:"",italic:false,extra:[{text:"➹ 공격력    ",color:"gray"},{text:"12",color:"white"}]},{text:"",italic:false,extra:[{text:"⌛ 공격속도  ",color:"gray"},{text:"1.8",color:"white"}]},{text:"",italic:false,extra:[{text:"➤ 이동속도  ",color:"gray"},{text:"+15%",color:"white"}]},{text:"",italic:false},{text:"▌ 고유 능력",color:"light_purple",bold:true,italic:false},{text:"❀ 매화 베기",color:"light_purple",italic:false},{text:"  때릴 때 피해 +5, 허공에 휘둘러도 베기 자국",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 낙매",color:"light_purple"},{text:"  25% 확률",color:"dark_gray"}]},{text:"  피해 +8 더, 상대 구속 II 2초",color:"gray",italic:false},{text:"❀ 매향",color:"light_purple",italic:false},{text:"  손에 들면 이동 속도 +15%",color:"gray",italic:false},{text:"",italic:false},{text:"▌ 스킬",color:"light_purple",bold:true,italic:false},{text:"",italic:false,extra:[{text:"❀ 암향 섬보 ",color:"light_purple"},{text:"[우클릭]",color:"gold"},{text:"  쿨타임 6초",color:"dark_gray"}]},{text:"  앞으로 돌진해 도착한 곳 3.5칸에 피해 15",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 설중매 회오리 ",color:"light_purple"},{text:"[웅크리고 우클릭]",color:"gold"},{text:"  쿨타임 12초",color:"dark_gray"}]},{text:"  주변 6.5칸 적을 세 번 베고(피해 10씩) 밀어낸다",color:"gray",italic:false},{text:"",italic:false,extra:[{text:"❀ 매화난무 ",color:"light_purple"},{text:"[F키]",color:"gold"},{text:"  쿨타임 10초",color:"dark_gray"}]},{text:"  다섯 번 휘둘러 앞 6칸에 피해 5씩,",color:"gray",italic:false},{text:"  마지막 X자 검기로 지나가는 적에게 피해 20",color:"gray",italic:false},{text:"",italic:false},{text:"눈 속에서 가장 먼저 피어 꺾이지 않는 꽃",color:"dark_gray",italic:true}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:11.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.2,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"},{type:"minecraft:movement_speed",amount:0.15,operation:"add_multiplied_base",slot:"mainhand",id:"sakura:spring_breeze"}],minecraft:tooltip_display={hidden_components:["minecraft:attribute_modifiers"]}]
 ```
 
 - 스크립트는 아이템 이름 "매화도"와 마지막 줄 설명 "눈 속에서 가장 먼저 피어 꺾이지 않는 꽃"으로 매화도를 알아봅니다. 둘 중 하나라도 바꾸면 능력이 안 나옵니다.
