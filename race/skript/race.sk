@@ -1,0 +1,305 @@
+# 종족 (Skript 2.17 이상, Paper 26.3)
+# 넣을 곳: plugins/Skript/scripts/race.sk  ->  /sk reload race
+#
+# 처음 들어오면 종족 고르는 화면이 뜬다. 한 번 고르면 오피만 바꿀 수 있다.
+#
+#   인간     주먹    무술(주먹 기술)은 인간만 익힌다. 맨손 피해 +2. 경지(맷집·힘·기술)가 1.25배 빨리 쌓인다
+#   엘프     지팡이  지팡이 스킬 쿨타임 -25%, 활·쇠뇌 피해 +25%. 이동 속도 +10%, 점프 조금 높게, 낙하 피해 1칸 덜.
+#                    대신 최대 체력 -1칸
+#   언데드   검      검 피해 +20%, 검 스킬(검 세트, 매화도) 쿨타임 -25%. 독·위더·익사 피해 없음.
+#                    좀비·스켈레톤 무리가 먼저 덤비지 않는다 (때리면 반격). 대신 낮에 하늘 아래서 투구가 없으면 불탄다
+#
+# 다른 스크립트와 이어지는 곳 (그 스크립트들은 race.sk 가 없어도 돌아간다)
+#   fist.sk                 {race::<uuid>} 가 human 이 아니면 무술을 못 쓴다
+#   staffs.sk               엘프면 쿨타임 x0.75
+#   swords.sk, cherry_sword.sk  언데드면 쿨타임 x0.75
+#   realm.sk                인간이면 경지 횟수 x1.25
+#
+# 명령어
+#   /종족                                  내 종족 보기 (아직 안 골랐으면 고르는 화면)
+#   /종족 목록                              세 종족 설명
+#   /종족 보기 <플레이어>                   다른 사람 종족
+#   /종족 설정 <플레이어> <인간|엘프|언데드>  (OP) 종족 바꾸기
+#   /종족 초기화 <플레이어>                 (OP) 종족을 지우고 다시 고르게 하기
+
+options:
+	# 언데드가 햇빛에 타는지
+	undead_sunburn: true
+	# 고르면 서버 전체에 알릴지
+	broadcast: true
+
+
+# ---------------------------------------------------------------- 공통
+function raceName(r: text) :: text:
+	if {_r} is "human":
+		return "인간"
+	if {_r} is "elf":
+		return "엘프"
+	if {_r} is "undead":
+		return "언데드"
+	return "없음"
+
+function raceColor(r: text) :: text:
+	if {_r} is "human":
+		return "&6"
+	if {_r} is "elf":
+		return "&a"
+	if {_r} is "undead":
+		return "&5"
+	return "&7"
+
+function raceOf(p: player) :: text:
+	set {_r} to {race::%uuid of {_p}%}
+	if {_r} is not set:
+		return ""
+	return {_r}
+
+# 종족 설명 줄 (메뉴 설명과 /종족 에 같이 쓴다)
+function raceLines(r: text) :: texts:
+	if {_r} is "human":
+		add "&e잘 쓰는 것: &f주먹 (무술)" to {_l::*}
+		add "&a+ &f무술(주먹 기술)은 인간만 익힐 수 있다" to {_l::*}
+		add "&a+ &f맨손 피해 +2" to {_l::*}
+		add "&a+ &f맷집·힘·기술의 경지가 1.25배 빨리 쌓인다" to {_l::*}
+		add "&7약점 없음. 무엇이든 될 수 있는 종족" to {_l::*}
+	else if {_r} is "elf":
+		add "&e잘 쓰는 것: &f지팡이 (마법), 활" to {_l::*}
+		add "&a+ &f지팡이 스킬 쿨타임 -25%%" to {_l::*}
+		add "&a+ &f활·쇠뇌 피해 +25%%" to {_l::*}
+		add "&a+ &f이동 속도 +10%%, 점프 조금 더 높게, 낙하 피해 1칸 덜" to {_l::*}
+		add "&c- &f최대 체력 -1칸" to {_l::*}
+	else if {_r} is "undead":
+		add "&e잘 쓰는 것: &f검" to {_l::*}
+		add "&a+ &f검 피해 +20%%" to {_l::*}
+		add "&a+ &f검 스킬(검 세트, 매화도) 쿨타임 -25%%" to {_l::*}
+		add "&a+ &f독·위더·익사 피해를 받지 않는다" to {_l::*}
+		add "&a+ &f좀비·스켈레톤 무리가 먼저 덤비지 않는다 (때리면 반격)" to {_l::*}
+		add "&c- &f낮에 하늘 아래서 투구를 안 쓰면 불탄다" to {_l::*}
+	return {_l::*}
+
+# 종족 능력(속성) 붙이기. 붙어 있는 종족과 같으면 아무것도 안 한다
+function raceApply(p: player):
+	set {_r} to raceOf({_p})
+	set {_old} to {race::applied::%uuid of {_p}%}
+	if {_old} is not set:
+		set {_old} to ""
+	if {_r} is set:
+		set tab list name of {_p} to "%raceColor({_r})%[%raceName({_r})%] &f%name of {_p}%"
+	{_r} is not {_old}
+	set {_u} to name of {_p}
+	if {_old} is "elf":
+		execute console command "attribute %{_u}% minecraft:movement_speed modifier remove race:elf_speed"
+		execute console command "attribute %{_u}% minecraft:jump_strength modifier remove race:elf_jump"
+		execute console command "attribute %{_u}% minecraft:safe_fall_distance modifier remove race:elf_fall"
+		execute console command "attribute %{_u}% minecraft:max_health modifier remove race:elf_health"
+	if {_r} is "elf":
+		execute console command "attribute %{_u}% minecraft:movement_speed modifier add race:elf_speed 0.1 add_multiplied_base"
+		execute console command "attribute %{_u}% minecraft:jump_strength modifier add race:elf_jump 0.06 add_value"
+		execute console command "attribute %{_u}% minecraft:safe_fall_distance modifier add race:elf_fall 2 add_value"
+		execute console command "attribute %{_u}% minecraft:max_health modifier add race:elf_health -2 add_value"
+	if {_r} is "":
+		delete {race::applied::%uuid of {_p}%}
+		set tab list name of {_p} to name of {_p}
+	else:
+		set {race::applied::%uuid of {_p}%} to {_r}
+
+function raceSet(p: player, r: text):
+	set {race::%uuid of {_p}%} to {_r}
+	raceApply({_p})
+
+function raceDescribe(s: command sender, r: text):
+	send "%raceColor({_r})%&l%raceName({_r})%" to {_s}
+	loop raceLines({_r}):
+		send "  %loop-value%" to {_s}
+
+
+# ---------------------------------------------------------------- 고르는 화면
+function raceIcon(r: text) :: item:
+	if {_r} is "human":
+		set {_i} to player head
+	else if {_r} is "elf":
+		set {_i} to stick with item model "staffs:apprentice_staff"
+	else:
+		set {_i} to zombie head
+	set name of {_i} to "%raceColor({_r})%&l%raceName({_r})%"
+	set {_l::*} to raceLines({_r})
+	add "" to {_l::*}
+	add "&a▶ 눌러서 고르기 &8(한 번 고르면 바꿀 수 없어요)" to {_l::*}
+	set lore of {_i} to {_l::*}
+	return {_i}
+
+function raceOpen(p: player):
+	set {_inv} to chest inventory with 3 rows named "종족을 고르세요"
+	set slot 11 of {_inv} to raceIcon("human")
+	set slot 13 of {_inv} to raceIcon("elf")
+	set slot 15 of {_inv} to raceIcon("undead")
+	open {_inv} to {_p}
+	set {-race::menu::%uuid of {_p}%} to true
+
+on join:
+	wait 2 seconds
+	player is online
+	if raceOf(player) is "":
+		send "&6[종족] &f처음 오셨네요. 종족을 골라 주세요." to player
+		raceOpen(player)
+	else:
+		raceApply(player)
+
+on inventory click:
+	{-race::menu::%uuid of player%} is set
+	cancel event
+	event-inventory is not player's inventory
+	set {_n} to index of event-slot
+	if {_n} is 11:
+		set {_r} to "human"
+	else if {_n} is 13:
+		set {_r} to "elf"
+	else if {_n} is 15:
+		set {_r} to "undead"
+	else:
+		stop
+	raceOf(player) is ""
+	raceSet(player, {_r})
+	delete {-race::menu::%uuid of player%}
+	close player's inventory
+	send title "%raceColor({_r})%&l%raceName({_r})%" with subtitle "&f종족을 골랐다" to player for 3 seconds
+	send "&6[종족] %raceColor({_r})%%raceName({_r})%&f(을)를 골랐다. &7/종족 으로 능력을 다시 볼 수 있어요." to player
+	execute console command "execute as %uuid of player% at @s run playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1"
+	if {@broadcast} is true:
+		broadcast "&6[종족] &f%player%님이 %raceColor({_r})%%raceName({_r})%&f(이)가 되었습니다."
+
+# 안 고르고 닫으면 다시 연다
+on inventory close:
+	{-race::menu::%uuid of player%} is set
+	delete {-race::menu::%uuid of player%}
+	wait 10 ticks
+	player is online
+	raceOf(player) is ""
+	send action bar "&e종족을 골라야 시작할 수 있어요" to player
+	raceOpen(player)
+
+on quit:
+	delete {-race::menu::%uuid of player%}
+
+
+# ---------------------------------------------------------------- 능력
+# 인간: 맨손 +2 / 엘프: 활·쇠뇌 +25% / 언데드: 검 +20%
+on damage:
+	attacker is a player
+	set {_p} to attacker
+	set {_r} to raceOf({_p})
+	{_r} is not ""
+	if {_r} is "human":
+		damage cause is attack
+		tool of {_p} is air
+		add 2 to damage
+	else if {_r} is "elf":
+		damage cause is projectile
+		set damage to damage * 1.25
+	else if {_r} is "undead":
+		damage cause is attack or sweep attack
+		"%type of tool of {_p}%" contains "sword"
+		set damage to damage * 1.2
+
+# 언데드: 독, 위더, 익사 피해 없음
+on damage of player:
+	raceOf(victim) is "undead"
+	damage cause is poison or wither or drowning
+	cancel event
+
+# 언데드: 좀비·스켈레톤 무리는 먼저 덤비지 않는다. 언데드가 때린 몹은 화가 나서 덤빈다
+on target:
+	target is a player
+	set {_p} to target
+	raceOf({_p}) is "undead"
+	event-entity is a zombie or husk or drowned or zombie villager or skeleton or stray or wither skeleton
+	{-race::angry::%uuid of event-entity%} is not set
+	cancel event
+
+on damage:
+	attacker is a player
+	set {_p} to attacker
+	raceOf({_p}) is "undead"
+	victim is a zombie or husk or drowned or zombie villager or skeleton or stray or wither skeleton
+	set {-race::angry::%uuid of victim%} to true
+
+on death:
+	delete {-race::angry::%uuid of victim%}
+
+# 언데드: 낮에 하늘이 보이는 곳에서 투구가 없으면 불탄다 (맑은 날, 엔드 제외)
+every 1 second:
+	{@undead_sunburn} is true
+	loop all players:
+		set {_p} to loop-player
+		if raceOf({_p}) is "undead":
+			if gamemode of {_p} is survival or adventure:
+				if helmet of {_p} is air:
+					if name of world of {_p} does not contain "the_end":
+						if weather in world of {_p} is clear:
+							if time in world of {_p} is between 6:30 and 17:30:
+								set {_h} to highest solid block at location of {_p}
+								if y-coordinate of {_h} < y-coordinate of {_p}:
+									if {_p} is not burning:
+										ignite {_p} for 3 seconds
+
+
+# ---------------------------------------------------------------- 명령어
+command /종족 [<text>] [<player>] [<text>]:
+	aliases: /race
+	trigger:
+		if arg-1 is not set:
+			if sender is not a player:
+				send "&c콘솔에서는 /종족 보기 <플레이어>"
+				stop
+			if raceOf(player) is "":
+				raceOpen(player)
+				stop
+			send "&6&l[종족] &f내 종족" to sender
+			raceDescribe(sender, raceOf(player))
+			stop
+		if arg-1 is "목록":
+			send "&6&l[종족] &f세 종족" to sender
+			raceDescribe(sender, "human")
+			raceDescribe(sender, "elf")
+			raceDescribe(sender, "undead")
+			stop
+		if arg-1 is "보기":
+			if arg-2 is not set:
+				send "&c/종족 보기 <플레이어>"
+				stop
+			if raceOf(arg-2) is "":
+				send "&6[종족] &f%arg-2%: 아직 안 골랐어요" to sender
+				stop
+			send "&6&l[종족] &f%arg-2%" to sender
+			raceDescribe(sender, raceOf(arg-2))
+			stop
+		if sender is a player:
+			if player is not op:
+				send "&c종족은 오피만 바꿀 수 있어요"
+				stop
+		if arg-2 is not set:
+			send "&c/종족 설정 <플레이어> <인간|엘프|언데드>  /종족 초기화 <플레이어>"
+			stop
+		set {_p} to arg-2
+		if arg-1 is "초기화":
+			delete {race::%uuid of {_p}%}
+			raceApply({_p})
+			send "&6[종족] &f%{_p}%의 종족을 지웠어요. 다시 고르는 화면이 열려요."
+			send "&6[종족] &f종족이 초기화됐어요. 다시 골라 주세요." to {_p}
+			raceOpen({_p})
+			stop
+		if arg-1 is "설정":
+			if arg-3 is "인간":
+				set {_r} to "human"
+			else if arg-3 is "엘프":
+				set {_r} to "elf"
+			else if arg-3 is "언데드":
+				set {_r} to "undead"
+			else:
+				send "&c인간, 엘프, 언데드 중 하나를 적어 주세요"
+				stop
+			raceSet({_p}, {_r})
+			send "&6[종족] &f%{_p}%의 종족을 %raceColor({_r})%%raceName({_r})%&f(으)로 바꿨어요."
+			send "&6[종족] &f종족이 %raceColor({_r})%%raceName({_r})%&f(으)로 바뀌었어요. &7/종족 으로 능력 보기" to {_p}
+			stop
+		send "&c/종족, /종족 목록, /종족 보기 <플레이어>, /종족 설정 ..., /종족 초기화 ..."

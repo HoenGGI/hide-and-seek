@@ -1,6 +1,8 @@
 # 무술 (주먹) - 보라색 기(오라)를 두르는 맨손 기술 (Skript 2.17 이상, Paper 26.3)
 # 넣을 곳: plugins/Skript/scripts/fist.sk  ->  /sk reload fist
 #
+# 종족(race.sk)을 쓰면 무술은 인간만 익힐 수 있다 (엘프, 언데드는 맨손 기술이 나가지 않는다).
+#
 # 기술은 아이템이 아니라 몸에 익힌다. 맨손(주 손이 빈 손)으로 생명체를 때릴 때마다 수련치가 1 오르고,
 # 수련치가 쌓이면 기술을 하나씩 깨닫는다. 익힌 기술은 맨손일 때 쓴다.
 #
@@ -74,6 +76,10 @@ function fistSkillName(n: number) :: text:
 
 # 주 손이 비었는지 (맨손)
 function fistEmpty(p: player) :: boolean:
+	# 종족(race.sk): 무술은 인간만. 종족을 아직 안 골랐거나 race.sk 가 없으면 그대로 쓸 수 있다
+	if {race::%uuid of {_p}%} is set:
+		if {race::%uuid of {_p}%} is not "human":
+			return false
 	if tool of {_p} is air:
 		return true
 	return false
@@ -305,6 +311,10 @@ function fistBarrage(p: player):
 command /무술 [<text>] [<player>]:
 	trigger:
 		if arg-1 is not set:
+			if {race::%uuid of player%} is set:
+				if {race::%uuid of player%} is not "human":
+					send "&5&l[무술] &7무술(주먹 기술)은 &6인간&7만 익힐 수 있어요." to player
+					stop
 			set {_x} to fistXp(player)
 			set {_s} to fistStage(player)
 			send "&5&l[무술] &f수련치 &d%{_x}% &7(맨손 공격력 +%{_s} * 2%)" to player

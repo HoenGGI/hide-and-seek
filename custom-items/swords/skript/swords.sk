@@ -90,6 +90,9 @@ function swordReady(p: player, key: text, cd: number, label: text) :: boolean:
 	# 기술의 경지(realm.sk): 단계마다 쿨타임이 줄어든다 (realm.sk 가 없으면 그대로)
 	if {realm::cdmul::%uuid of {_p}%} is set:
 		set {_cd} to {_cd} * {realm::cdmul::%uuid of {_p}%}
+	# 종족(race.sk): 언데드는 검 스킬 쿨타임 -25%
+	if {race::%uuid of {_p}%} is "undead":
+		set {_cd} to {_cd} * 0.75
 	set {_end} to {-swords::cd::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
 		if {_end} > {_now}:

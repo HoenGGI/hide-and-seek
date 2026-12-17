@@ -9,6 +9,7 @@
 #   기술의 경지   스킬 많이 쓰기   무기·지팡이·매화도·무술 스킬 쓴 횟수     1500회   모든 스킬 쿨타임 -20%
 #
 # 가는 길에 25%, 50%, 75% 를 넘을 때 나에게만 조용히 알려 준다 (능력은 없음).
+# 종족(race.sk)이 인간이면 횟수가 1.25배로 쌓인다.
 # 체력·공격력은 바닐라 속성(attribute) 수정자로 붙는다 (realm:body_health 등). 죽거나 나갔다 와도 남는다.
 # 기술의 경지는 swords.sk, staffs.sk, cherry_sword.sk, fist.sk 가 스킬을 쓸 때 남기는 횟수를 세고,
 # 그 스크립트들이 {realm::cdmul::<uuid>} 를 보고 쿨타임을 줄인다.
@@ -103,6 +104,9 @@ function realmAdd(p: player, kind: text, n: number):
 	set {_goal} to realmGoal({_kind})
 	set {_before} to realmCount({_p}, {_kind})
 	{_before} < {_goal}
+	# 종족(race.sk): 인간은 1.25배 빨리 쌓인다
+	if {race::%uuid of {_p}%} is "human":
+		set {_n} to {_n} * 1.25
 	add {_n} to {realm::%{_kind}%::%uuid of {_p}%}
 	set {_after} to realmCount({_p}, {_kind})
 	if {_after} >= {_goal}:
@@ -112,7 +116,7 @@ function realmAdd(p: player, kind: text, n: number):
 	set {_q1} to floor(4 * {_before} / {_goal})
 	set {_q2} to floor(4 * {_after} / {_goal})
 	if {_q2} > {_q1}:
-		send "&8[경지] %realmColor({_kind})%%realmName({_kind})%의 경지&7까지 %{_q2} * 25%%% 왔다. &8(%{_after}%/%{_goal}%)" to {_p}
+		send "&8[경지] %realmColor({_kind})%%realmName({_kind})%의 경지&7까지 %{_q2} * 25%%% 왔다. &8(%floor({_after})%/%{_goal}%)" to {_p}
 		execute console command "execute as %uuid of {_p}% at @s run playsound minecraft:block.amethyst_block.chime player @s ~ ~ ~ 1 1.2"
 
 function realmBreak(p: player, kind: text):
@@ -195,11 +199,11 @@ function realmLine(s: command sender, p: player, kind: text):
 	set {_c} to realmColor({_kind})
 	if {_n} >= {_goal}:
 		send "%{_c}%&l%realmName({_kind})%의 경지 &e도달" to {_s}
-		send "  &6|||||||||||||||||||| &7(%{_n}%회)" to {_s}
+		send "  &6|||||||||||||||||||| &7(%floor({_n})%회)" to {_s}
 		send "  &8능력: &f%realmPerk({_kind})%" to {_s}
 	else:
 		send "%{_c}%&l%realmName({_kind})%의 경지 &7미도달 &8(%floor(100 * {_n} / {_goal})%%%)" to {_s}
-		send "  %realmBar({_n}, {_goal})% &f%{_n}%&7/%{_goal}%회" to {_s}
+		send "  %realmBar({_n}, {_goal})% &f%floor({_n})%&7/%{_goal}%회" to {_s}
 		send "  &8도달하면: &7%realmPerk({_kind})%" to {_s}
 
 function realmShow(s: command sender, p: player):
