@@ -1,0 +1,37 @@
+# 철판 화덕 (조리 기구, MythicMobs 5 + BetterModel)
+# 벽돌 화덕 위에 무쇠 철판, 프라이팬, 패티, 뒤집개가 놓인 설치형 조리 기구. 움직이지 않고, 맞지도 않는다.
+# 설치/회수/우클릭은 cooking/skript/cooking_stations.sk 가 처리하고,
+# 요리 시스템은 신호(/mm signal <UUID> <신호>)로 애니메이션만 바꾼다.
+#   COOK_START  볶기 시작 (팬 튕기기 + 패티 뒤집기 + 지글지글 소리를 COOK_DONE/COOK_STOP 까지 되풀이)
+#   COOK_DONE   완성 (마지막으로 크게 한 번 튕기고 뒤집개로 탁탁 + 완성 소리)
+#   COOK_STOP   그냥 멈춤 (실패, 취소)
+#   PICKUP      회수 (모델과 엔티티 삭제)
+# 직접 소환: /mm mobs spawn CookingGriddle  (보통은 설치 아이템으로 놓는다)
+CookingGriddle:
+  Type: ARMOR_STAND           # 바탕 엔티티. 모델이 덮어써서 안 보임
+  Display: '철판 화덕'
+  Health: 20
+  Options:
+    Invisible: true
+    Invincible: true          # 때려도 부서지지 않음 (회수는 웅크리고 우클릭)
+    HasGravity: false
+    HasArms: false
+    Marker: false             # 마커면 우클릭이 안 된다
+    Silent: true
+    Collidable: false
+    KnockbackResistance: 1
+    PreventOtherDrops: true
+    PreventItemPickup: true
+    Despawn: false            # 청크가 내려가도, 서버를 껐다 켜도 남는다
+  Skills:
+  - model{mid=cookgriddle} @self ~onSpawn
+  - addtag{tag=cookstation} @self ~onSpawn
+  - addtag{tag=cookstation_griddle} @self ~onSpawn
+  - skill{s=CookingGriddle_Place} @self ~onSpawn
+  # 가만히 있을 때: 굴뚝 연기와 아궁이 불티 (idle 애니메이션은 BetterModel 이 알아서 튼다)
+  - skill{s=CookingGriddle_Idle} @self ~onTimer:40
+  # 요리 시스템이 보내는 신호
+  - skill{s=CookingGriddle_Start} @self ~onSignal:COOK_START
+  - skill{s=CookingGriddle_Done} @self ~onSignal:COOK_DONE
+  - skill{s=CookingGriddle_Stop} @self ~onSignal:COOK_STOP
+  - skill{s=CookingGriddle_Pickup} @self ~onSignal:PICKUP

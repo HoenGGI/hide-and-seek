@@ -1,0 +1,188 @@
+# 조리 기구 (가마솥, 철판 화덕) - 설치, 회수, 우클릭, 애니메이션 신호
+# 필요: Skript 2.10 이상, MythicMobs 5, BetterModel
+#       MythicMobs 몹 CookingPot / CookingGriddle (mythicmobs-cookpot, mythicmobs-cookgriddle 폴더)
+#
+# 하는 일
+#   - /조리기구 가마솥|철판 [플레이어]  (오피) 설치 아이템 받기
+#   - 설치 아이템을 바닥에 놓으면 블록 대신 조리 기구(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.
+#   - 조리 기구 우클릭        -> cookStationUse() 호출  <- 여기를 요리 시스템에 맞게 고치면 된다
+#   - 웅크리고 빈손 우클릭    -> 회수 (요리 중에는 안 됨)
+#
+# 요리 시스템에서 쓰는 함수 (station 은 우클릭한 조리 기구 엔티티)
+#   cookStart(station)          끓이기/볶기 애니메이션 시작. cookDone/cookStop 까지 계속 되풀이
+#   cookDone(station)           완성 애니메이션 + 소리, 요리 중 표시 해제
+#   cookStop(station)           그냥 멈춤 (취소, 실패), 요리 중 표시 해제
+#   cookStationBusy(station)    요리 중이면 true
+#   cookStationKind(station)    "pot" (가마솥) / "griddle" (철판 화덕) / "" (조리 기구 아님)
+#
+# 아래 cookStationUse 에는 시험용 요리 두 개가 들어 있다 (바닐라 재료로 바닐라 음식).
+#   가마솥: 그릇 + 빨간 버섯 + 갈색 버섯 -> 6초 -> 버섯 스튜
+#   철판:   날소고기 1개 -> 4초 -> 스테이크
+# 직접 만든 요리 시스템을 붙일 때는 cookStationUse 의 내용을 지우고 원하는 걸 넣으면 된다.
+
+options:
+	pot_mob: CookingPot
+	griddle_mob: CookingGriddle
+
+
+# ------------------------------------------------------------------ 요리 시스템 연결 부분
+# 조리 기구를 (웅크리지 않고) 우클릭할 때마다 불린다.
+function cookStationUse(p: player, kind: text, station: entity):
+	if cookStationBusy({_station}) is true:
+		send action bar "&e아직 요리 중이에요" to {_p}
+		stop
+	if {_kind} is "pot":
+		if {_p} does not have a bowl:
+			send action bar "&7가마솥: 그릇, 빨간 버섯, 갈색 버섯이 있으면 버섯 스튜를 끓여요" to {_p}
+			stop
+		if {_p} does not have a red mushroom:
+			send action bar "&7가마솥: 그릇, 빨간 버섯, 갈색 버섯이 있으면 버섯 스튜를 끓여요" to {_p}
+			stop
+		if {_p} does not have a brown mushroom:
+			send action bar "&7가마솥: 그릇, 빨간 버섯, 갈색 버섯이 있으면 버섯 스튜를 끓여요" to {_p}
+			stop
+		remove a bowl from {_p}
+		remove a red mushroom from {_p}
+		remove a brown mushroom from {_p}
+		cookStart({_station})
+		send action bar "&6보글보글... 버섯 스튜를 끓이는 중" to {_p}
+		wait 6 seconds
+		cookStationBusy({_station}) is true
+		cookDone({_station})
+		give a mushroom stew to {_p}
+		send action bar "&a버섯 스튜 완성!" to {_p}
+	else if {_kind} is "griddle":
+		if {_p} does not have a raw beef:
+			send action bar "&7철판: 날소고기가 있으면 스테이크를 구워요" to {_p}
+			stop
+		remove a raw beef from {_p}
+		cookStart({_station})
+		send action bar "&6지글지글... 고기를 굽는 중" to {_p}
+		wait 4 seconds
+		cookStationBusy({_station}) is true
+		cookDone({_station})
+		give a cooked beef to {_p}
+		send action bar "&a스테이크 완성!" to {_p}
+
+
+# ------------------------------------------------------------------ 애니메이션 신호
+function cookSignal(station: entity, sig: text):
+	execute console command "mm signal %uuid of {_station}% %{_sig}%"
+
+function cookStart(station: entity):
+	set {-cookstation::busy::%uuid of {_station}%} to true
+	cookSignal({_station}, "COOK_START")
+
+function cookDone(station: entity):
+	delete {-cookstation::busy::%uuid of {_station}%}
+	cookSignal({_station}, "COOK_DONE")
+
+function cookStop(station: entity):
+	delete {-cookstation::busy::%uuid of {_station}%}
+	cookSignal({_station}, "COOK_STOP")
+
+function cookStationBusy(station: entity) :: boolean:
+	if {-cookstation::busy::%uuid of {_station}%} is set:
+		return true
+	return false
+
+function cookStationKind(e: entity) :: text:
+	set {_tags::*} to scoreboard tags of {_e}
+	loop {_tags::*}:
+		if loop-value is "cookstation_pot":
+			return "pot"
+		if loop-value is "cookstation_griddle":
+			return "griddle"
+	return ""
+
+
+# ------------------------------------------------------------------ 설치 아이템
+function cookStationGive(p: player, kind: text):
+	if {_kind} is "pot":
+		execute console command "give %{_p}% minecraft:cauldron[minecraft:custom_name={text:""가마솥"",color:""gold"",italic:false},minecraft:lore=[{text:""조리 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 가마솥이 설치됩니다"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+	else if {_kind} is "griddle":
+		execute console command "give %{_p}% minecraft:smoker[minecraft:custom_name={text:""철판 화덕"",color:""gold"",italic:false},minecraft:lore=[{text:""조리 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 철판 화덕이 설치됩니다"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+
+# 손에 든 아이템이 설치 아이템이면 "pot"/"griddle", 아니면 ""
+function cookStationItemKind(i: item) :: text:
+	set {_ok} to false
+	loop lore of {_i}:
+		if uncolored loop-value is "조리 기구 · 설치형":
+			set {_ok} to true
+	if {_ok} is false:
+		return ""
+	set {_n} to uncolored (name of {_i})
+	if {_n} is "가마솥":
+		return "pot"
+	if {_n} is "철판 화덕":
+		return "griddle"
+	return ""
+
+command /조리기구 [<text>] [<player>]:
+	permission: op
+	permission message: &c오피만 쓸 수 있어요
+	trigger:
+		if arg-2 is set:
+			set {_p} to arg-2
+		else if sender is a player:
+			set {_p} to player
+		else:
+			send "&c콘솔에서는 /조리기구 <가마솥|철판> <플레이어>"
+			stop
+		if arg-1 is "가마솥":
+			cookStationGive({_p}, "pot")
+		else if arg-1 is "철판" or "철판화덕":
+			cookStationGive({_p}, "griddle")
+		else:
+			send "&6/조리기구 가마솥 [플레이어]&7  끓이기용 가마솥"
+			send "&6/조리기구 철판 [플레이어]&7  볶기·굽기용 철판 화덕"
+			stop
+		send "&a%{_p}%에게 조리 기구를 줬어요"
+
+
+# ------------------------------------------------------------------ 설치
+on place of cauldron or smoker:
+	set {_kind} to cookStationItemKind(player's tool)
+	{_kind} is not ""
+	cancel event
+	if {_kind} is "pot":
+		set {_mob} to "{@pot_mob}"
+	else:
+		set {_mob} to "{@griddle_mob}"
+	set {_x} to x-coordinate of event-block + 0.5
+	set {_y} to y-coordinate of event-block
+	set {_z} to z-coordinate of event-block + 0.5
+	set {_w} to world of event-block
+	# 같은 자리에 이미 조리 기구가 있으면 안 놓는다
+	loop entities in radius 0.9 of location({_x}, {_y} + 0.5, {_z}, {_w}):
+		if cookStationKind(loop-entity) is not "":
+			send action bar "&c여기에는 이미 조리 기구가 있어요" to player
+			stop
+	# 놓는 사람을 바라보게 (90도 단위)
+	set {_yaw} to round((yaw of player + 180) / 90) * 90
+	while {_yaw} >= 360:
+		subtract 360 from {_yaw}
+	while {_yaw} < 0:
+		add 360 to {_yaw}
+	execute console command "mm mobs spawn %{_mob}% 1 %{_w}%,%{_x}%,%{_y}%,%{_z}%,%{_yaw}%,0"
+	if player's gamemode is not creative:
+		remove 1 of player's tool from player
+
+
+# ------------------------------------------------------------------ 우클릭 / 회수
+# 모델(BetterModel 히트박스)을 눌러도 바탕 갑옷 거치대를 누른 것으로 넘어온다.
+on right click on armor stand:
+	set {_kind} to cookStationKind(event-entity)
+	{_kind} is not ""
+	# 갑옷 거치대에 손에 든 걸 걸어 버리는 바닐라 동작 막기
+	cancel event
+	if player is sneaking:
+		if player's tool is not air:
+			stop
+		if cookStationBusy(event-entity) is true:
+			send action bar "&c요리 중에는 회수할 수 없어요" to player
+			stop
+		cookSignal(event-entity, "PICKUP")
+		cookStationGive(player, {_kind})
+		stop
+	cookStationUse(player, {_kind}, event-entity)

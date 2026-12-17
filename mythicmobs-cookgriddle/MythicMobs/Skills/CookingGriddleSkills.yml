@@ -1,0 +1,69 @@
+# 철판 화덕 스킬. 20틱 = 1초
+# 모델 높이: 철판 윗면 약 0.65블록, 굴뚝 끝 약 1.2블록
+
+CookingGriddle_Place:
+  Skills:
+  - state{mid=cookgriddle;s=place;li=0;lo=2} @self
+  - sound{s=block.stone.place;v=1;p=0.9} @self
+  - delay 5
+  - sound{s=block.chain.place;v=0.6;p=1.4} @self
+  - effect:particles{p=block;m=bricks;a=16;hs=0.4;vs=0.05;y=0.1} @self
+
+CookingGriddle_Idle:
+  Conditions:
+  - playerwithin{d=16} true
+  Skills:
+  - effect:particles{p=smoke;a=2;hs=0.05;vs=0.1;y=1.25;speed=0.01} @self
+  - effect:particles{p=small_flame;a=1;hs=0.1;vs=0.03;y=0.15;speed=0.005} @self
+
+# 볶기: 2초짜리 cook 애니메이션(팬 두 번 튕기기, 패티 뒤집기)과 소리를 멈추라는 신호가 올 때까지 되풀이 (최대 5분)
+CookingGriddle_Start:
+  Skills:
+  - removeaura{auraname=cookgriddle_cooking} @self
+  - aura{auraname=cookgriddle_cooking;interval=40;duration=6000;onTick=CookingGriddle_Tick;refresh=true} @self
+  - sound{s=block.fire.ambient;v=1;p=1.2} @self
+  - sound{s=block.lava.extinguish;v=0.4;p=1.6} @self
+
+# 애니메이션에 맞춘 소리: 0.2초·1.2초 팬 튕김, 0.85초 패티 뒤집기
+CookingGriddle_Tick:
+  Skills:
+  - state{mid=cookgriddle;s=cook;li=0;lo=0} @self
+  - sound{s=entity.generic.burn;v=0.4;p=1.6} @self
+  - effect:particles{p=smoke;a=5;hs=0.25;vs=0.05;y=0.75;speed=0.02} @self
+  - delay 4
+  - sound{s=block.chain.hit;v=0.6;p=1.3} @self
+  - effect:particles{p=small_flame;a=3;hs=0.15;vs=0.05;y=0.8;speed=0.02} @self
+  - delay 13
+  - sound{s=block.lava.extinguish;v=0.3;p=1.8} @self
+  - effect:particles{p=cloud;a=3;hs=0.15;vs=0.05;y=0.8;speed=0.02} @self
+  - delay 7
+  - sound{s=block.chain.hit;v=0.6;p=1.2} @self
+  - sound{s=entity.generic.burn;v=0.3;p=1.8} @self
+  - effect:particles{p=smoke;a=4;hs=0.25;vs=0.05;y=0.75;speed=0.02} @self
+
+CookingGriddle_Done:
+  Skills:
+  - removeaura{auraname=cookgriddle_cooking} @self
+  - state{mid=cookgriddle;s=done;li=0;lo=2} @self
+  - delay 4
+  - sound{s=block.chain.hit;v=0.8;p=1.1} @self
+  - effect:particles{p=cloud;a=10;hs=0.2;vs=0.2;y=0.9;speed=0.03} @self
+  - delay 12
+  - sound{s=block.anvil.land;v=0.2;p=2} @self
+  - delay 3
+  - sound{s=block.anvil.land;v=0.2;p=2} @self
+  - sound{s=block.note_block.bell;v=1;p=1.5} @self
+  - effect:particles{p=happy_villager;a=8;hs=0.4;vs=0.2;y=0.9} @self
+
+CookingGriddle_Stop:
+  Skills:
+  - removeaura{auraname=cookgriddle_cooking} @self
+  - sound{s=block.fire.extinguish;v=0.6;p=1.2} @self
+  - effect:particles{p=smoke;a=12;hs=0.3;vs=0.15;y=0.8;speed=0.02} @self
+
+CookingGriddle_Pickup:
+  Skills:
+  - removeaura{auraname=cookgriddle_cooking} @self
+  - sound{s=block.stone.break;v=1;p=1} @self
+  - effect:particles{p=block;m=bricks;a=20;hs=0.4;vs=0.3;y=0.4} @self
+  - remove @self

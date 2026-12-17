@@ -56,7 +56,8 @@ def mobs():
             internal = next(l.split(":")[0] for l in f if re.match(r"^[A-Za-z]", l))
         bb = glob.glob(os.path.join(d, "*.bbmodel"))[0]
         spawns = "".join(open(y, encoding="utf-8").read() for y in ymls if "RandomSpawns" in y)
-        note = "천국 전용" if heaven else ("네더 보스" if "world_nether" in spawns else "")
+        note = "천국 전용" if heaven else ("요리 기구 (`cooking_stations.sk`와 함께)" if "요리 기구" in title
+                                          else ("네더 보스" if "world_nether" in spawns else ""))
         out.append({"dir": os.path.basename(d), "name": name, "heaven": heaven, "note": note,
                     "id": internal, "bbmodel": bb, "ymls": ymls})
     return out
@@ -105,6 +106,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "custom-items", "give", "give_items.sk"), "plugins/Skript/scripts/give_items.sk")
         add(os.path.join(ROOT, "dimension-heaven", "천국_데이터팩.zip"), "world/datapacks/천국_데이터팩.zip")
         add(os.path.join(ROOT, "dimension-heaven", "skript", "heaven.sk"), "plugins/Skript/scripts/heaven.sk")
+        add(os.path.join(ROOT, "cooking", "skript", "cooking_stations.sk"), "plugins/Skript/scripts/cooking_stations.sk")
     return buf.getvalue()
 
 
@@ -161,7 +163,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문, 조리 기구 (.sk)")
     w("   world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)")
     w("   ```")
     w("   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.")
@@ -220,6 +222,12 @@ def readme(mob_list, n_files):
     w("여러 몹의 재료를 섞어 만드는 갑옷 6벌(사냥꾼, 설원 모피, 심해, 천상, 용암, 폭군)입니다. "
       "대장장이 작업대 근처에서 `/갑옷` (목록), `/갑옷 사냥꾼 흉갑` (만들기).")
     w("네 부위를 다 입으면 세트 효과가 켜집니다. 오피는 `/갑옷 <세트> 전부 [플레이어]`로 재료 없이 줄 수 있습니다. 자세한 내용은 `custom-items/mob-armor/README.md`.")
+    w("")
+    w("## 8. 조리 기구 (요리 시스템용)")
+    w("")
+    w("가마솥(끓이기)과 철판 화덕(볶기·굽기)을 바닥에 설치하는 MythicMobs 가구입니다. "
+      "오피가 `/조리기구 가마솥`, `/조리기구 철판`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.")
+    w("우클릭하면 `cooking_stations.sk`의 `cookStationUse` 함수가 불리니 여기에 요리 시스템을 붙이면 됩니다. 자세한 내용은 `cooking/README.md`.")
     w("")
     w("## 다시 만들기")
     w("")

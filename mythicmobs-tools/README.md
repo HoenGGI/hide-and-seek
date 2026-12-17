@@ -25,6 +25,8 @@ python3 mythicmobs-tools/skymanta.py     # -> mythicmobs-skymanta/skymanta.bbmod
 python3 mythicmobs-tools/seraph.py       # -> mythicmobs-seraph/seraph.bbmodel, seraph.png
 python3 mythicmobs-tools/skylion.py      # -> mythicmobs-skylion/skylion.bbmodel, skylion.png
 python3 mythicmobs-tools/volcanotortoise.py  # -> mythicmobs-volcanotortoise/volcanotortoise.bbmodel, volcanotortoise.png
+python3 mythicmobs-tools/cookpot.py      # -> mythicmobs-cookpot/cookpot.bbmodel, cookpot.png (조리 기구)
+python3 mythicmobs-tools/cookgriddle.py  # -> mythicmobs-cookgriddle/cookgriddle.bbmodel, cookgriddle.png (조리 기구)
 ```
 
 - `bbmodel_lib.py`: 공통 라이브러리. 큐브, 뼈, 박스 UV 텍스처 배치, 애니메이션 저장을 담당합니다.

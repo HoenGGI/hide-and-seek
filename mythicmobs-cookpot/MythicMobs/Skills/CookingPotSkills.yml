@@ -1,0 +1,61 @@
+# 가마솥 스킬. 20틱 = 1초
+# 모델 높이: 아궁이 불 0.1~0.5블록, 솥 위 테두리 약 1.1블록
+
+CookingPot_Place:
+  Skills:
+  - state{mid=cookpot;s=place;li=0;lo=2} @self
+  - sound{s=block.stone.place;v=1;p=0.8} @self
+  - delay 5
+  - sound{s=block.anvil.land;v=0.3;p=1.6} @self
+  - effect:particles{p=block;m=stone;a=16;hs=0.4;vs=0.05;y=0.1} @self
+
+CookingPot_Idle:
+  Conditions:
+  - playerwithin{d=16} true
+  Skills:
+  - effect:particles{p=small_flame;a=2;hs=0.12;vs=0.05;y=0.3;speed=0.005} @self
+  - effect:particles{p=smoke;a=1;hs=0.25;vs=0.05;y=0.5;speed=0.01} @self
+
+# 끓이기: 2초짜리 cook 애니메이션과 김·소리를 멈추라는 신호가 올 때까지 되풀이 (최대 5분)
+CookingPot_Start:
+  Skills:
+  - removeaura{auraname=cookpot_cooking} @self
+  - aura{auraname=cookpot_cooking;interval=40;duration=6000;onTick=CookingPot_Tick;refresh=true} @self
+  - sound{s=block.fire.ambient;v=1;p=1.2} @self
+  - sound{s=item.bucket.empty;v=0.6;p=1.4} @self
+
+CookingPot_Tick:
+  Skills:
+  - state{mid=cookpot;s=cook;li=0;lo=0} @self
+  - sound{s=block.bubble_column.upwards_ambient;v=0.7;p=0.8} @self
+  - sound{s=block.fire.ambient;v=0.5;p=1} @self
+  - effect:particles{p=cloud;a=4;hs=0.2;vs=0.1;y=1.25;speed=0.02} @self
+  - effect:particles{p=flame;a=4;hs=0.15;vs=0.05;y=0.25;speed=0.01} @self
+  - delay 20
+  - effect:particles{p=cloud;a=4;hs=0.2;vs=0.1;y=1.25;speed=0.02} @self
+  - effect:particles{p=bubble_pop;a=6;hs=0.2;vs=0.02;y=1.1} @self
+
+CookingPot_Done:
+  Skills:
+  - removeaura{auraname=cookpot_cooking} @self
+  - state{mid=cookpot;s=done;li=0;lo=2} @self
+  - delay 3
+  - sound{s=block.iron_trapdoor.open;v=0.8;p=1.4} @self
+  - sound{s=block.note_block.bell;v=1;p=1.5} @self
+  - effect:particles{p=cloud;a=24;hs=0.25;vs=0.3;y=1.4;speed=0.05} @self
+  - delay 6
+  - sound{s=block.note_block.bell;v=1;p=2} @self
+  - effect:particles{p=happy_villager;a=8;hs=0.4;vs=0.2;y=1.3} @self
+
+CookingPot_Stop:
+  Skills:
+  - removeaura{auraname=cookpot_cooking} @self
+  - sound{s=block.fire.extinguish;v=0.6;p=1.2} @self
+  - effect:particles{p=smoke;a=12;hs=0.25;vs=0.2;y=1.2;speed=0.02} @self
+
+CookingPot_Pickup:
+  Skills:
+  - removeaura{auraname=cookpot_cooking} @self
+  - sound{s=block.stone.break;v=1;p=0.9} @self
+  - effect:particles{p=block;m=stone;a=20;hs=0.4;vs=0.3;y=0.4} @self
+  - remove @self
