@@ -37,11 +37,13 @@ VAN = {
 
 # 검: README 의 이름, 재료 [(바닐라 아이디 또는 "@몹 재료 이름", 개수)], 만드는 시간(초)
 SWORDS = [
-    dict(name="목도", need=[("wooden_sword", 1), ("stick", 4), ("string", 2)], time=3),
-    dict(name="철 롱소드", need=[("iron_sword", 1), ("iron_ingot", 6), ("leather", 2), ("redstone", 2)], time=5),
-    dict(name="다이아 레이피어", need=[("diamond_sword", 1), ("diamond", 4), ("gold_ingot", 4), ("amethyst", 4)],
-         time=7),
-    dict(name="폭군 쌍검", need=[("@티렉스 이빨", 4), ("netherite_ingot", 1), ("bone", 8), ("leather", 4)], time=9),
+    dict(name="목도", need=[("wooden_sword", 1), ("stick", 8), ("string", 4), ("@사슴 가죽", 2)], time=4),
+    dict(name="철 롱소드", need=[("iron_sword", 1), ("iron_ingot", 16), ("leather", 6), ("redstone", 8),
+                             ("@트로오돈 낫발톱", 2)], time=6),
+    dict(name="다이아 레이피어", need=[("diamond_sword", 1), ("diamond", 10), ("gold_ingot", 10), ("amethyst", 12),
+                                ("@눈표범 송곳니", 3)], time=8),
+    dict(name="폭군 쌍검", need=[("@티렉스 이빨", 8), ("@티렉스 비늘가죽", 3), ("netherite_ingot", 2), ("bone", 16),
+                             ("leather", 8)], time=12),
 ]
 # 지팡이 (엘프만 만들 수 있다): README 의 이름, 재료, 만드는 시간(초)
 STAFFS = [
@@ -543,7 +545,7 @@ def write_docs(sets, gives):
         extra = f" (두 자루)" if count > 1 else ""
         w(f"| {sw['name']}{extra} | {tier} | {', '.join(need_label(i, n) for i, n in sw['need'])} | {sw['time']}초 |")
     w("")
-    w("- 티렉스 이빨은 티라노사우루스가 떨굽니다.")
+    w("- 티렉스 이빨·티렉스 비늘가죽은 티라노사우루스, 사슴 가죽은 사슴, 트로오돈 낫발톱은 트로오돈, 눈표범 송곳니는 눈표범이 떨굽니다.")
     w("")
     w("## 지팡이 (엘프만)")
     w("")

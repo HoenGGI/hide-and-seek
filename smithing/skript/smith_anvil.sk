@@ -89,19 +89,23 @@ on load:
 	set {-smith::smodel::wooden_katana} to "swords:wooden_katana"
 	set {-smith::sbase::wooden_katana} to wooden sword
 	set {-smith::scount::wooden_katana} to 1
-	set {-smith::stime::wooden_katana} to 3
+	set {-smith::stime::wooden_katana} to 4
 	set {-smith::needkind::wooden_katana::1} to "vanilla"
 	set {-smith::needitem::wooden_katana::1} to wooden sword
 	set {-smith::needcount::wooden_katana::1} to 1
 	set {-smith::needname::wooden_katana::1} to "나무 검"
 	set {-smith::needkind::wooden_katana::2} to "vanilla"
 	set {-smith::needitem::wooden_katana::2} to stick
-	set {-smith::needcount::wooden_katana::2} to 4
+	set {-smith::needcount::wooden_katana::2} to 8
 	set {-smith::needname::wooden_katana::2} to "막대기"
 	set {-smith::needkind::wooden_katana::3} to "vanilla"
 	set {-smith::needitem::wooden_katana::3} to string
-	set {-smith::needcount::wooden_katana::3} to 2
+	set {-smith::needcount::wooden_katana::3} to 4
 	set {-smith::needname::wooden_katana::3} to "실"
+	set {-smith::needkind::wooden_katana::4} to "custom"
+	set {-smith::needcustom::wooden_katana::4} to "사슴 가죽"
+	set {-smith::needcount::wooden_katana::4} to 2
+	set {-smith::needname::wooden_katana::4} to "사슴 가죽"
 	set {-smith::skind::iron_longsword} to "검"
 	set {-smith::slot::26} to "s:iron_longsword"
 	set {-smith::sname::iron_longsword} to "철 롱소드"
@@ -110,23 +114,27 @@ on load:
 	set {-smith::smodel::iron_longsword} to "swords:iron_longsword"
 	set {-smith::sbase::iron_longsword} to iron sword
 	set {-smith::scount::iron_longsword} to 1
-	set {-smith::stime::iron_longsword} to 5
+	set {-smith::stime::iron_longsword} to 6
 	set {-smith::needkind::iron_longsword::1} to "vanilla"
 	set {-smith::needitem::iron_longsword::1} to iron sword
 	set {-smith::needcount::iron_longsword::1} to 1
 	set {-smith::needname::iron_longsword::1} to "철 검"
 	set {-smith::needkind::iron_longsword::2} to "vanilla"
 	set {-smith::needitem::iron_longsword::2} to iron ingot
-	set {-smith::needcount::iron_longsword::2} to 6
+	set {-smith::needcount::iron_longsword::2} to 16
 	set {-smith::needname::iron_longsword::2} to "철 주괴"
 	set {-smith::needkind::iron_longsword::3} to "vanilla"
 	set {-smith::needitem::iron_longsword::3} to leather
-	set {-smith::needcount::iron_longsword::3} to 2
+	set {-smith::needcount::iron_longsword::3} to 6
 	set {-smith::needname::iron_longsword::3} to "가죽"
 	set {-smith::needkind::iron_longsword::4} to "vanilla"
 	set {-smith::needitem::iron_longsword::4} to redstone
-	set {-smith::needcount::iron_longsword::4} to 2
+	set {-smith::needcount::iron_longsword::4} to 8
 	set {-smith::needname::iron_longsword::4} to "레드스톤"
+	set {-smith::needkind::iron_longsword::5} to "custom"
+	set {-smith::needcustom::iron_longsword::5} to "트로오돈 낫발톱"
+	set {-smith::needcount::iron_longsword::5} to 2
+	set {-smith::needname::iron_longsword::5} to "트로오돈 낫발톱"
 	set {-smith::skind::diamond_rapier} to "검"
 	set {-smith::slot::35} to "s:diamond_rapier"
 	set {-smith::sname::diamond_rapier} to "다이아 레이피어"
@@ -135,23 +143,27 @@ on load:
 	set {-smith::smodel::diamond_rapier} to "swords:diamond_rapier"
 	set {-smith::sbase::diamond_rapier} to diamond sword
 	set {-smith::scount::diamond_rapier} to 1
-	set {-smith::stime::diamond_rapier} to 7
+	set {-smith::stime::diamond_rapier} to 8
 	set {-smith::needkind::diamond_rapier::1} to "vanilla"
 	set {-smith::needitem::diamond_rapier::1} to diamond sword
 	set {-smith::needcount::diamond_rapier::1} to 1
 	set {-smith::needname::diamond_rapier::1} to "다이아몬드 검"
 	set {-smith::needkind::diamond_rapier::2} to "vanilla"
 	set {-smith::needitem::diamond_rapier::2} to diamond
-	set {-smith::needcount::diamond_rapier::2} to 4
+	set {-smith::needcount::diamond_rapier::2} to 10
 	set {-smith::needname::diamond_rapier::2} to "다이아몬드"
 	set {-smith::needkind::diamond_rapier::3} to "vanilla"
 	set {-smith::needitem::diamond_rapier::3} to gold ingot
-	set {-smith::needcount::diamond_rapier::3} to 4
+	set {-smith::needcount::diamond_rapier::3} to 10
 	set {-smith::needname::diamond_rapier::3} to "금 주괴"
 	set {-smith::needkind::diamond_rapier::4} to "vanilla"
 	set {-smith::needitem::diamond_rapier::4} to amethyst shard
-	set {-smith::needcount::diamond_rapier::4} to 4
+	set {-smith::needcount::diamond_rapier::4} to 12
 	set {-smith::needname::diamond_rapier::4} to "자수정 조각"
+	set {-smith::needkind::diamond_rapier::5} to "custom"
+	set {-smith::needcustom::diamond_rapier::5} to "눈표범 송곳니"
+	set {-smith::needcount::diamond_rapier::5} to 3
+	set {-smith::needname::diamond_rapier::5} to "눈표범 송곳니"
 	set {-smith::skind::tyrant_twinblade} to "검"
 	set {-smith::slot::44} to "s:tyrant_twinblade"
 	set {-smith::sname::tyrant_twinblade} to "폭군 쌍검"
@@ -160,23 +172,27 @@ on load:
 	set {-smith::smodel::tyrant_twinblade} to "swords:tyrant_twinblade"
 	set {-smith::sbase::tyrant_twinblade} to netherite sword
 	set {-smith::scount::tyrant_twinblade} to 2
-	set {-smith::stime::tyrant_twinblade} to 9
+	set {-smith::stime::tyrant_twinblade} to 12
 	set {-smith::needkind::tyrant_twinblade::1} to "custom"
 	set {-smith::needcustom::tyrant_twinblade::1} to "티렉스 이빨"
-	set {-smith::needcount::tyrant_twinblade::1} to 4
+	set {-smith::needcount::tyrant_twinblade::1} to 8
 	set {-smith::needname::tyrant_twinblade::1} to "티렉스 이빨"
-	set {-smith::needkind::tyrant_twinblade::2} to "vanilla"
-	set {-smith::needitem::tyrant_twinblade::2} to netherite ingot
-	set {-smith::needcount::tyrant_twinblade::2} to 1
-	set {-smith::needname::tyrant_twinblade::2} to "네더라이트 주괴"
+	set {-smith::needkind::tyrant_twinblade::2} to "custom"
+	set {-smith::needcustom::tyrant_twinblade::2} to "티렉스 비늘가죽"
+	set {-smith::needcount::tyrant_twinblade::2} to 3
+	set {-smith::needname::tyrant_twinblade::2} to "티렉스 비늘가죽"
 	set {-smith::needkind::tyrant_twinblade::3} to "vanilla"
-	set {-smith::needitem::tyrant_twinblade::3} to bone
-	set {-smith::needcount::tyrant_twinblade::3} to 8
-	set {-smith::needname::tyrant_twinblade::3} to "뼈"
+	set {-smith::needitem::tyrant_twinblade::3} to netherite ingot
+	set {-smith::needcount::tyrant_twinblade::3} to 2
+	set {-smith::needname::tyrant_twinblade::3} to "네더라이트 주괴"
 	set {-smith::needkind::tyrant_twinblade::4} to "vanilla"
-	set {-smith::needitem::tyrant_twinblade::4} to leather
-	set {-smith::needcount::tyrant_twinblade::4} to 4
-	set {-smith::needname::tyrant_twinblade::4} to "가죽"
+	set {-smith::needitem::tyrant_twinblade::4} to bone
+	set {-smith::needcount::tyrant_twinblade::4} to 16
+	set {-smith::needname::tyrant_twinblade::4} to "뼈"
+	set {-smith::needkind::tyrant_twinblade::5} to "vanilla"
+	set {-smith::needitem::tyrant_twinblade::5} to leather
+	set {-smith::needcount::tyrant_twinblade::5} to 8
+	set {-smith::needname::tyrant_twinblade::5} to "가죽"
 	set {-smith::skind::apprentice_staff} to "지팡이"
 	set {-smith::selfonly::apprentice_staff} to true
 	set {-smith::slot::16} to "s:apprentice_staff"
