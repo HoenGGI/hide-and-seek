@@ -68,6 +68,7 @@ VOLT = ((215, 150, 10), (255, 222, 70), (255, 255, 232))
 LEAF = ((30, 150, 80), (130, 235, 150), (240, 255, 235))        # 엘프 마법: 숲빛 초록
 STAR = ((70, 190, 140), (200, 255, 215), (255, 255, 240))
 COSMO = ((110, 60, 210), (200, 170, 255), (255, 250, 236))       # 성좌: 별빛 보라
+SUN = ((200, 140, 30), (255, 222, 120), (255, 252, 232))           # 지원 마법: 햇빛 금색
 
 
 # ---------------------------------------------------------------- 그림
@@ -378,7 +379,7 @@ def tex_thorn():
     return paint(m, LEAF, glow_r=9, mid_r=3, core_shrink=3)
 
 
-def tex_beam():
+def tex_beam(pal=LEAF):
     """하늘로 솟는 빛기둥 (그림 위가 하늘): 가운데 밝은 기둥 + 감아 오르는 잎 줄기 두 가닥."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
@@ -389,7 +390,7 @@ def tex_beam():
         for v in range(5, 40, 9):
             x, y = pts[v]
             leaf_shape(d, x, y, -math.pi / 2 + (0.8 if ph else -0.8), S * 0.08, S * 0.025)
-    return paint(m, LEAF, glow_r=14, mid_r=4, core_shrink=5)
+    return paint(m, pal, glow_r=14, mid_r=4, core_shrink=5)
 
 
 def star4(d, x, y, r, thin=0.3):
@@ -464,6 +465,74 @@ def tex_cring():
     return paint(m, COSMO, glow_r=8, mid_r=3, core_shrink=3)
 
 
+def petal(d, a, r0, r1, w):
+    """가운데에서 바깥으로 뻗는 꽃잎 하나 (양 끝이 뾰족한 잎 모양)."""
+    leaf_shape(d, C + r0 * math.cos(a), C + r0 * math.sin(a), a, r1 - r0, w)
+
+
+def tex_rune_s():
+    """지원 마법진 (햇빛 금색): 바깥 틀 + 꽃잎 여섯 장 + 육각형 + 안쪽 고리."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    rune_base(d)
+    for k in range(6):
+        petal(d, math.pi / 3 * k - math.pi / 2, S * 0.13, S * 0.36, S * 0.08)
+    wf.outline(d, wf.poly_pts(6, S * 0.34, math.pi / 6), 4)
+    sf.ring_line(d, C, C, S * 0.12, 4)
+    d.ellipse((C - S * 0.05, C - S * 0.05, C + S * 0.05, C + S * 0.05), fill=255)
+    return paint(m, SUN, glow_r=10, mid_r=3, core_shrink=3)
+
+
+def tex_sring():
+    """바닥에서 퍼지는 꽃 고리: 굵은 고리 + 바깥을 향한 작은 꽃잎 열둘."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    sf.ring_line(d, C, C, S * 0.38, 9)
+    for k in range(12):
+        petal(d, math.pi / 6 * k, S * 0.39, S * 0.48, S * 0.035)
+    return paint(m, SUN, glow_r=8, mid_r=3, core_shrink=3)
+
+
+def tex_hcross():
+    """치유 표시: 둥근 십자 + 둘레 고리."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    a, b = S * 0.08, S * 0.27
+    d.rounded_rectangle((C - a, C - b, C + a, C + b), radius=int(a), fill=255)
+    d.rounded_rectangle((C - b, C - a, C + b, C + a), radius=int(a), fill=255)
+    sf.ring_line(d, C, C, S * 0.4, 7)
+    return paint(m, SUN, glow_r=12, mid_r=3, core_shrink=5)
+
+
+def tex_wind():
+    """바람의 축복: 가운데에서 휘감겨 나가는 바람 줄기 세 개 (바닥에 깔고 돌린다)."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    for k in range(3):
+        a0 = 2 * math.pi * k / 3
+        pts = []
+        for i in range(41):
+            v = i / 40
+            r = S * (0.06 + 0.4 * v)
+            a = a0 + v * math.pi * 1.1
+            pts.append((C + r * math.cos(a), C + r * math.sin(a)))
+        for i in range(40):                                    # 바깥으로 갈수록 가늘어지는 줄기
+            d.line((pts[i], pts[i + 1]), fill=255, width=max(3, int(16 * (1 - i / 40))))
+    sf.ring_line(d, C, C, S * 0.08, 5)
+    return paint(m, SUN, glow_r=10, mid_r=3, core_shrink=3)
+
+
+def tex_bloom():
+    """생명의 나무 마지막: 활짝 피는 꽃 (꽃잎 여덟 장 + 안쪽 꽃잎 여덟 장 + 고리)."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    for k in range(8):
+        petal(d, math.pi / 4 * k, S * 0.08, S * 0.47, S * 0.12)
+        petal(d, math.pi / 4 * k + math.pi / 8, S * 0.06, S * 0.26, S * 0.07)
+    sf.ring_line(d, C, C, S * 0.3, 4)
+    return paint(m, SUN, glow_r=12, mid_r=3, core_shrink=5)
+
+
 TEXTURES = {
     "rune_a": lambda: tex_rune("a"), "rune_f": lambda: tex_rune("f"),
     "rune_i": lambda: tex_rune("i"), "rune_l": lambda: tex_rune("l"),
@@ -474,6 +543,8 @@ TEXTURES = {
     "zap": tex_zap, "thunder": tex_thunder, "scorch": tex_scorch, "spark": tex_spark,
     "rune_n": tex_rune_n, "leaf": tex_leaf, "thorn": tex_thorn, "star": lambda: tex_orb(STAR, 8), "beam": tex_beam,
     "rune_c": tex_rune_c, "meteor": tex_meteor, "nova": tex_nova, "cring": tex_cring, "star_c": lambda: tex_orb(COSMO, 8),
+    "rune_s": tex_rune_s, "sring": tex_sring, "hcross": tex_hcross, "seed": lambda: tex_orb(SUN, 6), "wind": tex_wind,
+    "sbeam": lambda: tex_beam(SUN), "bloom": tex_bloom,
 }
 
 
@@ -558,7 +629,7 @@ def blink(name, steps, k):
 ANIM = {
     # 시전 마법진: 지팡이 끝에서 펼쳐지며 돌다 사라진다
     **{f"rune_{e}": [(1, merge(2, scale=(1.5, 1.5, 1))), (3, merge(6, left=(80, Z)))] + fade(f"rune_{e}", 6, 8, 10)
-       for e in "afilnc"},
+       for e in "afilncs"},
     # 날아가는 구슬 자취: 매 틱 새로 생겨 작아지며 사라진다 (이어 보면 꼬리 달린 구슬)
     "trail_a": [(1, merge(4, scale=(0.2, 0.2, 1)))] + fade("orb_a", 2, 3, 5),
     "trail_f": [(1, merge(5, scale=(0.3, 0.3, 1)))] + fade("orb_f", 3, 4, 6),
@@ -621,6 +692,25 @@ ANIM = {
     # 별똥 (때리기): 머리 위에서 작은 별이 떨어져 번쩍
     "mfall": [(1, merge(4, trans=(0, 0, 0)))] + fade("star_c", 5, 6, 7),
     "mpop": [(1, merge(2, scale=(1.9, 1.9, 1), left=(30, Z)))] + fade("star_c", 3, 4, 5),
+    # ---- 지원 마법 (엘프, 햇빛 금색)
+    # 치유의 잎: 날아가는 금빛 씨앗 자취 / 맞은 사람 머리 위 치유 십자와 발밑 꽃 고리
+    "seed_t": [(1, merge(4, scale=(0.15, 0.15, 1)))] + fade("seed", 2, 3, 5),
+    "hpop": [(1, merge(3, scale=(1.1, 1.1, 1), trans=(0, 0.5, 0)))] + fade("hcross", 8, 10, 12),
+    "hring": [(1, merge(5, scale=(3, 1, 3), left=(60, Y)))] + fade("sring", 5, 7, 9),
+    # 보호의 결계: 5초 동안 천천히 도는 금빛 마법진, 1초마다 꽃 고리가 솟아오른다
+    "ward": [(1, merge(4, scale=(8.5, 1, 8.5), left=(40, Y)))]
+    + [(5 + 20 * k, merge(20, left=(40 + 60 * (k + 1), Y))) for k in range(4)] + fade("rune_s", 90, 93, 96),
+    "wpulse": [(1, merge(12, scale=(8, 1, 8), trans=(0, 1.6, 0)))] + fade("sring", 8, 11, 14),
+    # 바람의 축복: 발밑에서 바람 줄기가 휘돌며 퍼져 올라간다
+    "wind": [(1, merge(4, scale=(3.4, 1, 3.4), left=(150, Y))), (5, merge(10, left=(330, Y), trans=(0, 1.4, 0)))]
+    + fade("wind", 10, 12, 15),
+    "wind_big": [(1, merge(5, scale=(16, 1, 16), left=(150, Y))), (6, merge(10, left=(330, Y)))] + fade("wind", 11, 13, 16),
+    # 오의 · 생명의 나무: 큰 금빛 마법진 + 4초 동안 서 있는 빛기둥, 마지막에 꽃이 핀다
+    "tree": [(1, merge(6, scale=(14, 1, 14), left=(60, Y)))]
+    + [(7 + 20 * k, merge(20, left=(60 + 80 * (k + 1), Y))) for k in range(4)] + fade("rune_s", 86, 89, 92),
+    "sbeam": [(1, merge(6, scale=(4, 16, 1), trans=(0, 8, 0)))] + fade("sbeam", 82, 86, 90),
+    "tpulse": [(1, merge(10, scale=(13, 1, 13), trans=(0, 0.8, 0)))] + fade("sring", 6, 8, 11),
+    "bloom": [(1, merge(4, scale=(7, 7, 1), left=(40, Z)))] + fade("bloom", 6, 8, 11),
 }
 
 # 덩굴 속박 가시 자리: 가운데에서 (각도, 거리)
@@ -653,6 +743,7 @@ def zap_lines():
 
 D_LEAF = dust(0.45, 0.9, 0.5)
 D_COSMO, D_GOLD = dust(0.72, 0.6, 1.0), dust(1.0, 0.85, 0.5)
+D_SUN = dust(1.0, 0.86, 0.4)
 
 
 FUNCS = {
@@ -821,6 +912,56 @@ FUNCS = {
              SND % ("entity.shulker_bullet.hit", 0.6, 1.6),
              "particle minecraft:end_rod ~ ~1 ~ 0.2 0.3 0.2 0.08 8",
              f"particle {D_COSMO} ~ ~1 ~ 0.3 0.4 0.3 0 8"],
+    # ---- 지원 마법 (엘프): 치유의 잎, 보호의 결계, 바람의 축복, 생명의 나무
+    "cast_s": cast("s", [SND % ("block.amethyst_block.chime", 0.8, 1.5), SND % ("block.flowering_azalea.place", 1, 1.2),
+                         TIP + f"particle {D_SUN} ~ ~ ~ 0.15 0.15 0.15 0 8"]),
+    "seed_trail": ["# 치유의 잎: 금빛 씨앗이 날아가는 길",
+                   summon("~ ~ ~", "seed_t", "seed", (0.6, 0.6, 1), right=VX, extra=BILL_C), UNTAG,
+                   f"particle {D_SUN} ~ ~ ~ 0.05 0.05 0.05 0 2"],
+    "heal_hit": ["# 치유받음: 머리 위 치유 십자 + 발밑 꽃 고리 + 하트",
+                 summon("~ ~2 ~", "hpop", "hcross", (0.3, 0.3, 1), right=VX, extra=BILL_C),
+                 summon("~ ~0.06 ~", "hring", "sring", TINY_FLAT), UNTAG,
+                 SND % ("block.amethyst_block.chime", 1, 1.8), SND % ("entity.player.levelup", 0.4, 1.9),
+                 "particle minecraft:heart ~ ~1.8 ~ 0.4 0.3 0.4 0 3",
+                 "particle minecraft:happy_villager ~ ~1 ~ 0.4 0.6 0.4 0 10",
+                 f"particle {D_SUN} ~ ~1 ~ 0.4 0.6 0.4 0 10"],
+    "ward": ["# 보호의 결계: 노린 자리 바닥에 금빛 마법진 (5초)",
+             summon("~ ~0.07 ~", "ward", "rune_s", TINY_FLAT), UNTAG,
+             SND % ("block.beacon.activate", 1, 1.6), SND % ("block.amethyst_block.resonate", 1, 1.2),
+             f"particle {D_SUN} ~ ~0.3 ~ 3 0.2 3 0 50"],
+    "ward_pulse": ["# 보호의 결계: 1초마다 꽃 고리가 솟는다",
+                   summon("~ ~0.1 ~", "wpulse", "sring", TINY_FLAT), UNTAG,
+                   SND % ("block.amethyst_block.chime", 0.6, 1.4),
+                   "particle minecraft:happy_villager ~ ~0.8 ~ 3 0.6 3 0 12",
+                   f"particle {D_SUN} ~ ~0.6 ~ 3 0.5 3 0 16"],
+    "bless": ["# 바람의 축복: 시전자 발밑에서 큰 바람 줄기",
+              summon("~ ~0.1 ~", "wind_big", "wind", TINY_FLAT), UNTAG,
+              SND % ("entity.breeze.wind_burst", 1, 1.2), SND % ("block.amethyst_block.chime", 0.8, 1.6),
+              "particle minecraft:cloud ~ ~0.3 ~ 3 0.2 3 0.05 40",
+              f"particle {D_SUN} ~ ~0.5 ~ 3 0.4 3 0 30"],
+    "bless_on": ["# 바람의 축복을 받은 사람",
+                 summon("~ ~0.1 ~", "wind", "wind", TINY_FLAT), UNTAG,
+                 "particle minecraft:cloud ~ ~0.2 ~ 0.4 0.1 0.4 0.03 8",
+                 f"particle {D_SUN} ~ ~1 ~ 0.3 0.6 0.3 0 8"],
+    "tree": ["# 생명의 나무: 발밑 큰 금빛 마법진 + 하늘로 솟는 빛기둥 (4초)",
+             summon("~ ~0.08 ~", "tree", "rune_s", TINY_FLAT),
+             summon("~ ~ ~", "sbeam", "sbeam", (4, 0.01, 1), right=VX, extra=BILL_V), UNTAG,
+             SND % ("block.beacon.power_select", 1, 1.2), SND % ("block.flowering_azalea.place", 1, 0.6),
+             SND % ("entity.evoker.prepare_summon", 0.6, 1.8),
+             f"particle {D_SUN} ~ ~0.3 ~ 4 0.2 4 0 80"],
+    "tree_pulse": ["# 생명의 나무: 0.5초마다 꽃 고리와 하트",
+                   summon("~ ~0.1 ~", "tpulse", "sring", TINY_FLAT), UNTAG,
+                   SND % ("block.amethyst_block.chime", 0.6, 1.2),
+                   "particle minecraft:heart ~ ~1.5 ~ 4 0.6 4 0 4",
+                   "particle minecraft:happy_villager ~ ~1 ~ 4.5 1 4.5 0 20",
+                   "particle minecraft:end_rod ~ ~3 ~ 0.4 2.5 0.4 0.03 8"],
+    "tree_end": ["# 생명의 나무 마지막: 빛기둥 위로 꽃이 핀다",
+                 summon("~ ~1.4 ~", "bloom", "bloom", (0.6, 0.6, 1), right=VX, extra=BILL_C), UNTAG,
+                 SND % ("block.beacon.activate", 1, 1.8), SND % ("entity.player.levelup", 0.8, 1.4),
+                 "particle minecraft:totem_of_undying ~ ~1 ~ 3 1 3 0.3 50",
+                 f"particle {D_SUN} ~ ~1 ~ 4 1 4 0.1 80"],
+    "cleanse": ["# 생명의 나무: @s 의 나쁜 효과를 지운다"]
+    + [f"effect clear @s minecraft:{e}" for e in ['poison', 'wither', 'slowness', 'weakness', 'blindness', 'nausea', 'hunger', 'mining_fatigue', 'darkness', 'levitation', 'bad_omen']],
 }
 
 

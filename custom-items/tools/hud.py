@@ -299,6 +299,40 @@ def sym_shower(d, w, c1, c2, c3):
         d.ellipse(P(w, x - r / 2, y - r / 2, x + r / 2, y + r / 2), fill=c2)
 
 
+def sym_heal(d, w, c1, c2, c3):
+    # 치유의 잎: 날아가는 잎 한 장 + 오른쪽 위 둥근 십자
+    d.polygon(P(w, 6, 52, 14, 34, 30, 26, 34, 30, 26, 46, 10, 56), fill=c1)
+    d.line(P(w, 8, 54, 30, 30), fill=c3, width=2 * w)
+    d.rounded_rectangle(P(w, 40, 8, 48, 36), 3 * w, fill=c2)
+    d.rounded_rectangle(P(w, 30, 18, 58, 26), 3 * w, fill=c2)
+
+
+def sym_ward(d, w, c1, c2, c3):
+    # 보호의 결계: 바닥 고리 위로 덮인 반구 + 가운데 방패 줄
+    d.ellipse(P(w, 4, 44, 60, 60), outline=c3, width=3 * w)
+    d.arc(P(w, 8, 8, 56, 92), 180, 360, fill=c1, width=5 * w)
+    d.arc(P(w, 20, 20, 44, 84), 180, 360, fill=c2, width=3 * w)
+    d.line(P(w, 32, 10, 32, 50), fill=c2, width=2 * w)
+
+
+def sym_bless(d, w, c1, c2, c3):
+    # 바람의 축복: 휘감아 오르는 바람 줄기 둘 + 위 화살촉
+    d.arc(P(w, 6, 22, 46, 62), 120, 300, fill=c1, width=5 * w)
+    d.arc(P(w, 18, 14, 58, 54), 300, 480, fill=c3, width=4 * w)
+    d.polygon(P(w, 32, 2, 20, 18, 44, 18), fill=c2)
+    d.line(P(w, 32, 16, 32, 40), fill=c2, width=4 * w)
+
+
+def sym_tree(d, w, c1, c2, c3):
+    # 생명의 나무: 바닥 마법진 + 줄기 + 둥근 잎 세 덩이 + 가운데 십자
+    d.ellipse(P(w, 4, 46, 60, 60), outline=c3, width=3 * w)
+    d.polygon(P(w, 28, 54, 30, 30, 34, 30, 36, 54), fill=c1)
+    for x0, y0, x1, y1 in ((8, 14, 32, 38), (32, 14, 56, 38), (18, 2, 46, 30)):
+        d.ellipse(P(w, x0, y0, x1, y1), fill=c1)
+    d.rounded_rectangle(P(w, 29, 8, 35, 28), 2 * w, fill=c2)
+    d.rounded_rectangle(P(w, 22, 15, 42, 21), 2 * w, fill=c2)
+
+
 # ---------------------------------------------------------------- 칸 한 장
 def icon(sym, sec, cd, hint, pal):
     s = SS
@@ -347,6 +381,7 @@ VOLT = ((255, 225, 80), (255, 252, 220), (190, 140, 30), (255, 225, 90))
 AURA = ((222, 228, 240), (255, 255, 255), (120, 132, 156), (226, 232, 244))
 LEAF = ((120, 225, 140), (232, 255, 236), (40, 130, 80), (130, 230, 150))
 COSMO = ((190, 150, 255), (255, 246, 214), (110, 60, 200), (255, 214, 120))
+SUN = ((255, 205, 90), (255, 250, 222), (190, 120, 30), (255, 215, 110))
 
 # 세트: (아이템 폴더, 네임스페이스, 리소스팩 zip, [(쿨타임 키, 그림, 기본 쿨타임, 키 안내, 팔레트), ...])
 # 칸 번호(i)는 목록 순서다. 스크립트의 글자도 이 순서를 따른다.
@@ -376,6 +411,11 @@ SETS = {
         # 전설 성좌 지팡이
         ("meteor", sym_meteor, 6, "R", COSMO),
         ("shower", sym_shower, 16, "⇧R", COSMO),
+        # 마법 수련 지원의 길 (엘프)
+        ("m_heal", sym_heal, 6, "»L", SUN),
+        ("m_ward", sym_ward, 14, "⇧L", SUN),
+        ("m_bless", sym_bless, 18, "↑L", SUN),
+        ("m_tree", sym_tree, 30, "F", SUN),
     ]),
     "fist": ("fist", "fist", "주먹_리소스팩.zip", [
         ("dash", sym_fist_dash, 5, "»L", AURA),

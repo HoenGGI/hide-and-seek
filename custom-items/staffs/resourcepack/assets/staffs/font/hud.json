@@ -109,6 +109,42 @@
    ]
   },
   {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_heal.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f\ue410\ue411\ue412\ue413\ue414\ue415\ue416\ue417\ue418\ue419\ue41a\ue41b\ue41c\ue41d\ue41e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_ward.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue440\ue441\ue442\ue443\ue444\ue445\ue446\ue447\ue448\ue449\ue44a\ue44b\ue44c\ue44d\ue44e\ue44f\ue450\ue451\ue452\ue453\ue454\ue455\ue456\ue457\ue458\ue459\ue45a\ue45b\ue45c\ue45d\ue45e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_bless.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue480\ue481\ue482\ue483\ue484\ue485\ue486\ue487\ue488\ue489\ue48a\ue48b\ue48c\ue48d\ue48e\ue48f\ue490\ue491\ue492\ue493\ue494\ue495\ue496\ue497\ue498\ue499\ue49a\ue49b\ue49c\ue49d\ue49e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_tree.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue4c0\ue4c1\ue4c2\ue4c3\ue4c4\ue4c5\ue4c6\ue4c7\ue4c8\ue4c9\ue4ca\ue4cb\ue4cc\ue4cd\ue4ce\ue4cf\ue4d0\ue4d1\ue4d2\ue4d3\ue4d4\ue4d5\ue4d6\ue4d7\ue4d8\ue4d9\ue4da\ue4db\ue4dc\ue4dd\ue4de"
+   ]
+  },
+  {
    "type": "space",
    "advances": {
     "\ue000": 98,
