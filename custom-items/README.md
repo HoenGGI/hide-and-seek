@@ -10,7 +10,7 @@
 | 천사의 날개 (천국 느낌 겉날개) | `angel-wings/` | `heaven:angel_wings` |
 | 몹 전리품 (갑옷 재료 44종, 커스텀 몹 22종이 떨굼) | `mob-loot/` | `loot:bison_hide` 등 |
 | 몹 갑옷 세트 (6벌, 여러 몹 재료를 섞어 `/갑옷`으로 제작, 세트 효과) | `mob-armor/` | `mobarmor:hunter_helmet` 등, 입은 모습 `mobarmor:hunter` |
-| 커스텀 음식 (작물 요리 20가지, 조리 기구 우클릭 → 요리 메뉴) | `custom-food/` | `food:potato_soup` 등 |
+| 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 우클릭 → 요리 메뉴) | `custom-food/` | `food:potato_soup` 등 |
 
 
 ## 아이템 받기: `/무기` (Skript)

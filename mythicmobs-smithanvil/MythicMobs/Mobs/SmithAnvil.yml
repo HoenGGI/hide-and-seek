@@ -1,0 +1,33 @@
+# 대장장이의 모루 (대장간 기구, MythicMobs 5 + BetterModel)
+# 통나무 그루터기 위에 무쇠 모루와 망치가 놓인 설치형 기구. 움직이지 않고, 맞지도 않는다.
+# 설치/회수/우클릭/제작 메뉴는 smithing/skript/smith_anvil.sk 가 처리하고,
+# 애니메이션은 신호(/mm signal <UUID> <신호>)로 바꾼다.
+#   WORK_START  망치질 시작 (work 애니메이션 + 쇳소리 + 불티를 WORK_DONE/WORK_STOP 까지 되풀이)
+#   WORK_DONE   완성 (마지막 두드림 + 다 된 쇠가 떠올랐다 식음 + 완성 소리)
+#   WORK_STOP   그냥 멈춤 (실패, 취소)
+#   PICKUP      회수 (모델과 엔티티 삭제)
+# 직접 소환: /mm mobs spawn SmithAnvil  (보통은 설치 아이템으로 놓는다)
+SmithAnvil:
+  Type: ARMOR_STAND           # 바탕 엔티티. 모델이 덮어써서 안 보임
+  Display: '대장장이의 모루'
+  Health: 20
+  Options:
+    Invisible: true
+    Invincible: true          # 때려도 부서지지 않음 (회수는 웅크리고 우클릭)
+    HasGravity: false
+    HasArms: false
+    Marker: false             # 마커면 우클릭이 안 된다
+    Silent: true
+    Collidable: false
+    KnockbackResistance: 1
+    PreventOtherDrops: true
+    PreventItemPickup: true
+    Despawn: false            # 청크가 내려가도, 서버를 껐다 켜도 남는다
+  Skills:
+  - model{mid=smithanvil} @self ~onSpawn
+  - addtag{tag=smithstation} @self ~onSpawn
+  - skill{s=SmithAnvil_Place} @self ~onSpawn
+  - skill{s=SmithAnvil_Start} @self ~onSignal:WORK_START
+  - skill{s=SmithAnvil_Done} @self ~onSignal:WORK_DONE
+  - skill{s=SmithAnvil_Stop} @self ~onSignal:WORK_STOP
+  - skill{s=SmithAnvil_Pickup} @self ~onSignal:PICKUP

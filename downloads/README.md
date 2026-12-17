@@ -19,7 +19,7 @@
    plugins/MythicMobs/Mobs/         몹 설정
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
-   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 조리 기구, 경지, 종족 (.sk)
+   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 조리 기구, 대장간, 경지, 종족 (.sk)
    world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)
    ```
    기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.
@@ -29,7 +29,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 10개를 하나로 합친 팩입니다 (파일 1078개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 10개를 하나로 합친 팩입니다 (파일 1102개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -48,7 +48,7 @@
 | 천사의 날개 (겉날개) | O | - | - | `custom-items/angel-wings/README.md` |
 | 몹 전리품 (갑옷 재료 44종, 몹 22종이 떨굼) | O | - | - | `custom-items/mob-loot/README.md` |
 | 몹 갑옷 세트 (6벌, 여러 몹 재료를 섞어 제작, 세트 효과) | O | - | `mob_armor.sk` | `custom-items/mob-armor/README.md` |
-| 커스텀 음식 (작물 요리 20가지, 조리 기구 요리 메뉴) | O | - | `cooking_food.sk` | `custom-items/custom-food/README.md` |
+| 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴) | O | - | `cooking_food.sk` | `custom-items/custom-food/README.md` |
 
 ### 천국 차원
 
@@ -56,7 +56,7 @@
 |---|---|---|
 | 천국 차원 + 천국문 (발광석 틀 + 물) | `천국_데이터팩.zip`, `heaven.sk`, 천국문 그림은 통합 리소스팩에 | `dimension-heaven/README.md` |
 
-### 커스텀 몹 (24종)
+### 커스텀 몹 (25종)
 
 | 몹 | 소환 명령어 | 비고 |
 |---|---|---|
@@ -80,6 +80,7 @@
 | 상어 | `/mm mobs spawn Shark` |  |
 | 하늘사자 | `/mm mobs spawn SkyLion` | 천국 전용 |
 | 하늘가오리 | `/mm mobs spawn SkyManta` | 천국 전용 |
+| 대장장이의 모루 | `/mm mobs spawn SmithAnvil` | 대장간 기구 (`smith_anvil.sk`와 함께) |
 | 눈표범 | `/mm mobs spawn SnowLeopard` |  |
 | 티라노사우루스 | `/mm mobs spawn TRex` |  |
 | 트로오돈 | `/mm mobs spawn Troodon` |  |
@@ -115,8 +116,13 @@ Skript 없이 주려면 `아이템_지급_명령어.txt`의 `/give` 명령어를
 ## 8. 조리 기구 (요리 시스템용)
 
 가마솥(끓이기)과 철판 화덕(볶기·굽기)을 바닥에 설치하는 MythicMobs 가구입니다. 오피가 `/조리기구 가마솥`, `/조리기구 철판`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.
-조리 기구를 우클릭하면 요리 메뉴가 열려 작물로 커스텀 음식 20가지(가마솥 10, 철판 10)를 만듭니다 (`cooking_food.sk`). 목록은 `custom-items/custom-food/README.md`, 조리 기구는 `cooking/README.md`.
+조리 기구를 우클릭하면 요리 메뉴가 열려 작물과 물고기로 커스텀 음식 28가지(가마솥 14, 철판 14)를 만듭니다 (`cooking_food.sk`). 생선 요리(대구탕, 연어 크림수프, 생선 매운탕, 복어 맑은탕, 대구 구이, 연어 스테이크, 생선 꼬치, 생선까스)는 날생선을 씁니다. 목록은 `custom-items/custom-food/README.md`, 조리 기구는 `cooking/README.md`.
 오피는 `/무기 음식전부`로 음식을 전부 받을 수 있습니다.
+
+## 8-1. 대장장이의 모루 (갑옷·검 제작)
+
+통나무 그루터기 위에 무쇠 모루와 망치가 놓인 MythicMobs 가구입니다. 오피가 `/대장간`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.
+모루를 우클릭하면 제작 메뉴가 열려 몹 갑옷 6세트(24부위)와 검 4자루(목도, 철 롱소드, 다이아 레이피어, 폭군 쌍검)를 만듭니다. 누르면 재료가 빠지고 망치질 애니메이션 뒤에 아이템이 들어옵니다 (`smith_anvil.sk`, `mob_armor.sk`가 함께 있어야 함). 재료는 `smithing/README.md`.
 
 ## 9. 경지 (맷집 · 힘 · 기술)
 

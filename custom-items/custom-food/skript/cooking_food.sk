@@ -16,7 +16,11 @@ on load:
 	set {-cookfood::slot::pot::7} to "berry_jam"
 	set {-cookfood::slot::pot::8} to "hot_choco"
 	set {-cookfood::slot::pot::9} to "glow_tea"
-	set {-cookfood::count::pot} to 10
+	set {-cookfood::slot::pot::10} to "cod_stew"
+	set {-cookfood::slot::pot::11} to "salmon_chowder"
+	set {-cookfood::slot::pot::12} to "fish_spicy_stew"
+	set {-cookfood::slot::pot::13} to "puffer_soup"
+	set {-cookfood::count::pot} to 14
 	set {-cookfood::slot::griddle::0} to "potato_jeon"
 	set {-cookfood::slot::griddle::1} to "fries"
 	set {-cookfood::slot::griddle::2} to "pumpkin_jeon"
@@ -27,7 +31,11 @@ on load:
 	set {-cookfood::slot::griddle::7} to "apple_pie"
 	set {-cookfood::slot::griddle::8} to "kelp_bugak"
 	set {-cookfood::slot::griddle::9} to "hotteok"
-	set {-cookfood::count::griddle} to 10
+	set {-cookfood::slot::griddle::10} to "grilled_cod"
+	set {-cookfood::slot::griddle::11} to "salmon_steak"
+	set {-cookfood::slot::griddle::12} to "fish_skewer"
+	set {-cookfood::slot::griddle::13} to "fish_cutlet"
+	set {-cookfood::count::griddle} to 14
 	set {-cookfood::name::potato_soup} to "감자 수프"
 	set {-cookfood::time::potato_soup} to 6 seconds
 	set {-cookfood::timetext::potato_soup} to "6초"
@@ -145,6 +153,58 @@ on load:
 	set {-cookfood::info::glow_tea::1} to "&7배고픔 +2칸 · 포만감 +4.8"
 	set {-cookfood::info::glow_tea::2} to "&b효과: 야간 투시 I 120초"
 	set {-cookfood::desc::glow_tea} to "&8동굴에서 딴 열매로 우린 차. 마시면 어둠이 걷힌다"
+	set {-cookfood::name::cod_stew} to "대구탕"
+	set {-cookfood::time::cod_stew} to 8 seconds
+	set {-cookfood::timetext::cod_stew} to "8초"
+	set {-cookfood::need::cod_stew::1} to 2 of raw cod
+	set {-cookfood::needname::cod_stew::1} to "생대구 2"
+	set {-cookfood::need::cod_stew::2} to 1 of potato
+	set {-cookfood::needname::cod_stew::2} to "감자 1"
+	set {-cookfood::need::cod_stew::3} to 1 of bowl
+	set {-cookfood::needname::cod_stew::3} to "그릇 1"
+	set {-cookfood::info::cod_stew::1} to "&7배고픔 +4.5칸 · 포만감 +11"
+	set {-cookfood::info::cod_stew::2} to "&b효과: 재생 I 5초"
+	set {-cookfood::desc::cod_stew} to "&8뽀얀 국물에 대구 살이 큼직하게 들었다"
+	set {-cookfood::name::salmon_chowder} to "연어 크림수프"
+	set {-cookfood::time::salmon_chowder} to 10 seconds
+	set {-cookfood::timetext::salmon_chowder} to "10초"
+	set {-cookfood::need::salmon_chowder::1} to 2 of raw salmon
+	set {-cookfood::needname::salmon_chowder::1} to "생연어 2"
+	set {-cookfood::need::salmon_chowder::2} to 1 of potato
+	set {-cookfood::needname::salmon_chowder::2} to "감자 1"
+	set {-cookfood::need::salmon_chowder::3} to 1 of brown mushroom
+	set {-cookfood::needname::salmon_chowder::3} to "갈색 버섯 1"
+	set {-cookfood::need::salmon_chowder::4} to 1 of bowl
+	set {-cookfood::needname::salmon_chowder::4} to "그릇 1"
+	set {-cookfood::info::salmon_chowder::1} to "&7배고픔 +4.5칸 · 포만감 +11"
+	set {-cookfood::info::salmon_chowder::2} to "&b효과: 흡수 I 60초"
+	set {-cookfood::desc::salmon_chowder} to "&8연어와 감자를 넣고 진하게 끓인 크림수프"
+	set {-cookfood::name::fish_spicy_stew} to "생선 매운탕"
+	set {-cookfood::time::fish_spicy_stew} to 10 seconds
+	set {-cookfood::timetext::fish_spicy_stew} to "10초"
+	set {-cookfood::need::fish_spicy_stew::1} to 2 of tropical fish
+	set {-cookfood::needname::fish_spicy_stew::1} to "열대어 2"
+	set {-cookfood::need::fish_spicy_stew::2} to 1 of raw cod
+	set {-cookfood::needname::fish_spicy_stew::2} to "생대구 1"
+	set {-cookfood::need::fish_spicy_stew::3} to 1 of carrot
+	set {-cookfood::needname::fish_spicy_stew::3} to "당근 1"
+	set {-cookfood::need::fish_spicy_stew::4} to 1 of bowl
+	set {-cookfood::needname::fish_spicy_stew::4} to "그릇 1"
+	set {-cookfood::info::fish_spicy_stew::1} to "&7배고픔 +5칸 · 포만감 +12"
+	set {-cookfood::info::fish_spicy_stew::2} to "&b효과: 힘 I 30초"
+	set {-cookfood::desc::fish_spicy_stew} to "&8빨갛고 얼큰한 국물. 한 숟갈 뜨면 힘이 솟는다"
+	set {-cookfood::name::puffer_soup} to "복어 맑은탕"
+	set {-cookfood::time::puffer_soup} to 12 seconds
+	set {-cookfood::timetext::puffer_soup} to "12초"
+	set {-cookfood::need::puffer_soup::1} to 1 of pufferfish
+	set {-cookfood::needname::puffer_soup::1} to "복어 1"
+	set {-cookfood::need::puffer_soup::2} to 2 of kelp
+	set {-cookfood::needname::puffer_soup::2} to "켈프 2"
+	set {-cookfood::need::puffer_soup::3} to 1 of bowl
+	set {-cookfood::needname::puffer_soup::3} to "그릇 1"
+	set {-cookfood::info::puffer_soup::1} to "&7배고픔 +4칸 · 포만감 +10"
+	set {-cookfood::info::puffer_soup::2} to "&b효과: 수중 호흡 I 90초, 돌고래의 우아함 I 30초"
+	set {-cookfood::desc::puffer_soup} to "&8독은 깨끗이 손질했다. 먹고 나면 물살을 가르듯 헤엄친다"
 	set {-cookfood::name::potato_jeon} to "감자전"
 	set {-cookfood::time::potato_jeon} to 5 seconds
 	set {-cookfood::timetext::potato_jeon} to "5초"
@@ -251,6 +311,47 @@ on load:
 	set {-cookfood::info::hotteok::1} to "&7배고픔 +3칸 · 포만감 +7.2"
 	set {-cookfood::info::hotteok::2} to "&b효과: 화염 저항 I 30초"
 	set {-cookfood::desc::hotteok} to "&8속에 녹은 설탕이 뜨겁다. 한 입 먹으면 불도 무섭지 않다"
+	set {-cookfood::name::grilled_cod} to "대구 구이"
+	set {-cookfood::time::grilled_cod} to 5 seconds
+	set {-cookfood::timetext::grilled_cod} to "5초"
+	set {-cookfood::need::grilled_cod::1} to 2 of raw cod
+	set {-cookfood::needname::grilled_cod::1} to "생대구 2"
+	set {-cookfood::info::grilled_cod::1} to "&7배고픔 +3.5칸 · 포만감 +9"
+	set {-cookfood::desc::grilled_cod} to "&8소금만 뿌려 통째로 노릇하게 구운 대구"
+	set {-cookfood::name::salmon_steak} to "연어 스테이크"
+	set {-cookfood::time::salmon_steak} to 6 seconds
+	set {-cookfood::timetext::salmon_steak} to "6초"
+	set {-cookfood::need::salmon_steak::1} to 2 of raw salmon
+	set {-cookfood::needname::salmon_steak::1} to "생연어 2"
+	set {-cookfood::need::salmon_steak::2} to 1 of carrot
+	set {-cookfood::needname::salmon_steak::2} to "당근 1"
+	set {-cookfood::info::salmon_steak::1} to "&7배고픔 +4.5칸 · 포만감 +12.8"
+	set {-cookfood::info::salmon_steak::2} to "&b효과: 힘 I 20초"
+	set {-cookfood::desc::salmon_steak} to "&8두툼하게 썬 연어를 겉만 바삭하게 구웠다"
+	set {-cookfood::name::fish_skewer} to "생선 꼬치"
+	set {-cookfood::time::fish_skewer} to 6 seconds
+	set {-cookfood::timetext::fish_skewer} to "6초"
+	set {-cookfood::need::fish_skewer::1} to 1 of raw cod
+	set {-cookfood::needname::fish_skewer::1} to "생대구 1"
+	set {-cookfood::need::fish_skewer::2} to 1 of raw salmon
+	set {-cookfood::needname::fish_skewer::2} to "생연어 1"
+	set {-cookfood::need::fish_skewer::3} to 1 of tropical fish
+	set {-cookfood::needname::fish_skewer::3} to "열대어 1"
+	set {-cookfood::need::fish_skewer::4} to 1 of bamboo
+	set {-cookfood::needname::fish_skewer::4} to "대나무 1"
+	set {-cookfood::info::fish_skewer::1} to "&7배고픔 +4.5칸 · 포만감 +11"
+	set {-cookfood::info::fish_skewer::2} to "&b효과: 신속 I 30초"
+	set {-cookfood::desc::fish_skewer} to "&8세 가지 생선 살을 꿰어 불맛을 입혔다"
+	set {-cookfood::name::fish_cutlet} to "생선까스"
+	set {-cookfood::time::fish_cutlet} to 6 seconds
+	set {-cookfood::timetext::fish_cutlet} to "6초"
+	set {-cookfood::need::fish_cutlet::1} to 2 of raw cod
+	set {-cookfood::needname::fish_cutlet::1} to "생대구 2"
+	set {-cookfood::need::fish_cutlet::2} to 2 of wheat
+	set {-cookfood::needname::fish_cutlet::2} to "밀 2"
+	set {-cookfood::info::fish_cutlet::1} to "&7배고픔 +4칸 · 포만감 +10"
+	set {-cookfood::info::fish_cutlet::2} to "&b효과: 성급함 I 30초"
+	set {-cookfood::desc::fish_cutlet} to "&8대구 살에 빵가루 옷을 입혀 바삭하게 튀겼다"
 
 # 재료가 다 있으면 true
 function cookFoodCanMake(p: player, id: text) :: boolean:
@@ -357,6 +458,14 @@ function cookFoodGive(p: player, id: text):
 		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:hot_choco"",minecraft:custom_name={text:""핫초코"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+4.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""코코아 콩 2, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""코코아 콩을 갈아 끓인 따뜻한 음료"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:4.8f},minecraft:consumable={consume_seconds:1.6f,animation:""drink"",sound:""minecraft:entity.generic.drink"",has_consume_particles:false,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""hot_choco"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}]"
 	if {_id} is "glow_tea":
 		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:glow_tea"",minecraft:custom_name={text:""발광 열매 차"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+4.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""야간 투시 I 120초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""발광 열매 3, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""동굴에서 딴 열매로 우린 차. 마시면 어둠이 걷힌다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:4.8f},minecraft:consumable={consume_seconds:1.6f,animation:""drink"",sound:""minecraft:entity.generic.drink"",has_consume_particles:false,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:night_vision"",duration:2400,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""glow_tea"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}]"
+	if {_id} is "cod_stew":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:cod_stew"",minecraft:custom_name={text:""대구탕"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 5초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 2, 감자 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""뽀얀 국물에 대구 살이 큼직하게 들었다"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:100,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""cod_stew"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "salmon_chowder":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:salmon_chowder"",minecraft:custom_name={text:""연어 크림수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""흡수 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생연어 2, 감자 1, 갈색 버섯 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""연어와 감자를 넣고 진하게 끓인 크림수프"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:absorption"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""salmon_chowder"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "fish_spicy_stew":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:fish_spicy_stew"",minecraft:custom_name={text:""생선 매운탕"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+12"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""힘 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""열대어 2, 생대구 1, 당근 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""빨갛고 얼큰한 국물. 한 숟갈 뜨면 힘이 솟는다"",color:""gray"",italic:true}],minecraft:food={nutrition:10,saturation:12.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:strength"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""fish_spicy_stew"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "puffer_soup":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:puffer_soup"",minecraft:custom_name={text:""복어 맑은탕"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""수중 호흡 I 90초, 돌고래의 우아함 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""복어 1, 켈프 2, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""독은 깨끗이 손질했다. 먹고 나면 물살을 가르듯 헤엄친다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:10.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:water_breathing"",duration:1800,amplifier:0},{id:""minecraft:dolphins_grace"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""puffer_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
 	if {_id} is "potato_jeon":
 		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:potato_jeon"",minecraft:custom_name={text:""감자전"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 3, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""감자를 갈아 철판에 바삭하게 부쳤다"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""potato_jeon"",station:""griddle""}}]"
 	if {_id} is "fries":
@@ -377,3 +486,11 @@ function cookFoodGive(p: player, id: text):
 		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:kelp_bugak"",minecraft:custom_name={text:""켈프 부각"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+3"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""말린 켈프 4, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""말린 켈프에 반죽을 입혀 바삭하게 튀겼다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:3.0f},minecraft:consumable={consume_seconds:0.8f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""kelp_bugak"",station:""griddle""}}]"
 	if {_id} is "hotteok":
 		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:hotteok"",minecraft:custom_name={text:""호떡"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+7.2"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""화염 저항 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""밀 2, 설탕 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""속에 녹은 설탕이 뜨겁다. 한 입 먹으면 불도 무섭지 않다"",color:""gray"",italic:true}],minecraft:food={nutrition:6,saturation:7.2f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:fire_resistance"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""hotteok"",station:""griddle""}}]"
+	if {_id} is "grilled_cod":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:grilled_cod"",minecraft:custom_name={text:""대구 구이"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""소금만 뿌려 통째로 노릇하게 구운 대구"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:9.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""grilled_cod"",station:""griddle""}}]"
+	if {_id} is "salmon_steak":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:salmon_steak"",minecraft:custom_name={text:""연어 스테이크"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+12.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""힘 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생연어 2, 당근 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""두툼하게 썬 연어를 겉만 바삭하게 구웠다"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:12.8f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:strength"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""salmon_steak"",station:""griddle""}}]"
+	if {_id} is "fish_skewer":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:fish_skewer"",minecraft:custom_name={text:""생선 꼬치"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""신속 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 1, 생연어 1, 열대어 1, 대나무 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""세 가지 생선 살을 꿰어 불맛을 입혔다"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:speed"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""fish_skewer"",station:""griddle""}}]"
+	if {_id} is "fish_cutlet":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:fish_cutlet"",minecraft:custom_name={text:""생선까스"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 2, 밀 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""대구 살에 빵가루 옷을 입혀 바삭하게 튀겼다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:10.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""fish_cutlet"",station:""griddle""}}]"

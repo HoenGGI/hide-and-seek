@@ -1,7 +1,7 @@
-"""커스텀 음식 (작물 요리) 만들기: python3 custom-items/tools/foods.py
+"""커스텀 음식 (작물·생선 요리) 만들기: python3 custom-items/tools/foods.py
 
-바닐라 작물(감자, 당근, 비트, 호박, 밀, 사탕수수, 열매, 코코아, 사과, 버섯, 켈프, 대나무)로
-조리 기구(가마솥, 철판 화덕)에서 만드는 음식 20가지.
+바닐라 작물(감자, 당근, 비트, 호박, 밀, 사탕수수, 열매, 코코아, 사과, 버섯, 켈프, 대나무)과
+물고기(대구, 연어, 열대어, 복어)로 조리 기구(가마솥, 철판 화덕)에서 만드는 음식 28가지.
 
 만드는 것
   custom-items/custom-food/resourcepack/          16x16 텍스처와 아이템 모델 (네임스페이스 food:)
@@ -42,13 +42,15 @@ ING = {
     "cocoa": ("cocoa beans", "코코아 콩"), "apple": ("apple", "사과"),
     "red_mushroom": ("red mushroom", "빨간 버섯"), "brown_mushroom": ("brown mushroom", "갈색 버섯"),
     "kelp": ("kelp", "켈프"), "dried_kelp": ("dried kelp", "말린 켈프"), "bamboo": ("bamboo", "대나무"),
+    "cod": ("raw cod", "생대구"), "salmon": ("raw salmon", "생연어"),
+    "tropical_fish": ("tropical fish", "열대어"), "pufferfish": ("pufferfish", "복어"),
     "bowl": ("bowl", "그릇"), "bottle": ("glass bottle", "유리병"),
 }
 
 # 효과: 아이디 -> 한글
 EFFECTS = {"night_vision": "야간 투시", "regeneration": "재생", "water_breathing": "수중 호흡",
            "resistance": "저항", "absorption": "흡수", "speed": "신속", "haste": "성급함",
-           "fire_resistance": "화염 저항", "strength": "힘"}
+           "fire_resistance": "화염 저항", "strength": "힘", "dolphins_grace": "돌고래의 우아함"}
 
 # ---------------------------------------------------------------- 음식
 # id, 이름, 조리 기구, 재료 [(재료, 개수)], 조리 시간(초), 배고픔, 포만감, 효과 [(효과, 초, 단계)],
@@ -90,6 +92,25 @@ FOODS = [
          time=6, nut=4, sat=4.8, eff=[("night_vision", 120, 1)], desc="동굴에서 딴 열매로 우린 차. 마시면 어둠이 걷힌다",
          art=("bottle", dict(liquid=(252, 196, 72), foam=(255, 238, 160), glow=True)),
          eat=dict(anim="drink", stack=16, remainder="glass_bottle", secs=1.6)),
+    # ---------------- 가마솥 생선 요리
+    dict(id="cod_stew", name="대구탕", st="pot", need=[("cod", 2), ("potato", 1), ("bowl", 1)], time=8,
+         nut=9, sat=11.0, eff=[("regeneration", 5, 1)], desc="뽀얀 국물에 대구 살이 큼직하게 들었다",
+         art=("bowl", dict(liquid=(226, 222, 196), bits=[("cod", 3, 7), ("cod", 8, 6), ("herb", 10, 8),
+                                                      ("potato", 6, 8)]))),
+    dict(id="salmon_chowder", name="연어 크림수프", st="pot",
+         need=[("salmon", 2), ("potato", 1), ("brown_mushroom", 1), ("bowl", 1)], time=10,
+         nut=9, sat=11.0, eff=[("absorption", 60, 1)], desc="연어와 감자를 넣고 진하게 끓인 크림수프",
+         art=("bowl", dict(liquid=(240, 222, 186), bits=[("salmon", 3, 7), ("salmon", 9, 6), ("bmush", 6, 7),
+                                                      ("herb", 10, 8)]))),
+    dict(id="fish_spicy_stew", name="생선 매운탕", st="pot",
+         need=[("tropical_fish", 2), ("cod", 1), ("carrot", 1), ("bowl", 1)], time=10,
+         nut=10, sat=12.0, eff=[("strength", 30, 1)], desc="빨갛고 얼큰한 국물. 한 숟갈 뜨면 힘이 솟는다",
+         art=("bowl", dict(liquid=(196, 58, 30), bits=[("cod", 3, 7), ("carrot", 7, 6), ("cod", 9, 8),
+                                                      ("herb", 5, 6)]))),
+    dict(id="puffer_soup", name="복어 맑은탕", st="pot", need=[("pufferfish", 1), ("kelp", 2), ("bowl", 1)],
+         time=12, nut=8, sat=10.0, eff=[("water_breathing", 90, 1), ("dolphins_grace", 30, 1)],
+         desc="독은 깨끗이 손질했다. 먹고 나면 물살을 가르듯 헤엄친다",
+         art=("bowl", dict(liquid=(214, 220, 196), kelp=True, bits=[("cod", 8, 6), ("herb", 4, 6)]))),
     # ---------------- 철판 화덕 (볶기, 굽기)
     dict(id="potato_jeon", name="감자전", st="griddle", need=[("potato", 3), ("wheat", 1)], time=5,
          nut=7, sat=8.4, eff=[], desc="감자를 갈아 철판에 바삭하게 부쳤다",
@@ -124,6 +145,20 @@ FOODS = [
     dict(id="hotteok", name="호떡", st="griddle", need=[("wheat", 2), ("sugar", 2)], time=5,
          nut=6, sat=7.2, eff=[("fire_resistance", 30, 1)], desc="속에 녹은 설탕이 뜨겁다. 한 입 먹으면 불도 무섭지 않다",
          art=("flat", dict(base=(214, 150, 66), rim=(160, 92, 34), bits="sugar"))),
+    # ---------------- 철판 화덕 생선 요리
+    dict(id="grilled_cod", name="대구 구이", st="griddle", need=[("cod", 2)], time=5,
+         nut=7, sat=9.0, eff=[], desc="소금만 뿌려 통째로 노릇하게 구운 대구",
+         art=("fish", dict(body=(200, 164, 112), belly=(236, 214, 170), back=(132, 100, 64)))),
+    dict(id="salmon_steak", name="연어 스테이크", st="griddle", need=[("salmon", 2), ("carrot", 1)], time=6,
+         nut=9, sat=12.8, eff=[("strength", 20, 1)], desc="두툼하게 썬 연어를 겉만 바삭하게 구웠다",
+         art=("steak", {})),
+    dict(id="fish_skewer", name="생선 꼬치", st="griddle",
+         need=[("cod", 1), ("salmon", 1), ("tropical_fish", 1), ("bamboo", 1)], time=6,
+         nut=9, sat=11.0, eff=[("speed", 30, 1)], desc="세 가지 생선 살을 꿰어 불맛을 입혔다",
+         art=("skewer", dict(chunks=["cod", "salmon", "tropic"]))),
+    dict(id="fish_cutlet", name="생선까스", st="griddle", need=[("cod", 2), ("wheat", 2)], time=6,
+         nut=8, sat=10.0, eff=[("haste", 30, 1)], desc="대구 살에 빵가루 옷을 입혀 바삭하게 튀겼다",
+         art=("cutlet", {})),
 ]
 
 
@@ -202,6 +237,7 @@ BIT = {
     "beet": ((150, 24, 54), (190, 56, 86)), "herb": ((84, 150, 52), (126, 196, 80)),
     "seed": ((246, 234, 196), (255, 250, 230)), "cream": ((244, 238, 226), (255, 255, 250)),
     "rmush": ((204, 40, 36), (240, 228, 220)), "bmush": ((150, 106, 72), (190, 146, 104)),
+    "cod": ((232, 226, 210), (255, 252, 242)), "salmon": ((238, 122, 88), (255, 176, 140)),
 }
 
 
@@ -333,6 +369,8 @@ CHUNK = {
     "potato": ((242, 214, 120), (252, 238, 176)), "carrot": ((234, 116, 28), (255, 168, 72)),
     "beet": ((146, 24, 54), (188, 60, 90)), "bmush": ((146, 104, 70), (186, 146, 104)),
     "rmush": ((202, 38, 34), (238, 90, 80)),
+    "cod": ((226, 214, 186), (250, 244, 226)), "salmon": ((230, 110, 76), (255, 164, 128)),
+    "tropic": ((236, 150, 40), (255, 204, 96)),
 }
 
 
@@ -423,9 +461,69 @@ def draw_chips(c):
         c.ell(cx, cy, rx, ry, chip)
     c.outline(0.62)
 
+def draw_fish(c, body, belly, back):
+    """통째로 구운 생선 (왼쪽이 머리). 몸통은 판, 등과 배는 색 띠, 석쇠 자국은 비스듬한 선"""
+    def fish(x, y, dx, dy):
+        if dy < -0.45:
+            return back
+        if dy > 0.4:
+            return belly
+        return body
+    c.ell(7.0, 8.0, 6.6, 4.2, fish)
+    for x, h in ((12, 1), (13, 2), (14, 3), (15, 4)):        # 꼬리 지느러미
+        c.line([(x, 8 - h), (x, 8 + h)], back)
+    c.line([(5, 3), (9, 3)], back)                              # 등지느러미
+    c.line([(3, 6), (3, 10)], dark(body, 0.75))                 # 아가미
+    c.rect(1, 6, 2, 1, (40, 34, 30))                            # 눈
+    grill = dark(body, 0.62)
+    for x0 in (6, 9, 12):
+        c.line([(x0, 5), (x0 - 3, 11)], grill)
+    c.outline(0.6)
+
+
+def draw_steak(c):
+    """두툼한 연어 토막: 주황 살에 흰 결 선, 윗면에 석쇠 자국, 옆면은 한 단 어둡게. 당근 곁들임"""
+    flesh, hi, fat = (240, 120, 80), (255, 162, 120), (255, 222, 200)
+    skin = (120, 118, 124)
+    for y in range(4, 13):
+        for x in range(2, 14):
+            k = abs(x + 0.5 - 8) / 6 + abs(y + 0.5 - 8.5) / 6.5
+            if k > 1.15:
+                continue
+            col = hi if y < 6 else flesh
+            if y >= 11:
+                col = dark(flesh, 0.78)
+            c.set(x, y, col)
+    for pts in ([(3, 7), (6, 6), (9, 7)], [(5, 9), (8, 8), (12, 9)], [(7, 5), (10, 5)]):
+        c.line(pts, fat)
+    for x0 in (6, 10):                                           # 석쇠 자국
+        c.line([(x0, 5), (x0 - 2, 10)], (150, 64, 36))
+    c.line([(4, 12), (12, 12)], skin)
+    c.line([(11, 13), (14, 11)], (236, 118, 28))                 # 당근 한 조각
+    c.line([(12, 13), (14, 12)], (255, 166, 70))
+    c.outline(0.6)
+
+
+def draw_cutlet(c):
+    """빵가루 옷을 입힌 길쭉한 생선까스 두 조각, 비스듬한 튀김결은 선으로. 레몬 한 조각"""
+    gold, gold_d, gold_hi = (214, 148, 56), (170, 104, 34), (244, 196, 104)
+    for cx, cy in ((6.5, 9.5), (9.5, 6.5)):
+        c.ell(cx, cy + 0.9, 5.4, 2.8, lambda *a: gold_d)
+
+        def piece(x, y, dx, dy):
+            if dy < -0.4:
+                return gold_hi
+            return gold_d if (x + y) % 4 == 0 else gold
+        c.ell(cx, cy, 5.4, 2.8, piece)
+    lemon, lemon_hi = (240, 214, 60), (255, 246, 160)
+    c.line([(11, 12), (14, 12)], lemon)
+    c.line([(12, 11), (13, 11)], lemon_hi)
+    c.outline(0.62)
+
 
 ART = {"bowl": draw_bowl, "bottle": draw_bottle, "jar": draw_jar, "flat": draw_flat, "fries": draw_fries,
-       "skewer": draw_skewer, "stack": draw_stack, "crepe": draw_crepe, "pie": draw_pie, "chips": draw_chips}
+       "skewer": draw_skewer, "stack": draw_stack, "crepe": draw_crepe, "pie": draw_pie, "chips": draw_chips,
+       "fish": draw_fish, "steak": draw_steak, "cutlet": draw_cutlet}
 
 
 def render(f):
@@ -716,11 +814,11 @@ def write_docs():
             fp.write(f"# {f['name']} ({STATIONS[f['st']][0]})\n{g}\n\n")
     w = []
     a = w.append
-    a("# 커스텀 음식 (작물 요리)")
+    a("# 커스텀 음식 (작물·생선 요리)")
     a("")
     a("![미리보기](preview.png)")
     a("")
-    a(f"바닐라 작물로 **조리 기구**(가마솥, 철판 화덕)에서 만드는 음식 {len(FOODS)}가지입니다. 조리 기구는 `../../cooking/README.md`.")
+    a(f"바닐라 작물과 물고기로 **조리 기구**(가마솥, 철판 화덕)에서 만드는 음식 {len(FOODS)}가지입니다. 조리 기구는 `../../cooking/README.md`.")
     a("")
     a("## 만드는 법")
     a("")
@@ -741,7 +839,10 @@ def write_docs():
                 a(f"| {f['name']} | {need_text(f)} | {f['time']}초 | +{f['nut'] / 2:g}칸 | +{f['sat']:g} | "
                   f"{eff_text(f) or '-'} |")
         a("")
-    a("참고: 빵 배고픔 2.5칸·포만감 6, 구운 소고기 4칸·12.8, 토끼 스튜 5칸·12")
+    a("참고: 빵 배고픔 2.5칸·포만감 6, 구운 소고기 4칸·12.8, 토끼 스튜 5칸·12, 구운 연어 3칸·9.6")
+    a("")
+    a("생선 요리(대구탕, 연어 크림수프, 생선 매운탕, 복어 맑은탕, 대구 구이, 연어 스테이크, 생선 꼬치, 생선까스)는 "
+      "바닐라 날생선(대구, 연어, 열대어, 복어)을 씁니다. 복어는 요리하면 독이 없습니다.")
     a("")
     a("## 설치")
     a("")

@@ -1,0 +1,455 @@
+# 대장장이의 모루 (Skript 2.17 이상, Paper 26.3). custom-items/tools/smithing.py 가 만든다. 직접 고치지 말고 그쪽을 고치세요.
+# 넣을 곳: plugins/Skript/scripts/smith_anvil.sk  ->  /sk reload smith_anvil
+# 함께 필요한 것
+#   - MythicMobs 몹 SmithAnvil + BetterModel 모델 smithanvil (mythicmobs-smithanvil 폴더)
+#   - mob_armor.sk (갑옷 재료·지급 함수), 몹 갑옷·몹 전리품·검 세트 리소스팩
+#
+#   /대장간 [플레이어]   (오피) 설치 아이템 '대장장이의 모루' 받기
+#   설치 아이템을 바닥에 놓으면 모루(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.
+#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트 x 4부위, 오른쪽: 검 4자루)
+#   웅크리고 빈손 우클릭  -> 회수 (만드는 중에는 안 됨)
+#   메뉴에서 누르면 재료를 빼고 망치질 애니메이션 -> 시간이 다 되면 완성 애니메이션과 함께 아이템을 준다.
+
+options:
+	anvil_mob: SmithAnvil
+
+# ---------------------------------------------------------------- 메뉴 정보
+on load:
+	delete {-smith::*}
+	set {-smith::slot::0} to "label:사냥꾼"
+	set {-smith::setkey::사냥꾼} to "hunter"
+	set {-smith::settime::사냥꾼} to 4
+	set {-smith::setcolor::사냥꾼} to "&a"
+	set {-smith::slot::1} to "a:사냥꾼:투구"
+	set {-smith::slot::2} to "a:사냥꾼:흉갑"
+	set {-smith::slot::3} to "a:사냥꾼:각반"
+	set {-smith::slot::4} to "a:사냥꾼:부츠"
+	set {-smith::slot::9} to "label:설원모피"
+	set {-smith::setkey::설원모피} to "tundra"
+	set {-smith::settime::설원모피} to 6
+	set {-smith::setcolor::설원모피} to "&b"
+	set {-smith::slot::10} to "a:설원모피:투구"
+	set {-smith::slot::11} to "a:설원모피:흉갑"
+	set {-smith::slot::12} to "a:설원모피:각반"
+	set {-smith::slot::13} to "a:설원모피:부츠"
+	set {-smith::slot::18} to "label:심해"
+	set {-smith::setkey::심해} to "abyss"
+	set {-smith::settime::심해} to 8
+	set {-smith::setcolor::심해} to "&d"
+	set {-smith::slot::19} to "a:심해:투구"
+	set {-smith::slot::20} to "a:심해:흉갑"
+	set {-smith::slot::21} to "a:심해:각반"
+	set {-smith::slot::22} to "a:심해:부츠"
+	set {-smith::slot::27} to "label:천상"
+	set {-smith::setkey::천상} to "celestial"
+	set {-smith::settime::천상} to 8
+	set {-smith::setcolor::천상} to "&d"
+	set {-smith::slot::28} to "a:천상:투구"
+	set {-smith::slot::29} to "a:천상:흉갑"
+	set {-smith::slot::30} to "a:천상:각반"
+	set {-smith::slot::31} to "a:천상:부츠"
+	set {-smith::slot::36} to "label:용암"
+	set {-smith::setkey::용암} to "magma"
+	set {-smith::settime::용암} to 10
+	set {-smith::setcolor::용암} to "&6"
+	set {-smith::slot::37} to "a:용암:투구"
+	set {-smith::slot::38} to "a:용암:흉갑"
+	set {-smith::slot::39} to "a:용암:각반"
+	set {-smith::slot::40} to "a:용암:부츠"
+	set {-smith::slot::45} to "label:폭군"
+	set {-smith::setkey::폭군} to "tyrant"
+	set {-smith::settime::폭군} to 10
+	set {-smith::setcolor::폭군} to "&6"
+	set {-smith::slot::46} to "a:폭군:투구"
+	set {-smith::slot::47} to "a:폭군:흉갑"
+	set {-smith::slot::48} to "a:폭군:각반"
+	set {-smith::slot::49} to "a:폭군:부츠"
+	set {-smith::pieceid::투구} to "helmet"
+	set {-smith::piecebase::투구} to leather helmet
+	set {-smith::pieceid::흉갑} to "chestplate"
+	set {-smith::piecebase::흉갑} to leather chestplate
+	set {-smith::pieceid::각반} to "leggings"
+	set {-smith::piecebase::각반} to leather leggings
+	set {-smith::pieceid::부츠} to "boots"
+	set {-smith::piecebase::부츠} to leather boots
+	set {-smith::slot::16} to "s:wooden_katana"
+	set {-smith::sname::wooden_katana} to "목도"
+	set {-smith::scolor::wooden_katana} to "&f"
+	set {-smith::stier::wooden_katana} to "일반"
+	set {-smith::smodel::wooden_katana} to "swords:wooden_katana"
+	set {-smith::sbase::wooden_katana} to wooden sword
+	set {-smith::scount::wooden_katana} to 1
+	set {-smith::stime::wooden_katana} to 3
+	set {-smith::needkind::wooden_katana::1} to "vanilla"
+	set {-smith::needitem::wooden_katana::1} to wooden sword
+	set {-smith::needcount::wooden_katana::1} to 1
+	set {-smith::needname::wooden_katana::1} to "나무 검"
+	set {-smith::needkind::wooden_katana::2} to "vanilla"
+	set {-smith::needitem::wooden_katana::2} to stick
+	set {-smith::needcount::wooden_katana::2} to 4
+	set {-smith::needname::wooden_katana::2} to "막대기"
+	set {-smith::needkind::wooden_katana::3} to "vanilla"
+	set {-smith::needitem::wooden_katana::3} to string
+	set {-smith::needcount::wooden_katana::3} to 2
+	set {-smith::needname::wooden_katana::3} to "실"
+	set {-smith::slot::25} to "s:iron_longsword"
+	set {-smith::sname::iron_longsword} to "철 롱소드"
+	set {-smith::scolor::iron_longsword} to "&a"
+	set {-smith::stier::iron_longsword} to "고급"
+	set {-smith::smodel::iron_longsword} to "swords:iron_longsword"
+	set {-smith::sbase::iron_longsword} to iron sword
+	set {-smith::scount::iron_longsword} to 1
+	set {-smith::stime::iron_longsword} to 5
+	set {-smith::needkind::iron_longsword::1} to "vanilla"
+	set {-smith::needitem::iron_longsword::1} to iron sword
+	set {-smith::needcount::iron_longsword::1} to 1
+	set {-smith::needname::iron_longsword::1} to "철 검"
+	set {-smith::needkind::iron_longsword::2} to "vanilla"
+	set {-smith::needitem::iron_longsword::2} to iron ingot
+	set {-smith::needcount::iron_longsword::2} to 6
+	set {-smith::needname::iron_longsword::2} to "철 주괴"
+	set {-smith::needkind::iron_longsword::3} to "vanilla"
+	set {-smith::needitem::iron_longsword::3} to leather
+	set {-smith::needcount::iron_longsword::3} to 2
+	set {-smith::needname::iron_longsword::3} to "가죽"
+	set {-smith::needkind::iron_longsword::4} to "vanilla"
+	set {-smith::needitem::iron_longsword::4} to redstone
+	set {-smith::needcount::iron_longsword::4} to 2
+	set {-smith::needname::iron_longsword::4} to "레드스톤"
+	set {-smith::slot::34} to "s:diamond_rapier"
+	set {-smith::sname::diamond_rapier} to "다이아 레이피어"
+	set {-smith::scolor::diamond_rapier} to "&b"
+	set {-smith::stier::diamond_rapier} to "희귀"
+	set {-smith::smodel::diamond_rapier} to "swords:diamond_rapier"
+	set {-smith::sbase::diamond_rapier} to diamond sword
+	set {-smith::scount::diamond_rapier} to 1
+	set {-smith::stime::diamond_rapier} to 7
+	set {-smith::needkind::diamond_rapier::1} to "vanilla"
+	set {-smith::needitem::diamond_rapier::1} to diamond sword
+	set {-smith::needcount::diamond_rapier::1} to 1
+	set {-smith::needname::diamond_rapier::1} to "다이아몬드 검"
+	set {-smith::needkind::diamond_rapier::2} to "vanilla"
+	set {-smith::needitem::diamond_rapier::2} to diamond
+	set {-smith::needcount::diamond_rapier::2} to 4
+	set {-smith::needname::diamond_rapier::2} to "다이아몬드"
+	set {-smith::needkind::diamond_rapier::3} to "vanilla"
+	set {-smith::needitem::diamond_rapier::3} to gold ingot
+	set {-smith::needcount::diamond_rapier::3} to 4
+	set {-smith::needname::diamond_rapier::3} to "금 주괴"
+	set {-smith::needkind::diamond_rapier::4} to "vanilla"
+	set {-smith::needitem::diamond_rapier::4} to amethyst shard
+	set {-smith::needcount::diamond_rapier::4} to 4
+	set {-smith::needname::diamond_rapier::4} to "자수정 조각"
+	set {-smith::slot::43} to "s:tyrant_twinblade"
+	set {-smith::sname::tyrant_twinblade} to "폭군 쌍검"
+	set {-smith::scolor::tyrant_twinblade} to "&d"
+	set {-smith::stier::tyrant_twinblade} to "영웅"
+	set {-smith::smodel::tyrant_twinblade} to "swords:tyrant_twinblade"
+	set {-smith::sbase::tyrant_twinblade} to netherite sword
+	set {-smith::scount::tyrant_twinblade} to 2
+	set {-smith::stime::tyrant_twinblade} to 9
+	set {-smith::needkind::tyrant_twinblade::1} to "custom"
+	set {-smith::needcustom::tyrant_twinblade::1} to "티렉스 이빨"
+	set {-smith::needcount::tyrant_twinblade::1} to 4
+	set {-smith::needname::tyrant_twinblade::1} to "티렉스 이빨"
+	set {-smith::needkind::tyrant_twinblade::2} to "vanilla"
+	set {-smith::needitem::tyrant_twinblade::2} to netherite ingot
+	set {-smith::needcount::tyrant_twinblade::2} to 1
+	set {-smith::needname::tyrant_twinblade::2} to "네더라이트 주괴"
+	set {-smith::needkind::tyrant_twinblade::3} to "vanilla"
+	set {-smith::needitem::tyrant_twinblade::3} to bone
+	set {-smith::needcount::tyrant_twinblade::3} to 8
+	set {-smith::needname::tyrant_twinblade::3} to "뼈"
+	set {-smith::needkind::tyrant_twinblade::4} to "vanilla"
+	set {-smith::needitem::tyrant_twinblade::4} to leather
+	set {-smith::needcount::tyrant_twinblade::4} to 4
+	set {-smith::needname::tyrant_twinblade::4} to "가죽"
+	set {-smith::slot::7} to "label:검"
+
+# ---------------------------------------------------------------- 애니메이션 신호
+function smithSignal(station: entity, sig: text):
+	execute console command "mm signal %uuid of {_station}% %{_sig}%"
+
+function smithStart(station: entity):
+	set {-smithstation::busy::%uuid of {_station}%} to true
+	smithSignal({_station}, "WORK_START")
+
+function smithDone(station: entity):
+	delete {-smithstation::busy::%uuid of {_station}%}
+	smithSignal({_station}, "WORK_DONE")
+
+function smithStop(station: entity):
+	delete {-smithstation::busy::%uuid of {_station}%}
+	smithSignal({_station}, "WORK_STOP")
+
+function smithBusy(station: entity) :: boolean:
+	if {-smithstation::busy::%uuid of {_station}%} is set:
+		return true
+	return false
+
+function smithIsStation(e: entity) :: boolean:
+	set {_tags::*} to scoreboard tags of {_e}
+	loop {_tags::*}:
+		if loop-value is "smithstation":
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- 설치 아이템
+function smithStationGive(p: player):
+	execute console command "give %{_p}% minecraft:anvil[minecraft:custom_name={text:""대장장이의 모루"",color:""gold"",italic:false},minecraft:lore=[{text:""대장간 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 모루가 설치됩니다"",color:""dark_gray"",italic:false},{text:""우클릭: 갑옷·검 만들기"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+
+function smithStationItem(i: item) :: boolean:
+	loop lore of {_i}:
+		if uncolored loop-value is "대장간 기구 · 설치형":
+			if uncolored (name of {_i}) is "대장장이의 모루":
+				return true
+	return false
+
+command /대장간 [<player>]:
+	aliases: /대장장이모루, /모루
+	permission: op
+	permission message: &c오피만 쓸 수 있어요
+	trigger:
+		if arg-1 is set:
+			set {_p} to arg-1
+		else if sender is a player:
+			set {_p} to player
+		else:
+			send "&c콘솔에서는 /대장간 <플레이어>"
+			stop
+		smithStationGive({_p})
+		send "&a%{_p}%에게 대장장이의 모루를 줬어요"
+
+
+# ---------------------------------------------------------------- 설치
+on place of anvil:
+	smithStationItem(player's tool) is true
+	cancel event
+	set {_x} to x-coordinate of event-block + 0.5
+	set {_y} to y-coordinate of event-block
+	set {_z} to z-coordinate of event-block + 0.5
+	set {_w} to world of event-block
+	loop entities in radius 0.9 of location({_x}, {_y} + 0.5, {_z}, {_w}):
+		if smithIsStation(loop-entity) is true:
+			send action bar "&c여기에는 이미 모루가 있어요" to player
+			stop
+	# 놓는 사람을 바라보게 (90도 단위)
+	set {_yaw} to round((yaw of player + 180) / 90) * 90
+	while {_yaw} >= 360:
+		subtract 360 from {_yaw}
+	while {_yaw} < 0:
+		add 360 to {_yaw}
+	execute console command "mm mobs spawn {@anvil_mob} 1 %{_w}%,%{_x}%,%{_y}%,%{_z}%,%{_yaw}%,0"
+	if player's gamemode is not creative:
+		remove 1 of player's tool from player
+
+
+# ---------------------------------------------------------------- 우클릭 / 회수
+# 모델(BetterModel 히트박스)을 눌러도 바탕 갑옷 거치대를 누른 것으로 넘어온다.
+on right click on armor stand:
+	smithIsStation(event-entity) is true
+	cancel event
+	if player is sneaking:
+		if player's tool is not air:
+			stop
+		if smithBusy(event-entity) is true:
+			send action bar "&c만드는 중에는 회수할 수 없어요" to player
+			stop
+		smithSignal(event-entity, "PICKUP")
+		smithStationGive(player)
+		stop
+	smithMenuOpen(player, event-entity)
+
+
+# ---------------------------------------------------------------- 재료 (검)
+# 바닐라 재료는 이름을 붙이지 않은 것만, 몹 재료는 바탕이 debug_stick 이고 이름이 같은 것만 센다
+function smithHas(p: player, id: text, k: number) :: number:
+	set {_n} to 0
+	if {-smith::needkind::%{_id}%::%{_k}%} is "custom":
+		return mobArmorCount({_p}, {-smith::needcustom::%{_id}%::%{_k}%})
+	set {_t} to {-smith::needitem::%{_id}%::%{_k}%}
+	loop items in {_p}'s inventory:
+		if loop-item is {_t}:
+			if name of loop-item is not set:
+				add item amount of loop-item to {_n}
+	return {_n}
+
+function smithSwordCanMake(p: player, id: text) :: boolean:
+	loop {-smith::needcount::%{_id}%::*}:
+		if smithHas({_p}, {_id}, loop-index parsed as number) < loop-value:
+			return false
+	return true
+
+function smithSwordTake(p: player, id: text):
+	loop {-smith::needcount::%{_id}%::*}:
+		set {_k} to loop-index
+		if {-smith::needkind::%{_id}%::%{_k}%} is "custom":
+			mobArmorTake({_p}, {-smith::needcustom::%{_id}%::%{_k}%}, loop-value)
+		else:
+			smithTakeVanilla({_p}, {-smith::needitem::%{_id}%::%{_k}%}, loop-value)
+
+# 이름 없는 바닐라 아이템만 n 개 빼기
+function smithTakeVanilla(p: player, t: item type, n: number):
+	set {_left} to {_n}
+	loop items in {_p}'s inventory:
+		if {_left} > 0:
+			if loop-item is {_t}:
+				if name of loop-item is not set:
+					set {_a} to min(item amount of loop-item, {_left})
+					set {_one} to 1 of loop-item
+					remove {_a} of {_one} from {_p}'s inventory
+					remove {_a} from {_left}
+
+
+# ---------------------------------------------------------------- 메뉴
+function smithArmorIcon(p: player, k: text, piece: text) :: item:
+	set {_i} to {-smith::piecebase::%{_piece}%} with item model "mobarmor:%{-smith::setkey::%{_k}%}%_%{-smith::pieceid::%{_piece}%}%"
+	set {_c} to {-smith::setcolor::%{_k}%}
+	add "&7%{-mobarmor::tier::%{_k}%}% 등급 · 갑옷" to {_lore::*}
+	add "" to {_lore::*}
+	add "&e재료" to {_lore::*}
+	loop {-mobarmor::needname::%{_k}%::%{_piece}%::*}:
+		set {_n} to {-mobarmor::needcount::%{_k}%::%{_piece}%::%loop-index%}
+		set {_h} to mobArmorCount({_p}, loop-value)
+		if {_h} >= {_n}:
+			add "&a  ✔ %loop-value% %{_h}%/%{_n}%" to {_lore::*}
+		else:
+			add "&c  ✘ %loop-value% %{_h}%/%{_n}%" to {_lore::*}
+	add "" to {_lore::*}
+	add "&7만드는 시간 %{-smith::settime::%{_k}%}%초" to {_lore::*}
+	if mobArmorCanMake({_p}, {_k}, {_piece}) is true:
+		add "&a▶ 눌러서 만들기" to {_lore::*}
+		set name of {_i} to "%{_c}%%{-mobarmor::title::%{_k}%}% %{_piece}%"
+	else:
+		add "&c재료가 모자라요" to {_lore::*}
+		set name of {_i} to "&7%{-mobarmor::title::%{_k}%}% %{_piece}%"
+	set lore of {_i} to {_lore::*}
+	return {_i}
+
+function smithSetLabel(k: text) :: item:
+	set {_i} to leather chestplate with item model "mobarmor:%{-smith::setkey::%{_k}%}%_chestplate"
+	set name of {_i} to "%{-smith::setcolor::%{_k}%}%&l%{-mobarmor::title::%{_k}%}% 갑옷"
+	add "&7%{-mobarmor::tier::%{_k}%}% 등급" to {_lore::*}
+	add "&7재료를 주는 몹: &f%{-mobarmor::mobs::%{_k}%}%" to {_lore::*}
+	add "&6세트 효과: &b%{-mobarmor::bonustext::%{_k}%}%" to {_lore::*}
+	set lore of {_i} to {_lore::*}
+	return {_i}
+
+function smithSwordIcon(p: player, id: text) :: item:
+	set {_i} to {-smith::sbase::%{_id}%} with item model {-smith::smodel::%{_id}%}
+	set {_c} to {-smith::scolor::%{_id}%}
+	add "&7%{-smith::stier::%{_id}%}% 등급 · 검" to {_lore::*}
+	if {-smith::scount::%{_id}%} > 1:
+		add "&7%{-smith::scount::%{_id}%}%자루 (양손에 하나씩)" to {_lore::*}
+	add "" to {_lore::*}
+	add "&e재료" to {_lore::*}
+	loop {-smith::needcount::%{_id}%::*}:
+		set {_h} to smithHas({_p}, {_id}, loop-index parsed as number)
+		set {_nm} to {-smith::needname::%{_id}%::%loop-index%}
+		if {_h} >= loop-value:
+			add "&a  ✔ %{_nm}% %{_h}%/%loop-value%" to {_lore::*}
+		else:
+			add "&c  ✘ %{_nm}% %{_h}%/%loop-value%" to {_lore::*}
+	add "" to {_lore::*}
+	add "&7만드는 시간 %{-smith::stime::%{_id}%}%초" to {_lore::*}
+	if smithSwordCanMake({_p}, {_id}) is true:
+		add "&a▶ 눌러서 만들기" to {_lore::*}
+		set name of {_i} to "%{_c}%%{-smith::sname::%{_id}%}%"
+	else:
+		add "&c재료가 모자라요" to {_lore::*}
+		set name of {_i} to "&7%{-smith::sname::%{_id}%}%"
+	set lore of {_i} to {_lore::*}
+	return {_i}
+
+function smithMenuOpen(p: player, station: entity):
+	set {_inv} to chest inventory with 6 rows named "대장장이의 모루"
+	set {_pane} to black stained glass pane named " "
+	loop 54 times:
+		set {_s} to loop-value - 1
+		set {_v} to {-smith::slot::%{_s}%}
+		if {_v} is not set:
+			set slot {_s} of {_inv} to {_pane}
+		else if {_v} is "label:검":
+			set {_l} to iron sword named "&6&l검"
+			set lore of {_l} to "&7아래 검을 눌러 만든다" and "&7바닐라 검과 재료를 모루에서 벼린다"
+			set slot {_s} of {_inv} to {_l}
+		else if {_v} starts with "label:":
+			set {_k} to subtext of {_v} from characters 7 to (length of {_v})
+			set slot {_s} of {_inv} to smithSetLabel({_k})
+		else if {_v} starts with "a:":
+			set {_parts::*} to {_v} split at ":"
+			set slot {_s} of {_inv} to smithArmorIcon({_p}, {_parts::2}, {_parts::3})
+		else if {_v} starts with "s:":
+			set {_parts::*} to {_v} split at ":"
+			set slot {_s} of {_inv} to smithSwordIcon({_p}, {_parts::2})
+	open {_inv} to {_p}
+	set {-smithmenu::%uuid of {_p}%} to {_station}
+
+on inventory close:
+	delete {-smithmenu::%uuid of player%}
+
+on inventory click:
+	{-smithmenu::%uuid of player%} is set
+	cancel event
+	event-inventory is not player's inventory
+	set {_v} to {-smith::slot::%index of event-slot%}
+	{_v} is set
+	{_v} does not start with "label:"
+	set {_station} to {-smithmenu::%uuid of player%}
+	close player's inventory
+	smithMake(player, {_station}, {_v})
+
+
+# ---------------------------------------------------------------- 만들기
+function smithMake(p: player, station: entity, v: text):
+	if {_station} is not valid:
+		stop
+	if smithBusy({_station}) is true:
+		send action bar "&e아직 망치질 중이에요" to {_p}
+		stop
+	set {_parts::*} to {_v} split at ":"
+	if {_parts::1} is "a":
+		set {_k} to {_parts::2}
+		set {_piece} to {_parts::3}
+		if mobArmorCanMake({_p}, {_k}, {_piece}) is false:
+			send action bar "&c재료가 모자라요" to {_p}
+			play sound "block.note_block.bass" to {_p}
+			stop
+		loop {-mobarmor::needname::%{_k}%::%{_piece}%::*}:
+			mobArmorTake({_p}, loop-value, {-mobarmor::needcount::%{_k}%::%{_piece}%::%loop-index%})
+		set {_name} to "%{-smith::setcolor::%{_k}%}%%{-mobarmor::title::%{_k}%}% %{_piece}%"
+		set {_secs} to {-smith::settime::%{_k}%}
+	else:
+		set {_id} to {_parts::2}
+		if smithSwordCanMake({_p}, {_id}) is false:
+			send action bar "&c재료가 모자라요" to {_p}
+			play sound "block.note_block.bass" to {_p}
+			stop
+		smithSwordTake({_p}, {_id})
+		set {_name} to "%{-smith::scolor::%{_id}%}%%{-smith::sname::%{_id}%}%"
+		set {_secs} to {-smith::stime::%{_id}%}
+	smithStart({_station})
+	send action bar "&6%{_name}%&6 벼리는 중... (%{_secs}%초)" to {_p}
+	wait {_secs} seconds
+	# 그사이 회수되었거나 smithStop 으로 멈췄으면 끝 (재료는 이미 빠졌다)
+	smithBusy({_station}) is true
+	smithDone({_station})
+	wait 1 second
+	if {_parts::1} is "a":
+		mobArmorGive({_p}, {_k}, {_piece})
+	else:
+		smithSwordGive({_p}, {_id})
+	send action bar "&a%{_name}%&a 완성!" to {_p}
+	send "&6[대장간] %{_name}%&f을(를) 만들었어요!" to {_p}
+
+# ---------------------------------------------------------------- 검 주기 (custom-items/swords/README.md 의 /give 와 같다)
+function smithSwordGive(p: player, id: text):
+	if {_id} is "wooden_katana":
+		execute console command "give %{_p}% minecraft:wooden_sword[minecraft:item_model=""swords:wooden_katana"",minecraft:custom_name={text:""목도"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급"",color:""white"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:5.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1"
+	if {_id} is "iron_longsword":
+		execute console command "give %{_p}% minecraft:iron_sword[minecraft:item_model=""swords:iron_longsword"",minecraft:custom_name={text:""철 롱소드"",color:""green"",italic:false},minecraft:lore=[{text:""고급 등급"",color:""green"",italic:false},{text:"""",italic:false},{text:""때리기: 20%% 확률로 내려베기 (피해 +5, 상대를 1초 묶음)"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:7.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1"
+	if {_id} is "diamond_rapier":
+		execute console command "give %{_p}% minecraft:diamond_sword[minecraft:item_model=""swords:diamond_rapier"",minecraft:custom_name={text:""다이아 레이피어"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급"",color:""aqua"",italic:false},{text:"""",italic:false},{text:""때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +2, 공격 속도 증가)"",color:""gray"",italic:false},{text:""우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 12, 쿨타임 7초)"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:8.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1"
+	if {_id} is "tyrant_twinblade":
+		execute console command "give %{_p}% minecraft:netherite_sword[minecraft:item_model=""swords:tyrant_twinblade"",minecraft:custom_name={text:""폭군 쌍검"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",italic:false},{text:""때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 1)"",color:""gray"",italic:false},{text:""우클릭: X자 베기 (앞쪽 피해 12, 출혈 2중첩, 쿨타임 8초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)"",color:""gray"",italic:false},{text:""  이어서 회전베기 (주변 5칸 피해 12, 출혈 2중첩, 밀어냄)"",color:""gray"",italic:false},{text:""왼손에도 쌍검을 들면 X자 베기가 더 강해진다"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:10.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 2"

@@ -32,7 +32,7 @@ ITEMS = [
     ("angel-wings", "천사의 날개 (겉날개)", "천사날개_리소스팩.zip", None, None),
     ("mob-loot", "몹 전리품 (갑옷 재료 44종, 몹 22종이 떨굼)", "몹전리품_리소스팩.zip", None, None),
     ("mob-armor", "몹 갑옷 세트 (6벌, 여러 몹 재료를 섞어 제작, 세트 효과)", "몹갑옷_리소스팩.zip", None, "skript/mob_armor.sk"),
-    ("custom-food", "커스텀 음식 (작물 요리 20가지, 조리 기구 요리 메뉴)", "커스텀음식_리소스팩.zip", None, "skript/cooking_food.sk"),
+    ("custom-food", "커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴)", "커스텀음식_리소스팩.zip", None, "skript/cooking_food.sk"),
 ]
 
 
@@ -58,7 +58,8 @@ def mobs():
         bb = glob.glob(os.path.join(d, "*.bbmodel"))[0]
         spawns = "".join(open(y, encoding="utf-8").read() for y in ymls if "RandomSpawns" in y)
         note = "천국 전용" if heaven else ("요리 기구 (`cooking_stations.sk`와 함께)" if "요리 기구" in title
-                                          else ("네더 보스" if "world_nether" in spawns else ""))
+                                          else ("대장간 기구 (`smith_anvil.sk`와 함께)" if "대장간 기구" in title
+                                                else ("네더 보스" if "world_nether" in spawns else "")))
         out.append({"dir": os.path.basename(d), "name": name, "heaven": heaven, "note": note,
                     "id": internal, "bbmodel": bb, "ymls": ymls})
     return out
@@ -108,6 +109,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "dimension-heaven", "천국_데이터팩.zip"), "world/datapacks/천국_데이터팩.zip")
         add(os.path.join(ROOT, "dimension-heaven", "skript", "heaven.sk"), "plugins/Skript/scripts/heaven.sk")
         add(os.path.join(ROOT, "cooking", "skript", "cooking_stations.sk"), "plugins/Skript/scripts/cooking_stations.sk")
+        add(os.path.join(ROOT, "smithing", "skript", "smith_anvil.sk"), "plugins/Skript/scripts/smith_anvil.sk")
         add(os.path.join(ROOT, "realm", "skript", "realm.sk"), "plugins/Skript/scripts/realm.sk")
         add(os.path.join(ROOT, "race", "skript", "race.sk"), "plugins/Skript/scripts/race.sk")
     return buf.getvalue()
@@ -171,7 +173,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 조리 기구, 경지, 종족 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 조리 기구, 대장간, 경지, 종족 (.sk)")
     w("   world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)")
     w("   ```")
     w("   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.")
@@ -240,9 +242,16 @@ def readme(mob_list, n_files):
     w("")
     w("가마솥(끓이기)과 철판 화덕(볶기·굽기)을 바닥에 설치하는 MythicMobs 가구입니다. "
       "오피가 `/조리기구 가마솥`, `/조리기구 철판`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.")
-    w("조리 기구를 우클릭하면 요리 메뉴가 열려 작물로 커스텀 음식 20가지(가마솥 10, 철판 10)를 만듭니다 (`cooking_food.sk`). "
+    w("조리 기구를 우클릭하면 요리 메뉴가 열려 작물과 물고기로 커스텀 음식 28가지(가마솥 14, 철판 14)를 만듭니다 (`cooking_food.sk`). "
+      "생선 요리(대구탕, 연어 크림수프, 생선 매운탕, 복어 맑은탕, 대구 구이, 연어 스테이크, 생선 꼬치, 생선까스)는 날생선을 씁니다. "
       "목록은 `custom-items/custom-food/README.md`, 조리 기구는 `cooking/README.md`.")
     w("오피는 `/무기 음식전부`로 음식을 전부 받을 수 있습니다.")
+    w("")
+    w("## 8-1. 대장장이의 모루 (갑옷·검 제작)")
+    w("")
+    w("통나무 그루터기 위에 무쇠 모루와 망치가 놓인 MythicMobs 가구입니다. 오피가 `/대장간`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.")
+    w("모루를 우클릭하면 제작 메뉴가 열려 몹 갑옷 6세트(24부위)와 검 4자루(목도, 철 롱소드, 다이아 레이피어, 폭군 쌍검)를 만듭니다. "
+      "누르면 재료가 빠지고 망치질 애니메이션 뒤에 아이템이 들어옵니다 (`smith_anvil.sk`, `mob_armor.sk`가 함께 있어야 함). 재료는 `smithing/README.md`.")
     w("")
     w("## 9. 경지 (맷집 · 힘 · 기술)")
     w("")

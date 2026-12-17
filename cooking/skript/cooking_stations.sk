@@ -17,7 +17,7 @@
 #   cookStationKind(station)    "pot" (가마솥) / "griddle" (철판 화덕) / "" (조리 기구 아님)
 #
 # 아래 cookStationUse 는 요리 메뉴(cooking_food.sk 의 cookMenuOpen)를 연다.
-# 작물로 만드는 커스텀 음식 20가지 (가마솥 10, 철판 10). 목록은 custom-items/custom-food/README.md
+# 작물과 물고기로 만드는 커스텀 음식 28가지 (가마솥 14, 철판 14). 목록은 custom-items/custom-food/README.md
 
 options:
 	pot_mob: CookingPot
