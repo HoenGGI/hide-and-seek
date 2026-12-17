@@ -9,6 +9,6 @@ tag @e[type=minecraft:item_display,tag=ffx_new] remove ffx_new
 playsound minecraft:entity.player.attack.sweep player @a ~ ~ ~ 1 1.4
 playsound minecraft:entity.player.attack.knockback player @a ~ ~ ~ 1 0.9
 playsound minecraft:entity.breeze.wind_burst player @a ~ ~ ~ 0.6 1.8
-execute rotated ~ 0 run particle minecraft:dust{color:[0.62f,0.22f,1.0f],scale:1.4f} ^ ^1 ^1.4 0.4 0.8 0.4 0 18
-execute rotated ~ 0 run particle minecraft:witch ^ ^1.5 ^1.4 0.3 0.8 0.3 0.3 10
+execute rotated ~ 0 run particle minecraft:dust{color:[0.94f,0.96f,1.0f],scale:1.4f} ^ ^1 ^1.4 0.4 0.8 0.4 0 18
+execute rotated ~ 0 run particle minecraft:firework ^ ^1.5 ^1.4 0.3 0.8 0.3 0.3 10
 execute rotated ~ 0 run particle minecraft:end_rod ^ ^0.5 ^1.6 0.2 0.1 0.2 0.25 8

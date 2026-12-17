@@ -1,4 +1,4 @@
-# 무술 (주먹) - 보라색 기(오라)를 두르는 맨손 기술 (Skript 2.17 이상, Paper 26.3)
+# 무술 (주먹) - 하얀색 기(오라)를 두르는 맨손 기술 (Skript 2.17 이상, Paper 26.3)
 # 넣을 곳: plugins/Skript/scripts/fist.sk  ->  /sk reload fist
 #
 # 종족(race.sk)을 쓰면 무술은 인간만 익힐 수 있다 (엘프, 언데드는 맨손 기술이 나가지 않는다).
@@ -14,7 +14,7 @@
 # 600      오의 · 백열권       맨손으로 F키                  1초 동안 주먹 10번 난타 (한 번에 피해 2) + 마지막 한 방 피해 12 (쿨타임 15초)
 # 그리고 수련 단계마다 맨손 공격력 +2 (돌진 정권을 깨치면 +2 ... 백열권까지 깨치면 +8)
 #
-# 모든 기술을 쓸 때 몸에 보라 오라가 타오른다. 이펙트는 '주먹_이펙트_데이터팩'의 function fist:* 가 그리고,
+# 모든 기술을 쓸 때 몸에 하얀 오라가 타오른다. 이펙트는 '주먹_이펙트_데이터팩'의 function fist:* 가 그리고,
 # 그림은 '주먹_리소스팩'에 있다. 둘이 없으면 기술은 그대로 되지만 이펙트(오라 등)가 안 보인다.
 #
 # '때리기'는 허공에 휘둘러도 된다 (맨손 우클릭은 마인크래프트가 서버에 알리지 않아서 기술에 못 쓴다).
@@ -152,8 +152,8 @@ function fistGain(p: player):
 	add 1 to {fist::xp::%uuid of {_p}%}
 	set {_after} to fistStage({_p})
 	if {_after} > {_before}:
-		send title "&d&l기를 깨달았다" with subtitle "&f%colored fistSkillName({_after})%" to {_p} for 3 seconds
-		send "&5[무술] &d새 기술을 익혔다: &f%colored fistSkillName({_after})%" to {_p}
+		send title "&f&l기를 깨달았다" with subtitle "&f%colored fistSkillName({_after})%" to {_p} for 3 seconds
+		send "&7[무술] &f새 기술을 익혔다: &f%colored fistSkillName({_after})%" to {_p}
 		fistRun({_p}, {_p}, "aura")
 		execute console command "execute as %uuid of {_p}% at @s run playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1.2"
 
@@ -165,18 +165,18 @@ function fistTech(p: player) :: boolean:
 	if {_p} is sneaking:
 		if {_p} is on ground:
 			if {_s} >= 2:
-				if fistReady({_p}, "upper", {@upper_cooldown}, "&d어퍼컷") is true:
+				if fistReady({_p}, "upper", {@upper_cooldown}, "&f어퍼컷") is true:
 					fistUpper({_p})
 					return true
 			return false
 		if {_s} >= 3:
-			if fistReady({_p}, "slam", {@slam_cooldown}, "&d진각") is true:
+			if fistReady({_p}, "slam", {@slam_cooldown}, "&f진각") is true:
 				fistSlam({_p})
 				return true
 		return false
 	if {_p} is sprinting:
 		if {_s} >= 1:
-			if fistReady({_p}, "dash", {@dash_cooldown}, "&d돌진 정권") is true:
+			if fistReady({_p}, "dash", {@dash_cooldown}, "&f돌진 정권") is true:
 				fistDash({_p})
 				return true
 	return false
@@ -225,7 +225,7 @@ on swap hand items:
 	fistEmpty(player) is true
 	fistStage(player) >= 4
 	cancel event
-	fistReady(player, "barrage", {@barrage_cooldown}, "&5오의 · 백열권") is true
+	fistReady(player, "barrage", {@barrage_cooldown}, "&7오의 · 백열권") is true
 	fistBarrage(player)
 
 # 진각으로 떨어질 때는 낙하 피해를 받지 않는다
@@ -313,11 +313,11 @@ command /무술 [<text>] [<player>]:
 		if arg-1 is not set:
 			if {race::%uuid of player%} is set:
 				if {race::%uuid of player%} is not "human":
-					send "&5&l[무술] &7무술(주먹 기술)은 &6인간&7만 익힐 수 있어요." to player
+					send "&f&l[무술] &7무술(주먹 기술)은 &6인간&7만 익힐 수 있어요." to player
 					stop
 			set {_x} to fistXp(player)
 			set {_s} to fistStage(player)
-			send "&5&l[무술] &f수련치 &d%{_x}% &7(맨손 공격력 +%{_s} * 2%)" to player
+			send "&f&l[무술] &f수련치 &f%{_x}% &7(맨손 공격력 +%{_s} * 2%)" to player
 			send "&a✔ &f%colored fistSkillName(0)%" to player
 			set {_need::1} to {@xp_dash}
 			set {_need::2} to {@xp_upper}
@@ -335,11 +335,11 @@ command /무술 [<text>] [<player>]:
 			stop
 		if arg-1 is "전수":
 			set {fist::xp::%uuid of arg-2%} to {@xp_barrage}
-			send "&5[무술] &f%arg-2%에게 모든 기술을 전수했다" to player
-			send "&5[무술] &d모든 기술을 익혔다. &7/무술 로 확인" to arg-2
+			send "&7[무술] &f%arg-2%에게 모든 기술을 전수했다" to player
+			send "&7[무술] &f모든 기술을 익혔다. &7/무술 로 확인" to arg-2
 		else if arg-1 is "초기화":
 			delete {fist::xp::%uuid of arg-2%}
-			send "&5[무술] &f%arg-2%의 수련치를 0으로 만들었다" to player
+			send "&7[무술] &f%arg-2%의 수련치를 0으로 만들었다" to player
 
 # ---------------------------------------------------------------- 쿨타임 표시 (핫바 오른쪽 스킬 칸)
 # 액션바(핫바 위 글자 자리)에 리소스팩 글꼴 fist:hud 의 글자를 보낸다. 이 글자들은 사실 스킬 칸 그림이고,

@@ -9,5 +9,5 @@ execute rotated as @s rotated ~ 0 as @e[type=minecraft:item_display,tag=ffx_new]
 tag @e[type=minecraft:item_display,tag=ffx_new] remove ffx_new
 playsound minecraft:entity.player.attack.knockback player @a ~ ~ ~ 1.2 0.6
 playsound minecraft:entity.generic.explode player @a ~ ~ ~ 0.5 1.5
-execute rotated ~ 0 run particle minecraft:dust{color:[0.62f,0.22f,1.0f],scale:1.4f} ^ ^1.2 ^1.8 0.6 0.5 0.6 0 25
+execute rotated ~ 0 run particle minecraft:dust{color:[0.94f,0.96f,1.0f],scale:1.4f} ^ ^1.2 ^1.8 0.6 0.5 0.6 0 25
 execute rotated ~ 0 run particle minecraft:sonic_boom ^ ^1.2 ^1.6 0 0 0 0 1

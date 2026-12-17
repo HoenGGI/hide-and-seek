@@ -1,7 +1,7 @@
 """무술(주먹) 스킬 이펙트 생성: python3 custom-items/tools/fist_fx.py
 
 검 세트(swords_fx.py)와 같은 방식: 빛나는 그림을 붙인 납작한 모델을 '아이템 디스플레이' 엔티티로 띄워
-커지고 / 돌고 / 움직이고 / 흐려지며 사라지게 한다. 색은 모두 보라색 기(오라).
+커지고 / 돌고 / 움직이고 / 흐려지며 사라지게 한다. 색은 모두 하얀색 기(오라).
 엔티티 태그(fist_fx, ffx_*)와 점수판(fist_age)은 따로 써서 벚꽃 검, 검 세트 이펙트와 서로 건드리지 않는다.
 
 결과 (custom-items/fist/):
@@ -12,7 +12,7 @@
   fx_preview/                       이펙트 그림 미리보기
 
 이펙트 (그림: 쓰는 곳)
-  aura0~2 : 몸을 감싸고 타오르는 보라 불꽃 (세 장을 2틱마다 번갈아 끼워 일렁임) - 모든 기술 (항상 보는 사람 쪽)
+  aura0~2 : 몸을 감싸고 타오르는 하얀 불꽃 (세 장을 2틱마다 번갈아 끼워 일렁임) - 모든 기술 (항상 보는 사람 쪽)
   haze    : 오라 뒤에 깔리는 은은한 빛무리
   kiring  : 발밑에서 돌며 퍼지는 기(氣) 고리
   flash   : 맞는 순간 하얗게 번쩍이는 섬광
@@ -48,8 +48,8 @@ NS = "fist"
 S, C = sf.S, sf.C
 FADES = sf.FADES
 
-AURA = ((95, 20, 170), (178, 92, 255), (246, 228, 255))       # 바깥 빛, 중간, 가운데 심
-DEEP = ((70, 10, 130), (150, 60, 235), (235, 210, 255))
+AURA = ((140, 160, 196), (226, 234, 248), (255, 255, 255))     # 바깥 빛(옅은 푸른 회색), 중간, 가운데 심
+DEEP = ((112, 128, 162), (206, 216, 236), (255, 255, 255))
 paint = wf.paint
 
 
@@ -105,7 +105,7 @@ def tex_aura(seed):
 
 
 def tex_haze():
-    """오라 뒤에 깔리는 은은한 보라 빛무리 (세로로 긴 타원, 가장자리로 갈수록 사라짐)."""
+    """오라 뒤에 깔리는 은은한 하얀 빛무리 (세로로 긴 타원, 가장자리로 갈수록 사라짐)."""
     m = Image.new("L", (S, S), 0)
     ImageDraw.Draw(m).ellipse((S * 0.18, S * 0.08, S * 0.82, S * 1.05), fill=255)
     m = m.filter(ImageFilter.GaussianBlur(40))
@@ -137,7 +137,7 @@ def tex_kiring():
 
 
 def tex_flash():
-    """맞는 순간의 섬광: 가운데가 하얗게 터지고 바깥으로 보라색이 사라지는 원."""
+    """맞는 순간의 섬광: 가운데가 하얗게 터지고 바깥으로 하얀색이 사라지는 원."""
     yy, xx = np.mgrid[0:S, 0:S]
     r = np.sqrt((xx - C) ** 2 + (yy - C) ** 2) / (S * 0.5)
     a = np.clip(1 - r, 0, 1) ** 1.6
@@ -319,7 +319,7 @@ FACE = ("execute rotated as @s rotated ~ 0 as @e[type=minecraft:item_display,tag
         "run tp @s ~ ~ ~ facing ^ ^ ^1\ntag @e[type=minecraft:item_display,tag=ffx_new] remove ffx_new")
 NEAR = "execute rotated as @s rotated ~ 0 "
 SND = "playsound minecraft:%s player @a ~ ~ ~ %s %s"
-P_DUST = "minecraft:dust{color:[0.62f,0.22f,1.0f],scale:1.4f}"
+P_DUST = "minecraft:dust{color:[0.94f,0.96f,1.0f],scale:1.4f}"
 FWD = "execute rotated ~ 0 run "                               # 플레이어 앞쪽 기준 (위아래 시선은 무시)
 
 
@@ -422,14 +422,14 @@ def cone(dist0=1.4):
 
 
 FUNCS = {
-    "aura": ["# 기술을 쓸 때 몸을 감싸는 보라 오라 (일렁이는 불꽃 + 빛무리 + 발밑 기 고리)"] + aura_layers() + [
+    "aura": ["# 기술을 쓸 때 몸을 감싸는 하얀 오라 (일렁이는 불꽃 + 빛무리 + 발밑 기 고리)"] + aura_layers() + [
         f"particle {P_DUST} ~ ~1 ~ 0.4 0.6 0.4 0 20",
-        "particle minecraft:witch ~ ~1 ~ 0.4 0.6 0.4 0.1 12",
-        "particle minecraft:reverse_portal ~ ~0.2 ~ 0.4 0.1 0.4 0.05 20",
+        "particle minecraft:firework ~ ~1 ~ 0.4 0.6 0.4 0.1 12",
+        "particle minecraft:end_rod ~ ~0.2 ~ 0.4 0.1 0.4 0.05 20",
         SND % ("block.beacon.power_select", 0.5, 1.8),
     ],
     "tap": [
-        "# 맨손으로 보통 때릴 때: 맞은 자리에 보라 불티 조금",
+        "# 맨손으로 보통 때릴 때: 맞은 자리에 하얀 불티 조금",
         f"particle {P_DUST} ~ ~1.1 ~ 0.2 0.3 0.2 0 4",
     ],
     "strike": [
@@ -441,7 +441,7 @@ FUNCS = {
         SND % ("entity.player.attack.knockback", 1, 0.8),
         SND % ("entity.generic.explode", 0.25, 1.8),
         f"particle {P_DUST} ~ ~1.1 ~ 0.3 0.4 0.3 0 14",
-        "particle minecraft:witch ~ ~1.1 ~ 0.3 0.4 0.3 0.2 8",
+        "particle minecraft:firework ~ ~1.1 ~ 0.3 0.4 0.3 0.2 8",
     ],
     "dash": [
         "# 돌진 정권 출발: 오라 + 앞으로 속도선",
@@ -475,18 +475,18 @@ FUNCS = {
         SND % ("entity.player.attack.knockback", 1, 0.9),
         SND % ("entity.breeze.wind_burst", 0.6, 1.8),
         FWD + f"particle {P_DUST} ^ ^1 ^1.4 0.4 0.8 0.4 0 18",
-        FWD + "particle minecraft:witch ^ ^1.5 ^1.4 0.3 0.8 0.3 0.3 10",
+        FWD + "particle minecraft:firework ^ ^1.5 ^1.4 0.3 0.8 0.3 0.3 10",
         FWD + "particle minecraft:end_rod ^ ^0.5 ^1.6 0.2 0.1 0.2 0.25 8",
     ],
     "slam_start": [
-        "# 진각 시작 (공중): 오라 + 내려꽂는 보라 꼬리",
+        "# 진각 시작 (공중): 오라 + 내려꽂는 하얀 꼬리",
         "function fist:aura",
-        "particle minecraft:reverse_portal ~ ~1 ~ 0.3 0.6 0.3 0.1 30",
+        "particle minecraft:end_rod ~ ~1 ~ 0.3 0.6 0.3 0.1 30",
     ],
     "slam_trail": [
         "# 진각으로 떨어지는 중 (매 틱)",
         f"particle {P_DUST} ~ ~1 ~ 0.2 0.5 0.2 0 6",
-        "particle minecraft:reverse_portal ~ ~1 ~ 0.2 0.4 0.2 0 6",
+        "particle minecraft:end_rod ~ ~1 ~ 0.2 0.4 0.2 0 6",
     ],
     "slam": [
         "# 진각 착지: 갈라지는 바닥 + 충격파 두 겹 + 빛기둥 + 오라 + 튀는 돌 조각",
@@ -505,7 +505,7 @@ FUNCS = {
     ],
     "barrage_start": ["# 오의 백열권 시작: 오래 타오르는 큰 오라 (세 겹)"] + aura_layers(long=True) + [
         f"particle {P_DUST} ~ ~1 ~ 0.5 0.8 0.5 0 30",
-        "particle minecraft:witch ~ ~1 ~ 0.5 0.8 0.5 0.2 20",
+        "particle minecraft:firework ~ ~1 ~ 0.5 0.8 0.5 0.2 20",
         SND % ("block.beacon.activate", 0.8, 1.6),
         SND % ("entity.warden.sonic_charge", 0.6, 1.6),
     ],
