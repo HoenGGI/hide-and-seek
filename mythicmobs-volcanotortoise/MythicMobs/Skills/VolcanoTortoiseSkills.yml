@@ -125,7 +125,7 @@ VolcanoTortoise_Shell:
 # 마그마 큐브 부르기: 주변 24칸에 마그마 큐브가 6마리 미만일 때만 두 마리
 VolcanoTortoise_Cubes:
   Conditions:
-  - entitiesinradius{types=MAGMA_CUBE;a=<6;r=24} true
+  - mobsinradius{types=MAGMA_CUBE;a=<6;r=24} true
   Skills:
   - summon{m=MAGMA_CUBE;a=2;noise=3} @self
   - effect:particles{p=lava;a=30;hs=2;vs=0.5;y=1} @self

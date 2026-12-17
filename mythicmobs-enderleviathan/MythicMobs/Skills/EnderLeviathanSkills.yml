@@ -96,7 +96,7 @@ EnderLeviathan_Roar:
 # 엔더마이트 부르기: 주변 24칸에 엔더마이트가 6마리 미만일 때만 두 마리
 EnderLeviathan_Mites:
   Conditions:
-  - entitiesinradius{types=ENDERMITE;a=<6;r=24} true
+  - mobsinradius{types=ENDERMITE;a=<6;r=24} true
   Skills:
   - summon{m=ENDERMITE;a=2;noise=4} @self
   - effect:particles{p=portal;a=60;hs=2;vs=1} @self
