@@ -282,6 +282,40 @@ def give_command(k):
     return f"/give @s minecraft:{BASE}[{comps}]"
 
 
+# 손·바닥·액자 등의 표시: 바닐라 handheld 값에 z 축 -45도를 더한다 (모델은 세워 두고 여기서 눕힌다)
+HELD = {
+    "thirdperson_righthand": ([0, -90, 55], [0, 4.0, 0.5], 0.85),
+    "thirdperson_lefthand": ([0, 90, -55], [0, 4.0, 0.5], 0.85),
+    "firstperson_righthand": ([0, -90, 25], [1.13, 3.2, 1.13], 0.68),
+    "firstperson_lefthand": ([0, 90, -25], [1.13, 3.2, 1.13], 0.68),
+    "ground": ([0, 0, 0], [0, 2, 0], 0.5),
+    "head": ([0, 180, 0], [0, 13, 7], 1.0),
+    "fixed": ([0, 180, 0], [0, 0, 0], 1.0),
+}
+TILT = -45
+
+
+def gui_fit(elements, half_max=7.3):
+    """인벤토리: 부품마다 자기 회전을 한 뒤 -45도 눕힌 실제 꼭짓점이 칸 안에 들도록 줄이고 가운데로 옮긴다."""
+    xs, ys = [], []
+    for e in elements:
+        f, t = e["from"], e["to"]
+        r = e.get("rotation")
+        for x in (f[0], t[0]):
+            for y in (f[1], t[1]):
+                for z in (f[2], t[2]):
+                    p = (x, y, z)
+                    if r:
+                        p = smod.rot_pt(p, r["axis"], r["angle"], r["origin"])
+                    p = smod.rot_pt(p, "z", TILT, (8, 8, 8))
+                    xs.append(p[0])
+                    ys.append(p[1])
+    half = max(max(xs) - min(xs), max(ys) - min(ys)) / 2
+    s = min(1.0, half_max / half)
+    mx, my = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    return round(s, 3), [round(-(mx - 8) * s, 2), round(-(my - 8) * s, 2), 0]
+
+
 def build_one(k):
     cs.PAL = dict(k["pal"])
     cs.PARTS = SHAPES[k["shape"]]()
@@ -293,16 +327,30 @@ def build_one(k):
             break
         except SystemExit:
             continue
+    # cherry_sword.build 는 모든 부품을 -45도 눕힌다. 지팡이는 부품마다 자기 회전을 쓰고 눕히기는 display 에서 한다
+    dy = cs.DY
+    for e in elements:
+        r = smod.ROT.get(e["name"])
+        if r:
+            ax, ang, o = r
+            e["rotation"] = {"angle": ang, "axis": ax, "origin": [round(o[0], 4), round(o[1] + dy, 4), round(o[2], 4)]}
+        else:
+            e.pop("rotation", None)
+        e["from"] = [round(v, 4) for v in e["from"]]
+        e["to"] = [round(v, 4) for v in e["to"]]
     names, level = smod.GLOW[k["shape"]]
     for e in elements:
         if e["name"].startswith(names):
             e["light_emission"] = level
-    gui_scale, gui_move = ss.gui_fit(elements)
+    gui_scale, gui_move = gui_fit(elements)
+    display = {n: {"rotation": [r[0], r[1], r[2] + TILT], "translation": t, "scale": [sc] * 3}
+               for n, (r, t, sc) in HELD.items()}
+    display["gui"] = {"rotation": [0, 0, TILT], "translation": gui_move, "scale": [gui_scale] * 3}
     model = {
         "parent": "minecraft:item/handheld",
         "textures": {"0": f"{NS}:item/{k['id']}", "particle": f"{NS}:item/{k['id']}"},
         "gui_light": "front",
-        "display": {"gui": {"rotation": [0, 0, 0], "translation": gui_move, "scale": [gui_scale] * 3}},
+        "display": display,
         "elements": elements,
     }
     return img, model
