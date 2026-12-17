@@ -166,7 +166,7 @@ function heavenOpen(run: text, w: world, x: number, y: number, z: number, ax: te
 		set {_sz} to {_wid}
 		set {_tx} to 0.375
 		set {_tz} to 0
-	execute console command "%{_run}% summon minecraft:block_display %{_x}% %{_y}% %{_z}% {Tags:[""heaven_portal"",""hp_%{_id}%""],block_state:{Name:""minecraft:light_blue_stained_glass""},brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[%{_tx}%f,0f,%{_tz}%f],scale:[%{_sx}%f,%{_hei}%f,%{_sz}%f]}}"
+	execute console command "%{_run}% summon minecraft:block_display %{_x}% %{_y}% %{_z}% {Tags:[""heaven_portal"",""hp_%{_id}%""],block_state:""minecraft:light_blue_stained_glass"",brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[%{_tx}%f,0f,%{_tz}%f],scale:[%{_sx}%f,%{_hei}%f,%{_sz}%f]}}"
 	set {_cx} to {_x} + {_dx} * {_wid} / 2 + {_dz} * 0.5
 	set {_cy} to {_y} + {_hei} / 2
 	set {_cz} to {_z} + {_dz} * {_wid} / 2 + {_dx} * 0.5

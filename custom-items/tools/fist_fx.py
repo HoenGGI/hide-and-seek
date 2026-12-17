@@ -501,7 +501,7 @@ FUNCS = {
         "particle minecraft:explosion ~ ~0.3 ~ 1.5 0.1 1.5 0 4",
         f"particle {P_DUST} ~ ~0.3 ~ 2.5 0.2 2.5 0 50",
         "particle minecraft:large_smoke ~ ~0.2 ~ 2 0.1 2 0.05 25",
-        "particle minecraft:block{block_state:{Name:\"minecraft:deepslate\"}} ~ ~0.2 ~ 2 0.2 2 0.5 80",
+        "particle minecraft:block{block_state:\"minecraft:deepslate\"} ~ ~0.2 ~ 2 0.2 2 0.5 80",
     ],
     "barrage_start": ["# 오의 백열권 시작: 오래 타오르는 큰 오라 (세 겹)"] + aura_layers(long=True) + [
         f"particle {P_DUST} ~ ~1 ~ 0.5 0.8 0.5 0 30",

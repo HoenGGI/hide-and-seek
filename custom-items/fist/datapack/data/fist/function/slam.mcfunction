@@ -10,4 +10,4 @@ playsound minecraft:block.deepslate.break player @a ~ ~ ~ 1 0.6
 particle minecraft:explosion ~ ~0.3 ~ 1.5 0.1 1.5 0 4
 particle minecraft:dust{color:[0.62f,0.22f,1.0f],scale:1.4f} ~ ~0.3 ~ 2.5 0.2 2.5 0 50
 particle minecraft:large_smoke ~ ~0.2 ~ 2 0.1 2 0.05 25
-particle minecraft:block{block_state:{Name:"minecraft:deepslate"}} ~ ~0.2 ~ 2 0.2 2 0.5 80
+particle minecraft:block{block_state:"minecraft:deepslate"} ~ ~0.2 ~ 2 0.2 2 0.5 80

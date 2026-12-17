@@ -3,4 +3,4 @@ summon minecraft:item_display ~ ~1 ~ {Tags:["staffs_fx","tfx_shard","tfx_new"],b
 tag @e[type=minecraft:item_display,tag=tfx_new] remove tfx_new
 playsound minecraft:block.glass.break player @a ~ ~ ~ 0.8 1.3
 particle minecraft:snowflake ~ ~1 ~ 0.3 0.4 0.3 0.08 14
-particle minecraft:block{block_state:{Name:"minecraft:ice"}} ~ ~1 ~ 0.3 0.4 0.3 0 16
+particle minecraft:block{block_state:"minecraft:ice"} ~ ~1 ~ 0.3 0.4 0.3 0 16

@@ -15,4 +15,4 @@ playsound minecraft:block.powder_snow.place player @a ~ ~ ~ 1 0.6
 playsound minecraft:entity.player.hurt_freeze player @a ~ ~ ~ 1 0.8
 particle minecraft:snowflake ~ ~0.3 ~ 2.5 0.2 2.5 0.02 60
 particle minecraft:cloud ~ ~0.2 ~ 2 0.1 2 0.03 20
-particle minecraft:block{block_state:{Name:"minecraft:packed_ice"}} ~ ~0.5 ~ 2 0.4 2 0 50
+particle minecraft:block{block_state:"minecraft:packed_ice"} ~ ~0.5 ~ 2 0.4 2 0 50

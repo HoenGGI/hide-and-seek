@@ -497,7 +497,7 @@ FUNCS = {
                   summon("~ ~1 ~", "shard", "shard", (0.4, 0.4, 1), right=VX, extra=BILL_C), UNTAG,
                   SND % ("block.glass.break", 0.8, 1.3),
                   "particle minecraft:snowflake ~ ~1 ~ 0.3 0.4 0.3 0.08 14",
-                  "particle minecraft:block{block_state:{Name:\"minecraft:ice\"}} ~ ~1 ~ 0.3 0.4 0.3 0 16"],
+                  "particle minecraft:block{block_state:\"minecraft:ice\"} ~ ~1 ~ 0.3 0.4 0.3 0 16"],
     "glacier": ["# 빙결: 바닥 눈꽃 결계 + 둘레에 얼음 가시 여덟 개 + 가운데 큰 가시 (3틱 뒤 솟는다)",
                 summon("~ ~0.06 ~", "frost", "frost", TINY_FLAT)]
     + [f"execute rotated {a} 0 run " + summon(f"^ ^ ^{r}", "spike_r", "icespike", (1.3, 0.01, 1), right=VX, extra=BILL_V)
@@ -506,7 +506,7 @@ FUNCS = {
        SND % ("block.glass.break", 1, 0.7), SND % ("block.powder_snow.place", 1, 0.6), SND % ("entity.player.hurt_freeze", 1, 0.8),
        "particle minecraft:snowflake ~ ~0.3 ~ 2.5 0.2 2.5 0.02 60",
        "particle minecraft:cloud ~ ~0.2 ~ 2 0.1 2 0.03 20",
-       "particle minecraft:block{block_state:{Name:\"minecraft:packed_ice\"}} ~ ~0.5 ~ 2 0.4 2 0 50"],
+       "particle minecraft:block{block_state:\"minecraft:packed_ice\"} ~ ~0.5 ~ 2 0.4 2 0 50"],
     "frozen": ["# 얼어붙은 대상 (0.5초마다)",
                "particle minecraft:snowflake ~ ~1 ~ 0.3 0.5 0.3 0.01 6",
                f"particle {D_ICE} ~ ~1 ~ 0.3 0.5 0.3 0 4"],
