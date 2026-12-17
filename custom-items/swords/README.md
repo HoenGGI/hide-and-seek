@@ -83,7 +83,7 @@
 
 ## 적용 방법
 
-1. `검세트_리소스팩.zip`을 플레이어의 `resourcepacks` 폴더에 넣고 켭니다 (예전 것은 지우고 새 것으로). 벚꽃 검·건틀릿 팩, 서버 팩(BetterModel)과 겹치는 파일이 없어서 함께 켜도 됩니다.
+1. `검세트_리소스팩.zip`을 플레이어의 `resourcepacks` 폴더에 넣고 켭니다 (예전 것은 지우고 새 것으로). 벚꽃 검·장갑 팩, 서버 팩(BetterModel)과 겹치는 파일이 없어서 함께 켜도 됩니다.
 2. `검세트_이펙트_데이터팩.zip`을 서버 `world/datapacks/`에 넣고 `/reload` 합니다. 예전에 넣은 `동양도_데이터팩.zip`이나 `검세트_데이터팩.zip`이 있다면 지웁니다.
 3. `skript/swords.sk`를 서버 `plugins/Skript/scripts/`에 넣고 `/sk reload swords` 합니다.
 4. 티렉스 이빨이 떨어지게 하려면 `mythicmobs-trex/MythicMobs/Mobs/TRex.yml`을 서버에 다시 넣고 `/mm reload` 합니다.

@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "강철 건틀릿 (gauntlet:steel_gauntlet)",
+    "description": "장갑 장비 (gloves:*)",
     "pack_format": 46,
     "supported_formats": {
       "min_inclusive": 46,

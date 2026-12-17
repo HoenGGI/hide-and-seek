@@ -3,7 +3,7 @@
 #
 # 처음 들어오면 종족 고르는 화면이 뜬다. 한 번 고르면 오피만 바꿀 수 있다.
 #
-#   인간     주먹    무술(주먹 기술)은 인간만 익힌다. 맨손 피해 +2. 경지(맷집·힘·기술)가 1.25배 빨리 쌓인다
+#   인간     주먹    무술(주먹 기술)은 인간만 익힌다. 맨손·장갑 피해 +2. 경지(맷집·힘·기술)가 1.25배 빨리 쌓인다
 #   엘프     지팡이  지팡이 스킬 쿨타임 -25%, 활·쇠뇌 피해 +25%. 이동 속도 +10%, 점프 조금 높게, 낙하 피해 1칸 덜.
 #                    대신 최대 체력 -1칸
 #   언데드   검      검 피해 +20%, 검 스킬(검 세트, 매화도) 쿨타임 -25%. 독·위더·익사 피해 없음.
@@ -59,7 +59,7 @@ function raceLines(r: text) :: texts:
 	if {_r} is "human":
 		add "&e잘 쓰는 것: &f주먹 (무술)" to {_l::*}
 		add "&a+ &f무술(주먹 기술)은 인간만 익힐 수 있다" to {_l::*}
-		add "&a+ &f맨손 피해 +2" to {_l::*}
+		add "&a+ &f맨손·장갑 피해 +2" to {_l::*}
 		add "&a+ &f맷집·힘·기술의 경지가 1.25배 빨리 쌓인다" to {_l::*}
 		add "&7약점 없음. 무엇이든 될 수 있는 종족" to {_l::*}
 	else if {_r} is "elf":
@@ -183,7 +183,16 @@ on quit:
 
 
 # ---------------------------------------------------------------- 능력
-# 인간: 맨손 +2 / 엘프: 활·쇠뇌 +25% / 언데드: 검 +20%
+# 맨손이거나 장갑(gloves.sk, 설명에 '<등급> 등급 · 장갑' 줄)을 끼었는지
+function raceBareHand(p: player) :: boolean:
+	if tool of {_p} is air:
+		return true
+	loop lore of tool of {_p}:
+		if uncolored loop-value ends with " 등급 · 장갑":
+			return true
+	return false
+
+# 인간: 맨손(장갑 포함) +2 / 엘프: 활·쇠뇌 +25% / 언데드: 검 +20%
 on damage:
 	attacker is a player
 	set {_p} to attacker
@@ -191,7 +200,7 @@ on damage:
 	{_r} is not ""
 	if {_r} is "human":
 		damage cause is attack
-		tool of {_p} is air
+		raceBareHand({_p}) is true
 		add 2 to damage
 	else if {_r} is "elf":
 		damage cause is projectile

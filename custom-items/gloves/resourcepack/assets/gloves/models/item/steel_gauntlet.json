@@ -1,7 +1,7 @@
 {
  "textures": {
-  "0": "gauntlet:item/steel_gauntlet",
-  "particle": "gauntlet:item/steel_gauntlet"
+  "0": "gloves:item/steel_gauntlet",
+  "particle": "gloves:item/steel_gauntlet"
  },
  "gui_light": "side",
  "display": {
@@ -29,8 +29,8 @@
     5
    ],
    "translation": [
-    -2.5,
-    4,
+    -3.5,
+    5,
     -1
    ],
    "scale": [

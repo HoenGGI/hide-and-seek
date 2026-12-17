@@ -21,7 +21,7 @@ SOURCES = [
     ("cherry-blossom-sword", "검"),
     ("swords", "검"),
     ("staffs", "지팡이"),
-    ("gauntlet", "장비"),
+    ("gloves", "장갑"),
     ("angel-wings", "장비"),
     ("mob-loot", "재료"),
     ("mob-armor", "갑옷"),

@@ -3,9 +3,9 @@
 | 아이템 | 폴더 | 아이템 모델 ID |
 |---|---|---|
 | 매화도 (전설, 예전 이름 벚꽃 검) | `cherry-blossom-sword/` | `sakura:cherry_blossom_sword` |
-| 강철 건틀릿 | `gauntlet/` | `gauntlet:steel_gauntlet` |
 | 검 세트 (일반 목도 · 고급 철 롱소드 · 희귀 다이아 레이피어 · 영웅 폭군 쌍검) | `swords/` | `swords:wooden_katana` 등 |
-| 무술 (맨손 주먹 기술, 보라 오라) | `fist/` | (아이템 없음, 몸에 익히는 기술) |
+| 무술 (맨손 주먹 기술, 하얀 오라) | `fist/` | (아이템 없음, 몸에 익히는 기술) |
+| 장갑 (주먹에 끼는 장비 5가지, 무술 기술이 그대로 나감, `/장갑`으로 제작) | `gloves/` | `gloves:steel_gauntlet` 등 |
 | 지팡이 세트 (일반 견습 · 고급 화염 · 희귀 서리 · 영웅 뇌전) | `staffs/` | `staffs:apprentice_staff` 등 |
 | 천사의 날개 (천국 느낌 겉날개) | `angel-wings/` | `heaven:angel_wings` |
 | 몹 전리품 (갑옷 재료 44종, 커스텀 몹 22종이 떨굼) | `mob-loot/` | `loot:bison_hide` 등 |
@@ -25,7 +25,7 @@
 ```
 
 이름은 **띄어쓰기 없이** 씁니다: 매화도, 목도, 철롱소드, 다이아레이피어, 폭군쌍검, 티렉스이빨,
-견습지팡이, 화염지팡이, 서리지팡이, 뇌전지팡이, 강철건틀릿, 천사의날개, 그리고 몹 전리품 재료(예: 들소털가죽). (`/weapon`, `/커스텀아이템`도 같은 명령어)
+견습지팡이, 화염지팡이, 서리지팡이, 뇌전지팡이, 수련붕대, 강철건틀릿, 맹수발톱장갑, 화산건틀릿, 천상의권갑, 천사의날개, 그리고 몹 전리품 재료(예: 들소털가죽). (`/weapon`, `/커스텀아이템`도 같은 명령어)
 무술은 아이템이 아니라서 `/무술 전수 <플레이어>`로 줍니다.
 
 ## 쿨타임 표시 (핫바 오른쪽 스킬 칸)
@@ -40,7 +40,7 @@
 ```bash
 python3 custom-items/tools/cherry_sword.py   # 검 모델 -> custom-items/cherry-blossom-sword/
 python3 custom-items/tools/sakura_fx.py      # 스킬 이펙트 + 데이터팩 (꼭 cherry_sword.py 다음에 실행)
-python3 custom-items/tools/gauntlet.py       # 강철 건틀릿 -> custom-items/gauntlet/
+python3 custom-items/tools/gloves.py         # 장갑 5가지 (모델 + /장갑 스크립트) -> custom-items/gloves/ (mob_loot.py 다음에)
 python3 custom-items/tools/sword_set.py      # 검 세트 -> custom-items/swords/
 python3 custom-items/tools/swords_fx.py      # 검 세트 스킬 이펙트 + 데이터팩 (꼭 sword_set.py 다음에 실행)
 python3 custom-items/tools/fist_fx.py        # 무술(주먹) 기술 이펙트 + 리소스팩 + 데이터팩 -> custom-items/fist/

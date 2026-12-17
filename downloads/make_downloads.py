@@ -28,7 +28,8 @@ ITEMS = [
     ("staffs", "지팡이 세트 (견습 · 화염 · 서리 · 뇌전)",
      "지팡이세트_리소스팩.zip", "지팡이세트_이펙트_데이터팩.zip", "skript/staffs.sk"),
     ("fist", "무술 (주먹 기술)", "주먹_리소스팩.zip", "주먹_이펙트_데이터팩.zip", "skript/fist.sk"),
-    ("gauntlet", "강철 건틀릿", "건틀릿_리소스팩.zip", None, None),
+    ("gloves", "장갑 장비 (수련 붕대 · 강철 건틀릿 · 맹수 발톱 장갑 · 화산 건틀릿 · 천상의 권갑)", "장갑_리소스팩.zip", None,
+     "skript/gloves.sk"),
     ("angel-wings", "천사의 날개 (겉날개)", "천사날개_리소스팩.zip", None, None),
     ("mob-loot", "몹 전리품 (갑옷 재료 44종, 몹 22종이 떨굼)", "몹전리품_리소스팩.zip", None, None),
     ("mob-armor", "몹 갑옷 세트 (6벌, 여러 몹 재료를 섞어 제작, 세트 효과)", "몹갑옷_리소스팩.zip", None, "skript/mob_armor.sk"),
@@ -70,7 +71,7 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
@@ -166,7 +167,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문, 조리 기구, 경지, 종족 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 조리 기구, 경지, 종족 (.sk)")
     w("   world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)")
     w("   ```")
     w("   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.")
@@ -176,7 +177,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")
@@ -226,6 +227,12 @@ def readme(mob_list, n_files):
       "대장장이 작업대 근처에서 `/갑옷` (목록), `/갑옷 사냥꾼 흉갑` (만들기).")
     w("네 부위를 다 입으면 세트 효과가 켜집니다. 오피는 `/갑옷 <세트> 전부 [플레이어]`로 재료 없이 줄 수 있습니다. 자세한 내용은 `custom-items/mob-armor/README.md`.")
     w("")
+    w("## 7-1. 장갑")
+    w("")
+    w("주먹에 끼는 장갑 5가지(수련 붕대, 강철 건틀릿, 맹수 발톱 장갑, 화산 건틀릿, 천상의 권갑)입니다. "
+      "주 손에 끼면 맨손과 같아서 무술 기술이 그대로 나가고, 장갑마다 공격력과 고유 능력이 붙습니다 (`gloves.sk`).")
+    w("대장장이 작업대 근처에서 `/장갑` (목록), `/장갑 <이름> 만들기`. 오피는 `/장갑 <이름> 줘 [플레이어]`. 자세한 내용은 `custom-items/gloves/README.md`.")
+    w("")
     w("## 8. 조리 기구 (요리 시스템용)")
     w("")
     w("가마솥(끓이기)과 철판 화덕(볶기·굽기)을 바닥에 설치하는 MythicMobs 가구입니다. "
@@ -245,7 +252,7 @@ def readme(mob_list, n_files):
     w("")
     w("| 종족 | 잘 쓰는 것 | 강한 점 | 약한 점 |")
     w("|---|---|---|---|")
-    w("| 인간 | 주먹 (무술) | 무술은 인간만, 맨손 피해 +2, 경지 1.25배 빨리 | 없음 |")
+    w("| 인간 | 주먹 (무술) | 무술은 인간만, 맨손·장갑 피해 +2, 경지 1.25배 빨리 | 없음 |")
     w("| 엘프 | 지팡이, 활 | 지팡이 쿨타임 -25%, 활 피해 +25%, 빠르고 높이 뜀 | 체력 -1칸 |")
     w("| 언데드 | 검 | 검 피해 +20%, 검 스킬 쿨타임 -25%, 독·위더·익사 면역, 좀비·스켈레톤이 먼저 안 덤빔 | 낮에 하늘 아래서 투구 없으면 불탐 |")
     w("")

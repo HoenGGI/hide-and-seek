@@ -71,7 +71,7 @@
 
 ## 적용 방법
 
-1. `지팡이세트_리소스팩.zip`을 플레이어의 `resourcepacks` 폴더에 넣고 켭니다. 다른 팩(벚꽃 검, 검 세트, 무술, 건틀릿, BetterModel)과 겹치는 파일이 없어서 함께 켜도 됩니다.
+1. `지팡이세트_리소스팩.zip`을 플레이어의 `resourcepacks` 폴더에 넣고 켭니다. 다른 팩(벚꽃 검, 검 세트, 무술, 장갑, BetterModel)과 겹치는 파일이 없어서 함께 켜도 됩니다.
 2. `지팡이세트_이펙트_데이터팩.zip`을 서버 `world/datapacks/`에 넣고 `/reload` 합니다.
 3. `skript/staffs.sk`를 서버 `plugins/Skript/scripts/`에 넣고 `/sk reload staffs` 합니다.
 
