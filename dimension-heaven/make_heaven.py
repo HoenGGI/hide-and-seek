@@ -6,6 +6,7 @@
 - 섬 아래로 구름이 깔린다 (구름 높이 20). 비가 오지 않는다.
 - 밝은 하늘색 하늘, 하얀 안개, 맑은 하늘색 물. 낮과 밤은 오버월드와 같이 간다.
 - 몬스터는 저절로 생기지 않고, 양, 토끼, 닭만 나온다.
+- 섬 위에 천상 신전과 하늘 마을이 저절로 생긴다 (heaven_structures.py).
 
 마인크래프트 26.3 (데이터팩 형식 121) 의 바닐라 파일 형식을 따랐다.
 섬 지형은 바닐라 '떠 있는 섬' 세계 유형과 같은 밀도 함수를 쓰고, 블록만 바꾼다.
@@ -14,7 +15,10 @@
 import json
 import os
 import shutil
+import sys
 import zipfile
+
+sys.dont_write_bytecode = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "datapack")
@@ -199,6 +203,10 @@ FILES = {
     f"data/{NS}/worldgen/biome/meadow.json": BIOME,
 }
 
+# 섬 위에 저절로 생기는 구조물 (천상 신전, 하늘 마을) - heaven_structures.py
+import heaven_structures  # noqa: E402
+FILES.update(heaven_structures.files())
+
 
 def main():
     if os.path.isdir(PACK):
@@ -206,12 +214,18 @@ def main():
     for rel, obj in FILES.items():
         path = os.path.join(PACK, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
+        if isinstance(obj, bytes):
+            with open(path, "wb") as f:
+                f.write(obj)
+            continue
         with open(path, "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, indent=2)
             f.write("\n")
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
         for rel in sorted(FILES):
             z.write(os.path.join(PACK, rel), rel)
+    heaven_structures.preview([heaven_structures.temple(), heaven_structures.village()],
+                              os.path.join(HERE, "structures_preview.png"))
     print(f"saved {len(FILES)} files -> {os.path.relpath(PACK)}, {os.path.relpath(ZIP)}")
 
 

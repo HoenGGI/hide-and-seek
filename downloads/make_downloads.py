@@ -270,6 +270,9 @@ def readme(mob_list, n_files):
       "(안 켜면 블록이 다른 블록으로 바뀜). 작업대 근처에서 `/천국블록`으로 만들고, 오피는 `/천국블록 줘 <이름> [개수]`. "
       "자세한 내용은 `custom-items/heaven-blocks/README.md`.")
     w("")
+    w("천국 섬에는 이 블록으로 지은 **천상 신전**과 **하늘 마을**이 저절로 생깁니다 (천국 데이터팩에 들어 있음, 새로 만들어지는 청크에만). "
+      "찾기: `/locate structure heaven:temple`, `/locate structure heaven:village`. 자세한 내용은 `dimension-heaven/README.md`.")
+    w("")
     w("## 9. 경지 (맷집 · 힘 · 기술)")
     w("")
     w("많이 맞으면 **맷집의 경지**(체력 +5칸), 많이 때리면 **힘의 경지**(공격력 +2.5), 스킬을 많이 쓰면 **기술의 경지**(쿨타임 -20%)가 쌓입니다. "
