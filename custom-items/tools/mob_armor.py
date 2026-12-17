@@ -127,6 +127,10 @@ SETS = {
                       attrs=[("water_movement_efficiency", 0.25, "add_value"), ("max_health", 2.0, "add_value")],
                       helm=[("oxygen_bonus", 2.0, "add_value")], bonus=["regen", "water_resist2", "water_breath"],
                       flavor="깊은 바다의 압력도 견딘다"),
+    "volcanotortoise": dict(pattern="void", base=(64, 62, 68), trim=(30, 26, 34), accent=(255, 130, 30), deco="spikes",
+                            attrs=[("burning_time", -0.25, "add_value"), ("knockback_resistance", 0.05, "add_value"),
+                                   ("max_health", 1.0, "add_value")],
+                            bonus=["fireres", "resist1"], flavor="용암 속에서도 식지 않는 껍질"),
 }
 
 
@@ -215,7 +219,7 @@ def components(s, p):
         # 바닐라 능력치 줄(머리에 있을 때: ...)은 숨기고 설명에 정리해 둔다
         "minecraft:tooltip_display": {"hidden_components": ["minecraft:attribute_modifiers", "minecraft:dyed_color"]},
     }
-    if s["key"] == "salamander":
+    if s["key"] in ("salamander", "volcanotortoise"):   # 불, 용암에 타 없어지지 않음
         comps["minecraft:damage_resistant"] = {"types": "#minecraft:is_fire"}
     return comps
 

@@ -55,7 +55,9 @@ def mobs():
         with open(mob_yml, encoding="utf-8") as f:
             internal = next(l.split(":")[0] for l in f if re.match(r"^[A-Za-z]", l))
         bb = glob.glob(os.path.join(d, "*.bbmodel"))[0]
-        out.append({"dir": os.path.basename(d), "name": name, "heaven": heaven,
+        spawns = "".join(open(y, encoding="utf-8").read() for y in ymls if "RandomSpawns" in y)
+        note = "천국 전용" if heaven else ("네더 보스" if "world_nether" in spawns else "")
+        out.append({"dir": os.path.basename(d), "name": name, "heaven": heaven, "note": note,
                     "id": internal, "bbmodel": bb, "ymls": ymls})
     return out
 
@@ -194,7 +196,7 @@ def readme(mob_list, n_files):
     w("| 몹 | 소환 명령어 | 비고 |")
     w("|---|---|---|")
     for m in mob_list:
-        w(f"| {m['name']} | `/mm mobs spawn {m['id']}` | {'천국 전용' if m['heaven'] else ''} |")
+        w(f"| {m['name']} | `/mm mobs spawn {m['id']}` | {m['note']} |")
     w("")
     w("몹마다 자세한 설명은 `mythicmobs-<이름>/README.md`에 있습니다.")
     w("")

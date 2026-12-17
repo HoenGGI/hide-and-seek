@@ -1,0 +1,65 @@
+# 화산 거북 (MythicMobs 5 + BetterModel)
+# 현무암 삼각주를 느릿느릿 걷는 네더의 보스. 등껍질 위 분화구가 살아 있는 화산이다.
+# 분화로 불덩이를 떨어뜨리고, 불을 뿜고, 앞발로 땅을 내리찍는다.
+# 체력이 절반 아래로 떨어지면 등껍질 속에 숨어 몸을 굳히고 마그마 큐브를 부른다.
+# 소환: /mm mobs spawn VolcanoTortoise
+VolcanoTortoise:
+  Type: RAVAGER               # 느리고 묵직하게 들이받는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&c화산 거북'
+  Health: 600
+  Damage: 14
+  Armor: 12
+  BossBar:
+    Enabled: true
+    Title: '&c화산 거북'
+    Range: 48
+    Color: RED
+    Style: SEGMENTED_10
+  Options:
+    MovementSpeed: 0.22
+    KnockbackResistance: 1
+    FollowRange: 40
+    Silent: true              # 약탈수 소리 끄기
+    PreventOtherDrops: true
+    Despawn: false
+  DamageModifiers:            # 불, 용암에 끄떡없음
+  - FIRE 0
+  - FIRE_TICK 0
+  - LAVA 0
+  - HOT_FLOOR 0
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  Skills:
+  # 모델 입히기 (idle=숨쉬기, walk=걷기, death 는 BetterModel 이 알아서 재생)
+  - model{mid=volcanotortoise} @self ~onSpawn
+  - skill{s=VolcanoTortoise_Appear} @self ~onSpawn
+  # 물기 / 맞았을 때
+  - state{mid=volcanotortoise;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.ravager.attack;v=2;p=0.6} @self ~onAttack
+  - ignite{ticks=60} @target ~onAttack
+  - state{mid=volcanotortoise;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.turtle.hurt;v=2;p=0.5} @self ~onDamaged 0.5
+  # 특수 공격 (전투 중)
+  - skill{s=VolcanoTortoise_Erupt} @self ~onTimer:100
+  - skill{s=VolcanoTortoise_Breath} @self ~onTimer:60
+  - skill{s=VolcanoTortoise_Slam} @self ~onTimer:40
+  - skill{s=VolcanoTortoise_Shell} @self ~onTimer:40
+  # 체력 절반 아래: 등껍질 틈에서 열기가 새어 나와 주변을 태운다
+  - skill{s=VolcanoTortoise_Heat} @self ~onTimer:20
+  # 평소: 분화구에서 연기가 피어오르고 가끔 낮게 운다
+  - effect:particles{p=large_smoke;a=6;hs=0.3;vs=0.4;y=3} @self ~onTimer:10
+  - effect:particles{p=lava;a=1;hs=0.3;vs=0.2;y=3} @self ~onTimer:30
+  - sound{s=entity.turtle.ambient_land;v=2;p=0.5} @self ~onTimer:200 0.4
+  # 죽을 때: 분화구가 식으며 연기와 불똥이 터진다
+  - sound{s=entity.generic.explode;v=2;p=0.6} @self ~onDeath
+  - sound{s=block.lava.extinguish;v=2;p=0.5} @self ~onDeath
+  - effect:particles{p=large_smoke;a=150;hs=2;vs=1.5;y=1.5} @self ~onDeath
+  - effect:particles{p=lava;a=40;hs=1.5;vs=1;y=2} @self ~onDeath
+  - skill{s=VolcanoTortoise_Loot} @self ~onDeath   # 갑옷 재료 전리품 (VolcanoTortoiseLoot.yml)
+  Drops:
+  - magma_cream 4to8 1
+  - blaze_powder 3to6 1
+  - obsidian 2to5 1
+  - netherite_scrap 1 0.15

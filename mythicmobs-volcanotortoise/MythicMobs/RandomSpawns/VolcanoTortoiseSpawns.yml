@@ -1,0 +1,15 @@
+# 화산 거북 자연 스폰 (MythicMobs RandomSpawns)
+# 네더의 현무암 삼각주 땅 위에서만 드물게 나온다.
+# 보스급이라 주변 200칸에 한 마리도 없을 때만 나온다.
+VolcanoTortoiseDeltas:
+  Action: ADD
+  MobType: VolcanoTortoise
+  Worlds: world_nether
+  Biomes:
+  - basalt_deltas
+  PositionType: LAND
+  Chance: 0.002
+  Priority: 1
+  Cooldown: 600
+  Conditions:
+  - mobsinradius{types=VolcanoTortoise;a=<1;r=200} true

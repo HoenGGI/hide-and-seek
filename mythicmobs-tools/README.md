@@ -24,6 +24,7 @@ python3 mythicmobs-tools/enderleviathan.py  # -> mythicmobs-enderleviathan/ender
 python3 mythicmobs-tools/skymanta.py     # -> mythicmobs-skymanta/skymanta.bbmodel, skymanta.png
 python3 mythicmobs-tools/seraph.py       # -> mythicmobs-seraph/seraph.bbmodel, seraph.png
 python3 mythicmobs-tools/skylion.py      # -> mythicmobs-skylion/skylion.bbmodel, skylion.png
+python3 mythicmobs-tools/volcanotortoise.py  # -> mythicmobs-volcanotortoise/volcanotortoise.bbmodel, volcanotortoise.png
 ```
 
 - `bbmodel_lib.py`: 공통 라이브러리. 큐브, 뼈, 박스 UV 텍스처 배치, 애니메이션 저장을 담당합니다.

@@ -1,0 +1,140 @@
+# 화산 거북 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 등장
+# 땅속 용암에서 천천히 솟아오른다 (appear 3초)
+VolcanoTortoise_Appear:
+  Skills:
+  - state{mid=volcanotortoise;s=appear;li=0;lo=3} @self
+  - sound{s=block.lava.ambient;v=2;p=0.5} @self
+  - sound{s=entity.ravager.roar;v=2;p=0.5} @self
+  - effect:particles{p=lava;a=60;hs=3;vs=0.5;y=0.3} @self
+  - effect:particlering{p=flame;r=4;points=40;a=1;y=0.2} @self
+  - delay 30
+  - effect:particles{p=large_smoke;a=80;hs=2;vs=1;y=1} @self
+
+# ---------------------------------------------------------------- 공격
+# 분화: 몸을 웅크리고 분화구에서 용암을 뿜어 올린다 (erupt 2.4초, 0.8~1.8초 분출).
+# 20칸 안 플레이어들 발밑에 불덩이가 두 차례 떨어진다. 떨어질 곳에는 1초 전에 불꽃 원이 보인다
+VolcanoTortoise_Erupt:
+  Cooldown: 18
+  Conditions:
+  - targetwithin{d=20} true
+  Skills:
+  - state{mid=volcanotortoise;s=erupt;li=0;lo=2} @self
+  - sound{s=entity.ravager.roar;v=2;p=0.6} @self
+  - delay 16
+  - sound{s=entity.generic.explode;v=2;p=0.5} @self
+  - sound{s=block.lava.pop;v=2;p=0.6} @self
+  - effect:particles{p=lava;a=60;hs=0.6;vs=0.4;y=3.2;speed=0.4} @self
+  - effect:particles{p=flame;a=60;hs=0.4;vs=2;y=4;speed=0.1} @self
+  - skill{s=VolcanoTortoise_Meteor} @PlayerLocationsInRadius{r=20}
+  - delay 12
+  - effect:particles{p=lava;a=40;hs=0.6;vs=0.4;y=3.2;speed=0.4} @self
+  - skill{s=VolcanoTortoise_Meteor} @PlayerLocationsInRadius{r=20}
+
+# 불덩이 하나: 경고 원 → 1초 뒤 떨어져 터짐. 2.5칸 안 피해 8 + 3초 불
+VolcanoTortoise_Meteor:
+  Skills:
+  - effect:particlering{p=flame;r=2.5;points=24;a=1;y=0.2} @origin
+  - effect:particles{p=small_flame;a=20;hs=1.2;vs=0.1;y=0.2} @origin
+  - delay 10
+  - effect:particlering{p=flame;r=2.5;points=24;a=1;y=0.2} @origin
+  - delay 10
+  - effect:particles{p=lava;a=30;hs=1;vs=0.5;y=0.5} @origin
+  - effect:particles{p=explosion;a=2;hs=0.5;vs=0.3;y=0.5} @origin
+  - effect:particles{p=large_smoke;a=20;hs=1;vs=0.6;y=0.6} @origin
+  - sound{s=entity.generic.explode;v=1.5;p=0.8} @origin
+  - damage{a=8} @PlayersNearOrigin{r=2.5}
+  - ignite{ticks=60} @PlayersNearOrigin{r=2.5}
+
+# 불 뿜기: 고개를 쳐들었다가 좌우로 훑으며 불길을 뿜는다 (breath 2.6초, 0.8~2.0초)
+# 불덩이 다섯 줄기. 맞으면 피해 6 + 4초 불
+VolcanoTortoise_Breath:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=16} true
+  Skills:
+  - state{mid=volcanotortoise;s=breath;li=0;lo=2} @self
+  - sound{s=entity.ravager.roar;v=1.5;p=0.8} @self
+  - delay 16
+  - sound{s=entity.blaze.shoot;v=2;p=0.5} @self
+  - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
+  - delay 6
+  - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
+  - delay 6
+  - sound{s=entity.blaze.shoot;v=2;p=0.6} @self
+  - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
+  - delay 6
+  - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
+  - delay 6
+  - sound{s=entity.blaze.shoot;v=2;p=0.5} @self
+  - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
+
+VolcanoTortoise_Breath-Tick:
+  Skills:
+  - effect:particles{p=flame;a=10;hs=0.4;vs=0.4;speed=0.02} @origin
+  - effect:particles{p=large_smoke;a=2;hs=0.3;vs=0.3} @origin
+
+VolcanoTortoise_Breath-Hit:
+  Skills:
+  - damage{a=6}
+  - ignite{ticks=80}
+  - effect:particles{p=flame;a=30;hs=0.6;vs=0.6;y=1}
+
+# 내리찍기: 앞몸을 들어 올렸다가 땅을 쾅 찍는다 (slam 2초, 0.9초 = 18틱에 닿음)
+# 7칸 안 피해 10, 띄워 보내고 구속 II 3초
+VolcanoTortoise_Slam:
+  Cooldown: 10
+  Conditions:
+  - targetwithin{d=7} true
+  Skills:
+  - state{mid=volcanotortoise;s=slam;li=0;lo=2} @self
+  - sound{s=entity.ravager.stunned;v=2;p=0.5} @self
+  - delay 18
+  - sound{s=entity.generic.explode;v=2;p=0.5} @self
+  - sound{s=block.basalt.break;v=2;p=0.5} @self
+  - damage{a=10} @PlayersInRadius{r=7}
+  - throw{velocity=6;velocityY=6} @PlayersInRadius{r=7}
+  - potion{type=SLOWNESS;duration=60;level=1} @PlayersInRadius{r=7}
+  - effect:particlering{p=lava;r=5;points=30;a=1;y=0.3} @self
+  - effect:particles{p=large_smoke;a=60;hs=4;vs=0.3;y=0.3} @self
+  - effect:particles{p=flame;a=60;hs=4;vs=0.2;y=0.2;speed=0.05} @self
+
+# 등껍질 숨기: 체력이 절반 아래일 때 머리와 다리를 넣고 몸을 굳힌다 (shell 4초)
+# 4초 동안 저항 III, 체력 30 회복, 마그마 큐브 두 마리를 부름
+VolcanoTortoise_Shell:
+  Cooldown: 30
+  Conditions:
+  - health{h=<300} true
+  - targetwithin{d=24} true
+  Skills:
+  - state{mid=volcanotortoise;s=shell;li=0;lo=2} @self
+  - sound{s=entity.turtle.egg_crack;v=2;p=0.5} @self
+  - sound{s=block.lava.extinguish;v=2;p=0.6} @self
+  - potion{type=RESISTANCE;duration=80;level=2} @self
+  - potion{type=SLOWNESS;duration=80;level=9} @self
+  - heal{amount=30} @self
+  - effect:particles{p=large_smoke;a=80;hs=2;vs=1;y=1.5} @self
+  - delay 20
+  - skill{s=VolcanoTortoise_Cubes} @self
+  - delay 44
+  - sound{s=entity.ravager.roar;v=2;p=0.7} @self
+  - effect:particlering{p=flame;r=4;points=40;a=1;y=0.3} @self
+
+# 마그마 큐브 부르기: 주변 24칸에 마그마 큐브가 6마리 미만일 때만 두 마리
+VolcanoTortoise_Cubes:
+  Conditions:
+  - entitiesinradius{types=MAGMA_CUBE;a=<6;r=24} true
+  Skills:
+  - summon{m=MAGMA_CUBE;a=2;noise=3} @self
+  - effect:particles{p=lava;a=30;hs=2;vs=0.5;y=1} @self
+
+# 열기: 체력이 절반 아래일 때 1초마다 3칸 안 플레이어에게 피해 2 + 2초 불
+VolcanoTortoise_Heat:
+  Conditions:
+  - health{h=<300} true
+  Skills:
+  - effect:particlering{p=flame;r=3;points=16;a=1;y=0.2} @self
+  - damage{a=2;ia=true} @PlayersInRadius{r=3}
+  - ignite{ticks=40} @PlayersInRadius{r=3}

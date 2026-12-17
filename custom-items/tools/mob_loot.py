@@ -125,6 +125,10 @@ MOBS = [
      "main": ("baleen_plate", "고래수염 판", "영웅", "판", "휘어도 부러지지 않는 질긴 수염 판", "baleen"),
      "core": ("abyss_pearl", "심해 진주", "전설", "진주", "깊은 바다의 압력이 빚은 진주", "pearl"),
      "main_drops": [1, 1, 1, 1, 1, 0.5], "core_drops": [0.6]},
+    {"dir": "volcanotortoise", "name": "화산 거북", "mobs": ["VolcanoTortoise"], "skill": "VolcanoTortoise",
+     "main": ("volcano_shell", "화산 등껍질 조각", "전설", "판", "판 사이 틈으로 아직 용암이 흐른다", "volcano_shell"),
+     "core": ("magma_core", "분화구 핵", "전설", "핵", "식지 않는 화산의 심장", "magma_core"),
+     "main_drops": [1, 1, 1, 1, 0.5], "core_drops": [0.6]},
 ]
 
 
@@ -698,6 +702,8 @@ ART = {
     "void_core": lambda c: draw_orb(c, (60, 20, 90), (200, 110, 255), (230, 190, 255), inner="void"),
     "baleen": lambda c: draw_baleen(c),
     "pearl": lambda c: draw_orb(c, (196, 212, 226), (150, 176, 206), (255, 255, 255)),
+    "volcano_shell": lambda c: draw_scales(c, (64, 62, 68), (255, 130, 30), "void"),
+    "magma_core": lambda c: draw_orb(c, (64, 30, 26), (255, 140, 30), (255, 220, 120), inner="flame"),
 }
 
 
