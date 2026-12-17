@@ -470,19 +470,25 @@ every 1 second:
 			if mobArmorHas({_p}, "water_resist2") is true:
 				set {_res} to 2
 			if mobArmorHas({_p}, "water_breath") is true:
-				apply potion of water breathing of tier 1 without any particles for 3 seconds to {_p}
+				apply potion effect of water breathing of tier 1 for 3 seconds to {_p}:
+					hide the effect's particles
 		if mobArmorHas({_p}, "resist1") is true:
 			set {_res} to max({_res}, 1)
 		if {_str} > 0:
-			apply potion of strength of tier {_str} without any particles for 3 seconds to {_p}
+			apply potion effect of strength of tier {_str} for 3 seconds to {_p}:
+				hide the effect's particles
 		if {_res} > 0:
-			apply potion of resistance of tier {_res} without any particles for 3 seconds to {_p}
+			apply potion effect of resistance of tier {_res} for 3 seconds to {_p}:
+				hide the effect's particles
 		if mobArmorHas({_p}, "speed1") is true:
-			apply potion of speed of tier 1 without any particles for 3 seconds to {_p}
+			apply potion effect of speed of tier 1 for 3 seconds to {_p}:
+				hide the effect's particles
 		if mobArmorHas({_p}, "jump1") is true:
-			apply potion of jump boost of tier 1 without any particles for 3 seconds to {_p}
+			apply potion effect of jump boost of tier 1 for 3 seconds to {_p}:
+				hide the effect's particles
 		if mobArmorHas({_p}, "fireres") is true:
-			apply potion of fire resistance of tier 1 without any particles for 3 seconds to {_p}
+			apply potion effect of fire resistance of tier 1 for 3 seconds to {_p}:
+				hide the effect's particles
 		# 재생은 걸려 있지 않을 때만 건다 (계속 새로 걸면 너무 빨리 찬다)
 		set {_regen} to false
 		if mobArmorHas({_p}, "regen") is true:
@@ -499,7 +505,8 @@ every 1 second:
 					set {_go} to false
 			if {_go} is true:
 				set {-mobarmor::regen::%{_id}%} to now
-				apply potion of regeneration of tier 1 without any particles for 6 seconds to {_p}
+				apply potion effect of regeneration of tier 1 for 6 seconds to {_p}:
+					hide the effect's particles
 
 # 느린 낙하: 높이 떨어지기 시작하면 (웅크리면 끔)
 every 5 ticks:
@@ -508,7 +515,8 @@ every 5 ticks:
 		loop-player is not sneaking
 		loop-player is not on ground
 		fall distance of loop-player > 3
-		apply potion of slow falling of tier 1 without any particles for 1 second to loop-player
+		apply potion effect of slow falling of tier 1 for 1 second to loop-player:
+			hide the effect's particles
 
 # 사냥꾼: 때린 적 중독
 on damage:
@@ -516,7 +524,7 @@ on damage:
 	victim is not attacker
 	mobArmorHas(attacker, "venom") is true
 	chance of 40%:
-		apply potion of poison of tier 1 for 3 seconds to victim
+		apply potion effect of poison of tier 1 for 3 seconds to victim
 
 # 설원 모피: 가루눈 추위 피해 없음
 on damage:
