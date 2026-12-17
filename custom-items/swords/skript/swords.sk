@@ -299,7 +299,8 @@ every 5 ticks:
 			add swordHudSlot({_p}, "roar", "") to {_g::*}
 		if size of {_g::*} > 0:
 			set {-swordshud::%{_id}%} to true
-			send action bar "<font:swords:hud>%swordHudLine({_g::*})%" to {_p}
+			# Skript 2.15 부터 <font:> 태그는 formatted 로 감싸야 글꼴이 바뀐다 (안 감싸면 태그가 글자 그대로 보인다)
+			send action bar formatted "<font:swords:hud>%swordHudLine({_g::*})%" to {_p}
 		else if {-swordshud::%{_id}%} is set:
 			# 무기를 내려놓으면 바로 지운다
 			delete {-swordshud::%{_id}%}
