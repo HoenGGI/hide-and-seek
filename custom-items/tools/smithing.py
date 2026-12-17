@@ -45,12 +45,14 @@ SWORDS = [
 ]
 # 지팡이 (엘프만 만들 수 있다): README 의 이름, 재료, 만드는 시간(초)
 STAFFS = [
-    dict(name="견습 지팡이", need=[("stick", 4), ("amethyst", 2), ("string", 2), ("@사슴 뿔", 1)], time=3),
-    dict(name="화염 지팡이", need=[("blaze_rod", 2), ("@불꽃 분비샘", 2), ("@불도롱뇽 점액", 3), ("iron_ingot", 2)], time=5),
-    dict(name="서리 지팡이", need=[("blue_ice", 4), ("@눈표범 송곳니", 2), ("@바다사자 수염", 2), ("diamond", 2)], time=7),
-    dict(name="뇌전 지팡이", need=[("lightning_rod", 2), ("gold_ingot", 6), ("@독수리 칼깃", 4), ("@구름 결정", 1)], time=9),
-    dict(name="성좌 지팡이", need=[("nether_star", 1), ("@후광 조각", 1), ("@수호자의 깃털", 2), ("amethyst", 8),
-                               ("gold_ingot", 4)], time=12),
+    dict(name="견습 지팡이", need=[("stick", 6), ("amethyst", 6), ("string", 4), ("@사슴 뿔", 3), ("@사슴 가죽", 2)], time=4),
+    dict(name="화염 지팡이", need=[("blaze_rod", 6), ("@불꽃 분비샘", 4), ("@불도롱뇽 점액", 8), ("iron_ingot", 8)], time=6),
+    dict(name="서리 지팡이", need=[("blue_ice", 12), ("@눈표범 송곳니", 4), ("@바다사자 수염", 6), ("diamond", 6)], time=8),
+    dict(name="뇌전 지팡이", need=[("lightning_rod", 6), ("gold_ingot", 16), ("@독수리 칼깃", 8), ("@독수리 발톱", 2),
+                               ("@구름 결정", 3)], time=10),
+    # 전설: 천국(수호자)과 엔드(공허 추적자, 코러스 골렘, 공허 해파리) 전리품
+    dict(name="성좌 지팡이", need=[("nether_star", 2), ("@후광 조각", 2), ("@수호자의 깃털", 4), ("@위상 송곳니", 3),
+                               ("@코러스 심장", 2), ("@해파리 결정", 4), ("amethyst", 16)], time=15),
 ]
 ARMOR_TIME = {2: 4, 3: 6, 4: 8, 5: 10}     # 갑옷 등급 -> 만드는 시간(초)
 TIER_COLOR = {"white": "&f", "green": "&a", "aqua": "&b", "light_purple": "&d", "gold": "&6"}
@@ -554,8 +556,10 @@ def write_docs(sets, gives):
         body, count, tier, *_rest = gives[st["name"]]
         w(f"| {st['name']} | {tier} | {', '.join(need_label(i, n) for i, n in st['need'])} | {st['time']}초 |")
     w("")
-    w("- 몹 재료: 사슴 뿔(사슴), 불꽃 분비샘·불도롱뇽 점액(불도롱뇽), 눈표범 송곳니(눈표범), 바다사자 수염(바다사자), "
-      "독수리 칼깃(독수리), 구름 결정(하늘가오리), 후광 조각·수호자의 깃털(천국의 천상의 수호자)")
+    w("- 몹 재료: 사슴 뿔·사슴 가죽(사슴), 불꽃 분비샘·불도롱뇽 점액(불도롱뇽), 눈표범 송곳니(눈표범), 바다사자 수염(바다사자), "
+      "독수리 칼깃·독수리 발톱(독수리), 구름 결정(하늘가오리), 후광 조각·수호자의 깃털(천국의 천상의 수호자), "
+      "위상 송곳니(엔드의 공허 추적자), 코러스 심장(엔드의 코러스 골렘), 해파리 결정(엔드의 공허 해파리)")
+    w("- 성좌 지팡이는 천국과 엔드를 모두 다녀와야 만들 수 있습니다. 네더의 별은 위더를 잡아야 나옵니다.")
     w("- 전설 검 매화도는 여기서 만들지 않습니다 (보상용).")
     w("- 재료와 시간은 `custom-items/tools/smithing.py`의 `SWORDS`, `STAFFS`, `ARMOR_TIME`을 고치고 다시 실행하면 바뀝니다.")
     w("")

@@ -186,23 +186,27 @@ on load:
 	set {-smith::smodel::apprentice_staff} to "staffs:apprentice_staff"
 	set {-smith::sbase::apprentice_staff} to stick
 	set {-smith::scount::apprentice_staff} to 1
-	set {-smith::stime::apprentice_staff} to 3
+	set {-smith::stime::apprentice_staff} to 4
 	set {-smith::needkind::apprentice_staff::1} to "vanilla"
 	set {-smith::needitem::apprentice_staff::1} to stick
-	set {-smith::needcount::apprentice_staff::1} to 4
+	set {-smith::needcount::apprentice_staff::1} to 6
 	set {-smith::needname::apprentice_staff::1} to "막대기"
 	set {-smith::needkind::apprentice_staff::2} to "vanilla"
 	set {-smith::needitem::apprentice_staff::2} to amethyst shard
-	set {-smith::needcount::apprentice_staff::2} to 2
+	set {-smith::needcount::apprentice_staff::2} to 6
 	set {-smith::needname::apprentice_staff::2} to "자수정 조각"
 	set {-smith::needkind::apprentice_staff::3} to "vanilla"
 	set {-smith::needitem::apprentice_staff::3} to string
-	set {-smith::needcount::apprentice_staff::3} to 2
+	set {-smith::needcount::apprentice_staff::3} to 4
 	set {-smith::needname::apprentice_staff::3} to "실"
 	set {-smith::needkind::apprentice_staff::4} to "custom"
 	set {-smith::needcustom::apprentice_staff::4} to "사슴 뿔"
-	set {-smith::needcount::apprentice_staff::4} to 1
+	set {-smith::needcount::apprentice_staff::4} to 3
 	set {-smith::needname::apprentice_staff::4} to "사슴 뿔"
+	set {-smith::needkind::apprentice_staff::5} to "custom"
+	set {-smith::needcustom::apprentice_staff::5} to "사슴 가죽"
+	set {-smith::needcount::apprentice_staff::5} to 2
+	set {-smith::needname::apprentice_staff::5} to "사슴 가죽"
 	set {-smith::skind::fire_staff} to "지팡이"
 	set {-smith::selfonly::fire_staff} to true
 	set {-smith::slot::25} to "s:fire_staff"
@@ -212,22 +216,22 @@ on load:
 	set {-smith::smodel::fire_staff} to "staffs:fire_staff"
 	set {-smith::sbase::fire_staff} to stick
 	set {-smith::scount::fire_staff} to 1
-	set {-smith::stime::fire_staff} to 5
+	set {-smith::stime::fire_staff} to 6
 	set {-smith::needkind::fire_staff::1} to "vanilla"
 	set {-smith::needitem::fire_staff::1} to blaze rod
-	set {-smith::needcount::fire_staff::1} to 2
+	set {-smith::needcount::fire_staff::1} to 6
 	set {-smith::needname::fire_staff::1} to "블레이즈 막대기"
 	set {-smith::needkind::fire_staff::2} to "custom"
 	set {-smith::needcustom::fire_staff::2} to "불꽃 분비샘"
-	set {-smith::needcount::fire_staff::2} to 2
+	set {-smith::needcount::fire_staff::2} to 4
 	set {-smith::needname::fire_staff::2} to "불꽃 분비샘"
 	set {-smith::needkind::fire_staff::3} to "custom"
 	set {-smith::needcustom::fire_staff::3} to "불도롱뇽 점액"
-	set {-smith::needcount::fire_staff::3} to 3
+	set {-smith::needcount::fire_staff::3} to 8
 	set {-smith::needname::fire_staff::3} to "불도롱뇽 점액"
 	set {-smith::needkind::fire_staff::4} to "vanilla"
 	set {-smith::needitem::fire_staff::4} to iron ingot
-	set {-smith::needcount::fire_staff::4} to 2
+	set {-smith::needcount::fire_staff::4} to 8
 	set {-smith::needname::fire_staff::4} to "철 주괴"
 	set {-smith::skind::frost_staff} to "지팡이"
 	set {-smith::selfonly::frost_staff} to true
@@ -238,22 +242,22 @@ on load:
 	set {-smith::smodel::frost_staff} to "staffs:frost_staff"
 	set {-smith::sbase::frost_staff} to stick
 	set {-smith::scount::frost_staff} to 1
-	set {-smith::stime::frost_staff} to 7
+	set {-smith::stime::frost_staff} to 8
 	set {-smith::needkind::frost_staff::1} to "vanilla"
 	set {-smith::needitem::frost_staff::1} to blue ice
-	set {-smith::needcount::frost_staff::1} to 4
+	set {-smith::needcount::frost_staff::1} to 12
 	set {-smith::needname::frost_staff::1} to "푸른 얼음"
 	set {-smith::needkind::frost_staff::2} to "custom"
 	set {-smith::needcustom::frost_staff::2} to "눈표범 송곳니"
-	set {-smith::needcount::frost_staff::2} to 2
+	set {-smith::needcount::frost_staff::2} to 4
 	set {-smith::needname::frost_staff::2} to "눈표범 송곳니"
 	set {-smith::needkind::frost_staff::3} to "custom"
 	set {-smith::needcustom::frost_staff::3} to "바다사자 수염"
-	set {-smith::needcount::frost_staff::3} to 2
+	set {-smith::needcount::frost_staff::3} to 6
 	set {-smith::needname::frost_staff::3} to "바다사자 수염"
 	set {-smith::needkind::frost_staff::4} to "vanilla"
 	set {-smith::needitem::frost_staff::4} to diamond
-	set {-smith::needcount::frost_staff::4} to 2
+	set {-smith::needcount::frost_staff::4} to 6
 	set {-smith::needname::frost_staff::4} to "다이아몬드"
 	set {-smith::skind::thunder_staff} to "지팡이"
 	set {-smith::selfonly::thunder_staff} to true
@@ -264,23 +268,27 @@ on load:
 	set {-smith::smodel::thunder_staff} to "staffs:thunder_staff"
 	set {-smith::sbase::thunder_staff} to stick
 	set {-smith::scount::thunder_staff} to 1
-	set {-smith::stime::thunder_staff} to 9
+	set {-smith::stime::thunder_staff} to 10
 	set {-smith::needkind::thunder_staff::1} to "vanilla"
 	set {-smith::needitem::thunder_staff::1} to lightning rod
-	set {-smith::needcount::thunder_staff::1} to 2
+	set {-smith::needcount::thunder_staff::1} to 6
 	set {-smith::needname::thunder_staff::1} to "피뢰침"
 	set {-smith::needkind::thunder_staff::2} to "vanilla"
 	set {-smith::needitem::thunder_staff::2} to gold ingot
-	set {-smith::needcount::thunder_staff::2} to 6
+	set {-smith::needcount::thunder_staff::2} to 16
 	set {-smith::needname::thunder_staff::2} to "금 주괴"
 	set {-smith::needkind::thunder_staff::3} to "custom"
 	set {-smith::needcustom::thunder_staff::3} to "독수리 칼깃"
-	set {-smith::needcount::thunder_staff::3} to 4
+	set {-smith::needcount::thunder_staff::3} to 8
 	set {-smith::needname::thunder_staff::3} to "독수리 칼깃"
 	set {-smith::needkind::thunder_staff::4} to "custom"
-	set {-smith::needcustom::thunder_staff::4} to "구름 결정"
-	set {-smith::needcount::thunder_staff::4} to 1
-	set {-smith::needname::thunder_staff::4} to "구름 결정"
+	set {-smith::needcustom::thunder_staff::4} to "독수리 발톱"
+	set {-smith::needcount::thunder_staff::4} to 2
+	set {-smith::needname::thunder_staff::4} to "독수리 발톱"
+	set {-smith::needkind::thunder_staff::5} to "custom"
+	set {-smith::needcustom::thunder_staff::5} to "구름 결정"
+	set {-smith::needcount::thunder_staff::5} to 3
+	set {-smith::needname::thunder_staff::5} to "구름 결정"
 	set {-smith::skind::celestial_staff} to "지팡이"
 	set {-smith::selfonly::celestial_staff} to true
 	set {-smith::slot::52} to "s:celestial_staff"
@@ -290,27 +298,35 @@ on load:
 	set {-smith::smodel::celestial_staff} to "staffs:celestial_staff"
 	set {-smith::sbase::celestial_staff} to stick
 	set {-smith::scount::celestial_staff} to 1
-	set {-smith::stime::celestial_staff} to 12
+	set {-smith::stime::celestial_staff} to 15
 	set {-smith::needkind::celestial_staff::1} to "vanilla"
 	set {-smith::needitem::celestial_staff::1} to nether star
-	set {-smith::needcount::celestial_staff::1} to 1
+	set {-smith::needcount::celestial_staff::1} to 2
 	set {-smith::needname::celestial_staff::1} to "네더의 별"
 	set {-smith::needkind::celestial_staff::2} to "custom"
 	set {-smith::needcustom::celestial_staff::2} to "후광 조각"
-	set {-smith::needcount::celestial_staff::2} to 1
+	set {-smith::needcount::celestial_staff::2} to 2
 	set {-smith::needname::celestial_staff::2} to "후광 조각"
 	set {-smith::needkind::celestial_staff::3} to "custom"
 	set {-smith::needcustom::celestial_staff::3} to "수호자의 깃털"
-	set {-smith::needcount::celestial_staff::3} to 2
+	set {-smith::needcount::celestial_staff::3} to 4
 	set {-smith::needname::celestial_staff::3} to "수호자의 깃털"
-	set {-smith::needkind::celestial_staff::4} to "vanilla"
-	set {-smith::needitem::celestial_staff::4} to amethyst shard
-	set {-smith::needcount::celestial_staff::4} to 8
-	set {-smith::needname::celestial_staff::4} to "자수정 조각"
-	set {-smith::needkind::celestial_staff::5} to "vanilla"
-	set {-smith::needitem::celestial_staff::5} to gold ingot
-	set {-smith::needcount::celestial_staff::5} to 4
-	set {-smith::needname::celestial_staff::5} to "금 주괴"
+	set {-smith::needkind::celestial_staff::4} to "custom"
+	set {-smith::needcustom::celestial_staff::4} to "위상 송곳니"
+	set {-smith::needcount::celestial_staff::4} to 3
+	set {-smith::needname::celestial_staff::4} to "위상 송곳니"
+	set {-smith::needkind::celestial_staff::5} to "custom"
+	set {-smith::needcustom::celestial_staff::5} to "코러스 심장"
+	set {-smith::needcount::celestial_staff::5} to 2
+	set {-smith::needname::celestial_staff::5} to "코러스 심장"
+	set {-smith::needkind::celestial_staff::6} to "custom"
+	set {-smith::needcustom::celestial_staff::6} to "해파리 결정"
+	set {-smith::needcount::celestial_staff::6} to 4
+	set {-smith::needname::celestial_staff::6} to "해파리 결정"
+	set {-smith::needkind::celestial_staff::7} to "vanilla"
+	set {-smith::needitem::celestial_staff::7} to amethyst shard
+	set {-smith::needcount::celestial_staff::7} to 16
+	set {-smith::needname::celestial_staff::7} to "자수정 조각"
 	set {-smith::slot::8} to "label:검"
 	set {-smith::slot::7} to "label:지팡이"
 
