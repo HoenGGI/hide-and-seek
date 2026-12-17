@@ -24,6 +24,7 @@
 #   체력이 30% 이하일 때 주는 피해 x3 (근접, 활, 스킬 모두). 인간이 아니게 되면 사라진다.
 #   {realm::overcome::<uuid>} 에 배율(3)을 남겨 두고, 스킬 스크립트(swords, staffs, cherry_sword, fist)가
 #   스킬 피해에 같은 배율을 곱한다. 체력 기준은 {realm::overcome_hp} (0.3).
+#   3배가 들어갈 때 맞은 대상 앞에 보라색 임팩트 (무술 이펙트 데이터팩의 function fist:over, 주먹 리소스팩 그림).
 
 options:
 	# 경지에 도달하는 데 필요한 누적 횟수
@@ -190,6 +191,15 @@ function realmOvercomeLow(p: player) :: boolean:
 	health of {_p} <= max health of {_p} * {@overcome_hp}
 	return true
 
+# 극복의 힘 3배 피해가 들어갈 때 맞은 대상 앞에 보라색 임팩트 (fist 데이터팩의 function fist:over).
+# 같은 대상에는 0.2초에 한 번만 (연타·난타 때 겹쳐 쌓이지 않게)
+function realmOvercomeFx(p: player, e: entity):
+	set {_now} to unix timestamp of now
+	set {_last} to {-realm::overfx::%uuid of {_e}%} ? 0
+	{_now} - {_last} >= 0.2
+	set {-realm::overfx::%uuid of {_e}%} to {_now}
+	execute console command "execute as %uuid of {_p}% at %uuid of {_e}% run function fist:over"
+
 function realmPerk(kind: text) :: text:
 	if {_kind} is "body":
 		return "체력 +%{@body_health} / 2%칸, 밀치기 저항 +%{@body_knockback} * 100%%%"
@@ -237,7 +247,7 @@ on load:
 	set {realm::overcome_hp} to {@overcome_hp}
 
 # 극복의 힘: 체력이 기준 이하일 때 플레이어가 주는 피해 x3 (근접, 활 등 플레이어가 때린 것).
-# 다른 스크립트가 더한 피해(종족 맨손 +2 등)까지 곱하도록 가장 늦게 돈다.
+# 다른 스크립트가 더한 피해(종족 맨손 +2 등)까지 곱하도록 가장 늦게 돈다. 맞은 대상 앞에 보라색 임팩트.
 # 스킬 피해는 때린 사람이 안 잡히므로 스킬 스크립트가 직접 곱한다
 on damage with priority highest:
 	attacker is a player
@@ -246,7 +256,7 @@ on damage with priority highest:
 	set {_p} to attacker
 	realmOvercomeLow({_p}) is true
 	set damage to damage * {realm::overcome::%uuid of {_p}%}
-	execute console command "execute at %uuid of victim% run particle minecraft:dust{color:[0.75,0.05,0.05],scale:1.2} ~ ~1 ~ 0.3 0.5 0.3 0 12 normal"
+	realmOvercomeFx({_p}, victim)
 
 # 종족이 바뀌었을 때(/종족 설정) 극복의 힘을 붙이거나 떼고, 터지는 중이면 액션바로 알려 준다
 every 1 second:

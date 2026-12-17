@@ -23,6 +23,7 @@
   pillar  : 솟아오르는 빛기둥                       - 어퍼컷, 진각
   quake   : 바닥에 갈라지는 금 + 충격 고리          - 진각
   fist    : 주먹 모양 (앞에서 본 주먹)              - 백열권 난타
+  over_*  : 보라색 섬광 / 충격 별 / 충격파 고리     - 극복의 힘(realm.sk) 3배 피해가 들어갈 때 (function fist:over)
 """
 
 import json
@@ -50,6 +51,7 @@ FADES = sf.FADES
 
 AURA = ((140, 160, 196), (226, 234, 248), (255, 255, 255))     # 바깥 빛(옅은 푸른 회색), 중간, 가운데 심
 DEEP = ((112, 128, 162), (206, 216, 236), (255, 255, 255))
+VIOLET = ((112, 30, 188), (186, 104, 255), (246, 228, 255))    # 극복의 힘: 짙은 보라 빛, 밝은 보라, 연한 심
 paint = wf.paint
 
 
@@ -136,26 +138,26 @@ def tex_kiring():
     return paint(m, AURA, glow_r=10, mid_r=3, core_shrink=3)
 
 
-def tex_flash():
-    """맞는 순간의 섬광: 가운데가 하얗게 터지고 바깥으로 하얀색이 사라지는 원."""
+def tex_flash(pal=AURA):
+    """맞는 순간의 섬광: 가운데가 하얗게 터지고 바깥으로 색이 사라지는 원."""
     yy, xx = np.mgrid[0:S, 0:S]
     r = np.sqrt((xx - C) ** 2 + (yy - C) ** 2) / (S * 0.5)
     a = np.clip(1 - r, 0, 1) ** 1.6
     w = np.clip(1 - r / 0.45, 0, 1) ** 1.2                        # 하얀 심
     rgb = np.zeros((S, S, 3))
     for i in range(3):
-        rgb[..., i] = AURA[1][i] * (1 - w) + 255 * w
+        rgb[..., i] = pal[1][i] * (1 - w) + pal[2][i] * w
     arr = np.dstack([rgb, a * 255]).astype("uint8")
     return Image.fromarray(arr, "RGBA")
 
 
-def tex_shock():
+def tex_shock(pal=AURA):
     """퍼져 나가는 충격파 고리: 선명한 굵은 고리 + 안쪽에 옅은 고리."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
     sf.ring_line(d, C, C, S * 0.45, 12)
     sf.ring_line(d, C, C, S * 0.38, 3)
-    return paint(m, AURA, glow_r=10, mid_r=3, core_shrink=5, glow_a=0.9)
+    return paint(m, pal, glow_r=10, mid_r=3, core_shrink=5, glow_a=0.9)
 
 
 def tex_pillar():
@@ -171,7 +173,7 @@ def tex_pillar():
     return mul_alpha(img, grad)
 
 
-def tex_impact():
+def tex_impact(pal=AURA):
     """충격 별: 가운데 큰 원 + 길고 짧은 뾰족한 살 열두 개 + 바깥 고리."""
     m = sf.new_mask()
     d = ImageDraw.Draw(m)
@@ -184,7 +186,25 @@ def tex_impact():
                    (C + S * 0.1 * math.cos(a + w * 2), C + S * 0.1 * math.sin(a + w * 2))], fill=255)
     d.ellipse((C - S * 0.12, C - S * 0.12, C + S * 0.12, C + S * 0.12), fill=255)
     sf.ring_line(d, C, C, S * 0.27, 6)
-    return paint(m, AURA, glow_r=12, mid_r=3, core_shrink=5)
+    return paint(m, pal, glow_r=12, mid_r=3, core_shrink=5)
+
+
+def tex_over_crack():
+    """극복의 힘: 가운데에서 사방으로 번개처럼 꺾이며 뻗는 굵은 금 여덟 갈래 (뒤에서 크게 터진다)."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    rnd = random.Random(5)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + rnd.uniform(-0.2, 0.2)
+        r, x, y, w = S * 0.08, C + S * 0.08 * math.cos(a), C + S * 0.08 * math.sin(a), 22
+        while r < S * 0.44:
+            r = min(r + rnd.uniform(30, 52), S * 0.44)
+            a2 = a + rnd.uniform(-0.3, 0.3) * (1 - r / (S * 0.5))
+            nx, ny = C + r * math.cos(a2), C + r * math.sin(a2)
+            d.line((x, y, nx, ny), fill=255, width=max(4, int(w)))
+            x, y, w = nx, ny, w * 0.72
+    d.ellipse((C - S * 0.1, C - S * 0.1, C + S * 0.1, C + S * 0.1), fill=255)
+    return paint(m, VIOLET, glow_r=14, mid_r=4, core_shrink=5)
 
 
 def tex_streak():
@@ -256,7 +276,9 @@ def tex_fist():
 
 TEXTURES = {"aura0": lambda: tex_aura(4), "aura1": lambda: tex_aura(9), "aura2": lambda: tex_aura(17),
             "haze": tex_haze, "kiring": tex_kiring, "impact": tex_impact, "flash": tex_flash, "shock": tex_shock,
-            "streak": tex_streak, "rise": tex_rise, "pillar": tex_pillar, "quake": tex_quake, "fist": tex_fist}
+            "streak": tex_streak, "rise": tex_rise, "pillar": tex_pillar, "quake": tex_quake, "fist": tex_fist,
+            "over_flash": lambda: tex_flash(VIOLET), "over_impact": lambda: tex_impact(VIOLET),
+            "over_shock": lambda: tex_shock(VIOLET), "over_crack": tex_over_crack}
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -375,6 +397,11 @@ ANIM = {
     "quake": [(1, merge(4, scale=(10, 1, 10), left=(20, Y)))] + fade("quake", 10, 14, 18),
     # 백열권 주먹: 작게 나타나 커지며 앞으로 날아가고 금방 사라진다
     "fist": [(1, merge(2, scale=(1.1, 1.1, 1), trans=(0, 0, 0.9)))] + fade("fist", 3, 4, 5),
+    # 극복의 힘: 보라 섬광 -> 충격 별이 돌며 커짐 -> 뒤에서 번개 금이 크게 터짐 -> 고리가 퍼짐
+    "over_flash": [(1, merge(1, scale=(2.4, 2.4, 1)))] + fade("over_flash", 2, 3, 5),
+    "over_impact": [(1, merge(2, scale=(2.8, 2.8, 1), left=(30, Z)))] + fade("over_impact", 4, 6, 8),
+    "over_crack": [(1, merge(2, scale=(3.6, 3.6, 1)))] + fade("over_crack", 5, 7, 9),
+    "over_shock": grow(1, 4, (4.2, 4.2, 1), "over_shock", 4, 6, 8),
 }
 
 TINY = (0.01, 0.01, 1)
@@ -510,6 +537,20 @@ FUNCS = {
         SND % ("entity.warden.sonic_charge", 0.6, 1.6),
     ],
     "barrage_hit": barrage_hit(),
+    "over": [
+        "# 극복의 힘 (realm.sk): 3배 피해가 들어갈 때 맞은 대상 앞, 가슴 높이에 보라색 임팩트",
+        "# execute as <때린 플레이어> at <맞은 대상> run function fist:over",
+        NEAR + "run " + summon("^ ^1 ^-0.75", "over_crack", "over_crack", (0.5, 0.5, 1), right=VX),
+        NEAR + "run " + summon("^ ^1 ^-0.7", "over_flash", "over_flash", (0.4, 0.4, 1), right=VX),
+        NEAR + "run " + summon("^ ^1 ^-0.65", "over_impact", "over_impact", (0.45, 0.45, 1), right=VX),
+        NEAR + "run " + summon("^ ^1 ^-0.6", "over_shock", "over_shock", TINY, right=VX),
+        FACE,
+        SND % ("entity.warden.attack_impact", 0.7, 1.5),
+        SND % ("block.amethyst_block.break", 1, 0.6),
+        SND % ("entity.player.attack.crit", 1, 0.8),
+        "particle minecraft:dust{color:[0.72f,0.35f,1.0f],scale:1.5f} ~ ~1 ~ 0.35 0.45 0.35 0 14",
+        "particle minecraft:reverse_portal ~ ~1 ~ 0.2 0.3 0.2 0.4 18",
+    ],
     "barrage_end": [
         "# 백열권 마지막 한 방: 섬광 + 큰 충격 별 + 음속 원뿔 + 속도선",
         FWD + summon("^ ^1.2 ^1.5", "flash_big", "flash", (0.5, 0.5, 1), right=VX),

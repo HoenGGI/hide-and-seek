@@ -22,4 +22,8 @@ execute if entity @s[tag=ffx_rise2] run function fist:fx/rise2
 execute if entity @s[tag=ffx_pillar] run function fist:fx/pillar
 execute if entity @s[tag=ffx_quake] run function fist:fx/quake
 execute if entity @s[tag=ffx_fist] run function fist:fx/fist
+execute if entity @s[tag=ffx_over_flash] run function fist:fx/over_flash
+execute if entity @s[tag=ffx_over_impact] run function fist:fx/over_impact
+execute if entity @s[tag=ffx_over_crack] run function fist:fx/over_crack
+execute if entity @s[tag=ffx_over_shock] run function fist:fx/over_shock
 kill @s[scores={fist_age=100..}]

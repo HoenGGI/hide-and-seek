@@ -129,19 +129,24 @@ function staffCanHit(p: player, e: entity) :: boolean:
 	return true
 
 # 극복의 힘(realm.sk): 인간 + 세 경지 도달이고 체력이 30% 이하면 스킬 피해 x3 (realm.sk 가 없으면 1)
-function staffOver(p: player) :: number:
+# 3배가 들어가면 맞은 대상 앞에 보라색 임팩트 (function fist:over, 같은 대상에 0.2초에 한 번)
+function staffOver(p: player, e: entity) :: number:
 	set {_m} to {realm::overcome::%uuid of {_p}%}
 	if {_m} is not set:
 		return 1
 	if health of {_p} > max health of {_p} * ({realm::overcome_hp} ? 0.3):
 		return 1
+	set {_now} to unix timestamp of now
+	if {_now} - ({-realm::overfx::%uuid of {_e}%} ? 0) >= 0.2:
+		set {-realm::overfx::%uuid of {_e}%} to {_now}
+		execute console command "execute as %uuid of {_p}% at %uuid of {_e}% run function fist:over"
 	return {_m}
 
 # 스킬 피해: 연속으로 맞아도 들어가도록 무적 시간을 없애고 넣는다. fx 는 맞은 자리에 띄울 이펙트 ("" 이면 없음)
 function staffHit(p: player, e: living entity, hearts: number, fx: text):
 	set invulnerability time of {_e} to 0 ticks
 	# 마법 수련 공격의 길: 마력 순환 (수련 단계마다 +10%)
-	damage {_e} by ({_hearts} * magicPower({_p}) * staffOver({_p}))
+	damage {_e} by ({_hearts} * magicPower({_p}) * staffOver({_p}, {_e}))
 	if {_fx} is not "":
 		staffRunOn({_p}, {_e}, {_fx})
 
