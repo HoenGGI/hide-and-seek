@@ -410,6 +410,10 @@ VAN_COLOR = {
 }
 
 
+SMALL = ("lantern", "allium", "cornflower", "oxeye_daisy", "pane", "fence", "candle", "bell", "lily_pad",
+         "trapdoor")
+
+
 def preview(builders, path):
     from PIL import Image
     a = 7
@@ -431,7 +435,7 @@ def preview(builders, path):
             top = Image.new("RGB", (16, 16), top_c)
             side = Image.new("RGB", (16, 16), side_c)
         img = HB.iso_cube(side, top, a)
-        if name in ("lantern", "allium", "cornflower", "oxeye_daisy", "white_stained_glass_pane"):
+        if any(k in name for k in SMALL):
             img = img.resize((img.width // 2, img.height // 2))
         sprites[key] = img
         return img
