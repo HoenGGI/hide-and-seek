@@ -32,8 +32,8 @@
 /무술 전수 <플레이어>   (오피) 모든 기술 익히게 하기
 /무술 초기화 <플레이어> (오피) 수련치 0으로
 
-## 가죽 장갑
-/give @s minecraft:debug_stick[minecraft:item_model="gloves:leather_glove",minecraft:custom_name={text:"가죽 장갑",color:"white",italic:false},minecraft:lore=[{text:"일반 등급 · 장갑",color:"white",italic:false},{text:"",color:"gray",italic:false},{text:"주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)",color:"gray",italic:false},{text:"",color:"gray",italic:false},{text:"손에 꼭 맞는 평범한 가죽 장갑",color:"gray",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:"leather_glove"}}]
+## 검은 가죽 장갑 (한 쌍, 양손)
+/give @s minecraft:debug_stick[minecraft:item_model="gloves:leather_glove",minecraft:custom_name={text:"검은 가죽 장갑",color:"white",italic:false},minecraft:lore=[{text:"일반 등급 · 장갑",color:"white",italic:false},{text:"",color:"gray",italic:false},{text:"주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)",color:"gray",italic:false},{text:"",color:"gray",italic:false},{text:"손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다",color:"gray",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:"leather_glove"}}] 2
 
 ## 천사의 날개 (겉날개)
 /give @s minecraft:elytra[minecraft:item_model="heaven:angel_wings",minecraft:equippable={slot:"chest",asset_id:"heaven:angel_wings",equip_sound:"minecraft:item.armor.equip_elytra",damage_on_hurt:false},minecraft:item_name={text:"천사의 날개",color:"gold",italic:false},minecraft:lore=[{text:"천국의 빛을 머금은 흰 깃털 날개",color:"gray",italic:false}],minecraft:rarity="epic"]

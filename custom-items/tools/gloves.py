@@ -1,6 +1,7 @@
 """장갑 만들기: python3 custom-items/tools/gloves.py
 
-평범한 가죽 장갑. 공격력이나 특수 능력은 없다.
+평범한 검은 가죽 장갑 (한 쌍으로 만들어져 양손에 하나씩 낀다). 공격력이나 특수 능력은 없다.
+왼손(보조 손)에 끼면 좌우를 뒤집은 모델을 써서 엄지가 몸 쪽에 온다.
 주 손에 끼면 맨손으로 보기 때문에 무술(fist.sk) 기술은 그대로 나가고 수련치도 오른다.
 
 만드는 것 (custom-items/gloves/)
@@ -72,7 +73,7 @@ def l_hand(face, X, Y, Z, b):
     if face in ("north", "south"):
         return "leather"
     if face == "up":
-        if any(near(X, x, 0.26) for x in (6.75, 8, 9.25)) and 7.75 < Z < 11:
+        if any(near(X, x, 0.26) for x in (6.75, 8, 9.25)) and 8 < Z < 11:
             return "stitch"
         if min(X - x0, x1 - X) < 0.3:
             return "leather_d"
@@ -126,26 +127,29 @@ def l_buckle(face, X, Y, Z, b):
     return "iron" if face == "up" else "iron_d"
 
 
+# 손(x 6~10, y 4~8, z 8~12)에 딱 붙게 작게: 손보다 0.25칸만 크고, 손목은 짧게
 LEATHER_PARTS = [
-    ("hand",    (5.6, 3.6, 7),     (10.4, 8.4, 12),     l_hand),
-    ("fingers", (5.7, 4.0, 6.4),   (10.3, 8.2, 7),      l_fingers),
-    ("thumb",   (5.0, 4.2, 7.4),   (5.6, 6.2, 9.6),     l_thumb),
-    ("cuff",    (5.3, 3.3, 12),    (10.7, 8.7, 14.75),  l_cuff),
-    ("strap",   (5.2, 3.2, 12.6),  (10.8, 8.8, 13.4),   l_strap),
-    ("buckle",  (7.4, 8.8, 12.5),  (8.6, 9.05, 13.5),   l_buckle),
+    ("hand",    (5.75, 3.75, 7.5),  (10.25, 8.25, 12),    l_hand),
+    ("fingers", (5.8, 4.0, 7.0),    (10.2, 8.1, 7.5),     l_fingers),
+    ("thumb",   (5.3, 4.3, 7.75),   (5.75, 6.0, 9.5),     l_thumb),
+    ("cuff",    (5.5, 3.5, 12),     (10.5, 8.5, 14),      l_cuff),
+    ("strap",   (5.4, 3.4, 12.4),   (10.6, 8.6, 13.1),    l_strap),
+    ("buckle",  (7.5, 8.6, 12.35),  (8.5, 8.8, 13.15),    l_buckle),
 ]
+# 검은 가죽. 박음질은 회색 줄, 버클은 은색
 LEATHER_PAL = {
-    "leather": (138, 92, 58), "leather_hi": (164, 114, 74), "leather_d": (106, 70, 44), "leather_dd": (72, 46, 30),
-    "stitch": (198, 162, 112), "iron": (196, 198, 204), "iron_d": (128, 130, 138),
+    "leather": (42, 42, 46), "leather_hi": (64, 64, 70), "leather_d": (28, 28, 32), "leather_dd": (16, 16, 18),
+    "stitch": (108, 108, 116), "iron": (200, 202, 208), "iron_d": (132, 134, 142),
 }
 
 # need: [("v", Skript 아이템 이름, 보이는 이름, 개수) | ("l", 전리품 아이디, 개수)]
 # fx: fist.sk 가 읽는 값 (xpchance, strike, skillmul, cdmul, hits, heal). 평범한 장갑이라 없다
 GLOVES = [
-    dict(id="leather_glove", name="가죽 장갑", tier="일반", pal=LEATHER_PAL, parts=LEATHER_PARTS, dmg=0,
-         need=[("v", "leather", "가죽", 3), ("v", "string", "실", 1)],
+    dict(id="leather_glove", name="검은 가죽 장갑", tier="일반", pal=LEATHER_PAL, parts=LEATHER_PARTS, dmg=0,
+         need=[("v", "leather", "가죽", 3), ("v", "string", "실", 1), ("v", "black dye", "검은색 염료", 1)],
+         pair=2, alias=["가죽장갑", "검은장갑"],
          abil=[], fx={},
-         desc="손에 꼭 맞는 평범한 가죽 장갑"),
+         desc="손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"),
 ]
 ATTR_TEXT = {"knockback_resistance": "밀쳐내기 저항 +{p}%", "burning_time": "불에 타는 시간 {p}%",
              "movement_speed": "이동 속도 +{p}%"}
@@ -183,14 +187,29 @@ def texel_point(face, a, c, frm, to):
     }[face]
 
 
-def build(g):
+def mirror_parts(parts):
+    """왼손용: x 를 8 기준으로 뒤집는다. 칠하기는 뒤집기 전 자리의 색을 그대로 쓴다 (동쪽·서쪽 면도 바꿈)."""
+    out = []
+    for part in parts:
+        name, frm, to, paint = part[:4]
+        box = (*frm, *to)
+        swap = {"east": "west", "west": "east"}
+
+        def mp(face, X, Y, Z, b, paint=paint, box=box):
+            return paint(swap.get(face, face), 16 - X, Y, Z, box)
+        out.append((name, (16 - to[0], frm[1], frm[2]), (16 - frm[0], to[1], to[2]), mp))
+    return out
+
+
+def build(g, parts=None):
+    parts = parts or g["parts"]
     for T in (64, 128):
         img = Image.new("RGBA", (T, T), (0, 0, 0, 0))
         px = img.load()
         cx = cy = row_h = 0
         elements = []
         ok = True
-        for part in g["parts"]:
+        for part in parts:
             name, frm, to, paint = part[:4]
             faces = {}
             for face, (fw, fh) in face_dims(frm, to).items():
@@ -335,7 +354,8 @@ def skript():
         a(f'\tadd "{k}" to {{-glove::list::*}}')
         a(f'\tset {{-glove::title::{k}}} to "{g["name"]}"')
         a(f'\tset {{-glove::color::{k}}} to "{TIERS[g["tier"]][1]}"')
-        a(f'\tset {{-glove::key::{g["name"].replace(" ", "")}}} to "{k}"')
+        for nm in [g["name"].replace(" ", "")] + g.get("alias", []):
+            a(f'\tset {{-glove::key::{nm}}} to "{k}"')
         a(f'\tset {{-glove::needtext::{k}}} to "{sk_text(need_text(g))}"')
         a(f'\tset {{-glove::desc::{k}}} to "{sk_text(g["desc"])}"')
     a("")
@@ -366,7 +386,7 @@ def skript():
     a("function gloveGive(p: player, k: text):")
     for g in GLOVES:
         a(f'\tif {{_k}} is "{g["id"]}":')
-        a(f'\t\texecute console command "give %{{_p}}% {sk_text(give_body(g))}"')
+        a(f'\t\texecute console command "give %{{_p}}% {sk_text(give_body(g))} {g.get("pair", 1)}"')
     a("")
     a("function gloveNearTable(p: player) :: boolean:")
     a("\tif {@table_radius} <= 0:")
@@ -408,7 +428,7 @@ def skript():
     a('\t\t\t\t\tsend "&c받을 플레이어를 적어 주세요." to sender')
     a("\t\t\t\t\tstop")
     a("\t\t\tgloveGive({_p}, {_k})")
-    a('\t\t\tsend "&6[장갑] &f%{_p}%에게 %{-glove::title::%{_k}%}%을(를) 줬어요." to sender')
+    a('\t\t\tsend "&6[장갑] &f%{_p}%에게 %{-glove::title::%{_k}%}% 한 쌍을 줬어요." to sender')
     a("\t\t\tstop")
     a("\t\tif sender is not a player:")
     a('\t\t\tsend "&c[장갑] 만들기는 플레이어만 할 수 있어요." to sender')
@@ -422,7 +442,7 @@ def skript():
     a("\t\tgloveTake(player, {_k})")
     a("\t\tgloveGive(player, {_k})")
     a('\t\tplay sound "item.armor.equip_leather" with volume 1 and pitch 1 at player')
-    a('\t\tsend "&6[장갑] %{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%&f을(를) 만들었어요!" to player')
+    a('\t\tsend "&6[장갑] %{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%&f 한 쌍을 만들었어요! &7하나는 보조 손(F키)에 끼우세요." to player')
     return "\n".join(L) + "\n"
 
 
@@ -430,15 +450,16 @@ def skript():
 def readme():
     w = []
     a = w.append
-    a("# 가죽 장갑")
+    a("# 검은 가죽 장갑")
     a("")
     a("![미리보기](preview.png)")
     a("")
-    a("손에 끼는 평범한 가죽 장갑입니다. 공격력이나 특수 능력은 없습니다.")
+    a("손에 꼭 맞는 평범한 검은 가죽 장갑입니다. 공격력이나 특수 능력은 없습니다.")
+    a("한 번 만들면 **한 쌍(2개)**이 나와서, 하나는 주 손, 하나는 보조 손(왼손)에 끼면 양손에 다 보입니다.")
+    a("왼손에 낄 때는 좌우를 뒤집은 모델을 써서 엄지가 몸 쪽에 옵니다 (아이템 정의의 `display_context`로 고름).")
     a("주 손에 끼어도 맨손으로 보기 때문에 무술(`../fist/`) 기술이 그대로 나가고 수련치도 오릅니다.")
-    a("왼손에도 끼면 양손에 다 보입니다.")
     a("")
-    a("모양: 갈색 가죽, 손등의 박음질 세 줄, 주먹 쥔 손가락 사이 홈, 엄지, 손목의 어두운 띠와 작은 쇠 버클.")
+    a("모양: 손보다 살짝 큰 검은 가죽, 손등의 회색 박음질 세 줄, 주먹 쥔 손가락 사이 홈, 엄지, 손목의 어두운 띠와 작은 은색 버클.")
     a("")
     a("| 장갑 | 재료 |")
     a("|---|---|")
@@ -452,9 +473,9 @@ def readme():
     a("| 명령어 | 하는 일 |")
     a("|---|---|")
     a("| `/장갑` | 장갑 목록 |")
-    a("| `/장갑 가죽장갑` | 재료 보기. 아래 [만들기]를 눌러도 됩니다 |")
-    a("| `/장갑 가죽장갑 만들기` | 작업대 5칸 안에서 만들기 (재료가 인벤토리에서 빠짐) |")
-    a("| `/장갑 가죽장갑 줘 [플레이어]` | 오피: 재료 없이 주기 (`/무기 가죽장갑`도 됨) |")
+    a("| `/장갑 검은가죽장갑` | 재료 보기. 아래 [만들기]를 눌러도 됩니다 |")
+    a("| `/장갑 검은가죽장갑 만들기` | 작업대 5칸 안에서 한 쌍 만들기 (재료가 인벤토리에서 빠짐) |")
+    a("| `/장갑 검은가죽장갑 줘 [플레이어]` | 오피: 재료 없이 한 쌍 주기 (`/무기 검은가죽장갑`도 됨) |")
     a("")
     a("## 아이템 받기 (바닐라 명령어)")
     a("")
@@ -462,7 +483,7 @@ def readme():
     a("")
     a("```")
     for g in GLOVES:
-        a(f"/give @s {give_body(g)}")
+        a(f"/give @s {give_body(g)} {g.get('pair', 1)}")
     a("```")
     a("")
     a("## 파일")
@@ -506,24 +527,32 @@ def main():
                             "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
                             "min_format": 46, "max_format": 999}}, f, ensure_ascii=False, indent=2)
     for g in GLOVES:
-        img, elements = build(g)
         k = g["id"]
-        model = {"textures": {"0": f"{NS}:item/{k}", "particle": f"{NS}:item/{k}"}, "gui_light": "side",
-                 "display": display(g["parts"]), "elements": elements}
-        for sub, data in ((f"assets/{NS}/items/{k}.json",
-                           {"model": {"type": "minecraft:model", "model": f"{NS}:item/{k}"}}),
-                          (f"assets/{NS}/models/item/{k}.json", model)):
-            full = os.path.join(RP, sub)
+        # 오른손용 모델과, 왼손(보조 손)에 낄 때 쓰는 좌우를 뒤집은 모델 (엄지가 몸 쪽에 오게)
+        for name, parts in ((k, g["parts"]), (k + "_left", mirror_parts(g["parts"]))):
+            img, elements = build(g, parts)
+            model = {"textures": {"0": f"{NS}:item/{name}", "particle": f"{NS}:item/{name}"}, "gui_light": "side",
+                     "display": display(g["parts"]), "elements": elements}
+            full = os.path.join(RP, f"assets/{NS}/models/item/{name}.json")
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=1)
-        tex = os.path.join(RP, f"assets/{NS}/textures/item/{k}.png")
-        os.makedirs(os.path.dirname(tex), exist_ok=True)
-        img.save(tex)
-        with open(os.path.join(mdir, f"{k}.json"), "w", encoding="utf-8") as f:
-            json.dump(dict(model, textures={"0": k, "particle": k}), f, ensure_ascii=False, indent=1)
-        img.save(os.path.join(mdir, f"{k}.png"))
-        print(f"{k}: {len(elements)} elements, texture {img.size[0]}")
+                json.dump(model, f, ensure_ascii=False, indent=1)
+            tex = os.path.join(RP, f"assets/{NS}/textures/item/{name}.png")
+            os.makedirs(os.path.dirname(tex), exist_ok=True)
+            img.save(tex)
+            with open(os.path.join(mdir, f"{name}.json"), "w", encoding="utf-8") as f:
+                json.dump(dict(model, textures={"0": name, "particle": name}), f, ensure_ascii=False, indent=1)
+            img.save(os.path.join(mdir, f"{name}.png"))
+            print(f"{name}: {len(elements)} elements, texture {img.size[0]}")
+        # 아이템 정의: 왼손에 들었을 때(1인칭·3인칭)만 왼손용 모델
+        item = {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+                          "cases": [{"when": ["thirdperson_lefthand", "firstperson_lefthand"],
+                                     "model": {"type": "minecraft:model", "model": f"{NS}:item/{k}_left"}}],
+                          "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{k}"}}}
+        full = os.path.join(RP, f"assets/{NS}/items/{k}.json")
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            json.dump(item, f, ensure_ascii=False, indent=1)
     zip_dir(RP, os.path.join(OUT, "장갑_리소스팩.zip"))
     with open(os.path.join(OUT, "skript", "gloves.sk"), "w", encoding="utf-8") as f:
         f.write(skript())
@@ -531,7 +560,7 @@ def main():
         f.write(readme())
     with open(os.path.join(OUT, "give_commands.txt"), "w", encoding="utf-8") as f:
         for g in GLOVES:
-            f.write(f"# {g['name']} ({g['tier']})\n/give @s {give_body(g)}\n\n")
+            f.write(f"# {g['name']} ({g['tier']}, 한 쌍)\n/give @s {give_body(g)} {g.get('pair', 1)}\n\n")
 
 
 if __name__ == "__main__":

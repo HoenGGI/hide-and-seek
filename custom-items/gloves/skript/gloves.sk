@@ -17,11 +17,13 @@ options:
 on load:
 	delete {-glove::*}
 	add "leather_glove" to {-glove::list::*}
-	set {-glove::title::leather_glove} to "가죽 장갑"
+	set {-glove::title::leather_glove} to "검은 가죽 장갑"
 	set {-glove::color::leather_glove} to "&f"
+	set {-glove::key::검은가죽장갑} to "leather_glove"
 	set {-glove::key::가죽장갑} to "leather_glove"
-	set {-glove::needtext::leather_glove} to "가죽 3, 실 1"
-	set {-glove::desc::leather_glove} to "손에 꼭 맞는 평범한 가죽 장갑"
+	set {-glove::key::검은장갑} to "leather_glove"
+	set {-glove::needtext::leather_glove} to "가죽 3, 실 1, 검은색 염료 1"
+	set {-glove::desc::leather_glove} to "손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"
 
 # 입력한 이름(띄어쓰기 없어도 됨) -> 장갑 아이디, 없으면 ""
 function gloveFind(t: text) :: text:
@@ -38,6 +40,8 @@ function gloveCanMake(p: player, k: text) :: boolean:
 			return false
 		if {_p} does not have 1 string:
 			return false
+		if {_p} does not have 1 black dye:
+			return false
 		return true
 	return false
 
@@ -45,10 +49,11 @@ function gloveTake(p: player, k: text):
 	if {_k} is "leather_glove":
 		remove 3 leather from {_p}'s inventory
 		remove 1 string from {_p}'s inventory
+		remove 1 black dye from {_p}'s inventory
 
 function gloveGive(p: player, k: text):
 	if {_k} is "leather_glove":
-		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:leather_glove"",minecraft:custom_name={text:""가죽 장갑"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급 · 장갑"",color:""white"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""손에 꼭 맞는 평범한 가죽 장갑"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:""leather_glove""}}]"
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:leather_glove"",minecraft:custom_name={text:""검은 가죽 장갑"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급 · 장갑"",color:""white"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:""leather_glove""}}] 2"
 
 function gloveNearTable(p: player) :: boolean:
 	if {@table_radius} <= 0:
@@ -90,7 +95,7 @@ command /장갑 [<text>] [<text>] [<player>]:
 					send "&c받을 플레이어를 적어 주세요." to sender
 					stop
 			gloveGive({_p}, {_k})
-			send "&6[장갑] &f%{_p}%에게 %{-glove::title::%{_k}%}%을(를) 줬어요." to sender
+			send "&6[장갑] &f%{_p}%에게 %{-glove::title::%{_k}%}% 한 쌍을 줬어요." to sender
 			stop
 		if sender is not a player:
 			send "&c[장갑] 만들기는 플레이어만 할 수 있어요." to sender
@@ -104,4 +109,4 @@ command /장갑 [<text>] [<text>] [<player>]:
 		gloveTake(player, {_k})
 		gloveGive(player, {_k})
 		play sound "item.armor.equip_leather" with volume 1 and pitch 1 at player
-		send "&6[장갑] %{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%&f을(를) 만들었어요!" to player
+		send "&6[장갑] %{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%&f 한 쌍을 만들었어요! &7하나는 보조 손(F키)에 끼우세요." to player

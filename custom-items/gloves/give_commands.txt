@@ -1,3 +1,3 @@
-# 가죽 장갑 (일반)
-/give @s minecraft:debug_stick[minecraft:item_model="gloves:leather_glove",minecraft:custom_name={text:"가죽 장갑",color:"white",italic:false},minecraft:lore=[{text:"일반 등급 · 장갑",color:"white",italic:false},{text:"",color:"gray",italic:false},{text:"주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)",color:"gray",italic:false},{text:"",color:"gray",italic:false},{text:"손에 꼭 맞는 평범한 가죽 장갑",color:"gray",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:"leather_glove"}}]
+# 검은 가죽 장갑 (일반, 한 쌍)
+/give @s minecraft:debug_stick[minecraft:item_model="gloves:leather_glove",minecraft:custom_name={text:"검은 가죽 장갑",color:"white",italic:false},minecraft:lore=[{text:"일반 등급 · 장갑",color:"white",italic:false},{text:"",color:"gray",italic:false},{text:"주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)",color:"gray",italic:false},{text:"",color:"gray",italic:false},{text:"손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다",color:"gray",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:"leather_glove"}}] 2
 
