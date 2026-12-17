@@ -1,4 +1,4 @@
-execute if score @s sakura_age matches 1 run data merge entity @s {start_interpolation:0,interpolation_duration:6,transformation:{scale:[9f,1f,9f],left_rotation:{angle:0.5236f,axis:[0f,1f,0f]}}}
+execute if score @s sakura_age matches 1 run data merge entity @s {start_interpolation:0,interpolation_duration:6,transformation:{scale:[13f,1f,13f],left_rotation:{angle:0.5236f,axis:[0f,1f,0f]}}}
 execute if score @s sakura_age matches 11 run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:{angle:1.0472f,axis:[0f,1f,0f]}}}
 execute if score @s sakura_age matches 21 run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:{angle:1.5708f,axis:[0f,1f,0f]}}}
 execute if score @s sakura_age matches 31 run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:{angle:2.0944f,axis:[0f,1f,0f]}}}

@@ -491,10 +491,10 @@ ANIM = {
     "streak": [(1, merge(3, scale=(1.6, 1, 8)))] + flip("streak", SLASH_TICKS) + [(7, "kill @s")],
     "sweep": [(1, merge(3, scale=(7.5, 1, 7.5), left=(90, Y))), (4, merge(4, left=(150, Y)))]
              + flip("sweep", SLASH_TICKS) + [(7, "kill @s")],
-    "ring": [(1, merge(3, scale=(9.5, 1, 9.5), left=(90, Y))), (4, merge(4, left=(180, Y)))]
+    "ring": [(1, merge(3, scale=(13.5, 1, 13.5), left=(90, Y))), (4, merge(4, left=(180, Y)))]
             + flip("ring", SLASH_TICKS) + [(7, "kill @s")],
     # 마법진: 5틱 동안 위에서부터 한 바퀴 그려지고, 돌다가 마지막에 도트가 흩어지며 사라진다
-    "circle": [(1, merge(6, scale=(9, 1, 9), left=(30, Y))), (11, merge(10, left=(60, Y))), (21, merge(10, left=(90, Y))),
+    "circle": [(1, merge(6, scale=(13, 1, 13), left=(30, Y))), (11, merge(10, left=(60, Y))), (21, merge(10, left=(90, Y))),
                (31, merge(10, left=(120, Y)))] + flip("circle", [1, 2, 3, 4, 5, 36, 39, 42]) + [(44, "kill @s")],
     "circle_v": [(1, merge(6, scale=(3.6, 3.6, 1), left=(30, Z))), (11, merge(10, left=(60, Z))), (21, merge(10, left=(90, Z))),
                  (31, merge(10, left=(120, Z)))] + flip("circle", [1, 2, 3, 4, 5, 36, 39, 42]) + [(44, "kill @s")],
@@ -557,7 +557,7 @@ FUNCS = {
     ],
     "storm": [
         "# 꽃보라 회오리 시작: 바닥 마법진 + 등 뒤에 세운 마법진",
-        summon("~ ~0.06 ~", "circle", "circle", (7.6, 1, 7.6)),
+        summon("~ ~0.06 ~", "circle", "circle", (11, 1, 11)),
         "execute rotated ~ 0 run " + summon("^ ^1.7 ^-1.3", "circle_v", "circle", (3, 3, 1), right=VX),
         FACE,
         SND % ("block.beacon.activate", 1, 1.8),
@@ -598,10 +598,10 @@ FUNCS = {
     ],
     "storm_pulse": [
         "# 꽃보라 회오리 한 번 벨 때마다: 세 갈래로 도는 원형 베기",
-        summon("~ ~1 ~", "ring", "ring", (8, 1, 8)),
+        summon("~ ~1 ~", "ring", "ring", (11.5, 1, 11.5)),
         FACE,
         SND % ("entity.player.attack.sweep", 1, 0.9),
-        "particle minecraft:cherry_leaves ~ ~1 ~ 2.5 0.5 2.5 0 25",
+        "particle minecraft:cherry_leaves ~ ~1 ~ 3.6 0.5 3.6 0 40",
     ],
 }
 

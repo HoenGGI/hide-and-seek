@@ -2,10 +2,11 @@
 # 넣을 곳: plugins/Skript/scripts/cherry_sword.sk  ->  /sk reload cherry_sword
 #
 # 능력
-#   벚꽃 베기   : 때릴 때마다 피해 +2, 상대에게 벚꽃잎이 터진다
+#   벚꽃 베기   : 때릴 때마다 피해 +2, 상대에게 벚꽃잎이 터진다.
+#                 허공에 휘둘러도(좌클릭) 앞에 벚꽃 베기 자국이 나간다 (그림만, 피해는 실제로 때릴 때)
 #   꽃보라      : 때릴 때 25% 확률로 피해 +3 더, 상대 구속 II 2초
 #   벚꽃 돌진   : 우클릭. 앞으로 돌진하고, 도착한 곳 주변 3.5칸 적에게 피해 6 (쿨타임 6초)
-#   꽃보라 회오리: 웅크리고 우클릭. 주변 4.5칸 적을 세 번 베고 밀어낸다 (쿨타임 12초)
+#   꽃보라 회오리: 웅크리고 우클릭. 주변 6.5칸 적을 세 번 베고 밀어낸다 (쿨타임 12초)
 #   벚꽃 난무   : F키(양손 바꾸기). 발밑에 마법진을 펼치고 크게 다섯 번 연속으로 휘두른 뒤(앞쪽 반원 6칸, 한 번에 피해 2),
 #                 X자 초승달 검기를 날려 지나가는 적 모두에게 피해 8 (쿨타임 10초)
 #                 검기는 약 17칸 날아가고 벽에 부딪히면 벚꽃 문양으로 흩어진다
@@ -23,6 +24,8 @@ options:
 	dash_cooldown: 6
 	storm_cooldown: 12
 	wave_cooldown: 10
+	# 꽃보라 회오리 범위 (칸). 이펙트 그림은 6.5칸에 맞춰져 있다
+	storm_radius: 6.5
 
 
 # ---------------------------------------------------------------- 아이템 지급
@@ -87,6 +90,23 @@ on damage:
 		sakuraRun(attacker, victim, "hit")
 
 
+# ---------------------------------------------------------------- 허공 베기 (좌클릭)
+# 허공이나 블록에 좌클릭하면 앞 약 2칸, 가슴 높이에 벚꽃 베기 자국이 나간다 (그림과 소리만).
+# 몹을 때릴 때는 위의 벚꽃 베기가 대신 나온다. 너무 빠르게 연타하면 0.35초에 한 번만 나온다.
+on left click:
+	isSakura(tool of player) is true
+	set {_now} to unix timestamp of now
+	set {_last} to {-sakura::swing::%uuid of player%}
+	if {_last} is set:
+		if {_now} - {_last} < 0.35:
+			stop
+	set {-sakura::swing::%uuid of player%} to {_now}
+	set {_yaw} to yaw of player
+	set {_l} to (location of player) ~ vector(-2.6 * sin({_yaw}), 0, 2.6 * cos({_yaw}))
+	sakuraAt(player, {_l}, "hit")
+	sakuraFx(player, "playsound minecraft:entity.player.attack.sweep player @a ~ ~ ~ 0.6 1.4")
+
+
 # ---------------------------------------------------------------- 우클릭 스킬
 # 쿨타임 확인: 쓸 수 있으면 쿨타임을 시작하고 true, 아니면 남은 시간을 알려 주고 false
 function sakuraReady(p: player, key: text, cd: number) :: boolean:
@@ -141,7 +161,7 @@ function sakuraStorm(p: player):
 	loop 3 times:
 		# 세 갈래로 도는 원형 베기
 		sakuraRun({_p}, {_p}, "storm_pulse")
-		loop all living entities in radius 4.5 around location of {_p}:
+		loop all living entities in radius {@storm_radius} around location of {_p}:
 			if sakuraCanHit({_p}, loop-entity) is true:
 				damage loop-entity by 2
 				set {_v} to vector from location of {_p} to location of loop-entity
