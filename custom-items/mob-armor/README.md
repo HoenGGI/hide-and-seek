@@ -83,7 +83,7 @@
 
 - 아이템: 가죽 갑옷 바탕에 `item_model`(아이콘), `equippable`(입은 모습 `mobarmor:<세트>`), `attribute_modifiers`(방어력, 부위 능력), `max_damage`, `repairable`, `custom_data={mob_armor:{set,piece,tier}}`.
 - 바닐라 능력치 줄은 숨기고 설명에 방어력, 부위 능력, 세트 효과, 재료를 정리했습니다.
-- 입은 모습: `assets/mobarmor/equipment/<세트>.json` + `textures/entity/equipment/humanoid(_leggings)/<세트>.png` (바닐라 갑옷 배치, 2배 해상도).
+- 입은 모습: `assets/mobarmor/equipment/<세트>.json` + `textures/entity/equipment/humanoid(_leggings)/<세트>.png` (바닐라 갑옷과 같은 64x32 배치). 아이콘은 바닐라 아이템처럼 16x16.
   투구 앞면은 이마 띠와 양 볼만 덮어서 얼굴이 보입니다.
 - 다시 만들기: `python3 custom-items/tools/mob_armor.py` (아이콘, 입은 모습, 팩, 스크립트, 이 문서를 모두 새로 씀).
 - 게임에서 아직 테스트하지 않았습니다. 특히 `mob_armor.sk`의 물약 효과 문법, 클릭 가능한 채팅(`send formatted`의 `<cmd:>`)은 Skript 버전에 따라 다를 수 있습니다.

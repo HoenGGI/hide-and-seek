@@ -6,7 +6,7 @@
   - 제작: 대장장이 작업대 근처에서 /갑옷 (재료는 인벤토리에서 빠진다)
 
 만드는 것
-  custom-items/mob-armor/resourcepack/        아이콘(32x32), 입은 모습(128x64), 아이템·장비 정의 (네임스페이스 mobarmor:)
+  custom-items/mob-armor/resourcepack/        아이콘(16x16), 입은 모습(64x32), 바닐라 갑옷과 같은 크기, 아이템·장비 정의 (네임스페이스 mobarmor:)
   custom-items/mob-armor/몹갑옷_리소스팩.zip
   custom-items/mob-armor/skript/mob_armor.sk   제작 명령어, 세트 효과
   custom-items/mob-armor/README.md, give_commands.txt, preview.png (아이콘), worn_*.png 는 render 스크립트가 따로
@@ -22,14 +22,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mob_loot as ml                                    # noqa: E402
-from mob_loot import Canvas, poly, ellipse, shades, mix, curve, taper   # noqa: E402
+from mob_loot import mix   # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "custom-items", "mob-armor")
 RP = os.path.join(OUT, "resourcepack")
 NS = "mobarmor"
-K = 2                                                    # 입은 모습 텍스처 배율 (64x32 -> 128x64)
 
 PIECES = [  # (아이디, 이름, 바탕 아이템, 장착 칸, 속성 칸, 주재료 개수, 핵심 재료 개수)
     ("helmet", "투구", "leather_helmet", "head", "head", 5, 0),
@@ -81,7 +80,7 @@ SETS = {
     "sealion": dict(pattern="slick", base=(92, 70, 50), trim=(60, 48, 36), accent=(150, 130, 110), deco="none",
                     attrs=[("water_movement_efficiency", 0.15, "add_value")], helm=[("oxygen_bonus", 1.0, "add_value")],
                     bonus=["water_breath"], flavor="물을 튕겨 내는 매끈한 가죽옷"),
-    "snowleopard": dict(pattern="fur_rosette", base=(214, 210, 200), trim=(110, 110, 118), accent=(70, 70, 76),
+    "snowleopard": dict(pattern="fur_rosette", base=(214, 210, 200), trim=(110, 110, 118), accent=(128, 126, 132),
                         deco="ears", attrs=[("movement_speed", 0.025, "add_multiplied_base")], bonus=["speed1", "cold"],
                         flavor="눈보라 속에서도 발소리가 없다"),
     "skymanta": dict(pattern="membrane", base=(150, 200, 236), trim=(240, 248, 255), accent=(100, 150, 200),
@@ -241,214 +240,313 @@ def give_command(s, p):
     return f"/give @s minecraft:{p[2]}[{comps}]"
 
 
-# ---------------------------------------------------------------- 아이콘 (32x32)
-def pattern(c, pix, s, scale=1.0):
-    """세트 무늬를 pix 안에 선으로 긋는다."""
-    pal = shades(s["base"])
-    acc, pt = s["accent"], s["pattern"]
-    xs = [x for x, _ in pix]
-    ys = [y for _, y in pix]
-    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-    segs = []
-    col = pal["line"]
-    if pt in ("hide", "slick"):
-        segs = [[((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1)]]
-        segs += [[((x0 + x1) / 2 - 1, y), ((x0 + x1) / 2 + 1, y)] for y in range(y0 + 2, y1, 3)]
-        if pt == "slick":
-            c.lines(pix, [[(x0 + 2, y0 + 2), (x0 + 2, y1 - 3)]], pal["hi"])
-    elif pt.startswith("fur"):
-        for y in range(y0 + 1, y1, 3):
-            for x in range(x0 + (y // 3) % 2 * 2, x1, 4):
-                segs.append([(x, y), (x + 1, y + 2)])
-        if pt == "fur_rosette":
-            c.lines(pix, [[(x, y + 2), (x, y), (x + 2, y)] for x in range(x0 + 2, x1 - 1, 6)
-                          for y in range(y0 + 3, y1 - 1, 6)], acc)
-        if pt == "fur_silver":
-            c.lines(pix, [[(x, y0 + 1), (x, y0 + 3)] for x in range(x0 + 1, x1, 2)], s["trim"])
-        if pt == "fur_hump":
-            c.fill({(x, y) for (x, y) in pix if y < y0 + (y1 - y0) * 0.35}, mix(s["base"], (0, 0, 0), 0.35))
-        if pt == "fur_long":
-            col = mix(s["base"], (0, 0, 0), 0.4)
-            segs = [[(x, y0 + 1), (x - 1, y1)] for x in range(x0 + 1, x1, 2)]
-    elif pt == "diamond":
-        for y in range(y0 + 1, y1, 5):
-            for x in range(x0 + (y // 5) % 2 * 3, x1, 6):
-                segs.append([(x, y + 2), (x + 2, y), (x + 4, y + 2), (x + 2, y + 4), (x, y + 2)])
-        col = acc
-    elif pt == "gel":
-        segs = [[(x, y0 + 2), (x, y0 + 4 + (x % 3))] for x in range(x0 + 2, x1, 3)]
-        col = acc
-        c.lines(pix, [[(x0 + 2, y0 + 1), (x0 + 6, y0 + 1)]], (255, 240, 200))
-    elif pt == "feather":
-        for y in range(y0 + 2, y1, 4):
-            for x in range(x0 - 3 + (y // 4) % 2 * 3, x1 + 6, 6):
-                segs.append([(x, y), (x + 3, y + 2), (x + 6, y)])
-        c.lines(pix, segs, pal["line"])
-        segs = [[(x0, y1 - 1), (x1, y1 - 1)]]
-        col = acc
-    elif pt == "membrane":
-        segs = [[(x0, y1), (x1, y0 + k)] for k in range(0, y1 - y0, 4)]
-        col = acc
-    elif pt == "shark":
-        segs = [[(x, y0), (x + 8, y1)] for x in range(x0 - 8, x1, 2)]
-        col = pal["mid"]
-    elif pt == "grid":
-        segs = [[(x, y0), (x, y1)] for x in range(x0 + 2, x1, 4)] + [[(x0, y), (x1, y)] for y in range(y0 + 2, y1, 4)]
-        c.lines(pix, segs, pal["line"])
-        segs = [[(x + 1, y + 1), (x + 2, y + 1)] for x in range(x0 + 2, x1 - 2, 4) for y in range(y0 + 2, y1 - 2, 4)]
-        col = acc
-    elif pt == "mane":
-        segs = [[(x, y0), (x - 1, (y0 + y1) / 2), (x, y1)] for x in range(x0 + 1, x1, 2)]
-        col = acc
-    elif pt == "wrinkle":
-        segs = [[(x0, y), ((x0 + x1) / 2, y + 1), (x1, y)] for y in range(y0 + 2, y1, 3)]
-    elif pt == "orca":
-        patch = {(x, y) for (x, y) in pix if x > (x0 + x1) / 2 + 1 and y > (y0 + y1) / 2}
-        c.fill(patch, acc)
-        segs = [[(x0 + 2, y0 + 2), (x0 + 5, y0 + 2)]]
-        col = acc
-    elif pt == "ridge":
-        mx = (x0 + x1) / 2
-        segs = [[(mx, y0), (mx, y1)]] + [[(x0, y), (x1, y - 1)] for y in range(y0 + 3, y1, 4)]
-        c.lines(pix, segs, pal["line"])
-        segs = [[(mx - 1, y), (mx, y - 2), (mx + 1, y)] for y in range(y0 + 3, y1, 4)]
-        col = s["trim"]
-    elif pt == "void":
-        for y in range(y0, y1, 5):
-            off = (y // 5) % 2 * 3
-            for x in range(x0 - 3 + off, x1, 6):
-                segs.append([(x, y), (x + 3, y + 1), (x + 3, y + 4), (x, y + 5)])
-        col = acc
-    elif pt == "baleen":
-        segs = [[(x0, y), (x1, y)] for y in range(y0 + 3, y1, 4)]
-        c.lines(pix, segs, pal["line"])
-        segs = [[(x0 + 1, y + 1), (x1 - 1, y + 1)] for y in range(y0 + 3, y1, 4)]
-        col = acc
-    if segs:
-        c.lines(pix, segs, col)
+# ---------------------------------------------------------------- 바닐라 느낌 색
+# 바닐라 아이템처럼: 한 재료 색에서 뽑은 6단계 (테두리는 검정이 아니라 그 재료의 가장 어두운 색)
+def ramp(base):
+    r, g, b = base
+    warm = (min(255, r + 40), min(255, g + 36), min(255, b + 24))
+    cool = (max(0, r - 30), max(0, g - 22), max(0, b - 6))
+    return {
+        "o": mix(cool, (0, 0, 0), 0.62),       # 테두리
+        "d": mix(cool, (0, 0, 0), 0.32),       # 그늘
+        "m": mix(base, cool, 0.55),            # 반그늘
+        "b": base,                             # 바탕
+        "l": mix(base, warm, 0.6),             # 밝은 면
+        "h": mix(warm, (255, 255, 255), 0.35),  # 반짝이는 모서리
+    }
 
 
-def deco(c, s):
-    """투구 장식 (아이콘에만)."""
-    d = s["deco"]
-    acc, trim = s["accent"], s["trim"]
-    if d == "antlers":
-        col = (196, 168, 124)
-        for sgn in (-1, 1):
-            cx = 16 + sgn * 5
-            pix = set(taper(curve((cx, 9), (cx + sgn * 2, 6), (cx + sgn * 3, 3), (cx + sgn * 6, 1), 60), 1.2, 0.6, cut_root=False))
-            pix |= set(taper(curve((cx + sgn * 2, 5), (cx, 3), (cx - sgn, 2), (cx - sgn, 0), 30), 0.9, 0.5, cut_root=False))
-            c.layer(pix - c.occ, shades(col))
-    elif d == "horns":
-        for sgn in (-1, 1):
-            cx = 16 + sgn * 8
-            pix = set(taper(curve((cx, 12), (cx + sgn * 4, 11), (cx + sgn * 5, 7), (cx + sgn * 3, 4), 60), 2.0, 0.6, cut_root=False))
-            c.layer(pix - c.occ, shades((52, 48, 46), hi_to=(170, 160, 150)))
-    elif d == "palm":
-        for sgn in (-1, 1):
-            cx = 16 + sgn * 6
-            pix = poly([(cx, 9), (cx + sgn * 4, 6), (cx + sgn * 6, 1), (cx + sgn * 7, 4), (cx + sgn * 9, 2),
-                        (cx + sgn * 9, 6), (cx + sgn * 6, 9)])
-            c.layer(pix - c.occ, shades((196, 168, 124)))
-    elif d == "ears":
-        for sgn in (-1, 1):
-            cx = 16 + sgn * 6
-            pix = poly([(cx - 3, 9), (cx + sgn * 1, 3), (cx + 3, 9)])
-            c.layer(pix - c.occ, shades(s["base"]))
-            c.fill(poly([(cx - 1, 9), (cx + sgn * 0.5, 6), (cx + 1, 9)]) - c.occ, acc)
-    elif d == "crest":
-        pix = set()
-        for i, (a, b) in enumerate((((14, 8), (10, 1)), ((16, 8), (16, 0)), ((18, 8), (22, 1)))):
-            pix |= set(taper(curve(a, a, b, b, 40), 1.6, 0.7, cut_root=False))
-        c.layer(pix - c.occ, shades(trim))
-        c.lines(pix, [[(16, 1), (16, 6)]], acc)
-    elif d == "fin":
-        pix = poly([(13, 8), (17, 1), (19, 2), (19, 8)])
-        c.layer(pix - c.occ, shades(s["base"]))
-        c.lines(pix, [[(14, 7), (18, 2)]], trim)
-    elif d in ("ridge", "spikes"):
-        pix = set()
-        for x, h in ((11, 3), (16, 6), (21, 3)) if d == "spikes" else ((12, 2), (16, 3), (20, 2)):
-            pix |= poly([(x - 2, 9), (x, 9 - h - 1), (x + 2, 9)])
-        c.layer(pix - c.occ, shades(trim if d == "spikes" else acc))
-    elif d == "fangs":
-        for sgn in (-1, 1):
-            x = 16 + sgn * 3
-            pix = poly([(x - 1, 20), (x + 1, 20), (x, 24)])
-            c.layer(pix - c.occ, shades((236, 232, 214)), sep=True)
-    elif d == "tusks":
-        for sgn in (-1, 1):
-            cx = 16 + sgn * 7
-            pix = set(taper(curve((cx, 20), (cx + sgn * 2, 25), (cx + sgn, 29), (cx - sgn * 3, 30), 60), 1.6, 0.6, cut_root=False))
-            c.layer(pix - c.occ, shades((238, 230, 206)), sep=True)
-    elif d == "wings":
-        for sgn in (-1, 1):
-            cx = 16 + sgn * 9
-            pix = poly([(cx, 14), (cx + sgn * 6, 7), (cx + sgn * 6, 12), (cx + sgn * 2, 16)])
-            c.layer(pix - c.occ, shades(s["base"]))
-            c.lines(pix, [[(cx, 14), (cx + sgn * 6, 8)]], s["accent"])
-    elif d == "halo":
-        m, dr = Canvas.mask()
-        dr.ellipse((8, 0, 24, 6), outline=255, width=2)
-        pix = Canvas.pts(m) - c.occ
-        c.layer(pix, shades((240, 198, 80), hi_to=(255, 250, 210)))
-    elif d == "mane":
-        pix = set()
-        for i in range(-3, 4):
-            x = 16 + i * 3.2
-            pix |= set(taper(curve((x, 10), (x + i * 1.6, 14), (x + i * 2.4, 20), (x + i * 2.6, 26), 60), 1.6, 0.8,
-                             cut_root=False))
-        c.layer(pix, shades(s["accent"]))
+def palette(s):
+    """템플릿 글자 -> 색. 소문자는 재료, 대문자/t/u 는 테두리 장식(trim)."""
+    mat, tr = ramp(s["base"]), ramp(s["trim"])
+    p = dict(mat)
+    p.update({"t": tr["b"], "u": tr["l"], "T": tr["d"], "O": tr["o"]})
+    return p, mat, ramp(s["accent"])
+
+
+# ---------------------------------------------------------------- 아이콘 (16x16, 바닐라 갑옷 아이콘 같은 크기와 짜임)
+# . 빈칸  o 테두리  d 그늘  m 반그늘  b 바탕  l 밝은 면  h 모서리 빛  t/u/T 장식 띠 (바탕/밝게/어둡게)
+ICONS = {
+    "helmet": [
+        "................",
+        "................",
+        "................",
+        "....oooooooo....",
+        "...ohhllllbmo...",
+        "..ohllbbbbbbmo..",
+        "..olbbbbbbbbmo..",
+        "..olbbbbbbbmdo..",
+        "..ouuttttttTTo..",
+        "..outooooootTo..",
+        "..olbo....obdo..",
+        "..olbo....omdo..",
+        "..oooo....oooo..",
+        "................",
+        "................",
+        "................",
+    ],
+    "chestplate": [
+        "................",
+        "..oooo....oooo..",
+        ".ohllbo..obbmdo.",
+        "ohhllbuttTbbmmdo",
+        "ohllbbbbbbbbmmdo",
+        "olbbbbbbbbbbmmdo",
+        "outoobbbbbbmooTo",
+        "oooolbbbbbbmoooo",
+        "...olbbbbbbmo...",
+        "...olbbbbbbmo...",
+        "...olbbbbbmdo...",
+        "...olbbbbbmdo...",
+        "...ouutttttTo...",
+        "...oooooooooo...",
+        "................",
+        "................",
+    ],
+    "leggings": [
+        "................",
+        "................",
+        "...oooooooooo...",
+        "...ouuttttTTo...",
+        "...olbbbbbbmo...",
+        "...olbbbbbbmo...",
+        "...olbbooobmo...",
+        "...olbo..obmo...",
+        "...olbo..obmo...",
+        "...olbo..obdo...",
+        "...olbo..omdo...",
+        "...olbo..omdo...",
+        "...outo..otTo...",
+        "...oooo..oooo...",
+        "................",
+        "................",
+    ],
+    "boots": [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".ooooo...ooooo..",
+        ".ouuTo...ouuTo..",
+        ".olbmo...olbmo..",
+        ".olbmo...olbmo..",
+        ".olbmo...olbmo..",
+        ".olbmo...olbmo..",
+        "oolbmo..oolbmo..",
+        "ohlbbmo.ohlbbmo.",
+        "olbbbdo.olbbbdo.",
+        "oTTTTTo.oTTTTTo.",
+        "ooooooo.ooooooo.",
+        "................",
+    ],
+}
+# 투구 장식: (색 이름, 글자 템플릿). 색 이름: base/trim/accent 또는 (r,g,b). 템플릿의 o d b l 은 그 색의 단계
+DECOS = {
+    "antlers": ((196, 168, 124), [
+        ".o..o......o..o.",
+        ".lo.ol....lo.ol.",
+        "..olo......olo..",
+        "...o........o...",
+    ]),
+    "horns": ((70, 64, 60), [
+        "................",
+        "o..............o",
+        "lo............ol",
+        ".lo..........ol.",
+    ]),
+    "palm": ((196, 168, 124), [
+        "o.o.o......o.o.o",
+        "olbllo....olblbo",
+        ".obbo......obbo.",
+        "..oo........oo..",
+    ]),
+    "ears": ("base", [
+        "................",
+        "...o........o...",
+        "..olo......olo..",
+        "..obo......obo..",
+    ]),
+    "crest": ("trim", [
+        "......o.o.......",
+        ".....olobo......",
+        "......olo.......",
+        "......obo.......",
+    ]),
+    "fin": ("base", [
+        "........o.......",
+        ".......olo......",
+        "......olbo......",
+        ".....olbbo......",
+    ]),
+    "spikes": ("trim", [
+        "................",
+        ".......o........",
+        ".....o.lo.o.....",
+        "....olobolbo....",
+    ]),
+    "ridge": ("accent", [
+        "................",
+        "................",
+        "......o.o.......",
+        ".....olobo......",
+    ]),
+    "halo": ((240, 198, 80), [
+        "....oooooooo....",
+        "...ohllllllho...",
+        "....oooooooo....",
+        "................",
+    ]),
+    "wings": ("trim", [
+        "................",
+        "o..............o",
+        "lo............ol",
+        "blo..........olb",
+    ]),
+    "mane": ("accent", [
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    "fangs": None, "tusks": None, "none": None,
+}
+
+
+def motif(s, x, y, region=""):
+    """재료 칸 (x, y) 의 무늬: None 이면 그대로, 아니면 'l' 'm' 'd' 'h' 'a'(무늬색) 'A'(무늬색 밝게)."""
+    pt = s["pattern"]
+    if pt == "hide":
+        return "m" if x % 8 == 7 and y % 2 == 0 else None                  # 꿰맨 솔기
+    if pt == "slick":
+        return "l" if (x - y) % 9 == 0 else None                           # 젖은 광택 줄
+    if pt == "fur" or pt == "fur_silver" or pt == "fur_hump":
+        k = (x + (y // 2) * 2) % 4
+        if y % 2 == 0 and k == 0:
+            return "m"
+        if pt == "fur_silver" and y % 4 == 1 and k == 2:
+            return "A"
+        return None
+    if pt == "fur_long":
+        return "m" if x % 2 == 0 and (y + x // 2) % 5 != 0 else None
+    if pt == "fur_rosette":                                                 # 눈표범: 작은 ㄱ자 무늬
+        cx, cy = x % 5, (y + (x // 5) % 2 * 2) % 5
+        return "a" if (cx, cy) in ((0, 0), (1, 0), (0, 1)) else None
+    if pt == "diamond":
+        return "a" if abs(x % 4 - 2) + abs(y % 4 - 2) == 2 else None
+    if pt == "gel":                                                         # 비스듬한 점액 광택 줄
+        return "l" if (x + y) % 5 == 0 else None
+    if pt == "feather":
+        return "m" if (y + abs(x % 4 - 2)) % 3 == 0 else None
+    if pt == "membrane":
+        return "a" if (x + y) % 4 == 0 else None
+    if pt == "shark":
+        return "m" if (x + y) % 4 == 0 else None
+    if pt == "grid":
+        if x % 3 == 0 or y % 3 == 0:
+            return "m"
+        return "l" if x % 3 == 1 and y % 3 == 1 else None
+    if pt == "mane":
+        return "a" if (x + (y // 3) % 2) % 2 == 0 else None
+    if pt == "wrinkle":
+        return "m" if (y + (x // 3) % 2) % 3 == 0 else None
+    if pt == "orca":
+        return None
+    if pt == "ridge":
+        if y % 3 == 0:
+            return "m"
+        return "l" if (x + y) % 6 == 1 else None
+    if pt == "void":                                                        # 빛나는 가로 이음매 + 어두운 세로 이음매
+        if y % 4 == 3:
+            return "a"
+        return "d" if x % 4 == (0 if (y // 4) % 2 else 2) else None
+    if pt == "baleen":
+        return "d" if y % 3 == 0 else ("l" if y % 3 == 1 and x % 5 else None)
+    return None
+
+
+def _put(img, x, y, c):
+    if 0 <= x < img.width and 0 <= y < img.height:
+        img.putpixel((x, y), tuple(c) + (255,))
 
 
 def icon(s, pid):
-    c = Canvas()
-    pal = shades(s["base"])
-    tp = shades(s["trim"])
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    pal, mat, acc = palette(s)
+    tpl = ICONS[pid]
+    for y, row in enumerate(tpl):
+        assert len(row) == 16, (pid, y, row)
+        for x, ch in enumerate(row):
+            if ch == ".":
+                continue
+            c = pal[ch]
+            if ch in "bml":
+                mo = motif(s, x, y, pid)
+                if s["pattern"] == "fur_hump" and y < (6 if pid == "chestplate" else 5) and pid != "boots":
+                    c = mat["d"] if ch != "l" else mat["m"]
+                if s["pattern"] == "orca" and _orca_white(pid, x, y):
+                    c = acc["b"] if ch != "m" else acc["m"]
+                elif mo in ("l", "m", "d", "h"):
+                    c = mat[mo] if not (mo == "m" and ch == "m") else mat["d"]
+                elif mo == "a":
+                    c = acc["b"]
+                elif mo == "A":
+                    c = acc["l"]
+            _put(img, x, y, c)
     if pid == "helmet":
-        if s["deco"] == "mane":
-            deco(c, s)
-        pix = poly([(7, 24), (7, 15), (9, 11), (13, 8), (19, 8), (23, 11), (25, 15), (25, 24), (21, 24), (21, 19),
-                    (11, 19), (11, 24)])
-        c.layer(pix, pal, split=lambda x, y: x > 16, sep=True)
-        pattern(c, pix, s)
-        rim = {(x, y) for (x, y) in pix if y >= 17 and (y <= 18 or x <= 8 or x >= 24 or y >= 23)}
-        c.fill(rim, tp["base"])
-        c.lines(pix, [[(8, 17), (24, 17)]], tp["hi"])
-        if s["deco"] != "mane":
-            deco(c, s)
-    elif pid == "chestplate":
-        pix = poly([(4, 7), (11, 4), (13, 7), (19, 7), (21, 4), (28, 7), (29, 15), (25, 15), (25, 28), (7, 28),
-                    (7, 15), (3, 15)])
-        c.layer(pix, pal, split=lambda x, y: x > 16)
-        pattern(c, pix, s)
-        collar = {(x, y) for (x, y) in pix if y <= 7 and 9 <= x <= 23}
-        hem = {(x, y) for (x, y) in pix if y >= 26}
-        cuffs = {(x, y) for (x, y) in pix if y >= 13 and (x <= 6 or x >= 26)}
-        c.fill(collar | hem | cuffs, tp["base"])
-        c.lines(pix, [[(16, 8), (16, 25)]], pal["out"])
-    elif pid == "leggings":
-        pix = poly([(8, 4), (24, 4), (25, 28), (18, 28), (16, 12), (14, 28), (7, 28)])
-        c.layer(pix, pal, split=lambda x, y: x > 16)
-        pattern(c, pix, s)
-        belt = {(x, y) for (x, y) in pix if y <= 6}
-        knee = {(x, y) for (x, y) in pix if y >= 26}
-        c.fill(belt | knee, tp["base"])
-        c.lines(pix, [[(10, 5), (22, 5)]], tp["hi"])
-    else:
-        pix = set()
-        for ox in (0, 15):
-            pix |= poly([(3 + ox, 11), (10 + ox, 11), (10 + ox, 20), (14 + ox, 22), (14 + ox, 28), (3 + ox, 28)])
-        c.layer(pix, pal, split=lambda x, y: (x % 15) > 8)
-        pattern(c, pix, s)
-        cuff = {(x, y) for (x, y) in pix if y <= 13}
-        sole = {(x, y) for (x, y) in pix if y >= 27}
-        c.fill(cuff | sole, tp["base"])
-    return c.finish()
+        _helmet_deco(img, s)
+    return img
 
 
-# ---------------------------------------------------------------- 입은 모습 (바닐라 갑옷 텍스처 배치, 128x64)
-# 상자 UV: (u, v, 너비, 높이, 깊이) -> 면 사각형 (64x32 기준)
+def _orca_white(pid, x, y):
+    if pid == "chestplate":
+        return 6 <= x <= 9 and y >= 7 + abs(x - 7.5) * 0.8
+    if pid == "helmet":
+        return y in (6, 7) and x in (4, 5, 10, 11)
+    if pid == "boots":
+        return False
+    return False
+
+
+def _helmet_deco(img, s):
+    d = s["deco"]
+    spec = DECOS.get(d)
+    if d == "fangs":                       # 볼 보호대 끝에 하얀 독니
+        for x in (5, 10):
+            _put(img, x, 12, ramp((236, 232, 214))["l"])
+            _put(img, x, 13, ramp((236, 232, 214))["m"])
+        return
+    if d == "tusks":                       # 볼 옆으로 휜 엄니
+        t = ramp((238, 230, 206))
+        for (x, y, k) in ((2, 13, "l"), (3, 14, "b"), (4, 14, "m"), (13, 13, "l"), (12, 14, "b"), (11, 14, "m")):
+            _put(img, x, y, t[k])
+        for (x, y) in ((1, 13), (2, 14), (3, 15), (4, 15), (5, 14), (14, 13), (13, 14), (12, 15), (11, 15), (10, 14),
+                       (1, 12), (14, 12)):
+            if img.getpixel((x, y))[3] == 0:
+                _put(img, x, y, t["o"])
+        return
+    if d == "mane":                        # 투구 둘레로 늘어진 갈기
+        a = ramp(s["accent"])
+        for y in range(4, 13):
+            for x in (0, 1, 14, 15):
+                if (x in (1, 14)) or y > 5:
+                    _put(img, x, y, a["l" if (x + y) % 3 == 0 else ("b" if x in (1, 14) else "m")])
+        for x in range(4, 12):
+            _put(img, x, 2, a["o"])
+            _put(img, x, 3, a["l" if x % 2 else "b"])
+        return
+    if not spec:
+        return
+    colname, tpl = spec
+    base = s[colname] if isinstance(colname, str) else colname
+    r = ramp(base)
+    for y, row in enumerate(tpl):
+        assert len(row) == 16, (d, row)
+        for x, ch in enumerate(row):
+            if ch != "." and img.getpixel((x, y))[3] == 0:
+                _put(img, x, y, r[ch])
+
+
+# ---------------------------------------------------------------- 입은 모습 (바닐라 갑옷 텍스처 배치, 64x32)
 def box_faces(u, v, w, h, d):
     return {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "right": (u, v + d, d, h),
             "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + d + w + d, v + d, w, h)}
@@ -460,190 +558,84 @@ ARM = box_faces(40, 16, 4, 12, 4)
 LEG = box_faces(0, 16, 4, 12, 4)
 
 
-def paint_region(img, s, rect, rows=None, trim_top=0, trim_bottom=0, light=0.0, mask=None, face=""):
-    """한 면(rect, 64x32 기준)을 칠한다. rows: (시작 줄, 끝 줄) 만 칠하기. trim_*: 위/아래 테두리 줄 수."""
-    x, y, w, h = rect
+def paint_face(img, s, rect, rows=None, trim_top=0, trim_bottom=0, shade=0, mask=None, face=""):
+    """면 하나를 바닐라 갑옷처럼 칠한다: 재료 바탕 + 위 모서리 밝게, 아래·옆 모서리 어둡게 + 무늬 + 장식 띠."""
+    x0, y0, w, h = rect
     r0, r1 = rows or (0, h)
-    W, H = w * K, (r1 - r0) * K
-    tile = Canvas.__new__(Canvas)
-    tile.img = Image.new("RGBA", (max(W, 1), max(H, 1)), (0, 0, 0, 0))
-    tile.px = tile.img.load()
-    tile.occ = set()
-    base = mix(s["base"], (255, 255, 255), light) if light > 0 else mix(s["base"], (0, 0, 0), -light)
-    pal = shades(base)
-    pix = {(i, j) for i in range(W) for j in range(H)}
-    if mask:
-        pix = {(i, j) for (i, j) in pix if mask(i / K, (j / K) + r0)}
-    for (i, j) in pix:
-        c = pal["base"]
-        if j < 1:
-            c = pal["hi"]
-        elif j >= H - 1 or i >= W - 1 or i < 1:
-            c = pal["dark"]
-        tile.px[i, j] = c + (255,)
-    # 무늬 (작은 캔버스에 맞춘 선 무늬)
-    _tile_pattern(tile, pix, s, W, H, r0, face)
-    tp = shades(s["trim"])
-    for (i, j) in pix:
-        if j < trim_top * K or j >= H - trim_bottom * K:
-            tile.px[i, j] = (tp["hi"] if j % (trim_top * K or 99) == 0 and j < trim_top * K else tp["base"]) + (255,)
-    img.alpha_composite(tile.img, (x * K, (y + r0) * K))
+    pal, mat, acc = palette(s)
+    steps = ["o", "d", "m", "b", "l", "h"]
+    for j in range(r0, r1):
+        for i in range(w):
+            if mask and not mask(i, j):
+                continue
+            k = 3 + shade
+            if j == r0:
+                k += 1
+            elif j == r1 - 1:
+                k -= 1
+            if i == 0 or i == w - 1:
+                k -= 1
+            k = max(1, min(5, k))
+            c = mat[steps[k]]
+            gx, gy = x0 + i, y0 + j
+            mo = motif(s, gx, gy, face)
+            if 0 < i < w - 1 and r0 < j < r1 - 1:
+                if mo in ("l", "m", "d", "h"):
+                    c = mat[mo]
+                elif mo == "a":
+                    c = acc["b"]
+                elif mo == "A":
+                    c = acc["l"]
+            if s["pattern"] == "fur_hump" and face in ("body_front", "body_back", "head_front", "arm_front",
+                                                       "arm_back", "arm_right", "arm_left", "body_right", "body_left") \
+                    and (face.startswith(("head", "arm")) or j < 5):
+                c = mix(c, (0, 0, 0), 0.3)
+            if s["pattern"] == "orca" and _orca_worn(face, i, j, w):
+                c = acc["b"] if j != r1 - 1 else acc["m"]
+            if j < r0 + trim_top:
+                c = pal["u"] if j == r0 else pal["t"]
+            elif j >= r1 - trim_bottom:
+                c = pal["T"] if j == r1 - 1 else pal["t"]
+            _put(img, gx, gy, c)
 
 
-def _tile_pattern(t, pix, s, W, H, r0, face=""):
-    """입은 모습용 무늬: 면 하나(W x H 픽셀, 2배) 안에 긋는다."""
-    pal = shades(s["base"])
-    acc, pt = s["accent"], s["pattern"]
-    m = Image.new("L", (W, H), 0)
-    d = ImageDraw.Draw(m)
-    col = pal["line"]
-    oy = -(r0 * K) % 6
-    if pt in ("hide", "slick"):
-        for y in range(3 + oy, H, 6):
-            d.line([(0, y), (W, y)], fill=255)
-        for x in range(2, W, 6):
-            d.line([(x, 0), (x, 1)], fill=255)
-        col = pal["mid"]
-        if pt == "slick":
-            d2 = ImageDraw.Draw(t.img)
-            d2.line([(1, 2), (1, H - 3)], fill=pal["hi"] + (255,))
-    elif pt.startswith("fur"):
-        for y in range(1 + oy, H, 4):
-            for x in range((y // 4) % 2 * 2, W, 4):
-                d.line([(x, y), (x + 1, y + 2)], fill=255)
-        if pt == "fur_long":
-            m = Image.new("L", (W, H), 0)
-            d = ImageDraw.Draw(m)
-            for x in range(0, W, 2):
-                d.line([(x, 0), (x, H)], fill=255)
-        if pt == "fur_rosette":       # 눈표범 무늬: 한쪽이 열린 고리 (털결 선은 빼고)
-            m = Image.new("L", (W, H), 0)
-            d = ImageDraw.Draw(m)
-            mm = Image.new("L", (W, H), 0)
-            dd = ImageDraw.Draw(mm)
-            for y in range(1 - (r0 * K) % 9, H, 9):
-                for x in range(1 + (y // 9) % 2 * 4, W, 8):
-                    dd.arc((x, y, x + 5, y + 5), 200, 520, fill=255)
-            mp2 = mm.load()
-            for (i, j) in pix:
-                if mp2[i, j]:
-                    t.px[i, j] = acc + (255,)
-        if pt == "fur_hump" and r0 == 0:
-            for (i, j) in pix:
-                if j < H * 0.4:
-                    t.px[i, j] = mix(s["base"], (0, 0, 0), 0.35) + (255,)
-        if pt == "fur_silver":
-            for x in range(0, W, 2):
-                d.line([(x, 0), (x, 1)], fill=128)
-    elif pt == "diamond":
-        for y in range(oy - 2, H, 6):
-            for x in range(-3 + (y // 6) % 2 * 3, W, 6):
-                d.line([(x, y + 3), (x + 3, y), (x + 6, y + 3), (x + 3, y + 6), (x, y + 3)], fill=255)
-        col = acc
-    elif pt == "gel":
-        for x in range(1, W, 3):
-            d.line([(x, 0), (x, 2 + (x * 7) % 4)], fill=255)
-        col = mix(s["accent"], s["base"], 0.3)
-    elif pt == "feather":
-        for y in range(oy, H, 5):
-            for x in range(-3 + (y // 5) % 2 * 3, W + 3, 6):
-                d.line([(x, y), (x + 3, y + 3), (x + 6, y)], fill=255)
-        col = pal["line"]
-    elif pt == "membrane":
-        for k in range(-H, W, 5):
-            d.line([(k, H), (k + H, 0)], fill=255)
-        col = acc
-    elif pt == "shark":
-        for k in range(-H, W, 3):
-            d.line([(k, 0), (k + H // 2, H)], fill=255)
-        col = pal["mid"]
-    elif pt == "grid":
-        for x in range(1, W, 4):
-            d.line([(x, 0), (x, H)], fill=255)
-        for y in range(1 + oy % 4, H, 4):
-            d.line([(0, y), (W, y)], fill=255)
-    elif pt == "mane":
-        for x in range(0, W, 2):
-            d.line([(x, 0), (x + (1 if x % 4 else -1), H // 2), (x, H)], fill=255)
-        col = acc
-    elif pt == "wrinkle":
-        for y in range(2 + oy % 3, H, 3):
-            d.line([(0, y), (W // 2, y + 1), (W, y)], fill=255)
-    elif pt == "orca":             # 범고래: 배와 다리 앞은 흰색, 투구 옆에 눈 무늬
-        white = set()
-        if face == "body_front":
-            white = {(i, j) for (i, j) in pix if j >= 6 + abs(i - W / 2) * 0.9 and 2 <= i < W - 2}
-        elif face in ("head_right", "head_left"):
-            cx = W * (0.7 if face == "head_right" else 0.3)
-            white = {(i, j) for (i, j) in pix if ((i - cx) / 3.2) ** 2 + ((j - 7) / 2.2) ** 2 <= 1}
-        for q in white:
-            t.px[q] = acc + (255,)
-        d.line([(0, H - 3), (W, H - 3)], fill=255)
-        col = mix(s["base"], (255, 255, 255), 0.15)
-    elif pt == "ridge":
-        for y in range(2 + oy % 4, H, 4):
-            d.line([(0, y), (W, y - 1)], fill=255)
-        d.line([(W // 2, 0), (W // 2, H)], fill=255)
-    elif pt == "void":
-        for y in range(oy - 5, H, 5):
-            off = (y // 5) % 2 * 3
-            for x in range(-3 + off, W, 6):
-                d.line([(x, y), (x + 3, y + 1), (x + 3, y + 4), (x, y + 5)], fill=255)
-        col = acc
-    elif pt == "baleen":
-        for y in range(2 + oy % 4, H, 4):
-            d.line([(0, y), (W, y)], fill=255)
-        for x in range(1, W, 2):
-            d.line([(x, 0), (x, 1)], fill=255)
-        col = mix(acc, s["base"], 0.4)
-    mp = m.load()
-    for (i, j) in pix:
-        if mp[i, j] == 255:
-            t.px[i, j] = col + (255,)
-        elif mp[i, j] == 128:
-            t.px[i, j] = s["trim"] + (255,)
-
-
-def _lines(t, pix, segs, color):
-    W, H = t.img.size
-    m = Image.new("L", (W, H), 0)
-    d = ImageDraw.Draw(m)
-    for sg in segs:
-        d.line(sg, fill=255)
-    mp = m.load()
-    for (i, j) in pix:
-        if mp[i, j]:
-            t.px[i, j] = color + (255,)
+def _orca_worn(face, i, j, w):
+    if face == "body_front":
+        return j >= 5 + abs(i - 3.5) * 0.9 and 1 <= i <= 6
+    if face in ("head_right", "head_left"):
+        cx = 5 if face == "head_right" else 2
+        return abs(i - cx) <= 1 and j in (3, 4)
+    return False
 
 
 def worn_textures(s):
     """(humanoid, humanoid_leggings) 두 장. 투구·흉갑·부츠는 humanoid, 각반은 humanoid_leggings."""
-    a = Image.new("RGBA", (64 * K, 32 * K), (0, 0, 0, 0))
+    a = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
     # 투구: 위, 옆, 뒤는 다 덮고 앞은 이마 띠 + 양 볼만 (얼굴이 보이게)
-    paint_region(a, s, HEAD["top"], light=0.12)
+    paint_face(a, s, HEAD["top"], shade=1, face="head_top")
     for f in ("right", "left", "back"):
-        paint_region(a, s, HEAD[f], trim_bottom=1, face="head_" + f)
-    paint_region(a, s, HEAD["front"], trim_bottom=1,
-                 mask=lambda x, y: y < 3 or x < 1 or x >= 7 or (s["tier"] >= 3 and 3.5 <= x < 4.5 and y < 5))
+        paint_face(a, s, HEAD[f], trim_bottom=1, face="head_" + f)
+    paint_face(a, s, HEAD["front"], trim_bottom=0, face="head_front",
+               mask=lambda x, y: y < 3 or x < 1 or x >= 7 or (s["tier"] >= 3 and 3 <= x < 5 and y < 5))
     # 흉갑: 몸통 전부 + 팔 위쪽(어깨받이)
-    paint_region(a, s, BODY["top"], light=0.12)
+    paint_face(a, s, BODY["top"], shade=1, face="body_top")
     for f in ("front", "back"):
-        paint_region(a, s, BODY[f], trim_top=1, trim_bottom=1, face="body_" + f)
+        paint_face(a, s, BODY[f], trim_top=1, trim_bottom=1, face="body_" + f)
     for f in ("right", "left"):
-        paint_region(a, s, BODY[f], trim_bottom=1)
-    paint_region(a, s, ARM["top"], light=0.12)
+        paint_face(a, s, BODY[f], trim_bottom=1, face="body_" + f)
+    paint_face(a, s, ARM["top"], shade=1, face="arm_top")
     for f in ("right", "front", "left", "back"):
-        paint_region(a, s, ARM[f], rows=(0, 5), trim_bottom=1, face="arm_" + f)
+        paint_face(a, s, ARM[f], rows=(0, 5), trim_bottom=1, face="arm_" + f)
     # 부츠: 다리 아래쪽 + 바닥
     for f in ("right", "front", "left", "back"):
-        paint_region(a, s, LEG[f], rows=(7, 12), trim_top=1, face="leg_" + f)
-    paint_region(a, s, LEG["bottom"], light=-0.3)
-    b = Image.new("RGBA", (64 * K, 32 * K), (0, 0, 0, 0))
+        paint_face(a, s, LEG[f], rows=(7, 12), trim_top=1, face="leg_" + f)
+    paint_face(a, s, LEG["bottom"], shade=-2, face="leg_bottom")
+    b = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
     # 각반: 허리(몸통 아래) + 다리 위쪽
     for f in ("front", "back", "right", "left"):
-        paint_region(b, s, BODY[f], rows=(7, 12), trim_top=1, face="body_" + f)
+        paint_face(b, s, BODY[f], rows=(7, 12), trim_top=1, face="body_" + f)
     for f in ("right", "front", "left", "back"):
-        paint_region(b, s, LEG[f], rows=(0, 10), trim_bottom=1, face="leg_" + f)
+        paint_face(b, s, LEG[f], rows=(0, 10), trim_bottom=1, face="leg_" + f)
     return a, b
 
 
@@ -1094,7 +1086,7 @@ def write_docs(sets):
     a("- 아이템: 가죽 갑옷 바탕에 `item_model`(아이콘), `equippable`(입은 모습 `mobarmor:<세트>`), `attribute_modifiers`(방어력, 부위 능력), "
       "`max_damage`, `repairable`, `custom_data={mob_armor:{set,piece,tier}}`.")
     a("- 바닐라 능력치 줄은 숨기고 설명에 방어력, 부위 능력, 세트 효과, 재료를 정리했습니다.")
-    a("- 입은 모습: `assets/mobarmor/equipment/<세트>.json` + `textures/entity/equipment/humanoid(_leggings)/<세트>.png` (바닐라 갑옷 배치, 2배 해상도).")
+    a("- 입은 모습: `assets/mobarmor/equipment/<세트>.json` + `textures/entity/equipment/humanoid(_leggings)/<세트>.png` (바닐라 갑옷과 같은 64x32 배치). 아이콘은 바닐라 아이템처럼 16x16.")
     a("  투구 앞면은 이마 띠와 양 볼만 덮어서 얼굴이 보입니다.")
     a("- 다시 만들기: `python3 custom-items/tools/mob_armor.py` (아이콘, 입은 모습, 팩, 스크립트, 이 문서를 모두 새로 씀).")
     a("- 게임에서 아직 테스트하지 않았습니다. 특히 `mob_armor.sk`의 물약 효과 문법, 클릭 가능한 채팅(`send formatted`의 `<cmd:>`)은 Skript 버전에 따라 다를 수 있습니다.")
