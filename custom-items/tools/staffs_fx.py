@@ -21,6 +21,13 @@
   frost        : 바닥 눈꽃 결계 / icespike: 땅에서 솟는 얼음 가시                 - 빙결
   zap          : 두 점을 잇는 번개 줄기 (길이를 그때그때 맞춘다)                  - 연쇄 번개, 감전
   thunder      : 하늘에서 내리꽂는 벼락 / scorch: 그을린 바닥 / spark: 전기 불꽃   - 천둥벼락
+
+마법 수련 (엘프 전용, 어느 지팡이로든 쓰는 몸에 익힌 마법. 숲빛 초록)
+  rune_n       : 숲의 마법진 (잎사귀 여섯 장 + 덩굴 고리)                     - 시전, 점멸 자리, 덩굴 속박, 숲의 심판 바닥
+  leaf         : 빛나는 잎사귀                                                   - 점멸 잔상, 맞을 때 흩날림
+  thorn        : 땅에서 솟는 가시덩굴                                            - 덩굴 속박
+  star         : 별빛 화살 (빛살 여덟 갈래)                                      - 별빛 화살비
+  beam         : 하늘로 솟는 빛기둥                                              - 숲의 심판 마지막
 """
 
 import json
@@ -52,6 +59,8 @@ ARC = ((40, 90, 215), (120, 190, 255), (236, 248, 255))       # 비전: 하늘�
 FIRE = ((210, 50, 10), (255, 140, 30), (255, 240, 190))
 ICE = ((40, 130, 210), (140, 215, 255), (240, 255, 255))
 VOLT = ((215, 150, 10), (255, 222, 70), (255, 255, 232))
+LEAF = ((30, 150, 80), (130, 235, 150), (240, 255, 235))        # 엘프 마법: 숲빛 초록
+STAR = ((70, 190, 140), (200, 255, 215), (255, 255, 240))
 
 
 # ---------------------------------------------------------------- 그림
@@ -306,6 +315,76 @@ def tex_spark():
     return paint(m, VOLT, glow_r=12, mid_r=3, core_shrink=5)
 
 
+# ---------------------------------------------------------------- 마법 수련 (엘프)
+def leaf_shape(d, cx, cy, a, L, w):
+    """잎사귀 한 장: (cx,cy) 에서 a 방향으로 길이 L, 가운데 잎맥은 비운다."""
+    x1, y1 = cx + L * math.cos(a), cy + L * math.sin(a)
+    wf.lens(d, cx, cy, x1, y1, w, steps=40)
+    d.line((cx + L * 0.1 * math.cos(a), cy + L * 0.1 * math.sin(a), cx + L * 0.85 * math.cos(a),
+            cy + L * 0.85 * math.sin(a)), fill=0, width=max(3, int(w * 0.18)))
+
+
+def tex_rune_n():
+    """숲의 마법진: 바깥 틀 + 가운데에서 뻗는 잎사귀 여섯 장 + 덩굴처럼 휘어 감기는 안쪽 고리."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    rune_base(d)
+    for k in range(6):
+        a = math.pi / 3 * k - math.pi / 2
+        leaf_shape(d, C + S * 0.06 * math.cos(a), C + S * 0.06 * math.sin(a), a, S * 0.3, S * 0.075)
+    for k in range(6):                                         # 잎 사이 덩굴 호
+        a0 = 60 * k + 5
+        d.arc((C - S * 0.37, C - S * 0.37, C + S * 0.37, C + S * 0.37), a0, a0 + 40, fill=255, width=6)
+    d.ellipse((C - S * 0.05, C - S * 0.05, C + S * 0.05, C + S * 0.05), fill=255)
+    return paint(m, LEAF, glow_r=10, mid_r=3, core_shrink=3)
+
+
+def tex_leaf():
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    leaf_shape(d, C - S * 0.38, C + S * 0.3, -math.pi / 5, S * 0.85, S * 0.22)
+    return paint(m, LEAF, glow_r=10, mid_r=3, core_shrink=5)
+
+
+def tex_thorn():
+    """땅에서 솟는 가시덩굴 (그림 아래가 땅): 휘며 가늘어지는 줄기 + 양옆 가시 + 잎 두 장."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    pts_l, pts_r, spine = [], [], []
+    for i in range(41):
+        v = i / 40
+        y = S * (0.98 - 0.94 * v)
+        x = C + S * 0.1 * math.sin(v * math.pi * 1.4)
+        half = S * 0.07 * (1 - v) ** 0.8 + 2
+        pts_l.append((x - half, y))
+        pts_r.append((x + half, y))
+        spine.append((x, y, half))
+    d.polygon(pts_l + pts_r[::-1], fill=255)
+    for k, i in enumerate(range(6, 36, 5)):                    # 양옆으로 번갈아 난 가시
+        x, y, half = spine[i]
+        s_ = 1 if k % 2 else -1
+        d.polygon([(x + s_ * half * 0.8, y - 10), (x + s_ * (half + S * 0.07), y - S * 0.05), (x + s_ * half * 0.8, y + 12)],
+                  fill=255)
+    for i, a in ((14, -2.3), (26, -0.8)):
+        x, y, _h = spine[i]
+        leaf_shape(d, x, y, a, S * 0.2, S * 0.06)
+    return paint(m, LEAF, glow_r=9, mid_r=3, core_shrink=3)
+
+
+def tex_beam():
+    """하늘로 솟는 빛기둥 (그림 위가 하늘): 가운데 밝은 기둥 + 감아 오르는 잎 줄기 두 가닥."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    d.polygon([(C - S * 0.11, S), (C - S * 0.06, 0), (C + S * 0.06, 0), (C + S * 0.11, S)], fill=255)
+    for ph in (0, math.pi):
+        pts = [(C + S * 0.2 * math.sin(v / 40 * math.pi * 3 + ph), S * (1 - v / 40)) for v in range(41)]
+        d.line(pts, fill=255, width=6)
+        for v in range(5, 40, 9):
+            x, y = pts[v]
+            leaf_shape(d, x, y, -math.pi / 2 + (0.8 if ph else -0.8), S * 0.08, S * 0.025)
+    return paint(m, LEAF, glow_r=14, mid_r=4, core_shrink=5)
+
+
 TEXTURES = {
     "rune_a": lambda: tex_rune("a"), "rune_f": lambda: tex_rune("f"),
     "rune_i": lambda: tex_rune("i"), "rune_l": lambda: tex_rune("l"),
@@ -314,6 +393,7 @@ TEXTURES = {
     "spear": tex_spear, "shard": lambda: with_crystal(ICE, wf.tex_shard),
     "frost": tex_frost, "icespike": lambda: with_crystal(ICE, wf.tex_spike),
     "zap": tex_zap, "thunder": tex_thunder, "scorch": tex_scorch, "spark": tex_spark,
+    "rune_n": tex_rune_n, "leaf": tex_leaf, "thorn": tex_thorn, "star": lambda: tex_orb(STAR, 8), "beam": tex_beam,
 }
 
 
@@ -398,7 +478,7 @@ def blink(name, steps, k):
 ANIM = {
     # 시전 마법진: 지팡이 끝에서 펼쳐지며 돌다 사라진다
     **{f"rune_{e}": [(1, merge(2, scale=(1.5, 1.5, 1))), (3, merge(6, left=(80, Z)))] + fade(f"rune_{e}", 6, 8, 10)
-       for e in "afil"},
+       for e in "afiln"},
     # 날아가는 구슬 자취: 매 틱 새로 생겨 작아지며 사라진다 (이어 보면 꼬리 달린 구슬)
     "trail_a": [(1, merge(4, scale=(0.2, 0.2, 1)))] + fade("orb_a", 2, 3, 5),
     "trail_f": [(1, merge(5, scale=(0.3, 0.3, 1)))] + fade("orb_f", 3, 4, 6),
@@ -427,7 +507,28 @@ ANIM = {
     # 천둥벼락 표시: 바닥 마법진이 펼쳐져 돌다가 벼락이 끝나면 사라진다
     "storm": [(1, merge(4, scale=(6.5, 1, 6.5), left=(60, Y))), (5, merge(8, left=(150, Y))), (13, merge(8, left=(240, Y))),
               (21, merge(8, left=(330, Y)))] + fade("rune_l", 24, 27, 30),
+    # ---- 마법 수련 (엘프)
+    # 점멸: 떠난 자리·도착한 자리 바닥에 작은 숲 마법진이 번쩍 펴졌다 사라진다. 잎사귀가 흩날린다
+    "blinkring": [(1, merge(3, scale=(2.6, 1, 2.6), left=(60, Y)))] + fade("rune_n", 5, 7, 9),
+    "leafpop": [(1, merge(4, scale=(1.1, 1.1, 1), left=(70, Z), trans=(0, 0.5, 0)))] + fade("leaf", 5, 7, 9),
+    # 덩굴 속박: 바닥 마법진이 3초 동안 천천히 돌고, 가시덩굴이 솟았다가 가라앉는다
+    "bind": [(1, merge(4, scale=(7, 1, 7), left=(40, Y))), (5, merge(20, left=(100, Y))), (25, merge(20, left=(160, Y))),
+             (45, merge(15, left=(200, Y)))] + fade("rune_n", 52, 57, 62),
+    "thorn_r": [(2, merge(3, scale=(1.4, 2.4, 1), trans=(0, 1.15, 0))), (54, merge(4, scale=(1.4, 0.01, 1), trans=(0, 0, 0)))]
+    + fade("thorn", 56, 58, 60),
+    "thorn_c": [(2, merge(3, scale=(2.2, 3.6, 1), trans=(0, 1.75, 0))), (54, merge(4, scale=(2.2, 0.01, 1), trans=(0, 0, 0)))]
+    + fade("thorn", 56, 58, 60),
+    # 별빛 화살: 매 틱 새로 찍혀 작아지며 사라지는 자취 / 맞으면 번쩍
+    "trail_s": [(1, merge(4, scale=(0.15, 0.15, 1)))] + fade("star", 2, 3, 5),
+    "pop_s": [(1, merge(1, scale=(2.2, 2.2, 1), left=(30, Z)))] + fade("star", 2, 3, 4),
+    # 숲의 심판: 큰 마법진이 1.5초 동안 돌며 커지고, 마지막에 빛기둥
+    "grove": [(1, merge(6, scale=(12, 1, 12), left=(60, Y))), (7, merge(10, left=(150, Y))), (17, merge(10, left=(240, Y))),
+              (27, merge(6, scale=(13.5, 1, 13.5), left=(330, Y)))] + fade("rune_n", 34, 38, 42),
+    "beam": [(1, merge(3, scale=(5, 18, 1), trans=(0, 9, 0)))] + fade("beam", 6, 9, 12),
 }
+
+# 덩굴 속박 가시 자리: 가운데에서 (각도, 거리)
+THORNS = [(a + 20, 2.1 if i % 2 == 0 else 1.4) for i, a in enumerate(range(0, 360, 60))]
 
 # 빙결 가시 자리: 가운데에서 (각도, 거리)
 SPIKES = [(a, 2.3 if i % 2 == 0 else 1.6) for i, a in enumerate(range(0, 360, 45))]
@@ -452,6 +553,9 @@ def zap_lines():
             f"$execute as {NEW} positioned as @s run tp @s ~ ~ ~ facing $(x) $(y) $(z)",
             UNTAG,
             "particle minecraft:electric_spark ~ ~ ~ 0.15 0.15 0.15 0.3 6"]
+
+
+D_LEAF = dust(0.45, 0.9, 0.5)
 
 
 FUNCS = {
@@ -531,6 +635,54 @@ FUNCS = {
                "particle minecraft:electric_spark ~ ~0.5 ~ 1.5 0.6 1.5 0.4 50",
                f"particle {D_VOLT} ~ ~0.5 ~ 1.5 0.4 1.5 0 20",
                "particle minecraft:large_smoke ~ ~0.3 ~ 1 0.2 1 0.02 10"],
+    # ---- 마법 수련 (엘프): 점멸, 덩굴 속박, 별빛 화살비, 숲의 심판
+    "cast_n": cast("n", [SND % ("block.azalea_leaves.break", 1, 1.2), SND % ("block.amethyst_block.chime", 0.8, 1.8),
+                         TIP + f"particle {D_LEAF} ~ ~ ~ 0.15 0.15 0.15 0 8"]),
+    "blink": ["# 점멸: 떠난 자리 / 도착한 자리 (같은 그림)",
+              summon("~ ~0.06 ~", "blinkring", "rune_n", TINY_FLAT),
+              summon("~ ~ ~", "leafpop", "leaf", (0.4, 0.4, 1), right=VX, extra=BILL_C), UNTAG,
+              SND % ("entity.enderman.teleport", 0.6, 1.6), SND % ("block.azalea_leaves.break", 1, 1.4),
+              f"particle {D_LEAF} ~ ~1 ~ 0.3 0.6 0.3 0 20",
+              "particle minecraft:end_rod ~ ~1 ~ 0.2 0.5 0.2 0.04 6"],
+    "blink_trail": ["# 점멸 자취 (지나간 길에 0.5칸마다)",
+                    f"particle {D_LEAF} ~ ~1 ~ 0.1 0.3 0.1 0 2"],
+    "bind": ["# 덩굴 속박: 노린 자리 바닥 숲 마법진 + 둘레 가시덩굴 여섯 개 + 가운데 큰 덩굴",
+             summon("~ ~0.07 ~", "bind", "rune_n", TINY_FLAT)]
+    + [f"execute rotated {a} 0 run " + summon(f"^ ^ ^{r_}", "thorn_r", "thorn", (1.4, 0.01, 1), right=VX, extra=BILL_V)
+       for a, r_ in THORNS]
+    + [summon("~ ~ ~", "thorn_c", "thorn", (2.2, 0.01, 1), right=VX, extra=BILL_V), UNTAG,
+       SND % ("block.big_dripleaf.tilt_down", 1, 0.6), SND % ("block.azalea.break", 1, 0.7),
+       SND % ("block.sweet_berry_bush.place", 1, 0.8),
+       f"particle {D_LEAF} ~ ~0.4 ~ 2.2 0.3 2.2 0 50",
+       "particle minecraft:block{block_state:\"minecraft:moss_block\"} ~ ~0.3 ~ 1.8 0.2 1.8 0 40"],
+    "bound": ["# 덩굴에 묶인 대상 (0.5초마다)",
+              f"particle {D_LEAF} ~ ~0.6 ~ 0.3 0.4 0.3 0 5",
+              "particle minecraft:block{block_state:\"minecraft:moss_block\"} ~ ~0.2 ~ 0.3 0.1 0.3 0 3"],
+    "star_trail": ["# 별빛 화살이 날아가는 중 (매 틱)",
+                   summon("~ ~ ~", "trail_s", "star", (0.7, 0.7, 1), right=VX, extra=BILL_C), UNTAG,
+                   "particle minecraft:end_rod ~ ~ ~ 0.04 0.04 0.04 0.01 1"],
+    "star_hit": ["# 별빛 화살 맞음 / 벽에 부딪힘",
+                 summon("~ ~ ~", "pop_s", "star", (0.4, 0.4, 1), right=VX, extra=BILL_C),
+                 summon("~ ~ ~", "leafpop", "leaf", (0.3, 0.3, 1), right=VX, extra=BILL_C), UNTAG,
+                 SND % ("block.amethyst_block.break", 0.7, 1.9), SND % ("entity.shulker_bullet.hit", 0.5, 1.8),
+                 f"particle {D_LEAF} ~ ~ ~ 0.25 0.25 0.25 0 10",
+                 "particle minecraft:end_rod ~ ~ ~ 0.1 0.1 0.1 0.1 6"],
+    "grove": ["# 숲의 심판: 발밑에 큰 숲 마법진",
+              summon("~ ~0.08 ~", "grove", "rune_n", TINY_FLAT), UNTAG,
+              SND % ("block.beacon.power_select", 1, 1.4), SND % ("block.azalea_leaves.break", 1, 0.6),
+              SND % ("entity.evoker.prepare_summon", 0.6, 1.6),
+              f"particle {D_LEAF} ~ ~0.3 ~ 4 0.2 4 0 80"],
+    "grove_pull": ["# 숲의 심판: 끌어당기는 동안 (0.25초마다)",
+                   f"particle {D_LEAF} ~ ~0.5 ~ 4.5 0.4 4.5 0 30",
+                   "particle minecraft:end_rod ~ ~0.5 ~ 3 0.3 3 0.02 6"],
+    "grove_end": ["# 숲의 심판 마지막: 하늘로 솟는 빛기둥 + 사방으로 흩날리는 잎",
+                  summon("~ ~ ~", "beam", "beam", (5, 0.01, 1), right=VX, extra=BILL_V),
+                  summon("~ ~1 ~", "pop_s", "star", (1, 1, 1), right=VX, extra=BILL_C), UNTAG,
+                  SND % ("entity.generic.explode", 0.6, 1.6), SND % ("block.beacon.activate", 1, 1.6),
+                  SND % ("block.amethyst_cluster.break", 1, 0.8),
+                  f"particle {D_LEAF} ~ ~1 ~ 4 1 4 0.1 120",
+                  "particle minecraft:end_rod ~ ~3 ~ 0.6 3 0.6 0.05 50",
+                  "particle minecraft:totem_of_undying ~ ~1 ~ 3 1 3 0.3 40"],
 }
 
 

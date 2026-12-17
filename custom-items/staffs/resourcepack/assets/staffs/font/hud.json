@@ -55,6 +55,42 @@
    ]
   },
   {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_blink.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue280\ue281\ue282\ue283\ue284\ue285\ue286\ue287\ue288\ue289\ue28a\ue28b\ue28c\ue28d\ue28e\ue28f\ue290\ue291\ue292\ue293\ue294\ue295\ue296\ue297\ue298\ue299\ue29a\ue29b\ue29c\ue29d\ue29e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_bind.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue2c0\ue2c1\ue2c2\ue2c3\ue2c4\ue2c5\ue2c6\ue2c7\ue2c8\ue2c9\ue2ca\ue2cb\ue2cc\ue2cd\ue2ce\ue2cf\ue2d0\ue2d1\ue2d2\ue2d3\ue2d4\ue2d5\ue2d6\ue2d7\ue2d8\ue2d9\ue2da\ue2db\ue2dc\ue2dd\ue2de"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_star.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue300\ue301\ue302\ue303\ue304\ue305\ue306\ue307\ue308\ue309\ue30a\ue30b\ue30c\ue30d\ue30e\ue30f\ue310\ue311\ue312\ue313\ue314\ue315\ue316\ue317\ue318\ue319\ue31a\ue31b\ue31c\ue31d\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "staffs:font/hud_m_grove.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue340\ue341\ue342\ue343\ue344\ue345\ue346\ue347\ue348\ue349\ue34a\ue34b\ue34c\ue34d\ue34e\ue34f\ue350\ue351\ue352\ue353\ue354\ue355\ue356\ue357\ue358\ue359\ue35a\ue35b\ue35c\ue35d\ue35e"
+   ]
+  },
+  {
    "type": "space",
    "advances": {
     "\ue000": 98,

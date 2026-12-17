@@ -20,7 +20,11 @@
 /give @s minecraft:netherite_sword[minecraft:item_model="swords:tyrant_twinblade",minecraft:custom_name={text:"폭군 쌍검",color:"light_purple",italic:false},minecraft:lore=[{text:"영웅 등급",color:"light_purple",italic:false},{text:"",italic:false},{text:"때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 1)",color:"gray",italic:false},{text:"우클릭: X자 베기 (앞쪽 피해 12, 출혈 2중첩, 쿨타임 8초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)",color:"gray",italic:false},{text:"  이어서 회전베기 (주변 5칸 피해 12, 출혈 2중첩, 밀어냄)",color:"gray",italic:false},{text:"왼손에도 쌍검을 들면 X자 베기가 더 강해진다",color:"gray",italic:false}],minecraft:attribute_modifiers=[{type:"minecraft:attack_damage",amount:10.0,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_damage"},{type:"minecraft:attack_speed",amount:-2.4,operation:"add_value",slot:"mainhand",id:"minecraft:base_attack_speed"}]] 2
 /give @s minecraft:debug_stick[minecraft:item_model="swords:trex_fang",minecraft:custom_name={text:"티렉스 이빨",color:"light_purple",italic:false},minecraft:lore=[{text:"티라노사우루스에게서 얻은 거대한 이빨",color:"gray",italic:false},{text:"폭군 쌍검의 재료",color:"gray",italic:false}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64]
 
-## 지팡이 세트 (견습 · 화염 · 서리 · 뇌전)
+## 지팡이 세트 (견습 · 화염 · 서리 · 뇌전) + 마법 수련 (엘프)
+# 마법 수련(엘프 전용)은 아이템이 아니라 지팡이 스킬을 써서 수련치를 쌓아 익힙니다.
+/마법                  내 수련치와 깨달은 마법 보기
+/마법 전수 <플레이어>   (오피) 모든 마법 깨닫게 하기
+/마법 초기화 <플레이어> (오피) 수련치 0으로
 /give @s minecraft:stick[minecraft:item_model="staffs:apprentice_staff",minecraft:custom_name={text:"견습 지팡이",color:"white",italic:false},minecraft:lore=[{text:"일반 등급",color:"white",italic:false},{text:"",italic:false},{text:"우클릭: 마법탄 (빛 구슬 한 발, 피해 7, 쿨타임 1초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
 /give @s minecraft:stick[minecraft:item_model="staffs:fire_staff",minecraft:custom_name={text:"화염 지팡이",color:"green",italic:false},minecraft:lore=[{text:"고급 등급",color:"green",italic:false},{text:"",italic:false},{text:"우클릭: 화염구 (맞은 자리 3칸 폭발, 피해 11, 불 붙음, 쿨타임 3초)",color:"gray",italic:false}],minecraft:max_stack_size=1]
 /give @s minecraft:stick[minecraft:item_model="staffs:frost_staff",minecraft:custom_name={text:"서리 지팡이",color:"aqua",italic:false},minecraft:lore=[{text:"희귀 등급",color:"aqua",italic:false},{text:"",italic:false},{text:"우클릭: 얼음 창 (꿰뚫고 날아가 지나간 적 모두 피해 9, 구속 2초, 쿨타임 4초)",color:"gray",italic:false},{text:"웅크리고 우클릭: 빙결 (바라보는 곳에 얼음 가시, 주변 3.5칸 피해 12, 3초 얼림, 쿨타임 12초)",color:"gray",italic:false}],minecraft:max_stack_size=1]

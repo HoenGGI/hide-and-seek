@@ -237,6 +237,51 @@ def sym_barrage(d, w, c1, c2, c3):
     d.ellipse(P(w, 38, 26, 50, 38), fill=c3)
 
 
+def sym_blink(d, w, c1, c2, c3):
+    # 점멸: 흐려지는 잔상 세 줄 + 오른쪽에 나타나는 마름모 빛
+    for k, (x0, wd) in enumerate(((6, 2), (12, 3), (18, 4))):
+        col = c3 if k == 0 else (c1 if k == 1 else c2)
+        d.line(P(w, x0, 18 + k * 2, x0 + 18, 18 + k * 2), fill=col, width=wd * w)
+        d.line(P(w, x0, 46 - k * 2, x0 + 18, 46 - k * 2), fill=col, width=wd * w)
+    d.regular_polygon((46 * w, 32 * w, 13 * w), 4, rotation=0, fill=c1)
+    d.regular_polygon((46 * w, 32 * w, 7 * w), 4, rotation=0, fill=c2)
+
+
+def sym_vine(d, w, c1, c2, c3):
+    # 덩굴 속박: 바닥에서 휘며 솟는 덩굴 두 줄기 + 잎 + 바닥 줄
+    d.line(P(w, 8, 56, 56, 56), fill=c3, width=3 * w)
+    for ph, x0 in ((0, 22), (math.pi, 42)):
+        pts = []
+        for i in range(21):
+            v = i / 20
+            pts += [x0 + 8 * math.sin(v * math.pi * 1.5 + ph), 54 - 46 * v]
+        d.line(P(w, *pts), fill=c1, width=4 * w, joint="curve")
+    for x, y, a in ((14, 30, 200), (50, 22, -20), (30, 14, 250)):
+        t = math.radians(a)
+        d.polygon(P(w, x, y, x + 6 * math.cos(t + 0.6), y + 6 * math.sin(t + 0.6),
+                    x + 11 * math.cos(t), y + 11 * math.sin(t), x + 6 * math.cos(t - 0.6), y + 6 * math.sin(t - 0.6)), fill=c2)
+
+
+def sym_starfall(d, w, c1, c2, c3):
+    # 별빛 화살비: 부채꼴로 뻗는 다섯 줄기 + 끝의 작은 별
+    for a in (-40, -20, 0, 20, 40):
+        t = math.radians(a - 90)
+        x1, y1 = 32 + 26 * math.cos(t), 54 + 44 * math.sin(t)
+        d.line(P(w, 32, 54, x1, y1), fill=c3 if a else c1, width=(2 if a else 3) * w)
+        d.regular_polygon((x1 * w, y1 * w, 5 * w), 4, rotation=45, fill=c2)
+    d.ellipse(P(w, 27, 49, 37, 59), fill=c1)
+
+
+def sym_grove(d, w, c1, c2, c3):
+    # 숲의 심판: 바닥 마법진(납작한 고리) + 가운데 솟는 빛기둥 + 양옆 잎
+    d.ellipse(P(w, 4, 44, 60, 60), outline=c3, width=3 * w)
+    d.ellipse(P(w, 14, 48, 50, 56), outline=c1, width=2 * w)
+    d.polygon(P(w, 26, 52, 29, 4, 35, 4, 38, 52), fill=c1)
+    d.polygon(P(w, 30, 50, 31, 8, 33, 8, 34, 50), fill=c2)
+    for s_ in (-1, 1):
+        d.polygon(P(w, 32 + s_ * 4, 30, 32 + s_ * 14, 20, 32 + s_ * 22, 24, 32 + s_ * 12, 34), fill=c2)
+
+
 # ---------------------------------------------------------------- 칸 한 장
 def icon(sym, sec, cd, hint, pal):
     s = SS
@@ -283,6 +328,7 @@ FIRE = ((255, 150, 50), (255, 240, 170), (210, 60, 30), (255, 160, 60))
 ICE = ((150, 220, 255), (240, 252, 255), (70, 150, 220), (160, 225, 255))
 VOLT = ((255, 225, 80), (255, 252, 220), (190, 140, 30), (255, 225, 90))
 AURA = ((222, 228, 240), (255, 255, 255), (120, 132, 156), (226, 232, 244))
+LEAF = ((120, 225, 140), (232, 255, 236), (40, 130, 80), (130, 230, 150))
 
 # 세트: (아이템 폴더, 네임스페이스, 리소스팩 zip, [(쿨타임 키, 그림, 기본 쿨타임, 키 안내, 팔레트), ...])
 # 칸 번호(i)는 목록 순서다. 스크립트의 글자도 이 순서를 따른다.
@@ -304,6 +350,11 @@ SETS = {
         ("glacier", sym_snowflake, 12, "⇧R", ICE),
         ("chain", sym_chain, 5, "R", VOLT),
         ("storm", sym_thunder, 15, "⇧R", VOLT),
+        # 마법 수련 (엘프 전용, 어느 지팡이로든)
+        ("m_blink", sym_blink, 6, "»L", LEAF),
+        ("m_bind", sym_vine, 10, "⇧L", LEAF),
+        ("m_star", sym_starfall, 9, "↑L", LEAF),
+        ("m_grove", sym_grove, 20, "F", LEAF),
     ]),
     "fist": ("fist", "fist", "주먹_리소스팩.zip", [
         ("dash", sym_fist_dash, 5, "»L", AURA),

@@ -12,6 +12,19 @@
 #                      천둥벼락 : 웅크리고 우클릭. 바라보는 곳(최대 20칸)에 번개 마법진, 0.3초 뒤 벼락 세 번.
 #                                 한 번에 주변 3칸 피해 9 (쿨타임 15초)
 #
+# 마법 수련 (엘프 전용, race.sk): 지팡이 스킬을 쓸 때마다 수련치가 1 오르고, 쌓이면 마법을 하나씩 깨닫는다.
+# 깨달은 마법은 어느 지팡이를 들고 있어도 쓴다 (좌클릭 / F키. 우클릭은 지팡이 스킬 그대로).
+# 수련치   마법                  조작                         효과
+# 0        마력 순환 (기본)      -                            수련 단계마다 지팡이 스킬 피해 +10% (최대 +40%)
+# 50       점멸                  달리면서 좌클릭               바라보는 쪽으로 최대 8칸 순간이동 (쿨타임 6초)
+# 150      덩굴 속박             웅크리고 좌클릭               바라보는 곳(16칸) 주변 3.5칸 피해 8, 3초 묶음 (쿨타임 10초)
+# 300      별빛 화살비           공중에서 좌클릭               부채꼴로 별빛 화살 5발, 한 발에 피해 6 (쿨타임 9초)
+# 600      오의 · 숲의 심판      지팡이 들고 F키               주변 7칸 적을 1.5초 끌어당긴 뒤 빛기둥: 피해 16, 나와 근처 플레이어 체력 4 회복 (쿨타임 20초)
+# (엘프는 지팡이 쿨타임 -25% 라서 실제 쿨타임은 4.5 / 7.5 / 6.75 / 15초)
+#   /마법                    내 수련치와 깨달은 마법 보기
+#   /마법 전수 <플레이어>     (OP) 모든 마법을 깨닫게 하기 (테스트용)
+#   /마법 초기화 <플레이어>   (OP) 수련치를 0으로
+#
 # 지팡이는 아이템 이름과 설명 첫 줄("일반 등급" 같은 것)로 알아본다. 지급 명령어는 staffs/README.md 에 있다.
 # 이펙트는 '지팡이세트_이펙트_데이터팩' 의 function staffs:* 가 그린다.
 # 데이터팩과 리소스팩이 없으면 능력은 그대로 되지만 이펙트가 안 보인다.
@@ -31,6 +44,16 @@ options:
 	storm_cooldown: 15
 	# 연쇄 번개가 튀는 횟수 (첫 대상 다음)
 	chain_jumps: 3
+	# 마법 수련 (엘프): 깨닫는 수련치와 쿨타임
+	xp_blink: 50
+	xp_bind: 150
+	xp_star: 300
+	xp_grove: 600
+	blink_cooldown: 6
+	bind_cooldown: 10
+	star_cooldown: 9
+	grove_cooldown: 20
+	blink_range: 8
 
 
 # ---------------------------------------------------------------- 공통
@@ -91,7 +114,8 @@ function staffCanHit(p: player, e: entity) :: boolean:
 # 스킬 피해: 연속으로 맞아도 들어가도록 무적 시간을 없애고 넣는다. fx 는 맞은 자리에 띄울 이펙트 ("" 이면 없음)
 function staffHit(p: player, e: living entity, hearts: number, fx: text):
 	set invulnerability time of {_e} to 0 ticks
-	damage {_e} by {_hearts}
+	# 마법 수련: 마력 순환 (수련 단계마다 +10%)
+	damage {_e} by ({_hearts} * (1 + 0.1 * magicStage({_p})))
 	if {_fx} is not "":
 		staffRunOn({_p}, {_e}, {_fx})
 
@@ -127,6 +151,9 @@ function staffReady(p: player, key: text, cd: number, label: text) :: boolean:
 	set {-staffs::cd::%{_key}%::%uuid of {_p}%} to {_now} + {_cd}
 	# 기술의 경지(realm.sk)가 스킬 쓴 횟수를 센다
 	add 1 to {-realm::skilluse::%uuid of {_p}%}
+	# 마법 수련: 지팡이 스킬(마법 수련 자신은 빼고)을 쓰면 수련치 +1
+	if {_key} does not start with "m_":
+		magicGain({_p})
 	return true
 
 # 바라보는 방향(위아래 포함) 단위 벡터. 마인크래프트 방향: (-sin(yaw)cos(pitch), -sin(pitch), cos(yaw)cos(pitch))
@@ -387,6 +414,240 @@ function thunderStorm(p: player):
 					staffPush({_s}, loop-entity, 0.3, 0.4)
 		wait 5 ticks
 
+# ---------------------------------------------------------------- 마법 수련 (엘프 전용)
+# 종족(race.sk)이 엘프이거나 아직 종족이 없으면(race.sk 가 없을 때도) 익힐 수 있다
+function magicCan(p: player) :: boolean:
+	if {race::%uuid of {_p}%} is set:
+		if {race::%uuid of {_p}%} is not "elf":
+			return false
+	return true
+
+function magicXp(p: player) :: number:
+	return {magic::xp::%uuid of {_p}%} ? 0
+
+# 수련 단계: 0 = 마력 순환만, 1 = 점멸, 2 = 덩굴 속박, 3 = 별빛 화살비, 4 = 숲의 심판까지. 엘프가 아니면 0
+function magicStage(p: player) :: number:
+	if magicCan({_p}) is false:
+		return 0
+	set {_x} to magicXp({_p})
+	set {_s} to 0
+	if {_x} >= {@xp_blink}:
+		add 1 to {_s}
+	if {_x} >= {@xp_bind}:
+		add 1 to {_s}
+	if {_x} >= {@xp_star}:
+		add 1 to {_s}
+	if {_x} >= {@xp_grove}:
+		add 1 to {_s}
+	return {_s}
+
+function magicName(n: number) :: text:
+	if {_n} is 1:
+		return "점멸 &7(달리면서 좌클릭)"
+	if {_n} is 2:
+		return "덩굴 속박 &7(웅크리고 좌클릭)"
+	if {_n} is 3:
+		return "별빛 화살비 &7(공중에서 좌클릭)"
+	if {_n} is 4:
+		return "오의 · 숲의 심판 &7(지팡이 들고 F키)"
+	return "마력 순환 &7(단계마다 지팡이 스킬 피해 +10%%)"
+
+function magicGain(p: player):
+	magicCan({_p}) is true
+	set {_before} to magicStage({_p})
+	add 1 to {magic::xp::%uuid of {_p}%}
+	set {_after} to magicStage({_p})
+	if {_after} > {_before}:
+		send title "&a&l마법을 깨달았다" with subtitle "&f%colored magicName({_after})%" to {_p} for 3 seconds
+		send "&a[마법] &f새 마법을 깨달았다: &a%colored magicName({_after})%" to {_p}
+		staffRun({_p}, "cast_n")
+		execute console command "execute as %uuid of {_p}% at @s run playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1.4"
+
+# 지금 자세(웅크림, 공중, 달리기)에 맞는 마법을 쓴다. 썼으면 true
+function magicTech(p: player) :: boolean:
+	set {_s} to magicStage({_p})
+	if {_s} < 1:
+		return false
+	if {_p} is sneaking:
+		if {_s} >= 2:
+			if staffReady({_p}, "m_bind", {@bind_cooldown}, "&a덩굴 속박") is true:
+				magicBind({_p})
+				return true
+		return false
+	if {_p} is not on ground:
+		if {_s} >= 3:
+			if staffReady({_p}, "m_star", {@star_cooldown}, "&a별빛 화살비") is true:
+				magicStar({_p})
+				return true
+		return false
+	if {_p} is sprinting:
+		if staffReady({_p}, "m_blink", {@blink_cooldown}, "&a점멸") is true:
+			magicBlink({_p})
+			return true
+	return false
+
+# 좌클릭: 허공에 휘두를 때 (블록을 캘 때는 빼고), 지팡이로 때릴 때
+on left click:
+	staffKind(tool of player) is not "none"
+	if event-block is set:
+		if event-block is not air:
+			stop
+	set {_r} to magicTech(player)
+
+on damage:
+	attacker is a player
+	victim is not attacker
+	staffKind(tool of attacker) is not "none"
+	set {_r} to magicTech(attacker)
+
+# 오의 · 숲의 심판: 지팡이 들고 F키 (깨친 뒤에는 지팡이를 들고 F키로 손을 바꿀 수 없다)
+on swap hand items:
+	staffKind(tool of player) is not "none"
+	magicStage(player) >= 4
+	cancel event
+	staffReady(player, "m_grove", {@grove_cooldown}, "&a오의 · 숲의 심판") is true
+	magicGrove(player)
+
+# 점멸: 바라보는 쪽(수평)으로 0.5칸씩 나아가다 발이나 머리가 막히면 멈추고, 그 자리로 순간이동
+function magicBlink(p: player):
+	staffRun({_p}, "blink")
+	set {_d} to staffDir(yaw of {_p}, 0)
+	set vector length of {_d} to 0.5
+	set {_l} to location of {_p}
+	set {_n} to 0
+	while {_n} < {@blink_range} * 2:
+		add 1 to {_n}
+		set {_next} to {_l} ~ {_d}
+		if block at {_next} is solid:
+			set {_n} to 9999
+		else if block at ({_next} ~ vector(0, 1, 0)) is solid:
+			set {_n} to 9999
+		else:
+			set {_l} to {_next}
+			if mod({_n}, 2) is 0:
+				staffRunAt({_p}, {_l}, 0, 0, "blink_trail")
+	teleport {_p} to {_l}
+	set fall distance of {_p} to 0
+	staffRun({_p}, "blink")
+
+# 덩굴 속박: 바라보는 곳 바닥에 숲 마법진과 가시덩굴, 주변 3.5칸 적에게 피해 8 + 3초 묶음
+function magicBind(p: player):
+	staffRun({_p}, "cast_n")
+	set {_g} to staffTarget({_p}, 16)
+	staffRunAt({_p}, {_g}, yaw of {_p}, 0, "bind")
+	wait 3 ticks
+	set {_n} to 0
+	loop all living entities in radius 5 around {_g}:
+		if staffCanHit({_p}, loop-entity) is true:
+			if distance between {_g} and location of loop-entity <= 3.5:
+				staffHit({_p}, loop-entity, 4, "")
+				set velocity of loop-entity to vector(0, 0, 0)
+				staffFx(loop-entity, "effect give @s minecraft:slowness 3 6 true")
+				staffFx(loop-entity, "effect give @s minecraft:jump_boost 3 128 true")
+				add 1 to {_n}
+				set {_bound::%{_n}%} to loop-entity
+	loop 6 times:
+		wait 10 ticks
+		loop {_bound::*}:
+			if loop-value-2 is alive:
+				staffRunOn({_p}, loop-value-2, "bound")
+
+# 별빛 화살비: 바라보는 방향 부채꼴(좌우 40도)로 별빛 화살 다섯 발
+function magicStar(p: player):
+	staffRun({_p}, "cast_n")
+	set {_yaw} to yaw of {_p}
+	set {_pitch} to pitch of {_p}
+	loop -20, -10, 0, 10 and 20:
+		magicStarBolt({_p}, {_yaw} + loop-value, {_pitch})
+
+# 별빛 화살 한 발: 매 틱 두 번 나눠 나아가며 첫 적이나 벽에서 멈춘다 (최대 약 22칸)
+function magicStarBolt(p: player, yaw: number, pitch: number):
+	set {_d} to staffDir({_yaw}, {_pitch})
+	set {_l} to location of {_p} ~ vector(0, 1.45, 0)
+	set vector length of {_d} to 0.7
+	set {_t} to 0
+	while {_t} < 16:
+		add 1 to {_t}
+		set {_s} to 0
+		while {_s} < 2:
+			add 1 to {_s}
+			set {_prev} to {_l}
+			set {_l} to {_l} ~ {_d}
+			if block at {_l} is solid:
+				staffRunAt({_p}, {_prev}, {_yaw}, 0, "star_hit")
+				stop
+			loop all living entities in radius 3 around {_l}:
+				if staffCanHit({_p}, loop-entity) is true:
+					if distance between {_l} and staffMid(loop-entity) <= 1.2:
+						staffHit({_p}, loop-entity, 3, "")
+						staffRunAt({_p}, {_l}, {_yaw}, 0, "star_hit")
+						stop
+		staffRunAt({_p}, {_l}, {_yaw}, {_pitch}, "star_trail")
+		wait 1 tick
+		if {_p} is not online:
+			stop
+	staffRunAt({_p}, {_l}, {_yaw}, 0, "star_hit")
+
+# 오의 · 숲의 심판: 발밑 큰 마법진이 1.5초 동안 주변 7칸 적을 가운데로 끌어당기고, 마지막에 빛기둥
+function magicGrove(p: player):
+	staffRun({_p}, "cast_n")
+	set {_c} to location of {_p}
+	staffRunAt({_p}, {_c}, yaw of {_p}, 0, "grove")
+	loop 6 times:
+		wait 5 ticks
+		if {_p} is not online:
+			stop
+		staffRunAt({_p}, {_c}, 0, 0, "grove_pull")
+		loop all living entities in radius 7 around {_c}:
+			if staffCanHit({_p}, loop-entity) is true:
+				set {_v} to vector from location of loop-entity to {_c}
+				set y component of {_v} to 0
+				if vector length of {_v} > 1:
+					set vector length of {_v} to 0.45
+					set y component of {_v} to 0.05
+					set velocity of loop-entity to {_v}
+	wait 2 ticks
+	staffRunAt({_p}, {_c}, 0, 0, "grove_end")
+	loop all living entities in radius 6 around {_c}:
+		if staffCanHit({_p}, loop-entity) is true:
+			staffHit({_p}, loop-entity, 8, "")
+			staffPush({_c}, loop-entity, 0.4, 0.7)
+		else if loop-entity is a player:
+			heal loop-entity by 2
+
+command /마법 [<text>] [<player>]:
+	trigger:
+		if arg-1 is not set:
+			if magicCan(player) is false:
+				send "&a&l[마법] &7마법 수련은 &a엘프&7만 할 수 있어요." to player
+				stop
+			set {_x} to magicXp(player)
+			set {_s} to magicStage(player)
+			send "&a&l[마법] &f수련치 &a%{_x}% &7(지팡이 스킬 피해 +%{_s} * 10%%)" to player
+			send "&a✔ &f%colored magicName(0)%" to player
+			set {_need::1} to {@xp_blink}
+			set {_need::2} to {@xp_bind}
+			set {_need::3} to {@xp_star}
+			set {_need::4} to {@xp_grove}
+			loop 4 times:
+				if {_s} >= loop-number:
+					send "&a✔ &f%colored magicName(loop-number)%" to player
+				else:
+					send "&8✖ %colored magicName(loop-number)% &8- 수련치 %{_need::%loop-number%}%" to player
+			send "&7지팡이 스킬(우클릭)을 쓸 때마다 수련치가 1 올라요." to player
+			stop
+		player is op
+		if arg-2 is not set:
+			send "&c/마법 전수 <플레이어> 또는 /마법 초기화 <플레이어>" to player
+			stop
+		if arg-1 is "전수":
+			set {magic::xp::%uuid of arg-2%} to {@xp_grove}
+			send "&a[마법] &f%arg-2%에게 모든 마법을 전수했다" to player
+			send "&a[마법] &f모든 마법을 깨달았다. &7/마법 으로 확인" to arg-2
+		else if arg-1 is "초기화":
+			delete {magic::xp::%uuid of arg-2%}
+			send "&a[마법] &f%arg-2%의 수련치를 0으로 만들었다" to player
+
 # ---------------------------------------------------------------- 쿨타임 표시 (핫바 오른쪽 스킬 칸)
 # 액션바(핫바 위 글자 자리)에 리소스팩 글꼴 staffs:hud 의 글자를 보낸다. 이 글자들은 사실 스킬 칸 그림이고,
 # 글꼴 설정으로 핫바와 같은 높이, 핫바 바로 오른쪽에 그려진다 (custom-items/tools/hud.py 참고).
@@ -430,6 +691,18 @@ every 5 ticks:
 		else if {_k} is "thunder":
 			add staffHudSlot({_p}, "chain", "") to {_g::*}
 			add staffHudSlot({_p}, "storm", "") to {_g::*}
+		# 마법 수련 (엘프): 깨달은 마법 칸
+		if {_k} is not "none":
+			if magicCan({_p}) is true:
+				set {_s} to magicStage({_p})
+				if {_s} >= 1:
+					add staffHudSlot({_p}, "m_blink", "") to {_g::*}
+				if {_s} >= 2:
+					add staffHudSlot({_p}, "m_bind", "") to {_g::*}
+				if {_s} >= 3:
+					add staffHudSlot({_p}, "m_star", "") to {_g::*}
+				if {_s} >= 4:
+					add staffHudSlot({_p}, "m_grove", "") to {_g::*}
 		if size of {_g::*} > 0:
 			set {-staffshud::%{_id}%} to true
 			# Skript 2.15 부터 <font:> 태그는 formatted 로 감싸야 글꼴이 바뀐다 (안 감싸면 태그가 글자 그대로 보인다)
