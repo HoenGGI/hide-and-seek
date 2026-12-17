@@ -32,6 +32,7 @@ ITEMS = [
     ("angel-wings", "천사의 날개 (겉날개)", "천사날개_리소스팩.zip", None, None),
     ("mob-loot", "몹 전리품 (갑옷 재료 44종, 몹 22종이 떨굼)", "몹전리품_리소스팩.zip", None, None),
     ("mob-armor", "몹 갑옷 세트 (6벌, 여러 몹 재료를 섞어 제작, 세트 효과)", "몹갑옷_리소스팩.zip", None, "skript/mob_armor.sk"),
+    ("custom-food", "커스텀 음식 (작물 요리 20가지, 조리 기구 요리 메뉴)", "커스텀음식_리소스팩.zip", None, "skript/cooking_food.sk"),
 ]
 
 
@@ -69,7 +70,7 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 천국문)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
@@ -173,7 +174,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")
@@ -227,7 +228,9 @@ def readme(mob_list, n_files):
     w("")
     w("가마솥(끓이기)과 철판 화덕(볶기·굽기)을 바닥에 설치하는 MythicMobs 가구입니다. "
       "오피가 `/조리기구 가마솥`, `/조리기구 철판`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.")
-    w("우클릭하면 `cooking_stations.sk`의 `cookStationUse` 함수가 불리니 여기에 요리 시스템을 붙이면 됩니다. 자세한 내용은 `cooking/README.md`.")
+    w("조리 기구를 우클릭하면 요리 메뉴가 열려 작물로 커스텀 음식 20가지(가마솥 10, 철판 10)를 만듭니다 (`cooking_food.sk`). "
+      "목록은 `custom-items/custom-food/README.md`, 조리 기구는 `cooking/README.md`.")
+    w("오피는 `/무기 음식전부`로 음식을 전부 받을 수 있습니다.")
     w("")
     w("## 다시 만들기")
     w("")

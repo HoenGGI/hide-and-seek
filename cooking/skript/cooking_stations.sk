@@ -1,5 +1,6 @@
 # 조리 기구 (가마솥, 철판 화덕) - 설치, 회수, 우클릭, 애니메이션 신호
-# 필요: Skript 2.10 이상, MythicMobs 5, BetterModel
+# 필요: Skript 2.17 이상, MythicMobs 5, BetterModel
+#       cooking_food.sk (요리 메뉴와 음식, custom-items/custom-food/skript/) 도 함께 넣는다
 #       MythicMobs 몹 CookingPot / CookingGriddle (mythicmobs-cookpot, mythicmobs-cookgriddle 폴더)
 #
 # 하는 일
@@ -15,10 +16,8 @@
 #   cookStationBusy(station)    요리 중이면 true
 #   cookStationKind(station)    "pot" (가마솥) / "griddle" (철판 화덕) / "" (조리 기구 아님)
 #
-# 아래 cookStationUse 에는 시험용 요리 두 개가 들어 있다 (바닐라 재료로 바닐라 음식).
-#   가마솥: 그릇 + 빨간 버섯 + 갈색 버섯 -> 6초 -> 버섯 스튜
-#   철판:   날소고기 1개 -> 4초 -> 스테이크
-# 직접 만든 요리 시스템을 붙일 때는 cookStationUse 의 내용을 지우고 원하는 걸 넣으면 된다.
+# 아래 cookStationUse 는 요리 메뉴(cooking_food.sk 의 cookMenuOpen)를 연다.
+# 작물로 만드는 커스텀 음식 20가지 (가마솥 10, 철판 10). 목록은 custom-items/custom-food/README.md
 
 options:
 	pot_mob: CookingPot
@@ -27,42 +26,10 @@ options:
 
 # ------------------------------------------------------------------ 요리 시스템 연결 부분
 # 조리 기구를 (웅크리지 않고) 우클릭할 때마다 불린다.
+# 지금은 커스텀 음식 요리 메뉴(custom-items/custom-food/skript/cooking_food.sk)를 연다.
+# 다른 요리 시스템을 붙일 때는 이 함수의 내용을 바꾸면 된다.
 function cookStationUse(p: player, kind: text, station: entity):
-	if cookStationBusy({_station}) is true:
-		send action bar "&e아직 요리 중이에요" to {_p}
-		stop
-	if {_kind} is "pot":
-		if {_p} does not have a bowl:
-			send action bar "&7가마솥: 그릇, 빨간 버섯, 갈색 버섯이 있으면 버섯 스튜를 끓여요" to {_p}
-			stop
-		if {_p} does not have a red mushroom:
-			send action bar "&7가마솥: 그릇, 빨간 버섯, 갈색 버섯이 있으면 버섯 스튜를 끓여요" to {_p}
-			stop
-		if {_p} does not have a brown mushroom:
-			send action bar "&7가마솥: 그릇, 빨간 버섯, 갈색 버섯이 있으면 버섯 스튜를 끓여요" to {_p}
-			stop
-		remove a bowl from {_p}
-		remove a red mushroom from {_p}
-		remove a brown mushroom from {_p}
-		cookStart({_station})
-		send action bar "&6보글보글... 버섯 스튜를 끓이는 중" to {_p}
-		wait 6 seconds
-		cookStationBusy({_station}) is true
-		cookDone({_station})
-		give a mushroom stew to {_p}
-		send action bar "&a버섯 스튜 완성!" to {_p}
-	else if {_kind} is "griddle":
-		if {_p} does not have a raw beef:
-			send action bar "&7철판: 날소고기가 있으면 스테이크를 구워요" to {_p}
-			stop
-		remove a raw beef from {_p}
-		cookStart({_station})
-		send action bar "&6지글지글... 고기를 굽는 중" to {_p}
-		wait 4 seconds
-		cookStationBusy({_station}) is true
-		cookDone({_station})
-		give a cooked beef to {_p}
-		send action bar "&a스테이크 완성!" to {_p}
+	cookMenuOpen({_p}, {_kind}, {_station})
 
 
 # ------------------------------------------------------------------ 애니메이션 신호

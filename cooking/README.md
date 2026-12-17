@@ -12,11 +12,11 @@
 
 ## 설치
 
-1. 서버에 MythicMobs, BetterModel, Skript(2.10 이상)가 있어야 합니다.
+1. 서버에 MythicMobs, BetterModel, Skript(2.17 이상)가 있어야 합니다.
 2. 두 몹 폴더의 `.bbmodel`은 `plugins/BetterModel/models/`, `MythicMobs/` 안의 yml은 `plugins/MythicMobs/Mobs/`, `Skills/`에 넣습니다.
-3. `skript/cooking_stations.sk`를 `plugins/Skript/scripts/`에 넣습니다.
-4. `/bettermodel reload` → `/mm reload` → `/sk reload cooking_stations`
-5. 플레이어는 BetterModel 리소스팩(`build.zip`)을 새로 받아야 조리 기구 모양이 보입니다.
+3. `skript/cooking_stations.sk`와 `../custom-items/custom-food/skript/cooking_food.sk`(요리 메뉴)를 `plugins/Skript/scripts/`에 넣습니다.
+4. `/bettermodel reload` → `/mm reload` → `/sk reload all`
+5. 플레이어는 BetterModel 리소스팩(`build.zip`)을 새로 받아야 조리 기구 모양이 보이고, 통합 리소스팩(커스텀 음식 포함)도 켜야 음식 모양이 보입니다.
 
 `downloads/서버용_전체.zip`에는 위 파일이 모두 들어 있습니다.
 
@@ -26,21 +26,28 @@
 |---|---|
 | 설치 아이템 받기 (오피) | `/조리기구 가마솥 [플레이어]`, `/조리기구 철판 [플레이어]` |
 | 설치 | 받은 아이템(이름이 붙은 가마솥/훈연기)을 바닥에 놓기. 블록 대신 조리 기구가 놓이고 놓은 사람을 바라봄 |
-| 요리 | 조리 기구 우클릭 |
+| 요리 | 조리 기구 우클릭 → 요리 메뉴에서 음식 누르기 (재료가 있으면 초록 ✔) |
 | 회수 | 웅크리고 빈손으로 우클릭 (요리 중에는 안 됨). 설치 아이템이 돌아옴 |
 
-## 요리 시스템 붙이기
+## 요리 (커스텀 음식 20가지)
 
-`cooking_stations.sk` 위쪽의 `cookStationUse` 함수가 조리 기구를 우클릭할 때마다 불립니다. 이 함수 안을 요리 시스템으로 바꾸면 됩니다.
+조리 기구를 우클릭하면 그 기구로 만들 수 있는 요리 메뉴가 열립니다. 음식을 누르면 재료가 빠지고, 조리 기구가 끓이기/볶기 애니메이션을 하다가 시간이 다 되면 완성 애니메이션과 함께 음식이 인벤토리에 들어옵니다.
+
+- 가마솥 (끓이기): 감자 수프, 당근 수프, 단호박죽, 채소 스튜, 미역국, 비트 수프, 버섯 전골, 열매 잼, 핫초코, 발광 열매 차
+- 철판 화덕 (볶기, 굽기): 감자전, 감자튀김, 호박전, 채소 꼬치, 버섯 꼬치, 열매 팬케이크, 초코 크레페, 사과 파이, 켈프 부각, 호떡
+
+재료, 조리 시간, 효과는 `../custom-items/custom-food/README.md`에 있습니다. 음식을 더하거나 바꾸려면 `custom-items/tools/foods.py`의 `FOODS`를 고치고 다시 실행하면 메뉴 스크립트까지 새로 만들어집니다.
+
+## 다른 요리 시스템 붙이기
+
+`cooking_stations.sk` 위쪽의 `cookStationUse` 함수가 조리 기구를 우클릭할 때마다 불립니다. 지금은 요리 메뉴를 열지만, 이 함수 안을 바꾸면 다른 요리 시스템을 붙일 수 있습니다.
 
 ```
 function cookStationUse(p: player, kind: text, station: entity):
 	# kind: "pot" (가마솥) 또는 "griddle" (철판 화덕)
-	# 재료 확인, 요리 GUI 열기 등을 하고
 	cookStart({_station})        # 끓이기/볶기 애니메이션 시작 (계속 되풀이)
 	wait 5 seconds
 	cookDone({_station})         # 완성 애니메이션
-	# 결과물 주기
 ```
 
 | 함수 | 하는 일 |
@@ -51,11 +58,6 @@ function cookStationUse(p: player, kind: text, station: entity):
 | `cookStationBusy(station)` | 요리 중이면 `true` (요리 중에는 회수 안 됨) |
 | `cookStationKind(entity)` | `"pot"` / `"griddle"` / `""` |
 | `cookStationGive(player, kind)` | 설치 아이템 주기 |
-
-지금 들어 있는 시험용 요리:
-
-- 가마솥: 그릇 + 빨간 버섯 + 갈색 버섯을 들고 우클릭 → 6초 → 버섯 스튜
-- 철판 화덕: 날소고기를 들고 우클릭 → 4초 → 스테이크
 
 ## 참고
 

@@ -1,0 +1,379 @@
+# 요리 메뉴 (Skript 2.17 이상). custom-items/tools/foods.py 가 만든다. 직접 고치지 말고 그쪽을 고치세요.
+# cooking/skript/cooking_stations.sk 와 함께 넣는다. 조리 기구를 우클릭하면 cookMenuOpen 이 불려
+# 그 조리 기구로 만들 수 있는 요리 목록(상자 화면)이 열린다. 음식을 누르면 재료를 빼고 조리를 시작하고,
+# 시간이 다 되면 완성 애니메이션과 함께 음식을 준다.
+# 음식 모양은 커스텀 음식 리소스팩(food:*)이 입힌다.
+
+on load:
+	delete {-cookfood::*}
+	set {-cookfood::slot::pot::0} to "potato_soup"
+	set {-cookfood::slot::pot::1} to "carrot_soup"
+	set {-cookfood::slot::pot::2} to "pumpkin_porridge"
+	set {-cookfood::slot::pot::3} to "veggie_stew"
+	set {-cookfood::slot::pot::4} to "kelp_soup"
+	set {-cookfood::slot::pot::5} to "beet_soup"
+	set {-cookfood::slot::pot::6} to "mushroom_hotpot"
+	set {-cookfood::slot::pot::7} to "berry_jam"
+	set {-cookfood::slot::pot::8} to "hot_choco"
+	set {-cookfood::slot::pot::9} to "glow_tea"
+	set {-cookfood::count::pot} to 10
+	set {-cookfood::slot::griddle::0} to "potato_jeon"
+	set {-cookfood::slot::griddle::1} to "fries"
+	set {-cookfood::slot::griddle::2} to "pumpkin_jeon"
+	set {-cookfood::slot::griddle::3} to "veggie_skewer"
+	set {-cookfood::slot::griddle::4} to "mushroom_skewer"
+	set {-cookfood::slot::griddle::5} to "berry_pancake"
+	set {-cookfood::slot::griddle::6} to "choco_crepe"
+	set {-cookfood::slot::griddle::7} to "apple_pie"
+	set {-cookfood::slot::griddle::8} to "kelp_bugak"
+	set {-cookfood::slot::griddle::9} to "hotteok"
+	set {-cookfood::count::griddle} to 10
+	set {-cookfood::name::potato_soup} to "감자 수프"
+	set {-cookfood::time::potato_soup} to 6 seconds
+	set {-cookfood::timetext::potato_soup} to "6초"
+	set {-cookfood::need::potato_soup::1} to 3 of potato
+	set {-cookfood::needname::potato_soup::1} to "감자 3"
+	set {-cookfood::need::potato_soup::2} to 1 of bowl
+	set {-cookfood::needname::potato_soup::2} to "그릇 1"
+	set {-cookfood::info::potato_soup::1} to "&7배고픔 +3.5칸 · 포만감 +8.4"
+	set {-cookfood::desc::potato_soup} to "&8감자를 푹 삶아 곱게 으깬 걸쭉한 수프"
+	set {-cookfood::name::carrot_soup} to "당근 수프"
+	set {-cookfood::time::carrot_soup} to 6 seconds
+	set {-cookfood::timetext::carrot_soup} to "6초"
+	set {-cookfood::need::carrot_soup::1} to 3 of carrot
+	set {-cookfood::needname::carrot_soup::1} to "당근 3"
+	set {-cookfood::need::carrot_soup::2} to 1 of bowl
+	set {-cookfood::needname::carrot_soup::2} to "그릇 1"
+	set {-cookfood::info::carrot_soup::1} to "&7배고픔 +3.5칸 · 포만감 +8.4"
+	set {-cookfood::info::carrot_soup::2} to "&b효과: 야간 투시 I 30초"
+	set {-cookfood::desc::carrot_soup} to "&8눈이 맑아지는 주황빛 수프"
+	set {-cookfood::name::pumpkin_porridge} to "단호박죽"
+	set {-cookfood::time::pumpkin_porridge} to 8 seconds
+	set {-cookfood::timetext::pumpkin_porridge} to "8초"
+	set {-cookfood::need::pumpkin_porridge::1} to 1 of pumpkin
+	set {-cookfood::needname::pumpkin_porridge::1} to "호박 1"
+	set {-cookfood::need::pumpkin_porridge::2} to 1 of sugar
+	set {-cookfood::needname::pumpkin_porridge::2} to "설탕 1"
+	set {-cookfood::need::pumpkin_porridge::3} to 1 of bowl
+	set {-cookfood::needname::pumpkin_porridge::3} to "그릇 1"
+	set {-cookfood::info::pumpkin_porridge::1} to "&7배고픔 +4칸 · 포만감 +9.6"
+	set {-cookfood::info::pumpkin_porridge::2} to "&b효과: 재생 I 5초"
+	set {-cookfood::desc::pumpkin_porridge} to "&8달큰하고 부드러운 노란 죽"
+	set {-cookfood::name::veggie_stew} to "채소 스튜"
+	set {-cookfood::time::veggie_stew} to 10 seconds
+	set {-cookfood::timetext::veggie_stew} to "10초"
+	set {-cookfood::need::veggie_stew::1} to 1 of potato
+	set {-cookfood::needname::veggie_stew::1} to "감자 1"
+	set {-cookfood::need::veggie_stew::2} to 1 of carrot
+	set {-cookfood::needname::veggie_stew::2} to "당근 1"
+	set {-cookfood::need::veggie_stew::3} to 2 of beetroot
+	set {-cookfood::needname::veggie_stew::3} to "비트 2"
+	set {-cookfood::need::veggie_stew::4} to 1 of bowl
+	set {-cookfood::needname::veggie_stew::4} to "그릇 1"
+	set {-cookfood::info::veggie_stew::1} to "&7배고픔 +5칸 · 포만감 +13"
+	set {-cookfood::info::veggie_stew::2} to "&b효과: 재생 I 8초"
+	set {-cookfood::desc::veggie_stew} to "&8밭에서 나는 건 다 넣고 오래 끓였다"
+	set {-cookfood::name::kelp_soup} to "미역국"
+	set {-cookfood::time::kelp_soup} to 8 seconds
+	set {-cookfood::timetext::kelp_soup} to "8초"
+	set {-cookfood::need::kelp_soup::1} to 4 of kelp
+	set {-cookfood::needname::kelp_soup::1} to "켈프 4"
+	set {-cookfood::need::kelp_soup::2} to 1 of bowl
+	set {-cookfood::needname::kelp_soup::2} to "그릇 1"
+	set {-cookfood::info::kelp_soup::1} to "&7배고픔 +4칸 · 포만감 +9.6"
+	set {-cookfood::info::kelp_soup::2} to "&b효과: 수중 호흡 I 60초"
+	set {-cookfood::desc::kelp_soup} to "&8바다 내음 나는 맑은 국. 한 그릇이면 숨이 길어진다"
+	set {-cookfood::name::beet_soup} to "비트 수프"
+	set {-cookfood::time::beet_soup} to 8 seconds
+	set {-cookfood::timetext::beet_soup} to "8초"
+	set {-cookfood::need::beet_soup::1} to 3 of beetroot
+	set {-cookfood::needname::beet_soup::1} to "비트 3"
+	set {-cookfood::need::beet_soup::2} to 1 of potato
+	set {-cookfood::needname::beet_soup::2} to "감자 1"
+	set {-cookfood::need::beet_soup::3} to 1 of bowl
+	set {-cookfood::needname::beet_soup::3} to "그릇 1"
+	set {-cookfood::info::beet_soup::1} to "&7배고픔 +4칸 · 포만감 +9.6"
+	set {-cookfood::info::beet_soup::2} to "&b효과: 저항 I 30초"
+	set {-cookfood::desc::beet_soup} to "&8새빨간 비트를 졸여 만든 진한 수프"
+	set {-cookfood::name::mushroom_hotpot} to "버섯 전골"
+	set {-cookfood::time::mushroom_hotpot} to 10 seconds
+	set {-cookfood::timetext::mushroom_hotpot} to "10초"
+	set {-cookfood::need::mushroom_hotpot::1} to 1 of red mushroom
+	set {-cookfood::needname::mushroom_hotpot::1} to "빨간 버섯 1"
+	set {-cookfood::need::mushroom_hotpot::2} to 2 of brown mushroom
+	set {-cookfood::needname::mushroom_hotpot::2} to "갈색 버섯 2"
+	set {-cookfood::need::mushroom_hotpot::3} to 1 of carrot
+	set {-cookfood::needname::mushroom_hotpot::3} to "당근 1"
+	set {-cookfood::need::mushroom_hotpot::4} to 1 of bowl
+	set {-cookfood::needname::mushroom_hotpot::4} to "그릇 1"
+	set {-cookfood::info::mushroom_hotpot::1} to "&7배고픔 +4.5칸 · 포만감 +11"
+	set {-cookfood::info::mushroom_hotpot::2} to "&b효과: 흡수 I 60초"
+	set {-cookfood::desc::mushroom_hotpot} to "&8버섯 세 송이가 보글보글 끓는 얼큰한 전골"
+	set {-cookfood::name::berry_jam} to "열매 잼"
+	set {-cookfood::time::berry_jam} to 8 seconds
+	set {-cookfood::timetext::berry_jam} to "8초"
+	set {-cookfood::need::berry_jam::1} to 4 of sweet berries
+	set {-cookfood::needname::berry_jam::1} to "달콤한 열매 4"
+	set {-cookfood::need::berry_jam::2} to 1 of sugar
+	set {-cookfood::needname::berry_jam::2} to "설탕 1"
+	set {-cookfood::need::berry_jam::3} to 1 of glass bottle
+	set {-cookfood::needname::berry_jam::3} to "유리병 1"
+	set {-cookfood::info::berry_jam::1} to "&7배고픔 +2칸 · 포만감 +3"
+	set {-cookfood::info::berry_jam::2} to "&b효과: 신속 I 20초"
+	set {-cookfood::desc::berry_jam} to "&8달콤한 열매를 설탕에 졸였다. 한 숟갈이면 발이 가볍다"
+	set {-cookfood::name::hot_choco} to "핫초코"
+	set {-cookfood::time::hot_choco} to 6 seconds
+	set {-cookfood::timetext::hot_choco} to "6초"
+	set {-cookfood::need::hot_choco::1} to 2 of cocoa beans
+	set {-cookfood::needname::hot_choco::1} to "코코아 콩 2"
+	set {-cookfood::need::hot_choco::2} to 1 of sugar
+	set {-cookfood::needname::hot_choco::2} to "설탕 1"
+	set {-cookfood::need::hot_choco::3} to 1 of glass bottle
+	set {-cookfood::needname::hot_choco::3} to "유리병 1"
+	set {-cookfood::info::hot_choco::1} to "&7배고픔 +2칸 · 포만감 +4.8"
+	set {-cookfood::info::hot_choco::2} to "&b효과: 성급함 I 60초"
+	set {-cookfood::desc::hot_choco} to "&8코코아 콩을 갈아 끓인 따뜻한 음료"
+	set {-cookfood::name::glow_tea} to "발광 열매 차"
+	set {-cookfood::time::glow_tea} to 6 seconds
+	set {-cookfood::timetext::glow_tea} to "6초"
+	set {-cookfood::need::glow_tea::1} to 3 of glow berries
+	set {-cookfood::needname::glow_tea::1} to "발광 열매 3"
+	set {-cookfood::need::glow_tea::2} to 1 of sugar
+	set {-cookfood::needname::glow_tea::2} to "설탕 1"
+	set {-cookfood::need::glow_tea::3} to 1 of glass bottle
+	set {-cookfood::needname::glow_tea::3} to "유리병 1"
+	set {-cookfood::info::glow_tea::1} to "&7배고픔 +2칸 · 포만감 +4.8"
+	set {-cookfood::info::glow_tea::2} to "&b효과: 야간 투시 I 120초"
+	set {-cookfood::desc::glow_tea} to "&8동굴에서 딴 열매로 우린 차. 마시면 어둠이 걷힌다"
+	set {-cookfood::name::potato_jeon} to "감자전"
+	set {-cookfood::time::potato_jeon} to 5 seconds
+	set {-cookfood::timetext::potato_jeon} to "5초"
+	set {-cookfood::need::potato_jeon::1} to 3 of potato
+	set {-cookfood::needname::potato_jeon::1} to "감자 3"
+	set {-cookfood::need::potato_jeon::2} to 1 of wheat
+	set {-cookfood::needname::potato_jeon::2} to "밀 1"
+	set {-cookfood::info::potato_jeon::1} to "&7배고픔 +3.5칸 · 포만감 +8.4"
+	set {-cookfood::desc::potato_jeon} to "&8감자를 갈아 철판에 바삭하게 부쳤다"
+	set {-cookfood::name::fries} to "감자튀김"
+	set {-cookfood::time::fries} to 4 seconds
+	set {-cookfood::timetext::fries} to "4초"
+	set {-cookfood::need::fries::1} to 2 of potato
+	set {-cookfood::needname::fries::1} to "감자 2"
+	set {-cookfood::info::fries::1} to "&7배고픔 +2.5칸 · 포만감 +5"
+	set {-cookfood::desc::fries} to "&8기름 두른 철판에 튀기듯 구운 감자. 손이 멈추지 않는다"
+	set {-cookfood::name::pumpkin_jeon} to "호박전"
+	set {-cookfood::time::pumpkin_jeon} to 5 seconds
+	set {-cookfood::timetext::pumpkin_jeon} to "5초"
+	set {-cookfood::need::pumpkin_jeon::1} to 1 of pumpkin
+	set {-cookfood::needname::pumpkin_jeon::1} to "호박 1"
+	set {-cookfood::need::pumpkin_jeon::2} to 1 of wheat
+	set {-cookfood::needname::pumpkin_jeon::2} to "밀 1"
+	set {-cookfood::info::pumpkin_jeon::1} to "&7배고픔 +3.5칸 · 포만감 +8.4"
+	set {-cookfood::desc::pumpkin_jeon} to "&8얇게 저민 호박에 밀가루 옷을 입혀 부쳤다"
+	set {-cookfood::name::veggie_skewer} to "채소 꼬치"
+	set {-cookfood::time::veggie_skewer} to 6 seconds
+	set {-cookfood::timetext::veggie_skewer} to "6초"
+	set {-cookfood::need::veggie_skewer::1} to 1 of potato
+	set {-cookfood::needname::veggie_skewer::1} to "감자 1"
+	set {-cookfood::need::veggie_skewer::2} to 1 of carrot
+	set {-cookfood::needname::veggie_skewer::2} to "당근 1"
+	set {-cookfood::need::veggie_skewer::3} to 1 of beetroot
+	set {-cookfood::needname::veggie_skewer::3} to "비트 1"
+	set {-cookfood::need::veggie_skewer::4} to 1 of bamboo
+	set {-cookfood::needname::veggie_skewer::4} to "대나무 1"
+	set {-cookfood::info::veggie_skewer::1} to "&7배고픔 +4칸 · 포만감 +10"
+	set {-cookfood::info::veggie_skewer::2} to "&b효과: 힘 I 20초"
+	set {-cookfood::desc::veggie_skewer} to "&8대나무 꼬치에 꿰어 불맛을 입힌 채소"
+	set {-cookfood::name::mushroom_skewer} to "버섯 꼬치"
+	set {-cookfood::time::mushroom_skewer} to 6 seconds
+	set {-cookfood::timetext::mushroom_skewer} to "6초"
+	set {-cookfood::need::mushroom_skewer::1} to 2 of brown mushroom
+	set {-cookfood::needname::mushroom_skewer::1} to "갈색 버섯 2"
+	set {-cookfood::need::mushroom_skewer::2} to 1 of red mushroom
+	set {-cookfood::needname::mushroom_skewer::2} to "빨간 버섯 1"
+	set {-cookfood::need::mushroom_skewer::3} to 1 of bamboo
+	set {-cookfood::needname::mushroom_skewer::3} to "대나무 1"
+	set {-cookfood::info::mushroom_skewer::1} to "&7배고픔 +3.5칸 · 포만감 +8.4"
+	set {-cookfood::info::mushroom_skewer::2} to "&b효과: 저항 I 20초"
+	set {-cookfood::desc::mushroom_skewer} to "&8통버섯 세 개를 꿰어 노릇하게 구웠다"
+	set {-cookfood::name::berry_pancake} to "열매 팬케이크"
+	set {-cookfood::time::berry_pancake} to 6 seconds
+	set {-cookfood::timetext::berry_pancake} to "6초"
+	set {-cookfood::need::berry_pancake::1} to 2 of wheat
+	set {-cookfood::needname::berry_pancake::1} to "밀 2"
+	set {-cookfood::need::berry_pancake::2} to 2 of sweet berries
+	set {-cookfood::needname::berry_pancake::2} to "달콤한 열매 2"
+	set {-cookfood::need::berry_pancake::3} to 1 of sugar
+	set {-cookfood::needname::berry_pancake::3} to "설탕 1"
+	set {-cookfood::info::berry_pancake::1} to "&7배고픔 +4칸 · 포만감 +9.6"
+	set {-cookfood::info::berry_pancake::2} to "&b효과: 신속 I 30초"
+	set {-cookfood::desc::berry_pancake} to "&8세 장 쌓은 팬케이크 위에 열매 시럽을 듬뿍"
+	set {-cookfood::name::choco_crepe} to "초코 크레페"
+	set {-cookfood::time::choco_crepe} to 6 seconds
+	set {-cookfood::timetext::choco_crepe} to "6초"
+	set {-cookfood::need::choco_crepe::1} to 2 of wheat
+	set {-cookfood::needname::choco_crepe::1} to "밀 2"
+	set {-cookfood::need::choco_crepe::2} to 2 of cocoa beans
+	set {-cookfood::needname::choco_crepe::2} to "코코아 콩 2"
+	set {-cookfood::need::choco_crepe::3} to 1 of sugar
+	set {-cookfood::needname::choco_crepe::3} to "설탕 1"
+	set {-cookfood::info::choco_crepe::1} to "&7배고픔 +4칸 · 포만감 +8"
+	set {-cookfood::info::choco_crepe::2} to "&b효과: 성급함 I 30초"
+	set {-cookfood::desc::choco_crepe} to "&8얇게 부친 반죽을 접고 초코를 뿌렸다"
+	set {-cookfood::name::apple_pie} to "사과 파이"
+	set {-cookfood::time::apple_pie} to 8 seconds
+	set {-cookfood::timetext::apple_pie} to "8초"
+	set {-cookfood::need::apple_pie::1} to 2 of apple
+	set {-cookfood::needname::apple_pie::1} to "사과 2"
+	set {-cookfood::need::apple_pie::2} to 2 of wheat
+	set {-cookfood::needname::apple_pie::2} to "밀 2"
+	set {-cookfood::need::apple_pie::3} to 1 of sugar
+	set {-cookfood::needname::apple_pie::3} to "설탕 1"
+	set {-cookfood::info::apple_pie::1} to "&7배고픔 +4.5칸 · 포만감 +10.8"
+	set {-cookfood::info::apple_pie::2} to "&b효과: 재생 I 5초"
+	set {-cookfood::desc::apple_pie} to "&8격자 무늬 껍질 아래 설탕에 졸인 사과"
+	set {-cookfood::name::kelp_bugak} to "켈프 부각"
+	set {-cookfood::time::kelp_bugak} to 4 seconds
+	set {-cookfood::timetext::kelp_bugak} to "4초"
+	set {-cookfood::need::kelp_bugak::1} to 4 of dried kelp
+	set {-cookfood::needname::kelp_bugak::1} to "말린 켈프 4"
+	set {-cookfood::need::kelp_bugak::2} to 1 of wheat
+	set {-cookfood::needname::kelp_bugak::2} to "밀 1"
+	set {-cookfood::info::kelp_bugak::1} to "&7배고픔 +2칸 · 포만감 +3"
+	set {-cookfood::desc::kelp_bugak} to "&8말린 켈프에 반죽을 입혀 바삭하게 튀겼다"
+	set {-cookfood::name::hotteok} to "호떡"
+	set {-cookfood::time::hotteok} to 5 seconds
+	set {-cookfood::timetext::hotteok} to "5초"
+	set {-cookfood::need::hotteok::1} to 2 of wheat
+	set {-cookfood::needname::hotteok::1} to "밀 2"
+	set {-cookfood::need::hotteok::2} to 2 of sugar
+	set {-cookfood::needname::hotteok::2} to "설탕 2"
+	set {-cookfood::info::hotteok::1} to "&7배고픔 +3칸 · 포만감 +7.2"
+	set {-cookfood::info::hotteok::2} to "&b효과: 화염 저항 I 30초"
+	set {-cookfood::desc::hotteok} to "&8속에 녹은 설탕이 뜨겁다. 한 입 먹으면 불도 무섭지 않다"
+
+# 재료가 다 있으면 true
+function cookFoodCanMake(p: player, id: text) :: boolean:
+	loop {-cookfood::need::%{_id}%::*}:
+		if {_p} does not have loop-value:
+			return false
+	return true
+
+function cookFoodTake(p: player, id: text):
+	loop {-cookfood::need::%{_id}%::*}:
+		remove loop-value from {_p}'s inventory
+
+# 메뉴에 보일 음식 그림 (재료가 있으면 초록, 없으면 빨강)
+function cookFoodIcon(p: player, id: text) :: item:
+	set {_i} to bread with item model "food:%{_id}%"
+	set {_lore::*} to {-cookfood::info::%{_id}%::*}
+	add "" to {_lore::*}
+	add "&e재료" to {_lore::*}
+	loop {-cookfood::need::%{_id}%::*}:
+		if {_p} has loop-value:
+			add "&a  ✔ %{-cookfood::needname::%{_id}%::%loop-index%}%" to {_lore::*}
+		else:
+			add "&c  ✘ %{-cookfood::needname::%{_id}%::%loop-index%}%" to {_lore::*}
+	add "" to {_lore::*}
+	add "&7조리 시간 %{-cookfood::timetext::%{_id}%}%" to {_lore::*}
+	add {-cookfood::desc::%{_id}%} to {_lore::*}
+	if cookFoodCanMake({_p}, {_id}) is true:
+		add "&a▶ 눌러서 요리하기" to {_lore::*}
+		set name of {_i} to "&e%{-cookfood::name::%{_id}%}%"
+	else:
+		add "&c재료가 모자라요" to {_lore::*}
+		set name of {_i} to "&7%{-cookfood::name::%{_id}%}%"
+	set lore of {_i} to {_lore::*}
+	return {_i}
+
+function cookMenuOpen(p: player, kind: text, station: entity):
+	if {_kind} is "pot":
+		set {_inv} to chest inventory with 2 rows named "가마솥 요리"
+	else:
+		set {_inv} to chest inventory with 2 rows named "철판 요리"
+	set {_n} to {-cookfood::count::%{_kind}%}
+	loop {_n} times:
+		set {_slot} to loop-value - 1
+		set {_id} to {-cookfood::slot::%{_kind}%::%{_slot}%}
+		set slot {_slot} of {_inv} to cookFoodIcon({_p}, {_id})
+	open {_inv} to {_p}
+	set {-cookmenu::kind::%uuid of {_p}%} to {_kind}
+	set {-cookmenu::station::%uuid of {_p}%} to {_station}
+
+on inventory close:
+	delete {-cookmenu::kind::%uuid of player%}
+	delete {-cookmenu::station::%uuid of player%}
+
+on inventory click:
+	{-cookmenu::kind::%uuid of player%} is set
+	cancel event
+	event-inventory is not player's inventory
+	set {_kind} to {-cookmenu::kind::%uuid of player%}
+	set {_station} to {-cookmenu::station::%uuid of player%}
+	set {_id} to {-cookfood::slot::%{_kind}%::%index of event-slot%}
+	{_id} is set
+	close player's inventory
+	cookFoodMake(player, {_station}, {_id})
+
+function cookFoodMake(p: player, station: entity, id: text):
+	if {_station} is not valid:
+		stop
+	if cookStationBusy({_station}) is true:
+		send action bar "&e아직 요리 중이에요" to {_p}
+		stop
+	if cookFoodCanMake({_p}, {_id}) is false:
+		send action bar "&c재료가 모자라요" to {_p}
+		play sound "block.note_block.bass" to {_p}
+		stop
+	cookFoodTake({_p}, {_id})
+	cookStart({_station})
+	send action bar "&6%{-cookfood::name::%{_id}%}% 만드는 중..." to {_p}
+	wait {-cookfood::time::%{_id}%}
+	# 그사이 회수되었거나 cookStop 으로 멈췄으면 끝
+	cookStationBusy({_station}) is true
+	cookDone({_station})
+	cookFoodGive({_p}, {_id})
+	send action bar "&a%{-cookfood::name::%{_id}%}% 완성!" to {_p}
+
+# 음식 주기 (바닐라 /give, 아이템 구성은 custom-items/custom-food/README.md 와 같다)
+function cookFoodGive(p: player, id: text):
+	if {_id} is "potato_soup":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:potato_soup"",minecraft:custom_name={text:""감자 수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 3, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""감자를 푹 삶아 곱게 으깬 걸쭉한 수프"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""potato_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "carrot_soup":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:carrot_soup"",minecraft:custom_name={text:""당근 수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""야간 투시 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""당근 3, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""눈이 맑아지는 주황빛 수프"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:night_vision"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""carrot_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "pumpkin_porridge":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:pumpkin_porridge"",minecraft:custom_name={text:""단호박죽"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 5초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""호박 1, 설탕 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""달큰하고 부드러운 노란 죽"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:100,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""pumpkin_porridge"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "veggie_stew":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:veggie_stew"",minecraft:custom_name={text:""채소 스튜"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+13"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 8초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 1, 당근 1, 비트 2, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""밭에서 나는 건 다 넣고 오래 끓였다"",color:""gray"",italic:true}],minecraft:food={nutrition:10,saturation:13.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:160,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""veggie_stew"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "kelp_soup":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:kelp_soup"",minecraft:custom_name={text:""미역국"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""수중 호흡 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""켈프 4, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""바다 내음 나는 맑은 국. 한 그릇이면 숨이 길어진다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:water_breathing"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""kelp_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "beet_soup":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:beet_soup"",minecraft:custom_name={text:""비트 수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""저항 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""비트 3, 감자 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""새빨간 비트를 졸여 만든 진한 수프"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:resistance"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""beet_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "mushroom_hotpot":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:mushroom_hotpot"",minecraft:custom_name={text:""버섯 전골"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""흡수 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""빨간 버섯 1, 갈색 버섯 2, 당근 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""버섯 세 송이가 보글보글 끓는 얼큰한 전골"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:absorption"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""mushroom_hotpot"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}]"
+	if {_id} is "berry_jam":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:berry_jam"",minecraft:custom_name={text:""열매 잼"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+3"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""신속 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""달콤한 열매 4, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""달콤한 열매를 설탕에 졸였다. 한 숟갈이면 발이 가볍다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:3.0f},minecraft:consumable={consume_seconds:1.2f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:speed"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""berry_jam"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}]"
+	if {_id} is "hot_choco":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:hot_choco"",minecraft:custom_name={text:""핫초코"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+4.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""코코아 콩 2, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""코코아 콩을 갈아 끓인 따뜻한 음료"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:4.8f},minecraft:consumable={consume_seconds:1.6f,animation:""drink"",sound:""minecraft:entity.generic.drink"",has_consume_particles:false,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""hot_choco"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}]"
+	if {_id} is "glow_tea":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:glow_tea"",minecraft:custom_name={text:""발광 열매 차"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+4.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""야간 투시 I 120초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""발광 열매 3, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""동굴에서 딴 열매로 우린 차. 마시면 어둠이 걷힌다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:4.8f},minecraft:consumable={consume_seconds:1.6f,animation:""drink"",sound:""minecraft:entity.generic.drink"",has_consume_particles:false,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:night_vision"",duration:2400,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""glow_tea"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}]"
+	if {_id} is "potato_jeon":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:potato_jeon"",minecraft:custom_name={text:""감자전"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 3, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""감자를 갈아 철판에 바삭하게 부쳤다"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""potato_jeon"",station:""griddle""}}]"
+	if {_id} is "fries":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:fries"",minecraft:custom_name={text:""감자튀김"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+5"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""기름 두른 철판에 튀기듯 구운 감자. 손이 멈추지 않는다"",color:""gray"",italic:true}],minecraft:food={nutrition:5,saturation:5.0f},minecraft:consumable={consume_seconds:0.8f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""fries"",station:""griddle""}}]"
+	if {_id} is "pumpkin_jeon":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:pumpkin_jeon"",minecraft:custom_name={text:""호박전"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""호박 1, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""얇게 저민 호박에 밀가루 옷을 입혀 부쳤다"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""pumpkin_jeon"",station:""griddle""}}]"
+	if {_id} is "veggie_skewer":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:veggie_skewer"",minecraft:custom_name={text:""채소 꼬치"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""힘 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 1, 당근 1, 비트 1, 대나무 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""대나무 꼬치에 꿰어 불맛을 입힌 채소"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:10.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:strength"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""veggie_skewer"",station:""griddle""}}]"
+	if {_id} is "mushroom_skewer":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:mushroom_skewer"",minecraft:custom_name={text:""버섯 꼬치"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""저항 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""갈색 버섯 2, 빨간 버섯 1, 대나무 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""통버섯 세 개를 꿰어 노릇하게 구웠다"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:resistance"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""mushroom_skewer"",station:""griddle""}}]"
+	if {_id} is "berry_pancake":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:berry_pancake"",minecraft:custom_name={text:""열매 팬케이크"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""신속 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""밀 2, 달콤한 열매 2, 설탕 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""세 장 쌓은 팬케이크 위에 열매 시럽을 듬뿍"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:speed"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""berry_pancake"",station:""griddle""}}]"
+	if {_id} is "choco_crepe":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:choco_crepe"",minecraft:custom_name={text:""초코 크레페"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""밀 2, 코코아 콩 2, 설탕 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""얇게 부친 반죽을 접고 초코를 뿌렸다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:8.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""choco_crepe"",station:""griddle""}}]"
+	if {_id} is "apple_pie":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:apple_pie"",minecraft:custom_name={text:""사과 파이"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 5초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""사과 2, 밀 2, 설탕 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""격자 무늬 껍질 아래 설탕에 졸인 사과"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:10.8f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:100,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""apple_pie"",station:""griddle""}}]"
+	if {_id} is "kelp_bugak":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:kelp_bugak"",minecraft:custom_name={text:""켈프 부각"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+3"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""말린 켈프 4, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""말린 켈프에 반죽을 입혀 바삭하게 튀겼다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:3.0f},minecraft:consumable={consume_seconds:0.8f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""kelp_bugak"",station:""griddle""}}]"
+	if {_id} is "hotteok":
+		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:hotteok"",minecraft:custom_name={text:""호떡"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+7.2"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""화염 저항 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""밀 2, 설탕 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""속에 녹은 설탕이 뜨겁다. 한 입 먹으면 불도 무섭지 않다"",color:""gray"",italic:true}],minecraft:food={nutrition:6,saturation:7.2f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:fire_resistance"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""hotteok"",station:""griddle""}}]"

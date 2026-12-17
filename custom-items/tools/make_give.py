@@ -25,9 +25,10 @@ SOURCES = [
     ("angel-wings", "장비"),
     ("mob-loot", "재료"),
     ("mob-armor", "갑옷"),
+    ("custom-food", "음식"),
 ]
 # /무기 전부 에서 빼는 분류 (재료는 /무기 재료전부 로 따로, 갑옷은 /갑옷 <세트> 전부 로)
-BULK_SKIP = {"재료", "갑옷"}
+BULK_SKIP = {"재료", "갑옷", "음식"}
 # 예전 이름 등 더 받아 줄 이름 (띄어쓰기 뺀 이름 -> 더 받을 이름들)
 EXTRA_NAMES = {"매화도": ["벚꽃검"]}
 
@@ -69,6 +70,7 @@ def main():
         "#   /무기 <이름> [플레이어]   아이템 주기 (이름의 띄어쓰기는 없어도 된다. 플레이어를 안 쓰면 나에게)",
         "#   /무기 전부 [플레이어]     무기·장비 전부 한 개씩 (재료 빼고)",
         "#   /무기 재료전부 [플레이어]  몹 전리품 재료 전부 한 개씩",
+        "#   /무기 음식전부 [플레이어]  커스텀 음식 전부 한 개씩",
         "# 오피(또는 customitems.give 권한)만 쓸 수 있다. 콘솔에서는 플레이어를 꼭 적는다.",
         "",
         "# 아이템 주기. 이름(띄어쓰기 뺀 것)을 모르면 false",
@@ -95,7 +97,7 @@ def main():
     for g in groups:
         names = ", ".join(n for n, gg, _, _ in items if gg == g)
         out.append(f'\t\t\tsend "&e{g}: &f{sk_text(names)}" to sender')
-    out += ['\t\t\tsend "&7무기·장비 전부: /무기 전부 [플레이어]  &7재료 전부: /무기 재료전부 [플레이어]" to sender',
+    out += ['\t\t\tsend "&7무기·장비 전부: /무기 전부 [플레이어]  &7재료 전부: /무기 재료전부 [플레이어]  &7음식 전부: /무기 음식전부 [플레이어]" to sender',
             "\t\t\tstop",
             "\t\tset {_p} to arg-2",
             "\t\tif {_p} is not set:",
@@ -114,9 +116,15 @@ def main():
             "\t\t\tstop",
             '\t\tif {_key} is "재료전부":']
     for name, g, _, _ in items:
-        if g in BULK_SKIP:
+        if g == "재료":
             out.append(f'\t\t\tset {{_ok}} to giveCustomItem({{_p}}, "{name.replace(" ", "")}")')
     out += ['\t\t\tsend "&6[무기] &f%{_p}%에게 재료를 전부 줬어요." to sender',
+            "\t\t\tstop",
+            '\t\tif {_key} is "음식전부":']
+    for name, g, _, _ in items:
+        if g == "음식":
+            out.append(f'\t\t\tset {{_ok}} to giveCustomItem({{_p}}, "{name.replace(" ", "")}")')
+    out += ['\t\t\tsend "&6[무기] &f%{_p}%에게 음식을 전부 줬어요." to sender',
             "\t\t\tstop",
             "\t\tif giveCustomItem({_p}, {_key}) is true:",
             '\t\t\tsend "&6[무기] &f%{_p}%에게 &e%arg-1%&f을(를) 줬어요." to sender',
