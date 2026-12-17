@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "벚꽃 신사 - 벚나무 숲에 저절로 생기는 신사 (shrine:cherry_shrine)",
+    "pack_format": 121,
+    "supported_formats": {
+      "min_inclusive": 121,
+      "max_inclusive": 999
+    },
+    "min_format": 121,
+    "max_format": 999
+  }
+}

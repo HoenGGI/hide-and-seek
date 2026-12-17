@@ -20,7 +20,7 @@
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
    plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족 (.sk)
-   world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)
+   world/datapacks/                 이펙트·천국 차원·벚꽃 신사 데이터팩 (.zip 그대로 둠)
    ```
    기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.
 3. 서버를 켭니다. (천국 차원은 서버를 켤 때 만들어지므로 꼭 껐다 켜야 합니다)
@@ -56,6 +56,13 @@
 | 내용 | 파일 | 자세한 설명 |
 |---|---|---|
 | 천국 차원 + 천국문 (발광석 틀 + 물) | `천국_데이터팩.zip`, `heaven.sk`, 천국문 그림은 통합 리소스팩에 | `dimension-heaven/README.md` |
+
+### 구조물
+
+| 내용 | 파일 | 자세한 설명 |
+|---|---|---|
+| 천상 신전, 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음 | `dimension-heaven/README.md` |
+| 벚꽃 신사 (오버월드 벚나무 숲에서만) | `벚꽃신사_데이터팩.zip` | `structure-cherry-shrine/README.md` |
 
 ### 커스텀 몹 (28종)
 
