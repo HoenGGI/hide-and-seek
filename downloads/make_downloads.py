@@ -64,11 +64,13 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 천국문)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
-        for folder, _, rp, _, _ in ITEMS:
-            with zipfile.ZipFile(os.path.join(ROOT, "custom-items", folder, rp)) as z:
+        packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
+        packs.append(("dimension-heaven", os.path.join(ROOT, "dimension-heaven", "천국_리소스팩.zip")))
+        for folder, path in packs:
+            with zipfile.ZipFile(path) as z:
                 for n in sorted(z.namelist()):
                     if n.endswith("/") or n == "pack.mcmeta":
                         continue
@@ -157,7 +159,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 벚꽃 검, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개 리소스팩 {len(ITEMS)}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 벚꽃 검, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")
@@ -175,7 +177,7 @@ def readme(mob_list, n_files):
     w("")
     w("| 내용 | 파일 | 자세한 설명 |")
     w("|---|---|---|")
-    w("| 천국 차원 + 천국문 (발광석 틀 + 물) | `천국_데이터팩.zip`, `heaven.sk` | `dimension-heaven/README.md` |")
+    w("| 천국 차원 + 천국문 (발광석 틀 + 물) | `천국_데이터팩.zip`, `heaven.sk`, 천국문 그림은 통합 리소스팩에 | `dimension-heaven/README.md` |")
     w("")
     w(f"### 커스텀 몹 ({len(mob_list)}종)")
     w("")

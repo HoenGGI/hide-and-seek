@@ -10,7 +10,10 @@
 # 돌아오기: 천국에서 아무 천국문에나 들어가면 천국에 들어오기 직전에 서 있던 자리로 돌아간다.
 # 닫기: 틀의 발광석을 하나라도 부수면 그 천국문은 닫힌다.
 #
-# 천국문 모습: 틀 안에 옅은 하늘색 유리판 (block_display) + 빛 블록, 반짝이는 가루와 물방울.
+# 천국문 모습: 틀 안 한 칸마다 네더 포탈처럼 일렁이는 하늘빛 막 (item_display, '천국_리소스팩' 의 heaven:heaven_portal)
+#             + 빛 블록, 반짝이는 가루와 물방울.
+#
+# 좌표: Skript 는 블록 좌표를 블록 가운데(+0.5)로 주므로 모두 floor 로 블록 모서리 정수 좌표로 바꿔 쓴다.
 
 options:
 	max_size: 21
@@ -39,6 +42,17 @@ function heavenWorld() :: world:
 			set {heaven::world} to "%loop-world%"
 			return loop-world
 
+# 월드 {_w} 에서 명령어를 실행할 앞부분 (콘솔 명령어는 기본이 오버월드라서)
+function heavenRun(w: world) :: text:
+	set {_n} to "%{_w}%"
+	if {_n} contains "heaven":
+		return "execute in heaven:heaven run"
+	if {_n} ends with "_nether":
+		return "execute in minecraft:the_nether run"
+	if {_n} ends with "_the_end":
+		return "execute in minecraft:the_end run"
+	return "execute in minecraft:overworld run"
+
 function heavenInHeaven(p: player) :: boolean:
 	if "%world of {_p}%" contains "heaven":
 		return true
@@ -61,9 +75,9 @@ function heavenIsAir(w: world, x: number, y: number, z: number) :: boolean:
 # 찾으면 "왼쪽아래x|y|z|너비|높이", 못 찾으면 ""
 function heavenScan(b: block, ax: text) :: text:
 	set {_w} to world of {_b}
-	set {_x} to x-coordinate of {_b}
-	set {_y} to y-coordinate of {_b}
-	set {_z} to z-coordinate of {_b}
+	set {_x} to floor(x-coordinate of {_b})
+	set {_y} to floor(y-coordinate of {_b})
+	set {_z} to floor(z-coordinate of {_b})
 	set {_dx} to 1
 	set {_dz} to 0
 	if {_ax} is "z":
@@ -144,6 +158,7 @@ function heavenOpen(run: text, w: world, x: number, y: number, z: number, ax: te
 	set {heaven::p::%{_id}%::ax} to {_ax}
 	set {heaven::p::%{_id}%::wid} to {_wid}
 	set {heaven::p::%{_id}%::hei} to {_hei}
+	set {heaven::p::%{_id}%::v} to 2
 	add {_id} to {heaven::ids::*}
 	set {_i} to 0
 	while {_i} < {_wid}:
@@ -156,17 +171,20 @@ function heavenOpen(run: text, w: world, x: number, y: number, z: number, ax: te
 	set {_y1} to {_y} + {_hei} - 1
 	set {_z1} to {_z} + {_dz} * ({_wid} - 1)
 	execute console command "%{_run}% fill %{_x}% %{_y}% %{_z}% %{_x1}% %{_y1}% %{_z1}% minecraft:light[level=13] replace air"
-	# 하늘색 유리판: 틀 가운데에 얇게
-	set {_sx} to {_wid}
-	set {_sz} to 0.25
-	set {_tx} to 0
-	set {_tz} to 0.375
+	# 일렁이는 천국문 막: 칸마다 하나씩, 칸 가운데에 (네더 포탈 블록처럼 그림이 칸마다 이어진다)
+	set {_rot} to "[0f,0f,0f,1f]"
 	if {_ax} is "z":
-		set {_sx} to 0.25
-		set {_sz} to {_wid}
-		set {_tx} to 0.375
-		set {_tz} to 0
-	execute console command "%{_run}% summon minecraft:block_display %{_x}% %{_y}% %{_z}% {Tags:[""heaven_portal"",""hp_%{_id}%""],block_state:""minecraft:light_blue_stained_glass"",brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[%{_tx}%f,0f,%{_tz}%f],scale:[%{_sx}%f,%{_hei}%f,%{_sz}%f]}}"
+		set {_rot} to "{angle:1.5708f,axis:[0f,1f,0f]}"
+	set {_i} to 0
+	while {_i} < {_wid}:
+		set {_j} to 0
+		while {_j} < {_hei}:
+			set {_px} to {_x} + {_dx} * {_i} + 0.5
+			set {_py} to {_y} + {_j} + 0.5
+			set {_pz} to {_z} + {_dz} * {_i} + 0.5
+			execute console command "%{_run}% summon minecraft:item_display %{_px}% %{_py}% %{_pz}% {Tags:[""heaven_portal"",""hp_%{_id}%""],brightness:{sky:15,block:15},view_range:1f,item:{id:""minecraft:paper"",count:1,components:{""minecraft:item_model"":""heaven:heaven_portal""}},transformation:{left_rotation:%{_rot}%,right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}"
+			add 1 to {_j}
+		add 1 to {_i}
 	set {_cx} to {_x} + {_dx} * {_wid} / 2 + {_dz} * 0.5
 	set {_cy} to {_y} + {_hei} / 2
 	set {_cz} to {_z} + {_dz} * {_wid} / 2 + {_dx} * 0.5
@@ -199,6 +217,7 @@ function heavenClose(run: text, id: number):
 	set {_y1} to {_y} + {_hei} - 1
 	set {_z1} to {_z} + {_dz} * ({_wid} - 1)
 	execute console command "%{_run}% fill %{_x}% %{_y}% %{_z}% %{_x1}% %{_y1}% %{_z1}% minecraft:air replace minecraft:light"
+	execute console command "%{_run}% kill @e[type=minecraft:item_display,tag=hp_%{_id}%]"
 	execute console command "%{_run}% kill @e[type=minecraft:block_display,tag=hp_%{_id}%]"
 	execute console command "%{_run}% playsound minecraft:block.beacon.deactivate block @a %{_x}% %{_y}% %{_z}% 2 1.2"
 	delete {heaven::p::%{_id}%::*}
@@ -244,7 +263,7 @@ function heavenBuild(w: world, x: number, z: number) :: number:
 						if {_d} < {_bestd}:
 							set {_bestd} to {_d}
 							set {_gx} to {_cx}
-							set {_gy} to y-coordinate of {_hb}
+							set {_gy} to floor(y-coordinate of {_hb})
 							set {_gz} to {_cz}
 			add 1 to {_j}
 		add 1 to {_i}
@@ -302,9 +321,9 @@ on right click on glowstone:
 	player's tool is a water bucket
 	set {_g} to event-block
 	set {_w} to world of {_g}
-	set {_x} to x-coordinate of {_g}
-	set {_y} to y-coordinate of {_g}
-	set {_z} to z-coordinate of {_g}
+	set {_x} to floor(x-coordinate of {_g})
+	set {_y} to floor(y-coordinate of {_g})
+	set {_z} to floor(z-coordinate of {_g})
 	# 누른 발광석 바로 옆 빈 칸에서 틀을 찾는다 (위, 아래, 앞뒤좌우)
 	add block at location({_x}, {_y} + 1, {_z}, {_w}) to {_n::*}
 	add block at location({_x}, {_y} - 1, {_z}, {_w}) to {_n::*}
@@ -313,7 +332,7 @@ on right click on glowstone:
 	add block at location({_x}, {_y}, {_z} + 1, {_w}) to {_n::*}
 	add block at location({_x}, {_y}, {_z} - 1, {_w}) to {_n::*}
 	loop {_n::*}:
-		if {heaven::pb::%heavenKey({_w}, x-coordinate of loop-value, y-coordinate of loop-value, z-coordinate of loop-value)%} is not set:
+		if {heaven::pb::%heavenKey({_w}, floor(x-coordinate of loop-value), floor(y-coordinate of loop-value), floor(z-coordinate of loop-value))%} is not set:
 			set {_ax} to "x"
 			set {_r} to heavenScan(loop-value, "x")
 			if {_r} is "":
@@ -333,9 +352,9 @@ on right click on glowstone:
 on break of glowstone:
 	set {_b} to event-block
 	set {_wn} to "%world of {_b}%"
-	set {_bx} to x-coordinate of {_b}
-	set {_by} to y-coordinate of {_b}
-	set {_bz} to z-coordinate of {_b}
+	set {_bx} to floor(x-coordinate of {_b})
+	set {_by} to floor(y-coordinate of {_b})
+	set {_bz} to floor(z-coordinate of {_b})
 	loop {heaven::ids::*}:
 		set {_id} to loop-value
 		if {heaven::p::%{_id}%::world} is {_wn}:
@@ -358,6 +377,36 @@ on break of glowstone:
 									add {_id} to {_close::*}
 	loop {_close::*}:
 		heavenClose("execute as %uuid of player% at @s run", loop-value)
+
+
+# ---------------------------------------------------------------- 예전 천국문 고치기
+# 예전 버전은 좌표를 블록 가운데(+0.5)로 저장해서 문 위치가 어긋나고 들어가지지 않았다.
+# 스크립트를 불러올 때 그런 천국문을 찾아 정수 좌표로 다시 열고, 예전 유리판을 지운다.
+# 새 막(heaven_portal)이 아직 없는 천국문도 다시 연다.
+on load:
+	wait 2 seconds
+	set {_fixed} to 0
+	loop {heaven::ids::*}:
+		add loop-value to {_old::*}
+	loop {_old::*}:
+		set {_id} to loop-value
+		set {_x} to {heaven::p::%{_id}%::x}
+		if {heaven::p::%{_id}%::v} is not set:
+			set {_w} to world({heaven::p::%{_id}%::world})
+			if {_w} is set:
+				set {_run} to heavenRun({_w})
+				set {_ax} to {heaven::p::%{_id}%::ax}
+				set {_wid} to {heaven::p::%{_id}%::wid}
+				set {_hei} to {heaven::p::%{_id}%::hei}
+				set {_nx} to floor({_x})
+				set {_ny} to floor({heaven::p::%{_id}%::y})
+				set {_nz} to floor({heaven::p::%{_id}%::z})
+				heavenClose({_run}, {_id})
+				execute console command "kill @e[type=minecraft:block_display,tag=heaven_portal]"
+				heavenOpen({_run}, {_w}, {_nx}, {_ny}, {_nz}, {_ax}, {_wid}, {_hei})
+				add 1 to {_fixed}
+	if {_fixed} > 0:
+		send "[천국문] 예전 천국문 %{_fixed}%개를 새 모습으로 다시 열었습니다." to console
 
 
 # ---------------------------------------------------------------- 들어가기
