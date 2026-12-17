@@ -41,6 +41,7 @@ Elephant:
   # 평화로울 때 가끔 풀 뜯기
   - skill{s=Elephant_Graze} @self ~onTimer:200 0.5
   - sound{s=entity.ravager.death;v=2;p=0.5} @self ~onDeath
+  - skill{s=Elephant_Loot} @self ~onDeath   # 갑옷 재료 전리품 (ElephantLoot.yml)
   Drops:
   - leather 3to6 1
   - bone 1to3 0.6

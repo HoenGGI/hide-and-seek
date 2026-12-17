@@ -30,6 +30,7 @@ ITEMS = [
     ("fist", "무술 (주먹 기술)", "주먹_리소스팩.zip", "주먹_이펙트_데이터팩.zip", "skript/fist.sk"),
     ("gauntlet", "강철 건틀릿", "건틀릿_리소스팩.zip", None, None),
     ("angel-wings", "천사의 날개 (겉날개)", "천사날개_리소스팩.zip", None, None),
+    ("mob-loot", "몹 전리품 (갑옷 재료 42종, 몹 21종이 떨굼)", "몹전리품_리소스팩.zip", None, None),
 ]
 
 
@@ -64,7 +65,7 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 천국문)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 몹 전리품, 천국문)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
@@ -110,7 +111,8 @@ def give_commands():
              "## 가장 쉬운 방법: /무기 (give_items.sk, Skript)",
              "/무기                      받을 수 있는 아이템 목록",
              "/무기 <이름> [플레이어]    아이템 주기 (이름은 띄어쓰기 없이, 예: /무기 폭군쌍검)",
-             "/무기 전부 [플레이어]      전부 한 개씩",
+             "/무기 전부 [플레이어]      무기·장비 전부 한 개씩 (재료 빼고)",
+             "/무기 재료전부 [플레이어]  몹 전리품 재료 전부 한 개씩",
              "# 아래 /give 줄들은 Skript 없이 바닐라로 줄 때 씁니다. 256자보다 긴 줄은 채팅 말고 명령 블록에 넣으세요.", ""]
     for folder, name, _, _, _ in ITEMS:
         with open(os.path.join(ROOT, "custom-items", folder, "README.md"), encoding="utf-8") as f:
@@ -166,7 +168,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 몹 전리품, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")
@@ -204,6 +206,11 @@ def readme(mob_list, n_files):
     w("## 5. 쿨타임 표시")
     w("")
     w("스킬이 있는 무기를 들면 핫바 바로 오른쪽에 스킬 칸이 떠서 쿨타임이 보입니다. 플러그인 없이 리소스팩 글꼴로 그리므로 플레이어는 **새 통합 리소스팩**을 받아야 합니다.")
+    w("")
+    w("## 6. 몹 전리품 (갑옷 재료)")
+    w("")
+    w("커스텀 몹이 죽으면 그 몹의 재료(주재료 + 낮은 확률로 핵심 재료)를 떨굽니다. 나중에 만들 커스텀 갑옷의 재료입니다.")
+    w("몹 스킬 파일(`Skills/<몹>Loot.yml`)은 서버용 묶음에 들어 있고, 모양은 통합 리소스팩에 있습니다. 목록은 `custom-items/mob-loot/README.md`.")
     w("")
     w("## 다시 만들기")
     w("")

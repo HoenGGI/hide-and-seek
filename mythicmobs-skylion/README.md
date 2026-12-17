@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/SkyLion.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/SkyLionSkills.yml` | `plugins/MythicMobs/Skills/` | 등장, 앞발·물기, 덮치기, 포효, 날개 돌풍, 엎드려 쉬기 |
 | `MythicMobs/RandomSpawns/SkyLionSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 (천국 월드만) |
+| `MythicMobs/Skills/SkyLionLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (하늘사자 갈기, 금빛 사자 심장). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `skylion.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/skylion.py`로 만듭니다. 천국 차원은 `../dimension-heaven/`에 있습니다.

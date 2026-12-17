@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Crocodile.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/CrocodileSkills.yml` | `plugins/MythicMobs/Skills/` | 물/땅 애니메이션 전환, 죽음의 회전, 매복 덮치기, 꼬리치기, 입 벌리고 쉬기 |
 | `MythicMobs/RandomSpawns/CrocodileSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/CrocLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (악어 비늘, 악어 골판). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `crocodile.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/crocodile.py`로 만듭니다.

@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/BlueWhale.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/BlueWhaleSkills.yml` | `plugins/MythicMobs/Skills/` | 꼬리 내려치기, 삼키기, 점프, 물 뿜기, 고래 노래 |
 | `MythicMobs/RandomSpawns/BlueWhaleSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/WhaleLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (고래수염 판, 심해 진주). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `bluewhale.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/bluewhale.py`로 만듭니다.

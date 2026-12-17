@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/SeraphGuardian.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/SeraphSkills.yml` | `plugins/MythicMobs/Skills/` | 등장, 창 찌르기, 빛의 창, 심판의 빛, 날개 돌풍, 축복 |
 | `MythicMobs/RandomSpawns/SeraphGuardianSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 (천국 월드만) |
+| `MythicMobs/Skills/SeraphLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (수호자의 깃털, 후광 조각). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `seraph.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/seraph.py`로 만듭니다. 천국 차원은 `../dimension-heaven/`에 있습니다.

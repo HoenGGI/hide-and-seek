@@ -37,6 +37,7 @@ SkyLion:
   - sound{s=entity.cat.purr;v=2;p=0.5} @self ~onTimer:200 0.3
   - sound{s=entity.ravager.death;v=1;p=1.4} @self ~onDeath
   - effect:particles{p=end_rod;a=40;hs=1;vs=1;y=1;s=0.05} @self ~onDeath
+  - skill{s=SkyLion_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SkyLionLoot.yml)
   Drops:
   - leather 2to4 1
   - feather 3to6 1

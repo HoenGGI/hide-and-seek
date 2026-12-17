@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Orca.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/OrcaSkills.yml` | `plugins/MythicMobs/Skills/` | 무리, 동료 부르기, 들이받기, 꼬리치기, 뛰어오르기, 머리 내밀기 |
 | `MythicMobs/RandomSpawns/OrcaSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/OrcaLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (범고래 가죽, 범고래 등지느러미). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `orca.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/orca.py`로 만듭니다.

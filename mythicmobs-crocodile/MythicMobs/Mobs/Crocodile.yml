@@ -40,6 +40,7 @@ Crocodile:
   # 평화로울 때 가끔 입 벌리고 쉬기
   - skill{s=Croc_Bask} @self ~onTimer:240 0.5
   - sound{s=entity.ravager.death;v=1;p=1.3} @self ~onDeath
+  - skill{s=Croc_Loot} @self ~onDeath   # 갑옷 재료 전리품 (CrocLoot.yml)
   Drops:
   - leather 2to4 1
   - bone 1to2 0.6

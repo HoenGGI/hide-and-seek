@@ -30,6 +30,7 @@ Shark:
   - skill{s=Shark_Frenzy} @self ~onTimer:50
   - skill{s=Shark_Lunge} @self ~onTimer:70
   - sound{s=entity.guardian.death;v=1.5;p=0.6} @self ~onDeath
+  - skill{s=Shark_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SharkLoot.yml)
   Drops:
   - cod 1to3 1
   - bone 1to2 0.6

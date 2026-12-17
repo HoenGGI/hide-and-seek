@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Deer.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/DeerSkills.yml` | `plugins/MythicMobs/Skills/` | 무리, 뛰어 달아나기, 뿔 받기, 경계, 풀 뜯기 |
 | `MythicMobs/RandomSpawns/DeerSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/DeerLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (사슴 가죽, 사슴 뿔). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `deer.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/deer.py`로 만듭니다.

@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/TRex.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/TRexSkills.yml` | `plugins/MythicMobs/Skills/` | 등장, 포효, 꼬리치기, 발 구르기, 돌진, 냄새 맡기 |
 | `MythicMobs/RandomSpawns/TRexSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/TRexLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (티렉스 비늘가죽, 폭군의 심장). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `trex.png` | (서버에 넣지 않음) | 텍스처만 따로 뽑은 파일 |
 | `animations.gif`, `preview.png` | (서버에 넣지 않음) | 미리보기 |
 

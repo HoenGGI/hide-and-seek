@@ -36,6 +36,7 @@ Eagle:
   # 평화로울 때 가끔 하늘에서 울음소리
   - sound{s=entity.phantom.ambient;v=1.5;p=1.8} @self ~onTimer:300 0.4
   - sound{s=entity.parrot.death;v=1.5;p=0.6} @self ~onDeath
+  - skill{s=Eagle_Loot} @self ~onDeath   # 갑옷 재료 전리품 (EagleLoot.yml)
   Drops:
   - feather 2to5 1
   - chicken 1 0.4

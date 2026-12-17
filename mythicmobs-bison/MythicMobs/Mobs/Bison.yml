@@ -41,6 +41,7 @@ Bison:
   - skill{s=Bison_Graze} @self ~onTimer:200 0.5
   - skill{s=Bison_Wallow} @self ~onTimer:400 0.3
   - sound{s=entity.cow.death;v=1.5;p=0.5} @self ~onDeath
+  - skill{s=Bison_Loot} @self ~onDeath   # 갑옷 재료 전리품 (BisonLoot.yml)
   Drops:
   - leather 2to4 1
   - beef 2to4 1
@@ -86,6 +87,7 @@ BisonFollower:
   - skill{s=Bison_Graze} @self ~onTimer:200 0.5
   - skill{s=Bison_Wallow} @self ~onTimer:400 0.3
   - sound{s=entity.cow.death;v=1.5;p=0.5} @self ~onDeath
+  - skill{s=Bison_Loot} @self ~onDeath   # 갑옷 재료 전리품 (BisonLoot.yml)
   Drops:
   - leather 2to4 1
   - beef 2to4 1

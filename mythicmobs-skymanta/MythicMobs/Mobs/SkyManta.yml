@@ -35,6 +35,7 @@ SkyManta:
   - sound{s=entity.dolphin.ambient;v=1.5;p=0.5} @self ~onTimer:240 0.4
   - sound{s=entity.dolphin.death;v=1.5;p=0.5} @self ~onDeath
   - effect:particles{p=cloud;a=60;hs=2;vs=0.5;y=0.5} @self ~onDeath
+  - skill{s=SkyManta_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SkyMantaLoot.yml)
   Drops:
   - phantom_membrane 1to3 1
   - feather 2to4 1

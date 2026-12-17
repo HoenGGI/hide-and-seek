@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Moose.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/MooseSkills.yml` | `plugins/MythicMobs/Skills/` | 뿔 들이받기, 앞발 차기, 돌진, 위협, 풀 뜯기, 울기 |
 | `MythicMobs/RandomSpawns/MooseSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/MooseLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (말코손바닥사슴 가죽, 손바닥 뿔). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `moose.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/moose.py`로 만듭니다.

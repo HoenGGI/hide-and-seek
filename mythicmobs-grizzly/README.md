@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Grizzly.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/GrizzlySkills.yml` | `plugins/MythicMobs/Skills/` | 일어서서 내려찍기, 돌진, 포효, 냄새 맡기 |
 | `MythicMobs/RandomSpawns/GrizzlySpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/GrizzlyLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (회색곰 털가죽, 회색곰 발톱). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `grizzly.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/grizzly.py`로 만듭니다.

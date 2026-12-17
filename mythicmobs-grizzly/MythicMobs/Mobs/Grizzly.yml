@@ -42,6 +42,7 @@ Grizzly:
   - skill{s=Grizzly_Sniff} @self ~onTimer:200 0.5
   - sound{s=entity.polar_bear.ambient;v=1;p=0.6} @self ~onTimer:300 0.3
   - sound{s=entity.polar_bear.death;v=1.5;p=0.6} @self ~onDeath
+  - skill{s=Grizzly_Loot} @self ~onDeath   # 갑옷 재료 전리품 (GrizzlyLoot.yml)
   Drops:
   - leather 2to4 1
   - salmon 1to2 0.5

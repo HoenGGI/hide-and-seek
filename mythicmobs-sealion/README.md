@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/SeaLion.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/SeaLionSkills.yml` | `plugins/MythicMobs/Skills/` | 무리, 물/땅 전환, 생선 받아먹기, 박수, 짖기, 일광욕 |
 | `MythicMobs/RandomSpawns/SeaLionSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/SeaLionLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (바다사자 가죽, 바다사자 수염). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `sealion.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/sealion.py`로 만듭니다.

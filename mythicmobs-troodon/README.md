@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Troodon.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/TroodonSkills.yml` | `plugins/MythicMobs/Skills/` | 무리, 무리 부르기, 덮치기, 어둠/빛 효과, 귀 기울이기 |
 | `MythicMobs/RandomSpawns/TroodonSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 동굴 자연 스폰 설정 |
+| `MythicMobs/Skills/TroodonLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (트로오돈 깃털, 트로오돈 낫발톱). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `troodon.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/troodon.py`로 만듭니다.

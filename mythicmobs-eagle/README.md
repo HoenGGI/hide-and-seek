@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Eagle.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/EagleSkills.yml` | `plugins/MythicMobs/Skills/` | 급강하, 낚아채기, 울음 |
 | `MythicMobs/RandomSpawns/EagleSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/EagleLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (독수리 칼깃, 독수리 발톱). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `eagle.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/eagle.py`로 만듭니다.

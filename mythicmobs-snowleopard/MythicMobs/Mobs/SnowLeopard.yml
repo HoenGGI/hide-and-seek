@@ -44,6 +44,7 @@ SnowLeopard:
   # 평화로울 때 가끔 엎드려 쉬기
   - skill{s=SnowLeopard_Rest} @self ~onTimer:300 0.4
   - sound{s=entity.cat.death;v=1.2;p=0.5} @self ~onDeath
+  - skill{s=SnowLeopard_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SnowLeopardLoot.yml)
   Drops:
   - rabbit_hide 1to3 1
   - leather 1to2 0.6

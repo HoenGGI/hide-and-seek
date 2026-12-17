@@ -41,6 +41,7 @@ Mammoth:
   # 평화로울 때 가끔 눈 파헤치기
   - skill{s=Mammoth_Dig} @self ~onTimer:200 0.5
   - sound{s=entity.ravager.death;v=2;p=0.4} @self ~onDeath
+  - skill{s=Mammoth_Loot} @self ~onDeath   # 갑옷 재료 전리품 (MammothLoot.yml)
   Drops:
   - leather 4to8 1
   - brown_wool 2to5 1

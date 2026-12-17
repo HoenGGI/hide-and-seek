@@ -42,6 +42,7 @@ SeaLion:
   - skill{s=SeaLion_Clap} @self ~onTimer:300 0.3
   - skill{s=SeaLion_Bask} @self ~onTimer:240 0.5
   - sound{s=entity.wolf.death;v=1;p=0.5} @self ~onDeath
+  - skill{s=SeaLion_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SeaLionLoot.yml)
   Drops:
   - cod 1to2 1
   - leather 1to2 0.6
@@ -86,6 +87,7 @@ SeaLionFollower:
   - skill{s=SeaLion_Clap} @self ~onTimer:300 0.3
   - skill{s=SeaLion_Bask} @self ~onTimer:240 0.5
   - sound{s=entity.wolf.death;v=1;p=0.5} @self ~onDeath
+  - skill{s=SeaLion_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SeaLionLoot.yml)
   Drops:
   - cod 1to2 1
   - leather 1to2 0.6

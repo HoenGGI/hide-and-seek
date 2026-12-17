@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Salamander.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/SalamanderSkills.yml` | `plugins/MythicMobs/Skills/` | 독 내뿜기, 경고 |
 | `MythicMobs/RandomSpawns/SalamanderSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/SalamanderLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (불도롱뇽 점액, 불꽃 분비샘). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `salamander.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/salamander.py`로 만듭니다.

@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Mammoth.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/MammothSkills.yml` | `plugins/MythicMobs/Skills/` | 얼음 내려찍기, 상아 휘두르기, 돌진, 울부짖기, 눈 파헤치기 |
 | `MythicMobs/RandomSpawns/MammothSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/MammothLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (매머드 털가죽, 매머드 엄니). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `mammoth.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/mammoth.py`로 만듭니다.

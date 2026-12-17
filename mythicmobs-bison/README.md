@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Bison.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/BisonSkills.yml` | `plugins/MythicMobs/Skills/` | 무리, 들이받아 띄우기, 땅 긁고 돌진, 풀 뜯기, 흙 목욕 |
 | `MythicMobs/RandomSpawns/BisonSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/BisonLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (들소 털가죽, 들소 뿔). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `bison.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/bison.py`로 만듭니다.

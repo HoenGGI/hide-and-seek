@@ -34,6 +34,7 @@ Salamander:
   # 상처가 조금씩 저절로 낫는다 (2초마다 체력 1)
   - heal{amount=1} @self ~onTimer:40
   - sound{s=entity.frog.death;v=1;p=1.4} @self ~onDeath
+  - skill{s=Salamander_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SalamanderLoot.yml)
   Drops:
   - slime_ball 1 0.6
   - spider_eye 1 0.3

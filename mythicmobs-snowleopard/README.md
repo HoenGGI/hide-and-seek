@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/SnowLeopard.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/SnowLeopardSkills.yml` | `plugins/MythicMobs/Skills/` | 살금살금, 덮치기, 하악, 쉬기 |
 | `MythicMobs/RandomSpawns/SnowLeopardSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/SnowLeopardLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (눈표범 모피, 눈표범 송곳니). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `snowleopard.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/snowleopard.py`로 만듭니다.

@@ -30,6 +30,7 @@ BlueWhale:
   - skill{s=Whale_Spout} @self ~onTimer:300 0.6
   - skill{s=Whale_Song} @self ~onTimer:400 0.4
   - sound{s=entity.elder_guardian.death;v=3;p=0.5} @self ~onDeath
+  - skill{s=Whale_Loot} @self ~onDeath   # 갑옷 재료 전리품 (WhaleLoot.yml)
   Drops:
   - cod 10to20 1
   - prismarine_crystals 4to8 1

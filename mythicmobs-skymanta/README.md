@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/SkyManta.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/SkyMantaSkills.yml` | `plugins/MythicMobs/Skills/` | 등장, 꼬리 찌르기, 돌풍, 공중제비 |
 | `MythicMobs/RandomSpawns/SkyMantaSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 (천국 월드만) |
+| `MythicMobs/Skills/SkyMantaLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (하늘가오리 날개막, 구름 결정). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `skymanta.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/skymanta.py`로 만듭니다. 천국 차원은 `../dimension-heaven/`에 있습니다.

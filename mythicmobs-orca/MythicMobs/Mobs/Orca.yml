@@ -38,6 +38,7 @@ Orca:
   - skill{s=Orca_Breach} @self ~onTimer:400 0.3
   - skill{s=Orca_Spyhop} @self ~onTimer:300 0.4
   - sound{s=entity.dolphin.death;v=2;p=0.4} @self ~onDeath
+  - skill{s=Orca_Loot} @self ~onDeath   # 갑옷 재료 전리품 (OrcaLoot.yml)
   Drops:
   - cod 2to4 1
   - salmon 1to3 1
@@ -79,6 +80,7 @@ OrcaFollower:
   - skill{s=Orca_Breach} @self ~onTimer:400 0.3
   - skill{s=Orca_Spyhop} @self ~onTimer:300 0.4
   - sound{s=entity.dolphin.death;v=2;p=0.4} @self ~onDeath
+  - skill{s=Orca_Loot} @self ~onDeath   # 갑옷 재료 전리품 (OrcaLoot.yml)
   Drops:
   - cod 2to4 1
   - salmon 1to3 1

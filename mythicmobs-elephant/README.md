@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/Elephant.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/ElephantSkills.yml` | `plugins/MythicMobs/Skills/` | 내려찍기, 돌진, 물 뿜기, 울부짖기, 풀 뜯기 |
 | `MythicMobs/RandomSpawns/ElephantSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 |
+| `MythicMobs/Skills/ElephantLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (코끼리 가죽, 코끼리 상아). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `elephant.png` | (서버에 넣지 않음) | 텍스처만 따로 뽑은 파일 |
 | `animations.gif`, `preview.png` | (서버에 넣지 않음) | 미리보기 |
 

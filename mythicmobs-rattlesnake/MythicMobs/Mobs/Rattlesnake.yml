@@ -37,6 +37,7 @@ Rattlesnake:
   - skill{s=Snake_Rattle} @self ~onTimer:20
   - skill{s=Snake_Strike} @self ~onTimer:20
   - sound{s=entity.cat.hiss;v=1;p=0.8} @self ~onDeath
+  - skill{s=Snake_Loot} @self ~onDeath   # 갑옷 재료 전리품 (SnakeLoot.yml)
   Drops:
   - leather 1 0.5             # 뱀 가죽
   - spider_eye 1 0.3          # 독주머니

@@ -41,6 +41,7 @@ Moose:
   - skill{s=Moose_Browse} @self ~onTimer:200 0.5
   - skill{s=Moose_Bellow} @self ~onTimer:400 0.3
   - sound{s=entity.cow.death;v=1.5;p=0.5} @self ~onDeath
+  - skill{s=Moose_Loot} @self ~onDeath   # 갑옷 재료 전리품 (MooseLoot.yml)
   Drops:
   - leather 3to5 1
   - beef 2to5 1

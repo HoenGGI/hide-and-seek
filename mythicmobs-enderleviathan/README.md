@@ -10,6 +10,7 @@
 | `MythicMobs/Mobs/EnderLeviathan.yml` | `plugins/MythicMobs/Mobs/` | 몹 설정 |
 | `MythicMobs/Skills/EnderLeviathanSkills.yml` | `plugins/MythicMobs/Skills/` | 등장, 공허의 숨결, 돌진, 꼬리 휩쓸기, 공허의 포효, 순간이동, 몸 말기 |
 | `MythicMobs/RandomSpawns/EnderLeviathanSpawns.yml` | `plugins/MythicMobs/RandomSpawns/` | 자연 스폰 설정 (엔드) |
+| `MythicMobs/Skills/LeviathanLoot.yml` | `plugins/MythicMobs/Skills/` | 갑옷 재료 전리품 (레비아탄 비늘, 공허의 핵). 모양은 `custom-items/mob-loot` 리소스팩 |
 | `enderleviathan.png`, `animations.gif`, `preview.png` | (서버에 넣지 않음) | 텍스처, 미리보기 |
 
 모델은 `../mythicmobs-tools/enderleviathan.py`로 만듭니다.
