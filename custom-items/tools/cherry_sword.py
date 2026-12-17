@@ -434,12 +434,45 @@ def glow_edges(elements):
             e["light_emission"] = 7
 
 
+GRIP_SHIFT = 4.0        # 손에 쥘 때 손이 코등이가 아니라 손잡이 윗부분을 잡도록 검 전체를 칼끝 쪽으로 옮기는 거리
+FLIP_CX = 8.2           # 날을 반대쪽으로 돌릴 때 기준이 되는 칼 가운데 x (손잡이 가운데와 같음)
+
+
+def flip_and_shift(elements):
+    """손에 들었을 때 날이 아래(앞)를 향하도록 세운 상태에서 검을 세로축으로 180도 돌리고 (날 +X -> -X),
+    손이 손잡이를 잡도록 검 전체를 칼끝 방향으로 GRIP_SHIFT 만큼 옮긴다.
+    부품 좌표는 -16~32 를 넘으면 안 되므로, 옮기는 것은 회전 중심(origin)을 바꿔서 한다.
+    (회전 중심 o 로 돌리면 p' = R(p - o) + o 이므로, (I - R)(o - 8) = k * R(0, 1) 을 풀면 된다)"""
+    a = math.radians(-45)
+    c, s_ = math.cos(a), math.sin(a)
+    tx, ty = GRIP_SHIFT * -s_, GRIP_SHIFT * c          # k * R(0, 1)
+    # (I - R) = [[1 - c, s], [-s, 1 - c]]
+    m00, m01, m10, m11 = 1 - c, s_, -s_, 1 - c
+    det = m00 * m11 - m01 * m10
+    ux, uy = (m11 * tx - m01 * ty) / det, (-m10 * tx + m00 * ty) / det
+    origin = [round(8 + ux, 4), round(8 + uy, 4), 8]
+    swap = {"east": "west", "west": "east", "north": "south", "south": "north", "up": "up", "down": "down"}
+    for e in elements:
+        f, t = e["from"], e["to"]
+        e["from"] = [round(2 * FLIP_CX - t[0], 4), f[1], round(16 - t[2], 4)]
+        e["to"] = [round(2 * FLIP_CX - f[0], 4), t[1], round(16 - f[2], 4)]
+        faces = {}
+        for name, face in e["faces"].items():
+            face = dict(face)
+            if name in ("up", "down"):                   # 위아래 면은 그림이 180도 돌아간다
+                u1, v1, u2, v2 = face["uv"]
+                face["uv"] = [u2, v2, u1, v1]
+            faces[swap[name]] = face
+        e["faces"] = faces
+        e["rotation"] = dict(e["rotation"], origin=origin)
+
+
 def gui_fit():
     """인벤토리 표시: 검 길이 방향의 가운데를 칸 가운데로 옮기고, 끝이 GUI_HALF 안에 들도록 줄인다.
     (gui 변환은 크기를 줄인 다음 옮긴다. 옮기는 값은 1/16 블록 단위)"""
     y0 = min(p[1][1] for p in PARTS) + DY
     y1 = max(p[2][1] for p in PARTS) + DY
-    c = (y0 + y1) / 2 - 8                              # 검 가운데가 (8, 8) 에서 축 방향으로 벗어난 거리
+    c = (y0 + y1) / 2 - 8 + GRIP_SHIFT                 # 검 가운데가 (8, 8) 에서 축 방향으로 벗어난 거리
     half = (y1 - y0) / 2 * math.sqrt(0.5)              # 45도로 누웠을 때 가로·세로 반 길이
     s = min(1.0, GUI_HALF / half)
     t = -round(c * math.sqrt(0.5) * s, 2)              # 축 방향 (1, 1)/sqrt2 로 c 만큼 -> 반대로 옮김
@@ -456,6 +489,7 @@ def main():
         except SystemExit:
             continue
     glow_edges(elements)
+    flip_and_shift(elements)
     gui_scale, gui_move = gui_fit()
     model = {
         "parent": "minecraft:item/handheld",           # 바닐라 검과 같은 손 자세
