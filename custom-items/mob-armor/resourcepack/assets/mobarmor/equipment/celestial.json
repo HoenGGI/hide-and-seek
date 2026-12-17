@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mobarmor:celestial"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mobarmor:celestial"
+      }
+    ]
+  }
+}

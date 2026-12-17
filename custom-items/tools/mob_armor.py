@@ -1,7 +1,8 @@
 """몹 갑옷 세트 만들기: python3 custom-items/tools/mob_armor.py
 
-몹 전리품(custom-items/mob-loot)으로 만드는 갑옷 21벌 (몹마다 한 벌, 투구·흉갑·각반·부츠).
-  - 부위마다: 방어력·방어 강도 (등급별) + 그 몹다운 작은 능력치 (예: 낙하 피해 감소, 물속 이동)
+몹 전리품(custom-items/mob-loot)으로 만드는 갑옷 6벌 (투구·흉갑·각반·부츠).
+세트마다 비슷한 몹 여러 마리의 재료를 섞어 쓴다. 세트와 재료는 armor_recipes.py 에 있다.
+  - 부위마다: 방어력·방어 강도 (등급별) + 세트다운 작은 능력치 (예: 낙하 피해 감소, 물속 이동)
   - 네 부위를 다 입으면: 세트 효과 (mob_armor.sk 가 1초마다 확인해서 건다)
   - 제작: 대장장이 작업대 근처에서 /갑옷 (재료는 인벤토리에서 빠진다)
 
@@ -21,6 +22,7 @@ import zipfile
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import armor_recipes as AR                               # noqa: E402
 import mob_loot as ml                                    # noqa: E402
 from mob_loot import mix   # noqa: E402
 
@@ -30,11 +32,11 @@ OUT = os.path.join(ROOT, "custom-items", "mob-armor")
 RP = os.path.join(OUT, "resourcepack")
 NS = "mobarmor"
 
-PIECES = [  # (아이디, 이름, 바탕 아이템, 장착 칸, 속성 칸, 주재료 개수, 핵심 재료 개수)
-    ("helmet", "투구", "leather_helmet", "head", "head", 5, 0),
-    ("chestplate", "흉갑", "leather_chestplate", "chest", "chest", 8, 1),
-    ("leggings", "각반", "leather_leggings", "legs", "legs", 7, 0),
-    ("boots", "부츠", "leather_boots", "feet", "feet", 4, 0),
+PIECES = [  # (아이디, 이름, 바탕 아이템, 장착 칸, 속성 칸)
+    ("helmet", "투구", "leather_helmet", "head", "head"),
+    ("chestplate", "흉갑", "leather_chestplate", "chest", "chest"),
+    ("leggings", "각반", "leather_leggings", "legs", "legs"),
+    ("boots", "부츠", "leather_boots", "feet", "feet"),
 ]
 # 등급별 (투구, 흉갑, 각반, 부츠) 방어력, 부위당 방어 강도, 내구도 배수
 TIER_STATS = {
@@ -59,93 +61,27 @@ ATTR_TEXT = {
     "knockback_resistance": "밀치기 저항", "max_health": "최대 체력",
 }
 
-# 세트: 무늬(pattern), 색(base 바탕, trim 테두리, accent 무늬), 투구 장식(deco),
-# attrs: 부위마다 붙는 능력치 [(속성, 값, 연산)], helm: 투구에만 더 붙는 능력치, bonus: 세트 효과
-SETS = {
-    "deer": dict(pattern="hide", base=(168, 112, 66), trim=(226, 206, 170), accent=(120, 80, 48), deco="antlers",
-                 attrs=[("movement_speed", 0.025, "add_multiplied_base")], bonus=["speed1"],
-                 flavor="숲을 뛰는 사슴처럼 가볍다"),
-    "rattlesnake": dict(pattern="diamond", base=(204, 186, 140), trim=(132, 104, 66), accent=(150, 120, 70), deco="fangs",
-                        attrs=[("attack_damage", 0.25, "add_value")], bonus=["venom"],
-                        flavor="스칠 때마다 방울 소리가 난다"),
-    "salamander": dict(pattern="gel", base=(226, 112, 40), trim=(70, 46, 34), accent=(255, 196, 90), deco="none",
-                       attrs=[("burning_time", -0.25, "add_value")], bonus=["fireres"],
-                       flavor="점액이 마르지 않아 불이 붙지 않는다"),
-    "troodon": dict(pattern="feather", base=(150, 108, 70), trim=(96, 66, 42), accent=(220, 204, 170), deco="crest",
-                    attrs=[("safe_fall_distance", 0.5, "add_value")], bonus=["jump1"],
-                    flavor="작은 사냥꾼의 날렵함"),
-    "eagle": dict(pattern="feather", base=(96, 66, 44), trim=(236, 232, 220), accent=(230, 196, 60), deco="crest",
-                  attrs=[("fall_damage_multiplier", -0.2, "add_value")], bonus=["glide"],
-                  flavor="바람을 타고 내려앉는다"),
-    "sealion": dict(pattern="slick", base=(92, 70, 50), trim=(60, 48, 36), accent=(150, 130, 110), deco="none",
-                    attrs=[("water_movement_efficiency", 0.15, "add_value")], helm=[("oxygen_bonus", 1.0, "add_value")],
-                    bonus=["water_breath"], flavor="물을 튕겨 내는 매끈한 가죽옷"),
-    "snowleopard": dict(pattern="fur_rosette", base=(214, 210, 200), trim=(110, 110, 118), accent=(128, 126, 132),
-                        deco="ears", attrs=[("movement_speed", 0.025, "add_multiplied_base")], bonus=["speed1", "cold"],
-                        flavor="눈보라 속에서도 발소리가 없다"),
-    "skymanta": dict(pattern="membrane", base=(150, 200, 236), trim=(240, 248, 255), accent=(100, 150, 200),
-                     deco="wings", attrs=[("fall_damage_multiplier", -0.2, "add_value")], bonus=["jump1", "glide"],
-                     flavor="구름 위를 헤엄치듯"),
-    "bison": dict(pattern="fur_hump", base=(140, 98, 60), trim=(64, 44, 30), accent=(104, 72, 44), deco="horns",
-                  attrs=[("knockback_resistance", 0.05, "add_value")], bonus=["sprint_strength"],
-                  flavor="한번 달리기 시작하면 멈추지 않는다"),
-    "shark": dict(pattern="shark", base=(110, 128, 146), trim=(230, 232, 236), accent=(80, 94, 110), deco="fin",
-                  attrs=[("water_movement_efficiency", 0.2, "add_value")], bonus=["water_strength1", "water_breath"],
-                  flavor="피 냄새를 따라 헤엄친다"),
-    "crocodile": dict(pattern="grid", base=(82, 110, 58), trim=(184, 170, 128), accent=(140, 162, 96), deco="ridge",
-                      attrs=[("water_movement_efficiency", 0.15, "add_value"), ("knockback_resistance", 0.05, "add_value")],
-                      bonus=["water_resist1", "water_breath"], flavor="물가의 매복자"),
-    "grizzly": dict(pattern="fur_silver", base=(98, 72, 50), trim=(200, 190, 168), accent=(70, 50, 34), deco="ears",
-                    attrs=[("attack_damage", 0.5, "add_value")], bonus=["rage"],
-                    flavor="다칠수록 사나워진다"),
-    "moose": dict(pattern="hide", base=(76, 52, 36), trim=(150, 120, 90), accent=(56, 38, 26), deco="palm",
-                  attrs=[("knockback_resistance", 0.05, "add_value"), ("movement_speed", 0.015, "add_multiplied_base")],
-                  bonus=["speed1", "jump1"], flavor="늪지도 성큼성큼 건넌다"),
-    "skylion": dict(pattern="mane", base=(236, 186, 70), trim=(120, 160, 220), accent=(196, 140, 40), deco="mane",
-                    attrs=[("max_health", 1.0, "add_value")], bonus=["day_regen"],
-                    flavor="햇빛을 받으면 상처가 아문다"),
-    "elephant": dict(pattern="wrinkle", base=(128, 126, 124), trim=(238, 230, 206), accent=(96, 94, 92), deco="tusks",
-                     attrs=[("knockback_resistance", 0.1, "add_value"), ("max_health", 1.0, "add_value")],
-                     bonus=["resist1"], flavor="무엇이 부딪혀도 꿈쩍하지 않는다"),
-    "orca": dict(pattern="orca", base=(38, 40, 48), trim=(230, 234, 240), accent=(230, 234, 240), deco="fin",
-                 attrs=[("water_movement_efficiency", 0.25, "add_value")], bonus=["water_strength2", "water_breath"],
-                 flavor="바다의 지배자"),
-    "mammoth": dict(pattern="fur_long", base=(134, 76, 42), trim=(226, 212, 176), accent=(90, 50, 28), deco="tusks",
-                    attrs=[("knockback_resistance", 0.1, "add_value"), ("max_health", 1.0, "add_value")],
-                    bonus=["resist1", "cold"], flavor="빙하기를 버틴 털옷"),
-    "seraph": dict(pattern="feather", base=(240, 240, 236), trim=(240, 198, 80), accent=(250, 226, 140), deco="halo",
-                   attrs=[("fall_damage_multiplier", -0.25, "add_value"), ("max_health", 1.0, "add_value")],
-                   bonus=["regen", "glide"], flavor="천상의 수호자가 남긴 축복"),
-    "trex": dict(pattern="ridge", base=(66, 88, 52), trim=(150, 120, 70), accent=(40, 56, 32), deco="spikes",
-                 attrs=[("attack_damage", 1.0, "add_value"), ("knockback_resistance", 0.05, "add_value")],
-                 bonus=["strength1", "rage"], flavor="폭군의 가죽을 두른 자"),
-    "enderleviathan": dict(pattern="void", base=(52, 30, 72), trim=(28, 20, 40), accent=(210, 120, 255), deco="spikes",
-                           attrs=[("fall_damage_multiplier", -0.25, "add_value"), ("attack_damage", 0.75, "add_value"),
-                                  ("max_health", 1.0, "add_value")],
-                           bonus=["strength1", "resist1"], flavor="공허의 비늘은 빛을 삼킨다"),
-    "bluewhale": dict(pattern="baleen", base=(70, 100, 140), trim=(60, 58, 56), accent=(150, 176, 206), deco="fin",
-                      attrs=[("water_movement_efficiency", 0.25, "add_value"), ("max_health", 2.0, "add_value")],
-                      helm=[("oxygen_bonus", 2.0, "add_value")], bonus=["regen", "water_resist2", "water_breath"],
-                      flavor="깊은 바다의 압력도 견딘다"),
-    "volcanotortoise": dict(pattern="void", base=(64, 62, 68), trim=(30, 26, 34), accent=(255, 130, 30), deco="spikes",
-                            attrs=[("burning_time", -0.25, "add_value"), ("knockback_resistance", 0.05, "add_value"),
-                                   ("max_health", 1.0, "add_value")],
-                            bonus=["fireres", "resist1"], flavor="용암 속에서도 식지 않는 껍질"),
-}
-
-
 def all_sets():
+    """armor_recipes.ARMOR_SETS 에 재료 이름, 재료를 주는 몹, 등급 이름·색을 붙인다."""
+    names = {m[r][0]: m[r][1] for m in ml.MOBS for r in ("main", "core")}
+    owner = {m[r][0]: m["name"] for m in ml.MOBS for r in ("main", "core")}
+    tier_name = {v[1]: k for k, v in ml.TIERS.items()}
+    used = [mid for st in AR.ARMOR_SETS for need in st["recipe"].values() for mid, _ in need]
+    missing = sorted(set(names) - set(used))
+    assert not missing, f"어느 세트에도 안 쓰이는 재료: {missing}"
     out = []
-    for m in MOBS_ORDER:
-        s = dict(SETS[m["dir"]])
-        s.update(key=m["dir"], mob=m, name=m["name"], cmd=m["name"].replace(" ", ""),
-                 main=m["main"][1], core=m["core"][1], tier=ml.TIERS[m["main"][2]][1], tier_name=m["main"][2],
-                 color=ml.TIERS[m["main"][2]][0])
+    for st in AR.ARMOR_SETS:
+        s = dict(st)
+        s["need"] = {pid: [(names[mid], n) for mid, n in st["recipe"][pid]] for pid, *_ in PIECES}
+        mobs = []
+        for pid, *_ in PIECES:
+            for mid, _ in st["recipe"][pid]:
+                if owner[mid] not in mobs:
+                    mobs.append(owner[mid])
+        tn = tier_name[st["tier"]]
+        s.update(cmd=st["name"].replace(" ", ""), mobs=mobs, tier_name=tn, color=ml.TIERS[tn][0])
         out.append(s)
     return out
-
-
-MOBS_ORDER = ml.MOBS
 
 
 # ---------------------------------------------------------------- 아이템 컴포넌트
@@ -183,14 +119,15 @@ def lore(s, p):
     for b in s["bonus"]:
         out.append(kv("  · ", BONUS_TEXT[b], "aqua"))
     out.append(g(""))
-    need = f"{s['main']} {p[5]}" + (f" + {s['core']} {p[6]}" if p[6] else "")
-    out.append(kv("재료  ", need, "yellow"))
+    out.append(g("재료", "yellow", bold=True))
+    for name, n in s["need"][p[0]]:
+        out.append(kv("  · ", f"{name} {n}", "white"))
     out.append({"text": s["flavor"], "color": "gray", "italic": True})
     return out
 
 
 def components(s, p):
-    pid, pname, base, slot, aslot, _, _ = p
+    pid, pname, base, slot, aslot = p
     armor, tough, mult = TIER_STATS[s["tier"]]
     idx = [q[0] for q in PIECES].index(pid)
     mods = [{"type": "minecraft:armor", "amount": float(armor[idx]), "operation": "add_value", "slot": aslot,
@@ -219,7 +156,7 @@ def components(s, p):
         # 바닐라 능력치 줄(머리에 있을 때: ...)은 숨기고 설명에 정리해 둔다
         "minecraft:tooltip_display": {"hidden_components": ["minecraft:attribute_modifiers", "minecraft:dyed_color"]},
     }
-    if s["key"] in ("salamander", "volcanotortoise"):   # 불, 용암에 타 없어지지 않음
+    if s.get("fireproof"):                       # 불, 용암에 타 없어지지 않음
         comps["minecraft:damage_resistant"] = {"types": "#minecraft:is_fire"}
     return comps
 
@@ -269,23 +206,24 @@ def palette(s):
 
 
 # ---------------------------------------------------------------- 아이콘 (16x16, 바닐라 갑옷 아이콘 같은 크기와 짜임)
-# . 빈칸  o 테두리  d 그늘  m 반그늘  b 바탕  l 밝은 면  h 모서리 빛  t/u/T 장식 띠 (바탕/밝게/어둡게)
+# . 빈칸  o 테두리  d 그늘  m 반그늘  b 바탕(무늬가 들어가는 칸)  l 밝은 면  h 모서리 빛
+# t/u/T 장식 띠 (바탕/밝게/어둡게)  a/A/x 문장·버클 (무늬색 바탕/밝게/어둡게)
 ICONS = {
     "helmet": [
         "................",
         "................",
         "................",
         "....oooooooo....",
-        "...ohhllllbmo...",
-        "..ohllbbbbbbmo..",
-        "..olbbbbbbbbmo..",
-        "..olbbbbbbbmdo..",
-        "..ouuttttttTTo..",
+        "...ohhlhllbmo...",
+        "..ohllbhmbbbmo..",
+        "..olbbblmbbbmo..",
+        "..olbbblmbbmdo..",
+        "..ouuttAattTTo..",
         "..outooooootTo..",
         "..olbo....obdo..",
         "..olbo....omdo..",
+        "..ouTo....otTo..",
         "..oooo....oooo..",
-        "................",
         "................",
         "................",
     ],
@@ -294,15 +232,15 @@ ICONS = {
         "..oooo....oooo..",
         ".ohllbo..obbmdo.",
         "ohhllbuttTbbmmdo",
-        "ohllbbbbbbbbmmdo",
-        "olbbbbbbbbbbmmdo",
-        "outoobbbbbbmooTo",
+        "ohllbbbAabbbmmdo",
+        "olbbbbbaxbbbmmdo",
+        "outoobbdobbmooTo",
         "oooolbbbbbbmoooo",
         "...olbbbbbbmo...",
-        "...olbbbbbbmo...",
+        "...omddddddmo...",
         "...olbbbbbmdo...",
         "...olbbbbbmdo...",
-        "...ouutttttTo...",
+        "...ouuuAatTTo...",
         "...oooooooooo...",
         "................",
         "................",
@@ -311,12 +249,12 @@ ICONS = {
         "................",
         "................",
         "...oooooooooo...",
-        "...ouuttttTTo...",
+        "...ouuuAatTTo...",
         "...olbbbbbbmo...",
         "...olbbbbbbmo...",
         "...olbbooobmo...",
         "...olbo..obmo...",
-        "...olbo..obmo...",
+        "...ouuo..ouTo...",
         "...olbo..obdo...",
         "...olbo..omdo...",
         "...olbo..omdo...",
@@ -332,7 +270,7 @@ ICONS = {
         "................",
         ".ooooo...ooooo..",
         ".ouuTo...ouuTo..",
-        ".olbmo...olbmo..",
+        ".oTTTo...oTTTo..",
         ".olbmo...olbmo..",
         ".olbmo...olbmo..",
         ".olbmo...olbmo..",
@@ -419,16 +357,13 @@ DECOS = {
 def motif(s, x, y, region=""):
     """재료 칸 (x, y) 의 무늬: None 이면 그대로, 아니면 'l' 'm' 'd' 'h' 'a'(무늬색) 'A'(무늬색 밝게)."""
     pt = s["pattern"]
-    if pt == "hide":
-        return "m" if x % 8 == 7 and y % 2 == 0 else None                  # 꿰맨 솔기
+    if pt == "hide":                                                        # 가죽 결: 짧은 가로 결
+        return "l" if y % 4 == 1 and (x + y) % 6 < 3 else None
     if pt == "slick":
         return "l" if (x - y) % 9 == 0 else None                           # 젖은 광택 줄
-    if pt == "fur" or pt == "fur_silver" or pt == "fur_hump":
-        k = (x + (y // 2) * 2) % 4
-        if y % 2 == 0 and k == 0:
-            return "m"
-        if pt == "fur_silver" and y % 4 == 1 and k == 2:
-            return "A"
+    if pt == "fur" or pt == "fur_silver" or pt == "fur_hump":                # 엇갈린 짧은 털 가닥 (세로 두 칸)
+        if x % 3 == (y // 3) % 3 and y % 3 != 2:
+            return "l" if pt == "fur_silver" else "m"                     # 회색곰·눈표범: 밝은 털끝
         return None
     if pt == "fur_long":
         return "m" if x % 2 == 0 and (y + x // 2) % 5 != 0 else None
@@ -436,7 +371,7 @@ def motif(s, x, y, region=""):
         cx, cy = x % 5, (y + (x // 5) % 2 * 2) % 5
         return "a" if (cx, cy) in ((0, 0), (1, 0), (0, 1)) else None
     if pt == "diamond":
-        return "a" if abs(x % 4 - 2) + abs(y % 4 - 2) == 2 else None
+        return "a" if abs(x % 6 - 3) + abs(y % 6 - 3) == 3 else None        # 마름모 그물
     if pt == "gel":                                                         # 비스듬한 점액 광택 줄
         return "l" if (x + y) % 5 == 0 else None
     if pt == "feather":
@@ -482,9 +417,9 @@ def icon(s, pid):
         for x, ch in enumerate(row):
             if ch == ".":
                 continue
-            c = pal[ch]
+            c = {"a": acc["b"], "A": acc["h"], "x": acc["d"]}.get(ch) or pal[ch]
             if ch in "bml":
-                mo = motif(s, x, y, pid)
+                mo = motif(s, x, y, pid) if ch == "b" else None
                 if s["pattern"] == "fur_hump" and y < (6 if pid == "chestplate" else 5) and pid != "boots":
                     c = mat["d"] if ch != "l" else mat["m"]
                 if s["pattern"] == "orca" and _orca_white(pid, x, y):
@@ -562,50 +497,319 @@ ARM = box_faces(40, 16, 4, 12, 4)
 LEG = box_faces(0, 16, 4, 12, 4)
 
 
-def paint_face(img, s, rect, rows=None, trim_top=0, trim_bottom=0, shade=0, mask=None, face=""):
-    """면 하나를 바닐라 갑옷처럼 칠한다: 재료 바탕 + 위 모서리 밝게, 아래·옆 모서리 어둡게 + 무늬 + 장식 띠."""
+# 면마다 "판 배치도"를 글자로 만들고 색으로 바꾼다.
+#   재료: o d m b l h  (b 칸에만 세트 무늬가 들어간다)
+#   장식 띠(trim): t u T O     문장·보석(accent): a A x
+#   그 밖: (r, g, b) 튜플은 그 색 그대로, None 은 빈칸
+def _grid(w, h, fill=None):
+    return [[fill] * w for _ in range(h)]
+
+
+def _plate(g, x0, y0, x1, y1, top="l", body="b", bottom="d", left="m", right="m", corner=None):
+    """[x0, x1) x [y0, y1) 에 판 한 장: 윗모서리 밝게, 아랫모서리 어둡게, 옆모서리 반그늘."""
+    for j in range(y0, y1):
+        for i in range(x0, x1):
+            c = body
+            if x1 - x0 > 2 and i == x0:
+                c = left
+            elif x1 - x0 > 2 and i == x1 - 1:
+                c = right
+            if y1 - y0 > 1 and j == y0:
+                c = top
+            elif y1 - y0 > 2 and j == y1 - 1:
+                c = bottom
+            g[j][i] = c
+    if corner:
+        g[y0][x0] = corner
+
+
+def _row(g, j, code, x0=0, x1=None):
+    for i in range(x0, len(g[0]) if x1 is None else x1):
+        g[j][i] = code
+
+
+def _deco_ramp(s):
+    spec = DECOS.get(s["deco"])
+    if not spec:
+        return None
+    col = spec[0]
+    return ramp(s[col] if isinstance(col, str) else col)
+
+
+IVORY = ramp((238, 230, 206))
+
+
+# ---- 투구
+def _head_top(s):
+    g = _grid(8, 8)
+    _plate(g, 0, 0, 8, 8, top="m", bottom="u", body="b", left="m", right="m")   # j=7 이 앞(이마 쪽)
+    _row(g, 7, "u")
+    d, dr = s["deco"], _deco_ramp(s)
+    if d in ("crest", "fin", "ridge", "spikes"):            # 정수리를 따라 앞에서 뒤로 볏
+        for j in range(0, 7):
+            g[j][3], g[j][4] = dr["l"], dr["m"]
+        if d == "spikes":
+            for j in range(1, 7, 2):
+                g[j][3] = dr["h"]
+    elif d in ("antlers", "palm", "horns"):                  # 뿔 뿌리 받침
+        for x0 in (0, 6):
+            for j in (3, 4, 5):
+                for i in (x0, x0 + 1):
+                    g[j][i] = dr["l"] if j == 3 else (dr["b"] if j == 4 else dr["d"])
+    elif d == "ears":                                        # 귀 덮개 (세모)
+        for (i, j) in ((0, 3), (0, 4), (1, 4), (7, 3), (7, 4), (6, 4)):
+            g[j][i] = "l"
+        for (i, j) in ((0, 5), (1, 5), (2, 5), (7, 5), (6, 5), (5, 5)):
+            g[j][i] = "d"
+    elif d == "halo":                                        # 머리 위 금빛 고리
+        gold = ramp((240, 198, 80))
+        for i in range(1, 7):
+            g[1][i] = gold["h"]
+            g[6][i] = gold["b"]
+        for j in range(2, 6):
+            g[j][1] = gold["l"]
+            g[j][6] = gold["m"]
+    elif d == "mane":
+        a = ramp(s["accent"])
+        for j in range(0, 3):
+            for i in range(8):
+                g[j][i] = a["b" if (i + j) % 3 else "l"]
+    return g
+
+
+def _head_front(s):
+    g = _grid(8, 8)
+    _plate(g, 0, 0, 8, 2, top="h", body="l", bottom="b")                 # 이마 판
+    _row(g, 2, "t")
+    g[2][0], g[2][7] = "T", "T"
+    for i, side in ((0, "l"), (7, "m")):                                 # 볼 보호대
+        for j in range(3, 8):
+            g[j][i] = side
+        g[7][i] = "T"
+    if s["tier"] >= 3:                                                   # 코 보호대
+        g[3][3], g[3][4] = "u", "t"
+        g[4][3], g[4][4] = "t", "T"
+    if s["tier"] >= 4:                                                   # 이마 문장
+        g[0][3], g[0][4] = "A", "a"
+        g[1][3], g[1][4] = "a", "x"
+    if s["deco"] in ("fangs", "tusks"):
+        for i in (0, 7):
+            g[6][i], g[7][i] = IVORY["l"], IVORY["m"]
+    if s["deco"] in ("crest", "fin", "ridge", "spikes"):
+        dr = _deco_ramp(s)
+        g[0][3], g[0][4] = dr["h"], dr["l"]
+    return g
+
+
+def _head_side(s, front_right):
+    """옆면 8x8. front_right=True 면 오른쪽 끝(i=7)이 얼굴 쪽."""
+    g = _grid(8, 8)
+    _plate(g, 0, 0, 8, 6, top="l", bottom="d")
+    _row(g, 6, "t")
+    _row(g, 7, "T")
+    f = (lambda i: 7 - i) if front_right else (lambda i: i)              # 앞에서부터 i 번째 칸
+    # 볼 보호대: 얼굴 쪽 세 칸이 따로 솟은 판
+    for j in range(2, 8):
+        for k in range(3):
+            g[j][f(k)] = "l" if j == 2 else ("m" if j == 7 else ("b" if k < 2 else "m"))
+        g[j][f(3)] = "d" if j < 7 else "T"
+    g[7][f(0)], g[7][f(1)], g[7][f(2)] = "T", "T", "T"
+    g[2][f(3)] = "d"
+    d = s["deco"]
+    if d in ("antlers", "palm", "horns"):
+        dr = _deco_ramp(s)
+        g[0][f(2)], g[0][f(3)] = dr["l"], dr["b"]
+        g[1][f(2)], g[1][f(3)] = dr["b"], dr["d"]
+    elif d == "wings":                                                    # 뒤쪽으로 뻗은 날개깃 줄
+        tr = ramp(s["trim"])
+        for k, j in ((4, 1), (5, 2), (6, 3), (4, 3), (5, 4), (6, 5), (7, 4)):
+            g[j][f(k)] = tr["l"]
+    elif d == "mane":
+        a = ramp(s["accent"])
+        for j in range(0, 8):
+            for k in range(3, 8):
+                g[j][f(k)] = a["l" if (k + j) % 4 == 0 else ("b" if k % 2 else "m")]
+    elif d == "tusks":
+        g[6][f(0)], g[7][f(0)], g[7][f(1)] = IVORY["l"], IVORY["b"], IVORY["m"]
+    elif d == "ears":
+        g[0][f(3)], g[0][f(4)] = "h", "l"
+    return g
+
+
+def _head_back(s):
+    g = _grid(8, 8)
+    _plate(g, 0, 0, 8, 5, top="l", bottom="d")
+    _plate(g, 0, 5, 8, 7, top="l", body="m", bottom="m")                 # 목 가리개
+    _row(g, 7, "T")
+    d = s["deco"]
+    if d in ("crest", "fin", "ridge", "spikes"):
+        dr = _deco_ramp(s)
+        for j in range(0, 5):
+            g[j][3], g[j][4] = dr["b"], dr["m"]
+    elif d == "mane":
+        a = ramp(s["accent"])
+        for j in range(8):
+            for i in range(8):
+                g[j][i] = a["l" if (i + j) % 4 == 0 else ("b" if i % 2 else "m")]
+    elif d == "wings":
+        tr = ramp(s["trim"])
+        for i in (1, 6):
+            for j in range(1, 5):
+                g[j][i] = tr["l" if j == 1 else "b"]
+    return g
+
+
+# ---- 흉갑
+def _body_front(s):
+    g = _grid(8, 12)
+    _row(g, 0, "u")
+    g[0][0], g[0][7] = "t", "t"
+    _plate(g, 0, 1, 4, 6, top="l", bottom="d", left="l", right="m", corner="h")   # 왼 가슴판
+    _plate(g, 4, 1, 8, 6, top="l", bottom="d", left="m", right="d")               # 오른 가슴판
+    for j in range(1, 6):                                                           # 가운데 이음매 + 문장
+        g[j][3], g[j][4] = "d", "o"
+    g[2][3], g[2][4] = "A", "a"
+    g[3][3], g[3][4] = "a", "x"
+    g[4][3], g[4][4] = "x", "x"
+    if s["tier"] >= 3:
+        g[1][3], g[1][4] = "u", "t"
+        g[5][3], g[5][4] = "t", "T"
+    for y in (6, 8):                                                                # 배 쪽 겹판 두 장
+        _plate(g, 0, y, 8, y + 2, top="b", bottom="d", left="m", right="m")
+    _row(g, 10, "t")
+    _row(g, 11, "T")
+    g[10][3], g[10][4] = "u", "u"                                                   # 허리띠 버클
+    g[11][3], g[11][4] = "t", "t"
+    return g
+
+
+def _body_back(s):
+    g = _grid(8, 12)
+    _row(g, 0, "u")
+    _plate(g, 0, 1, 8, 7, top="l", bottom="d")
+    for j in range(1, 7):                                                           # 등줄기
+        g[j][3], g[j][4] = "l", "d"
+    g[1][3] = "h"
+    _plate(g, 0, 7, 8, 10, top="b", bottom="d")
+    _row(g, 10, "t")
+    _row(g, 11, "T")
+    return g
+
+
+def _body_side(s):
+    g = _grid(4, 12)
+    _plate(g, 0, 0, 4, 6, top="l", bottom="d")
+    for y in (6, 8):
+        _plate(g, 0, y, 4, y + 2, top="b", bottom="d")
+    _row(g, 10, "t")
+    _row(g, 11, "T")
+    return g
+
+
+def _body_top(s):
+    g = _grid(8, 4)
+    _plate(g, 0, 0, 8, 4, top="m", bottom="u", body="l", left="b", right="b")
+    return g
+
+
+def _arm(s, face):
+    """어깨받이: 두 겹 판 (위 큰 판 + 아래 작은 판) + 끝 장식 띠."""
+    g = _grid(4, 5)
+    _plate(g, 0, 0, 4, 3, top="h" if face != "back" else "l", bottom="d", left="l", right="m")
+    _plate(g, 0, 3, 4, 4, top="b", body="b")
+    _row(g, 3, "m")
+    _row(g, 4, "t" if s["tier"] < 4 else "u")
+    return g
+
+
+def _arm_top(s):
+    g = _grid(4, 4)
+    _plate(g, 0, 0, 4, 4, top="l", body="l", bottom="b", left="b", right="m", corner="h")
+    return g
+
+
+# ---- 각반 (humanoid_leggings): 허리 + 허벅지/무릎/정강이
+def _waist(s, face):
+    w = 8 if face in ("front", "back") else 4
+    g = _grid(w, 5)
+    _row(g, 0, "u")
+    _row(g, 1, "T")
+    if face == "front":
+        g[0][3], g[0][4] = "A", "a"                     # 허리띠 버클
+        g[1][3], g[1][4] = "a", "x"
+        _plate(g, 0, 2, 4, 5, top="l", bottom="d")      # 앞 허리 판 두 장
+        _plate(g, 4, 2, 8, 5, top="l", bottom="d")
+        g[2][3] = g[3][3] = g[4][3] = "d"
+    else:
+        _plate(g, 0, 2, w, 5, top="l", bottom="d")
+    return g
+
+
+def _leg(s, face):
+    g = _grid(4, 10)
+    _plate(g, 0, 0, 4, 5, top="l", bottom="d", left="l" if face != "back" else "m")
+    if face == "back":
+        _plate(g, 0, 5, 4, 8, top="m", bottom="d")
+    else:                                                  # 무릎 받이
+        _row(g, 5, "u")
+        _row(g, 6, "t")
+        _row(g, 7, "T")
+        if face == "front" and s["tier"] >= 3:
+            g[6][1], g[6][2] = "A", "a"
+    _plate(g, 0, 8, 4, 10, top="b", bottom="T")
+    return g
+
+
+# ---- 부츠: 다리 아래 다섯 줄 (위 발목 띠 + 신발 + 밑창)
+def _boot(s, face):
+    g = _grid(4, 5)
+    _row(g, 0, "u")
+    _row(g, 1, "T")
+    _plate(g, 0, 2, 4, 4, top="l", bottom="b", left="l", right="m")
+    if face == "front":                                    # 앞코
+        _row(g, 3, "m")
+        g[2][1], g[2][2] = "h", "l"
+    _row(g, 4, "O")
+    return g
+
+
+def _paint(img, s, rect, g, face, j0=0):
     x0, y0, w, h = rect
-    r0, r1 = rows or (0, h)
     pal, mat, acc = palette(s)
-    steps = ["o", "d", "m", "b", "l", "h"]
-    for j in range(r0, r1):
-        for i in range(w):
-            if mask and not mask(i, j):
+    for j, row in enumerate(g):
+        for i, c in enumerate(row):
+            if c is None:
                 continue
-            k = 3 + shade
-            if j == r0:
-                k += 1
-            elif j == r1 - 1:
-                k -= 1
-            if i == 0 or i == w - 1:
-                k -= 1
-            k = max(1, min(5, k))
-            c = mat[steps[k]]
-            gx, gy = x0 + i, y0 + j
-            mo = motif(s, gx, gy, face)
-            if 0 < i < w - 1 and r0 < j < r1 - 1:
+            gx, gy = x0 + i, y0 + j0 + j
+            if isinstance(c, tuple):
+                col = c
+            elif c == "b":
+                col = mat["b"]
+                mo = motif(s, gx, gy, face)
                 if mo in ("l", "m", "d", "h"):
-                    c = mat[mo]
+                    col = mat[mo]
                 elif mo == "a":
-                    c = acc["b"]
+                    col = acc["b"]
                 elif mo == "A":
-                    c = acc["l"]
-            if s["pattern"] == "fur_hump" and face in ("body_front", "body_back", "head_front", "arm_front",
-                                                       "arm_back", "arm_right", "arm_left", "body_right", "body_left") \
-                    and (face.startswith(("head", "arm")) or j < 5):
-                c = mix(c, (0, 0, 0), 0.3)
-            if s["pattern"] == "orca" and _orca_worn(face, i, j, w):
-                c = acc["b"] if j != r1 - 1 else acc["m"]
-            if j < r0 + trim_top:
-                c = pal["u"] if j == r0 else pal["t"]
-            elif j >= r1 - trim_bottom:
-                c = pal["T"] if j == r1 - 1 else pal["t"]
-            _put(img, gx, gy, c)
+                    col = acc["l"]
+            elif c in "odmlh":
+                col = mat[c]
+            elif c in "tuTO":
+                col = pal[c]
+            else:
+                col = {"a": acc["b"], "A": acc["h"], "x": acc["d"]}[c]
+            if isinstance(c, str) and c in "odmblh":
+                if s["pattern"] == "fur_hump" and (face.startswith(("head", "arm")) or
+                                                   (face.startswith("body") and j0 + j < 5)):
+                    col = mix(col, (0, 0, 0), 0.3)
+                if s["pattern"] == "orca" and _orca_worn(face, i, j0 + j, w):
+                    col = acc["b"] if c not in "dmo" else acc["m"]
+            _put(img, gx, gy, col)
 
 
 def _orca_worn(face, i, j, w):
     if face == "body_front":
-        return j >= 5 + abs(i - 3.5) * 0.9 and 1 <= i <= 6
+        return 6 <= j <= 9 and abs(i - 3.5) <= 3.5 - (j - 6) * 0.8
     if face in ("head_right", "head_left"):
         cx = 5 if face == "head_right" else 2
         return abs(i - cx) <= 1 and j in (3, 4)
@@ -615,31 +819,28 @@ def _orca_worn(face, i, j, w):
 def worn_textures(s):
     """(humanoid, humanoid_leggings) 두 장. 투구·흉갑·부츠는 humanoid, 각반은 humanoid_leggings."""
     a = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    # 투구: 위, 옆, 뒤는 다 덮고 앞은 이마 띠 + 양 볼만 (얼굴이 보이게)
-    paint_face(a, s, HEAD["top"], shade=1, face="head_top")
-    for f in ("right", "left", "back"):
-        paint_face(a, s, HEAD[f], trim_bottom=1, face="head_" + f)
-    paint_face(a, s, HEAD["front"], trim_bottom=0, face="head_front",
-               mask=lambda x, y: y < 3 or x < 1 or x >= 7 or (s["tier"] >= 3 and 3 <= x < 5 and y < 5))
-    # 흉갑: 몸통 전부 + 팔 위쪽(어깨받이)
-    paint_face(a, s, BODY["top"], shade=1, face="body_top")
-    for f in ("front", "back"):
-        paint_face(a, s, BODY[f], trim_top=1, trim_bottom=1, face="body_" + f)
+    _paint(a, s, HEAD["top"], _head_top(s), "head_top")
+    _paint(a, s, HEAD["front"], _head_front(s), "head_front")
+    _paint(a, s, HEAD["right"], _head_side(s, True), "head_right")
+    _paint(a, s, HEAD["left"], _head_side(s, False), "head_left")
+    _paint(a, s, HEAD["back"], _head_back(s), "head_back")
+    _paint(a, s, BODY["top"], _body_top(s), "body_top")
+    _paint(a, s, BODY["front"], _body_front(s), "body_front")
+    _paint(a, s, BODY["back"], _body_back(s), "body_back")
     for f in ("right", "left"):
-        paint_face(a, s, BODY[f], trim_bottom=1, face="body_" + f)
-    paint_face(a, s, ARM["top"], shade=1, face="arm_top")
+        _paint(a, s, BODY[f], _body_side(s), "body_" + f)
+    _paint(a, s, ARM["top"], _arm_top(s), "arm_top")
     for f in ("right", "front", "left", "back"):
-        paint_face(a, s, ARM[f], rows=(0, 5), trim_bottom=1, face="arm_" + f)
-    # 부츠: 다리 아래쪽 + 바닥
+        _paint(a, s, ARM[f], _arm(s, f), "arm_" + f)
     for f in ("right", "front", "left", "back"):
-        paint_face(a, s, LEG[f], rows=(7, 12), trim_top=1, face="leg_" + f)
-    paint_face(a, s, LEG["bottom"], shade=-2, face="leg_bottom")
+        _paint(a, s, LEG[f], _boot(s, f), "leg_" + f, j0=7)
+    g = _grid(4, 4, "O")
+    _paint(a, s, LEG["bottom"], g, "leg_bottom")
     b = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    # 각반: 허리(몸통 아래) + 다리 위쪽
     for f in ("front", "back", "right", "left"):
-        paint_face(b, s, BODY[f], rows=(7, 12), trim_top=1, face="body_" + f)
+        _paint(b, s, BODY[f], _waist(s, f), "waist", j0=7)
     for f in ("right", "front", "left", "back"):
-        paint_face(b, s, LEG[f], rows=(0, 10), trim_bottom=1, face="leg_" + f)
+        _paint(b, s, LEG[f], _leg(s, f), "leg_" + f)
     return a, b
 
 
@@ -715,16 +916,16 @@ def write_skript(sets):
         w(f'\tset {{-mobarmor::title::{k}}} to "{s["name"]}"')
         w(f'\tset {{-mobarmor::color::{k}}} to "{ {"white": "&f", "green": "&a", "aqua": "&b", "light_purple": "&d", "gold": "&6"}[s["color"]] }"')
         w(f'\tset {{-mobarmor::tier::{k}}} to "{s["tier_name"]}"')
-        w(f'\tset {{-mobarmor::main::{k}}} to "{s["main"]}"')
-        w(f'\tset {{-mobarmor::core::{k}}} to "{s["core"]}"')
+        w(f'\tset {{-mobarmor::mobs::{k}}} to "{", ".join(s["mobs"])}"')
         for p in PIECES:
             w(f'\tset {{-mobarmor::byname::{piece_name(s, p)}}} to "{k}"')
+            # 재료: 이름 목록과 개수 목록 (같은 번호끼리 짝)
+            for i, (name, n) in enumerate(s["need"][p[0]], 1):
+                w(f'\tset {{-mobarmor::needname::{k}::{p[1]}::{i}}} to "{name}"')
+                w(f'\tset {{-mobarmor::needcount::{k}::{p[1]}::{i}}} to {n}')
         for b in s["bonus"]:
             w(f'\tadd "{b}" to {{-mobarmor::bonus::{k}::*}}')
         w(f'\tset {{-mobarmor::bonustext::{k}}} to "{sk(", ".join(BONUS_TEXT[b] for b in s["bonus"]))}"')
-    for p in PIECES:
-        w(f'\tset {{-mobarmor::need_main::{p[1]}}} to {p[5]}')
-        w(f'\tset {{-mobarmor::need_core::{p[1]}}} to {p[6]}')
     w("")
     w("# 몹 재료 세기: 바탕이 debug_stick 이고 이름이 같은 것")
     w("function mobArmorCount(p: player, name: text) :: number:")
@@ -777,6 +978,31 @@ def write_skript(sets):
     w('\t\treturn "부츠"')
     w('\treturn ""')
     w("")
+    w("# 그 부위 재료를 다 가졌나")
+    w("function mobArmorCanMake(p: player, k: text, piece: text) :: boolean:")
+    w("\tloop {-mobarmor::needname::%{_k}%::%{_piece}%::*}:")
+    w("\t\tset {_n} to {-mobarmor::needcount::%{_k}%::%{_piece}%::%loop-index%}")
+    w("\t\tif mobArmorCount({_p}, loop-value) < {_n}:")
+    w("\t\t\treturn false")
+    w("\treturn true")
+    w("")
+    w("# 재료 줄: 플레이어면 가진 개수/필요 개수 (모자라면 빨강)")
+    w("function mobArmorNeedText(s: command sender, k: text, piece: text) :: text:")
+    w('\tset {_t} to ""')
+    w("\tloop {-mobarmor::needname::%{_k}%::%{_piece}%::*}:")
+    w("\t\tset {_n} to {-mobarmor::needcount::%{_k}%::%{_piece}%::%loop-index%}")
+    w('\t\tif {_t} is not "":')
+    w('\t\t\tset {_t} to "%{_t}%&7, "')
+    w("\t\tif {_s} is a player:")
+    w("\t\t\tset {_h} to mobArmorCount({_s}, loop-value)")
+    w("\t\t\tif {_h} >= {_n}:")
+    w('\t\t\t\tset {_t} to "%{_t}%&f%loop-value% &a%{_h}%/%{_n}%"')
+    w("\t\t\telse:")
+    w('\t\t\t\tset {_t} to "%{_t}%&f%loop-value% &c%{_h}%/%{_n}%"')
+    w("\t\telse:")
+    w('\t\t\tset {_t} to "%{_t}%&f%loop-value% &7%{_n}%"')
+    w("\treturn {_t}")
+    w("")
     w("function mobArmorNearTable(p: player) :: boolean:")
     w("\tif {@table_radius} <= 0:")
     w("\t\treturn true")
@@ -788,24 +1014,14 @@ def write_skript(sets):
     w("function mobArmorInfo(s: command sender, k: text):")
     w("\tset {_c} to {-mobarmor::color::%{_k}%}")
     w('\tsend "%{_c}%&l%{-mobarmor::title::%{_k}%}% 갑옷 &7(%{-mobarmor::tier::%{_k}%}% 등급)" to {_s}')
+    w('\tsend "&7재료를 주는 몹: &f%{-mobarmor::mobs::%{_k}%}%" to {_s}')
     w('\tsend "&6세트 효과: &b%{-mobarmor::bonustext::%{_k}%}%" to {_s}')
     w("\tloop \"투구\", \"흉갑\", \"각반\" and \"부츠\":")
-    w("\t\tset {_m} to {-mobarmor::need_main::%loop-value%}")
-    w("\t\tset {_r} to {-mobarmor::need_core::%loop-value%}")
-    w('\t\tset {_line} to "&e%loop-value%&7: %{-mobarmor::main::%{_k}%}% %{_m}%"')
-    w("\t\tif {_r} > 0:")
-    w('\t\t\tset {_line} to "%{_line}% + %{-mobarmor::core::%{_k}%}% %{_r}%"')
+    w('\t\tset {_line} to "&e%loop-value%&7: %mobArmorNeedText({_s}, {_k}, loop-value)%"')
     w("\t\tif {_s} is a player:")
-    w("\t\t\tset {_hm} to mobArmorCount({_s}, {-mobarmor::main::%{_k}%})")
-    w("\t\t\tset {_hr} to mobArmorCount({_s}, {-mobarmor::core::%{_k}%})")
-    w("\t\t\tif {_hm} >= {_m}:")
-    w("\t\t\t\tif {_hr} >= {_r}:")
-    w('\t\t\t\t\tsend formatted "%{_line}%  <cmd:/갑옷 %{_k}% %loop-value%><tooltip:클릭해서 만들기>&a&l[만들기]<reset>" to {_s}')
-    w("\t\t\t\t\tcontinue")
-    w('\t\t\tset {_line} to "%{_line}%  &8(가진 것: %{_hm}%"')
-    w("\t\t\tif {_r} > 0:")
-    w('\t\t\t\tset {_line} to "%{_line}%, %{_hr}%"')
-    w('\t\t\tset {_line} to "%{_line}%)"')
+    w("\t\t\tif mobArmorCanMake({_s}, {_k}, loop-value) is true:")
+    w('\t\t\t\tsend formatted "%{_line}%  <cmd:/갑옷 %{_k}% %loop-value%><tooltip:클릭해서 만들기>&a&l[만들기]<reset>" to {_s}')
+    w("\t\t\t\tcontinue")
     w("\t\tsend {_line} to {_s}")
     w("")
     w("# ---------------------------------------------------------------- 명령어")
@@ -852,21 +1068,11 @@ def write_skript(sets):
     w("\t\tif mobArmorNearTable(player) is false:")
     w('\t\t\tsend "&c[갑옷] 대장장이 작업대 근처({@table_radius}칸 안)에서 만들 수 있어요." to player')
     w("\t\t\tstop")
-    w("\t\tset {_main} to {-mobarmor::main::%{_k}%}")
-    w("\t\tset {_core} to {-mobarmor::core::%{_k}%}")
-    w("\t\tset {_m} to {-mobarmor::need_main::%{_piece}%}")
-    w("\t\tset {_r} to {-mobarmor::need_core::%{_piece}%}")
-    w("\t\tset {_hm} to mobArmorCount(player, {_main})")
-    w("\t\tset {_hr} to mobArmorCount(player, {_core})")
-    w("\t\tif {_hm} < {_m}:")
-    w('\t\t\tsend "&c[갑옷] %{_main}%이(가) 모자라요 (%{_hm}%/%{_m}%)" to player')
+    w("\t\tif mobArmorCanMake(player, {_k}, {_piece}) is false:")
+    w('\t\t\tsend "&c[갑옷] 재료가 모자라요: %mobArmorNeedText(player, {_k}, {_piece})%" to player')
     w("\t\t\tstop")
-    w("\t\tif {_hr} < {_r}:")
-    w('\t\t\tsend "&c[갑옷] %{_core}%이(가) 모자라요 (%{_hr}%/%{_r}%)" to player')
-    w("\t\t\tstop")
-    w("\t\tmobArmorTake(player, {_main}, {_m})")
-    w("\t\tif {_r} > 0:")
-    w("\t\t\tmobArmorTake(player, {_core}, {_r})")
+    w("\t\tloop {-mobarmor::needname::%{_k}%::%{_piece}%::*}:")
+    w("\t\t\tmobArmorTake(player, loop-value, {-mobarmor::needcount::%{_k}%::%{_piece}%::%loop-index%})")
     w("\t\tmobArmorGive(player, {_k}, {_piece})")
     w("\t\tplay sound \"block.smithing_table.use\" with volume 1 and pitch 1 at player")
     w('\t\tsend "&6[갑옷] %{-mobarmor::color::%{_k}%}%%{-mobarmor::title::%{_k}%}% %{_piece}%&f을(를) 만들었어요!" to player')
@@ -962,7 +1168,7 @@ def write_skript(sets):
     w("\t\tfall distance of loop-player > 3")
     w("\t\tapply potion of slow falling of tier 1 without any particles to loop-player for 1 second")
     w("")
-    w("# 방울뱀: 때린 적 중독")
+    w("# 사냥꾼: 때린 적 중독")
     w("on damage:")
     w("\tattacker is a player")
     w("\tvictim is not attacker")
@@ -970,7 +1176,7 @@ def write_skript(sets):
     w("\tchance of 40%:")
     w("\t\tapply potion of poison of tier 1 to victim for 3 seconds")
     w("")
-    w("# 눈표범, 매머드: 가루눈 추위 피해 없음")
+    w("# 설원 모피: 가루눈 추위 피해 없음")
     w("on damage:")
     w("\tvictim is a player")
     w("\tdamage cause is freeze")
@@ -1028,11 +1234,14 @@ def write_docs(sets):
     a("")
     a("![입은 모습](worn_preview.png)")
     a("")
-    a("커스텀 몹 21종의 전리품(`../mob-loot`)으로 만드는 갑옷 21벌입니다. 몹마다 투구·흉갑·각반·부츠 한 벌.")
+    a(f"커스텀 몹 {len(ml.MOBS)}종의 전리품(`../mob-loot`)으로 만드는 갑옷 {len(sets)}벌입니다. "
+      "몹마다 한 벌이 아니라, 비슷한 몹 여러 마리의 재료를 섞어서 한 벌을 만듭니다. "
+      "모든 몹의 재료가 어느 한 세트에 쓰입니다.")
     a("")
-    a("- **부위 능력**: 부위마다 그 몹다운 작은 능력치가 붙습니다 (예: 독수리는 낙하 피해 -20%, 범고래는 물속 이동 +25%). 하나만 입어도 됩니다.")
-    a("- **세트 효과**: 네 부위를 모두 입으면 세트 효과가 켜집니다 (예: 들소는 달리는 동안 힘 I). 켜질 때 채팅으로 알려 줍니다.")
-    a("- **등급**: 재료 등급을 따라갑니다. 등급이 높을수록 방어력·방어 강도·내구도가 높습니다.")
+    a("- **부위 능력**: 부위마다 세트다운 작은 능력치가 붙습니다 (예: 천상은 낙하 피해 -20%, 심해는 물속 이동 +20%). 하나만 입어도 됩니다.")
+    a("- **세트 효과**: 네 부위를 모두 입으면 세트 효과가 켜집니다 (예: 설원 모피는 달리는 동안 힘 I). 켜질 때 채팅으로 알려 줍니다.")
+    a("- **등급**: 세트마다 정해져 있습니다 (사냥꾼 고급 → 설원 모피 희귀 → 심해·천상 영웅 → 용암·폭군 전설). "
+      "등급이 높을수록 방어력·방어 강도·내구도가 높습니다.")
     a("- 모루에서 몹 재료(아무 전리품)로 고칠 수 있습니다. 바탕은 가죽 갑옷이라 갑옷 장식(트림)도 붙습니다.")
     a("")
     a("## 설치")
@@ -1050,16 +1259,22 @@ def write_docs(sets):
     a("/갑옷 <세트> 전부 [플레이어]     (오피) 재료 없이 한 벌 주기")
     a("```")
     a("")
-    a("- 세트 이름은 몹 이름을 띄어쓰기 없이 씁니다 (앞부분만 써도 됨): `/갑옷 들소 흉갑`, `/갑옷 엔더레비아탄 투구`, `/갑옷 천상 부츠`.")
+    a("- 세트 이름은 띄어쓰기 없이 씁니다 (앞부분만 써도 됨): `/갑옷 사냥꾼 흉갑`, `/갑옷 설원모피 투구`, `/갑옷 천상 부츠`.")
     a("- **대장장이 작업대 5칸 안**에서만 만들 수 있습니다 (`mob_armor.sk`의 `table_radius`, 0이면 아무 데서나).")
-    a("- 재료는 인벤토리에서 빠집니다. 오피는 `/무기 <갑옷 이름>`(예: `/무기 들소흉갑`)으로도 받을 수 있습니다.")
+    a("- 재료는 인벤토리에서 빠집니다. 오피는 `/무기 <갑옷 이름>`(예: `/무기 사냥꾼흉갑`)으로도 받을 수 있습니다.")
     a("")
-    a("| 부위 | 주재료 | 핵심 재료 |")
-    a("|---|---|---|")
-    for p in PIECES:
-        a(f"| {p[1]} | {p[5]} | {p[6] or '-'} |")
+    a("## 세트별 재료")
     a("")
-    a("한 벌에 주재료 24개 + 핵심 재료 1개가 듭니다.")
+    for s in sets:
+        a(f"### {s['name']} 갑옷 ({s['tier_name']})")
+        a("")
+        a(f"재료를 주는 몹: {', '.join(s['mobs'])}")
+        a("")
+        a("| 부위 | 재료 |")
+        a("|---|---|")
+        for p in PIECES:
+            a(f"| {p[1]} | {', '.join(f'{n} {c}' for n, c in s['need'][p[0]])} |")
+        a("")
     a("")
     a("## 등급별 방어력")
     a("")
@@ -1074,16 +1289,16 @@ def write_docs(sets):
     a("")
     a("## 세트 목록")
     a("")
-    a("| 세트 | 등급 | 재료 | 부위 능력 (부위마다) | 세트 효과 (네 부위) |")
+    a("| 세트 | 등급 | 재료를 주는 몹 | 부위 능력 (부위마다) | 세트 효과 (네 부위) |")
     a("|---|---|---|---|---|")
     for s in sets:
         attrs = ", ".join(attr_line(*x) for x in s["attrs"])
         if s.get("helm"):
             attrs += " / 투구: " + ", ".join(attr_line(*x) for x in s["helm"])
-        a(f"| {s['name']} | {s['tier_name']} | {s['main']}, {s['core']} | {attrs} | "
+        a(f"| {s['name']} | {s['tier_name']} | {', '.join(s['mobs'])} | {attrs} | "
           f"{', '.join(BONUS_TEXT[b] for b in s['bonus'])} |")
     a("")
-    a("불도롱뇽 갑옷은 용암에 떨어져도 타 없어지지 않습니다 (네더라이트처럼).")
+    a("용암 갑옷은 용암에 떨어져도 타 없어지지 않습니다 (네더라이트처럼).")
     a("")
     a("## 만든 방식")
     a("")

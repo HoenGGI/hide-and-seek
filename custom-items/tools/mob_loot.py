@@ -1,6 +1,6 @@
 """몹 전리품 (갑옷 재료) 만들기: python3 custom-items/tools/mob_loot.py
 
-커스텀 몹 21종이 죽을 때 떨구는 재료 아이템을 만든다. 나중에 커스텀 갑옷을 만들 때 쓰도록
+커스텀 몹들이 죽을 때 떨구는 재료 아이템을 만든다. 나중에 커스텀 갑옷을 만들 때 쓰도록
 몹마다 두 가지를 떨군다.
   주재료   갑옷 몸체 (가죽, 털가죽, 비늘, 깃털, 막 ...). 죽이면 거의 항상 나온다
   핵심 재료 세트 효과용 (뿔, 발톱, 이빨, 심장, 결정 ...). 낮은 확률
@@ -22,9 +22,13 @@ import math
 import os
 import re
 import shutil
+import sys
 import zipfile
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import armor_recipes  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
@@ -727,8 +731,9 @@ def all_items():
 def lore(it):
     color, _ = TIERS[it["tier"]]
     g = lambda t, c="gray": {"text": t, "color": c, "italic": False}
-    role = "주재료 · 갑옷 몸체" if it["role"] == "main" else "핵심 재료 · 흉갑"
-    use = f"{it['mob']['name']} 갑옷 " + ("(투구 5 · 흉갑 8 · 각반 7 · 부츠 4)" if it["role"] == "main" else "흉갑 (1개)")
+    role = "주재료 · 갑옷 몸체" if it["role"] == "main" else "핵심 재료"
+    use = " / ".join(f"{name} 갑옷 " + " · ".join(f"{pn} {n}" for pn, n in parts)
+                     for name, parts in armor_recipes.uses(it["id"])) or "-"
     return [g(f"{it['tier']} 등급 · 갑옷 재료", color), g(""),
             {"text": "", "italic": False, "extra": [g("종류  ", "dark_gray"), g(it["kind"], "white")]},
             {"text": "", "italic": False, "extra": [g("역할  ", "dark_gray"), g(role, "white")]},
@@ -922,7 +927,7 @@ def write_docs(items):
     w.append("")
     w.append("![미리보기](preview.png)")
     w.append("")
-    w.append("커스텀 몹 21종이 죽을 때 떨구는 재료입니다. 나중에 **커스텀 갑옷**을 만들 때 쓰도록 몹마다 두 가지를 떨굽니다.")
+    w.append(f"커스텀 몹 {len(MOBS)}종이 죽을 때 떨구는 재료입니다. **몹 갑옷**(`/갑옷`)을 만들 때 쓰고, 몹마다 두 가지를 떨굽니다.")
     w.append("")
     w.append("- **주재료**: 갑옷 몸체가 되는 가죽, 털가죽, 비늘, 깃털, 막. 죽이면 거의 항상 나옵니다.")
     w.append("- **핵심 재료**: 세트 효과를 넣을 뿔, 발톱, 이빨, 심장, 결정. 낮은 확률로 나옵니다.")
@@ -949,9 +954,22 @@ def write_docs(items):
     w.append("")
     w.append("## 갑옷 만들기")
     w.append("")
-    w.append("이 재료로 몹마다 갑옷 한 벌(투구 · 흉갑 · 각반 · 부츠)을 만듭니다: 대장장이 작업대 근처에서 `/갑옷`. "
-             "자세한 내용은 `../mob-armor/README.md`.")
-    w.append("한 벌에 주재료 24개(투구 5, 흉갑 8, 각반 7, 부츠 4)와 핵심 재료 1개(흉갑)가 듭니다.")
+    w.append("갑옷은 몹마다 한 벌이 아니라, 비슷한 몹 여러 마리의 재료를 섞어 만드는 **세트 6벌**입니다: "
+             "대장장이 작업대 근처에서 `/갑옷`. 자세한 내용은 `../mob-armor/README.md`.")
+    w.append("")
+    w.append("| 세트 | 등급 | 재료를 주는 몹 |")
+    w.append("|---|---|---|")
+    owner = {m[r][0]: m["name"] for m in MOBS for r in ("main", "core")}
+    tier_name = {v[1]: k for k, v in TIERS.items()}
+    for st in armor_recipes.ARMOR_SETS:
+        mobs = []
+        for need in st["recipe"].values():
+            for mid, _ in need:
+                if owner[mid] not in mobs:
+                    mobs.append(owner[mid])
+        w.append(f"| {st['name']} | {tier_name[st['tier']]} | {', '.join(mobs)} |")
+    w.append("")
+    w.append("재료마다 어느 세트의 어느 부위에 몇 개 드는지는 아이템 설명의 **쓰임** 줄에 적혀 있습니다.")
     w.append("")
     w.append("### 재료 데이터")
     w.append("")
