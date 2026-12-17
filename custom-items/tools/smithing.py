@@ -4,7 +4,7 @@
   smithing/skript/smith_anvil.sk  설치형 모루(MythicMobs SmithAnvil) 설치·회수·우클릭 + 갑옷·검 제작 메뉴
   smithing/README.md
 
-갑옷 6세트(24부위)는 몹 갑옷(custom-items/tools/mob_armor.py)의 재료와 mob_armor.sk 의 함수
+갑옷 7세트(28부위)는 몹 갑옷(custom-items/tools/mob_armor.py)의 재료와 mob_armor.sk 의 함수
 (mobArmorCanMake, mobArmorTake, mobArmorGive, mobArmorCount)를 그대로 쓴다.
 검 4자루는 아래 SWORDS 의 재료로 만들고, 아이템은 custom-items/swords/README.md 의 /give 줄을 그대로 준다.
 """
@@ -41,7 +41,8 @@ SWORDS = [
 ]
 ARMOR_TIME = {2: 4, 3: 6, 4: 8, 5: 10}     # 갑옷 등급 -> 만드는 시간(초)
 TIER_COLOR = {"white": "&f", "green": "&a", "aqua": "&b", "light_purple": "&d", "gold": "&6"}
-SWORD_COL = 7                               # 메뉴에서 검이 놓이는 세로줄 (0~8)
+SWORD_COL = 8                               # 메뉴에서 검이 놓이는 세로줄 (0~8)
+EXTRA_COLS = (6, 7)                         # 7번째부터의 갑옷 세트가 세로로 놓이는 줄 (위: 이름표, 아래: 네 부위)
 
 
 def sk_text(s):
@@ -88,7 +89,7 @@ def write_skript(sets, gives):
     w("#")
     w("#   /대장간 [플레이어]   (오피) 설치 아이템 '대장장이의 모루' 받기")
     w("#   설치 아이템을 바닥에 놓으면 모루(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.")
-    w("#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트 x 4부위, 오른쪽: 검 4자루)")
+    w("#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트, 오른쪽 세로줄: 나머지 갑옷 세트, 검 4자루)")
     w("#   웅크리고 빈손 우클릭  -> 회수 (만드는 중에는 안 됨)")
     w("#   메뉴에서 누르면 재료를 빼고 망치질 애니메이션 -> 시간이 다 되면 완성 애니메이션과 함께 아이템을 준다.")
     w("")
@@ -98,15 +99,20 @@ def write_skript(sets, gives):
     w("# ---------------------------------------------------------------- 메뉴 정보")
     w("on load:")
     w("\tdelete {-smith::*}")
-    for r, s in enumerate(sets[:6]):
+    for r, s in enumerate(sets):
         k, key = s["cmd"], s["key"]
         c = TIER_COLOR[s["color"]]
-        w(f'\tset {{-smith::slot::{r * 9}}} to "label:{k}"')
+        if r < 6:      # 왼쪽: 한 줄에 한 세트 (이름표 + 네 부위)
+            label, pieces = r * 9, [r * 9 + 1 + i for i in range(4)]
+        else:          # 오른쪽: 세로줄 하나에 한 세트 (위 이름표, 아래 네 부위)
+            col = EXTRA_COLS[r - 6]
+            label, pieces = col, [(i + 1) * 9 + col for i in range(4)]
+        w(f'\tset {{-smith::slot::{label}}} to "label:{k}"')
         w(f'\tset {{-smith::setkey::{k}}} to "{key}"')
         w(f'\tset {{-smith::settime::{k}}} to {ARMOR_TIME[s["tier"]]}')
         w(f'\tset {{-smith::setcolor::{k}}} to "{c}"')
         for i, (pid, pname, *_rest) in enumerate(MA.PIECES):
-            w(f'\tset {{-smith::slot::{r * 9 + 1 + i}}} to "a:{k}:{pname}"')
+            w(f'\tset {{-smith::slot::{pieces[i]}}} to "a:{k}:{pname}"')
     for pid, pname, base, *_rest in MA.PIECES:
         w(f'\tset {{-smith::pieceid::{pname}}} to "{pid}"')
         w(f'\tset {{-smith::piecebase::{pname}}} to {base.replace("_", " ")}')
@@ -433,7 +439,7 @@ def write_docs(sets, gives):
     w("")
     w("![모루](../mythicmobs-smithanvil/animations.gif)")
     w("")
-    w("바닥에 놓는 **대장장이의 모루**를 우클릭하면 제작 메뉴가 열려, 몹 갑옷 6세트와 검 4자루를 만듭니다.")
+    w(f"바닥에 놓는 **대장장이의 모루**를 우클릭하면 제작 메뉴가 열려, 몹 갑옷 {len(sets)}세트와 검 4자루를 만듭니다.")
     w("누르면 재료가 빠지고, 모루 위에 달군 쇠막대가 올라와 망치가 내리치며 불티가 튑니다. 시간이 다 되면 완성 애니메이션과 함께 아이템이 들어옵니다.")
     w("")
     w("## 설치")
@@ -458,9 +464,10 @@ def write_docs(sets, gives):
     w("| 만들기 | 모루 우클릭 → 메뉴에서 아이템 누르기 (재료가 있으면 초록 ✔, 모자라면 빨강 ✘와 가진 개수/필요 개수) |")
     w("| 회수 | 웅크리고 빈손으로 우클릭 (만드는 중에는 안 됨). 설치 아이템이 돌아옴 |")
     w("")
-    w("메뉴는 6줄 상자 화면입니다. 왼쪽은 한 줄에 갑옷 한 세트(세트 이름표 + 투구·흉갑·각반·부츠), 오른쪽 세로줄은 검 4자루입니다.")
+    w("메뉴는 6줄 상자 화면입니다. 왼쪽은 한 줄에 갑옷 한 세트(세트 이름표 + 투구·흉갑·각반·부츠)로 여섯 세트, "
+      f"오른쪽 세로줄은 {', '.join(x['name'] for x in sets[6:])} 세트(맨 위 이름표, 아래로 네 부위)와 검 4자루입니다.")
     w("")
-    w("## 갑옷 (몹 갑옷 6세트)")
+    w(f"## 갑옷 (몹 갑옷 {len(sets)}세트)")
     w("")
     w("재료는 `/갑옷` 명령어와 똑같습니다 (`../custom-items/mob-armor/README.md`). 대장장이 작업대 근처가 아니어도 모루에서 만들 수 있습니다.")
     w("")
@@ -497,7 +504,7 @@ def write_docs(sets, gives):
 
 def main():
     sets = MA.all_sets()
-    assert len(sets) <= 6
+    assert len(sets) <= 6 + len(EXTRA_COLS)
     gives = sword_gives()
     for sw in SWORDS:
         assert sw["name"] in gives, sw["name"]

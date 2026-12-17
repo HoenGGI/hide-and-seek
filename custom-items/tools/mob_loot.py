@@ -125,6 +125,18 @@ MOBS = [
      "main": ("leviathan_scale", "레비아탄 비늘", "전설", "비늘", "공허를 헤엄치던 거대한 비늘", "leviathan_scale"),
      "core": ("void_core", "공허의 핵", "전설", "핵", "들여다보면 끝이 없다", "void_core"),
      "main_drops": [1, 1, 1, 1, 0.5], "core_drops": [1, 0.3]},
+    {"dir": "voidstalker", "name": "공허 추적자", "mobs": ["VoidStalker"], "skill": "VoidStalker",
+     "main": ("stalker_hide", "공허 추적자 가죽", "희귀", "가죽", "빛을 삼키는 검보라 가죽", "hide_stalker"),
+     "core": ("phase_fang", "위상 송곳니", "영웅", "이빨", "물린 자리의 공간이 잠깐 일그러진다", "fang_phase"),
+     "main_drops": [1, 0.5], "core_drops": [0.2]},
+    {"dir": "chorusgolem", "name": "코러스 골렘", "mobs": ["ChorusGolem"], "skill": "ChorusGolem",
+     "main": ("purpur_plate", "퍼퍼 갑판", "희귀", "판", "코러스 줄기가 엉겨 굳은 보랏빛 판", "purpur_plate"),
+     "core": ("chorus_heart", "코러스 심장", "영웅", "심장", "꽃봉오리처럼 오므렸다 피었다 한다", "chorus_heart"),
+     "main_drops": [1, 1, 0.5], "core_drops": [0.3]},
+    {"dir": "voidjelly", "name": "공허 해파리", "mobs": ["VoidJelly"], "skill": "VoidJelly",
+     "main": ("jelly_membrane", "공허 해파리 갓", "고급", "막", "차갑고 말랑한 보랏빛 막", "membrane_void"),
+     "core": ("jelly_crystal", "해파리 결정", "희귀", "결정", "갓 꼭대기에서 자라던 작은 결정", "jelly_crystal"),
+     "main_drops": [1, 0.5], "core_drops": [0.2]},
     {"dir": "bluewhale", "name": "대왕고래", "mobs": ["BlueWhale"], "skill": "Whale",
      "main": ("baleen_plate", "고래수염 판", "영웅", "판", "휘어도 부러지지 않는 질긴 수염 판", "baleen"),
      "core": ("abyss_pearl", "심해 진주", "전설", "진주", "깊은 바다의 압력이 빚은 진주", "pearl"),
@@ -704,6 +716,13 @@ ART = {
     "osteoderm": lambda c: draw_osteoderm(c),
     "halo": lambda c: draw_halo(c),
     "void_core": lambda c: draw_orb(c, (60, 20, 90), (200, 110, 255), (230, 190, 255), inner="void"),
+    "hide_stalker": lambda c: draw_hide(c, (46, 32, 64), "stripes", accent=(140, 86, 196)),
+    "fang_phase": lambda c: draw_horn(c, curve((9, 28), (8, 18), (13, 9), (21, 3)), 4.2, 0.6, (232, 226, 210),
+                                      (110, 70, 150), power=0.9, tipcol=(190, 150, 236)),
+    "purpur_plate": lambda c: draw_scales(c, (172, 124, 172), (214, 178, 214), "plate"),
+    "chorus_heart": lambda c: draw_heart(c, (156, 108, 168), (104, 72, 108), (236, 214, 246)),
+    "membrane_void": lambda c: draw_membrane(c, (190, 148, 226), (130, 86, 176)),
+    "jelly_crystal": lambda c: draw_crystal(c, (176, 128, 228), (246, 232, 255)),
     "baleen": lambda c: draw_baleen(c),
     "pearl": lambda c: draw_orb(c, (196, 212, 226), (150, 176, 206), (255, 255, 255)),
     "volcano_shell": lambda c: draw_scales(c, (64, 62, 68), (255, 130, 30), "void"),
@@ -954,7 +973,7 @@ def write_docs(items):
     w.append("")
     w.append("## 갑옷 만들기")
     w.append("")
-    w.append("갑옷은 몹마다 한 벌이 아니라, 비슷한 몹 여러 마리의 재료를 섞어 만드는 **세트 6벌**입니다: "
+    w.append(f"갑옷은 몹마다 한 벌이 아니라, 비슷한 몹 여러 마리의 재료를 섞어 만드는 **세트 {len(armor_recipes.ARMOR_SETS)}벌**입니다: "
              "대장장이 작업대 근처에서 `/갑옷`. 자세한 내용은 `../mob-armor/README.md`.")
     w.append("")
     w.append("| 세트 | 등급 | 재료를 주는 몹 |")

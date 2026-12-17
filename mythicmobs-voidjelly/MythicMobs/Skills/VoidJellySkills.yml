@@ -1,0 +1,40 @@
+# 공허 해파리 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 공허 구슬: 갓을 들고 촉수를 펼쳐 힘을 모았다가 (zap 1.2초, 0.6초 = 12틱에 쏨)
+# 천천히 따라오는 보라색 구슬을 쏜다. 달려서 피할 수 있다. 맞으면 피해 4, 2초 동안 붕 뜸
+VoidJelly_Zap:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=24} true
+  Skills:
+  - state{mid=voidjelly;s=zap;li=0;lo=2} @self
+  - sound{s=block.amethyst_block.chime;v=2;p=0.6} @self
+  - delay 12
+  - sound{s=entity.shulker.shoot;v=1.5;p=0.8} @self
+  - missile{onTick=VoidJelly_Zap-Tick;onHit=VoidJelly_Zap-Hit;v=7;i=1;in=0.8;hR=0.8;vR=0.8;md=28;syo=0} @target
+
+VoidJelly_Zap-Tick:
+  Skills:
+  - effect:particles{p=reverse_portal;a=4;hs=0.15;vs=0.15} @origin
+  - effect:particles{p=witch;a=1;hs=0.1;vs=0.1} @origin
+
+VoidJelly_Zap-Hit:
+  Skills:
+  - damage{a=4}
+  - potion{type=LEVITATION;duration=40;level=0}
+  - sound{s=entity.shulker_bullet.hit;v=1.5;p=0.7}
+  - effect:particles{p=reverse_portal;a=30;hs=0.5;vs=0.5;y=1}
+
+# 밀쳐내기: 확 오므렸다가 자락과 촉수를 한꺼번에 펼친다 (pulse 1초, 0.4초 = 8틱에 펼침).
+# 주변 5칸의 상대를 밀어내고 피해 3, 어둠 2초
+VoidJelly_Pulse:
+  Cooldown: 10
+  Skills:
+  - state{mid=voidjelly;s=pulse;li=0;lo=2} @self
+  - delay 8
+  - sound{s=entity.puffer_fish.blow_out;v=1.5;p=0.6} @self
+  - damage{a=3} @PlayersInRadius{r=5}
+  - throw{velocity=8;velocityY=3} @PlayersInRadius{r=5}
+  - potion{type=DARKNESS;duration=40;level=0} @PlayersInRadius{r=5}
+  - effect:particlering{p=reverse_portal;r=3;points=30;a=1;y=0.5} @self

@@ -1,0 +1,61 @@
+# 공허 추적자 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# 등장: 땅속(공허)에서 머리부터 솟아올라 몸을 털고 가시를 세운다 (appear 1.8초)
+VoidStalker_Appear:
+  Skills:
+  - state{mid=voidstalker;s=appear;li=0;lo=3} @self
+  - sound{s=entity.enderman.teleport;v=1.2;p=0.6} @self
+  - effect:particles{p=reverse_portal;a=60;hs=0.8;vs=0.3;y=0.2} @self
+
+# 공허 잠기기: 5~20칸 떨어진 상대에게 웅크렸다가 땅속으로 스르르 잠긴 뒤 (0.5초 = 10틱)
+# 상대 곁에서 솟아올라 바로 문다. 물리면 피해 7, 나약함 3초
+VoidStalker_Phase:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=20} true
+  - targetwithin{d=5} false
+  Skills:
+  - state{mid=voidstalker;s=phase;li=0;lo=1} @self
+  - sound{s=entity.enderman.teleport;v=1.5;p=0.5} @self
+  - effect:particles{p=portal;a=60;hs=0.8;vs=0.4;y=0.4} @self
+  - delay 10
+  - teleport{spreadh=2;spreadv=0} @target
+  - effect:particles{p=reverse_portal;a=60;hs=0.8;vs=0.4;y=0.2} @self
+  - sound{s=entity.enderman.teleport;v=1.5;p=0.7} @self
+  - delay 15
+  - state{mid=voidstalker;s=attack;li=0;lo=1} @self
+  - sound{s=entity.fox.bite;v=1.5;p=0.5} @self
+  - damage{a=7} @PlayersInRadius{r=2.5}
+  - potion{type=WEAKNESS;duration=60;level=0} @PlayersInRadius{r=2.5}
+
+# 물어 찢기: 3칸 안의 상대를 연달아 두 번 물고 흔든다 (rend 1초, 0.25초 = 5틱, 0.6초 = 12틱에 물기)
+VoidStalker_Rend:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=3} true
+  Skills:
+  - state{mid=voidstalker;s=rend;li=0;lo=1} @self
+  - delay 5
+  - sound{s=entity.fox.bite;v=1.5;p=0.6} @self
+  - damage{a=4} @target
+  - delay 7
+  - sound{s=entity.fox.bite;v=1.5;p=0.5} @self
+  - damage{a=4} @target
+  - potion{type=WEAKNESS;duration=60;level=0} @target
+  - effect:particles{p=portal;a=20;hs=0.4;vs=0.4;y=1} @target
+
+# 울부짖기: 엉덩이를 내리고 고개를 쳐들어 울부짖는다 (howl 1.6초, 0.6초 = 12틱에 소리).
+# 5초 동안 신속 II, 주변 10칸의 상대에게 어둠 3초
+VoidStalker_Howl:
+  Cooldown: 25
+  Conditions:
+  - targetwithin{d=16} true
+  Skills:
+  - state{mid=voidstalker;s=howl;li=0;lo=2} @self
+  - delay 12
+  - sound{s=entity.enderman.scream;v=1.5;p=0.6} @self
+  - sound{s=entity.wolf.howl;v=1;p=0.6} @self
+  - potion{type=SPEED;duration=100;level=1} @self
+  - potion{type=DARKNESS;duration=60;level=0} @PlayersInRadius{r=10}
+  - effect:particlering{p=reverse_portal;r=3;points=30;a=1;y=0.5} @self

@@ -1,0 +1,16 @@
+# 코러스 골렘 자연 스폰 (MythicMobs RandomSpawns)
+# 코러스 숲이 자라는 엔드 고지대와 중지대의 땅 위에, 주변 128칸 안에 한 마리도 없을 때만 드물게 나온다.
+# 드래곤 싸움에 끼어들지 않게 가운데 섬(the_end)에는 나오지 않는다.
+ChorusGolemOuterEnd:
+  Action: ADD
+  MobType: ChorusGolem
+  Worlds: world_the_end
+  Biomes:
+  - end_highlands
+  - end_midlands
+  PositionType: LAND
+  Chance: 0.003
+  Priority: 1
+  Cooldown: 300
+  Conditions:
+  - mobsinradius{types=ChorusGolem;a=<1;r=128} true

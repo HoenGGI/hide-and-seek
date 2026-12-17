@@ -1,0 +1,51 @@
+# 공허 추적자 (MythicMobs 5 + BetterModel)
+# 엔드 바깥 섬을 홀로 떠도는 날씬한 사냥개. 등에 결정 가시가 돋아 있다.
+# 멀리 있는 상대에게는 땅속(공허)으로 스르르 잠겼다가 곁에서 솟아올라 문다.
+# 소환: /mm mobs spawn VoidStalker
+VoidStalker:
+  Type: OCELOT                # 날렵하게 뛰어다니고 근접 공격이 되는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&5공허 추적자'
+  Health: 60
+  Damage: 8
+  Armor: 4
+  Options:
+    MovementSpeed: 0.36
+    KnockbackResistance: 0.3
+    FollowRange: 24
+    Silent: true              # 오실롯 소리 끄기
+    PreventOtherDrops: true
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  AIGoalSelectors:
+  - clear
+  - float
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=voidstalker} @self ~onSpawn
+  - skill{s=VoidStalker_Appear} @self ~onSpawn
+  # 생선을 줘도 길들여지거나 새끼를 낳지 않게
+  - cancelevent @self ~onInteract
+  # 물기 / 맞았을 때
+  - state{mid=voidstalker;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.fox.bite;v=1.2;p=0.6} @self ~onAttack
+  - state{mid=voidstalker;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.enderman.hurt;v=1;p=1.4} @self ~onDamaged
+  # 맞으면 가끔 울부짖어 빨라지고 주변을 어둡게
+  - skill{s=VoidStalker_Howl} @self ~onDamaged 0.25
+  # 사냥: 멀면 공허로 잠겼다가 곁에서 솟아오르기, 가까우면 물어 찢기
+  - skill{s=VoidStalker_Phase} @self ~onTimer:40
+  - skill{s=VoidStalker_Rend} @self ~onTimer:30
+  - sound{s=entity.endermite.ambient;v=1;p=0.5} @self ~onTimer:200 0.3
+  - sound{s=entity.enderman.death;v=1;p=1.5} @self ~onDeath
+  - effect:particles{p=portal;a=80;hs=1;vs=0.6;y=0.6} @self ~onDeath
+  - skill{s=VoidStalker_Loot} @self ~onDeath   # 갑옷 재료 전리품 (VoidStalkerLoot.yml)
+  Drops:
+  - ender_pearl 1to2 0.6
+  - amethyst_shard 1to3 0.5

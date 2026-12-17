@@ -1,6 +1,6 @@
 """몹 갑옷 세트 정의 (mob_armor.py 와 mob_loot.py 가 같이 쓴다).
 
-세트 하나에 여러 몹의 전리품을 섞어 쓴다. 몹 22종의 재료 44개가 모두 어느 한 세트에 들어간다.
+세트 하나에 여러 몹의 전리품을 섞어 쓴다. 몹 25종의 재료 50개가 모두 어느 한 세트에 들어간다.
 recipe: 부위 -> [(재료 아이디, 개수)]. 재료 아이디는 mob_loot.MOBS 의 main/core 아이디.
 
 모양: pattern(무늬), base(바탕), trim(테두리 장식), accent(문장, 무늬색), deco(투구 장식)
@@ -62,6 +62,15 @@ ARMOR_SETS = [
          attrs=[("attack_damage", 0.75, "add_value"), ("max_health", 1.0, "add_value")],
          bonus=["strength1", "resist1", "rage"],
          flavor="땅과 공허의 거수들을 꺾은 자의 갑옷"),
+    dict(key="voidwalker", name="공허 걸음", tier=4,
+         recipe={"helmet": [("stalker_hide", 3), ("phase_fang", 1)],
+                 "chestplate": [("purpur_plate", 4), ("stalker_hide", 3), ("chorus_heart", 1)],
+                 "leggings": [("purpur_plate", 3), ("jelly_membrane", 3)],
+                 "boots": [("jelly_membrane", 3), ("jelly_crystal", 1)]},
+         pattern="void", base=(150, 106, 164), trim=(58, 40, 80), accent=(232, 228, 170), deco="crest",
+         attrs=[("safe_fall_distance", 1.0, "add_value"), ("movement_speed", 0.02, "add_multiplied_base")],
+         bonus=["nolevi", "glide", "speed1"],
+         flavor="엔드 섬 사이를 건너는 자의 가벼운 갑옷"),
 ]
 
 PIECE_NAMES = {"helmet": "투구", "chestplate": "흉갑", "leggings": "각반", "boots": "부츠"}

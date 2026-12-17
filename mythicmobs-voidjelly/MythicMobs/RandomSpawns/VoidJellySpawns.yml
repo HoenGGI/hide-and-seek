@@ -1,0 +1,18 @@
+# 공허 해파리 자연 스폰 (MythicMobs RandomSpawns)
+# 엔드 바깥 섬들의 땅 위에서 생겨 떠오른다. 주변 64칸 안에 4마리 미만일 때만 나온다.
+# 드래곤 싸움에 끼어들지 않게 가운데 섬(the_end)에는 나오지 않는다.
+VoidJellyOuterEnd:
+  Action: ADD
+  MobType: VoidJelly
+  Worlds: world_the_end
+  Biomes:
+  - end_highlands
+  - end_midlands
+  - small_end_islands
+  - end_barrens
+  PositionType: LAND
+  Chance: 0.01
+  Priority: 1
+  Cooldown: 60
+  Conditions:
+  - mobsinradius{types=VoidJelly;a=<4;r=64} true

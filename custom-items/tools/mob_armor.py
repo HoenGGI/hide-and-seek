@@ -1,6 +1,6 @@
 """몹 갑옷 세트 만들기: python3 custom-items/tools/mob_armor.py
 
-몹 전리품(custom-items/mob-loot)으로 만드는 갑옷 6벌 (투구·흉갑·각반·부츠).
+몹 전리품(custom-items/mob-loot)으로 만드는 갑옷 7벌 (투구·흉갑·각반·부츠).
 세트마다 비슷한 몹 여러 마리의 재료를 섞어 쓴다. 세트와 재료는 armor_recipes.py 에 있다.
   - 부위마다: 방어력·방어 강도 (등급별) + 세트다운 작은 능력치 (예: 낙하 피해 감소, 물속 이동)
   - 네 부위를 다 입으면: 세트 효과 (mob_armor.sk 가 1초마다 확인해서 건다)
@@ -53,7 +53,7 @@ BONUS_TEXT = {
     "cold": "가루눈 추위 피해 없음", "sprint_strength": "달리는 동안 힘 I", "water_strength1": "물속에서 힘 I",
     "water_strength2": "물속에서 힘 II", "water_resist1": "물속에서 저항 I", "water_resist2": "물속에서 저항 II",
     "rage": "체력이 5칸 이하면 힘 II", "day_regen": "낮에 재생 I", "resist1": "저항 I", "strength1": "힘 I",
-    "regen": "재생 I",
+    "regen": "재생 I", "nolevi": "공중 부양에 걸리지 않음",
 }
 ATTR_TEXT = {
     "movement_speed": "이동 속도", "attack_damage": "공격력", "burning_time": "불타는 시간", "safe_fall_distance": "안전 낙하 높이",
@@ -1148,6 +1148,9 @@ def write_skript(sets):
     w('\t\tif mobArmorHas({_p}, "speed1") is true:')
     w("\t\t\tapply potion effect of speed of tier 1 for 3 seconds to {_p}:")
     w("\t\t\t\thide the effect's particles")
+    w('\t\tif mobArmorHas({_p}, "nolevi") is true:')
+    w("\t\t\tif {_p} has potion effect levitation:")
+    w("\t\t\t\tremove levitation from {_p}")
     w('\t\tif mobArmorHas({_p}, "jump1") is true:')
     w("\t\t\tapply potion effect of jump boost of tier 1 for 3 seconds to {_p}:")
     w("\t\t\t\thide the effect's particles")

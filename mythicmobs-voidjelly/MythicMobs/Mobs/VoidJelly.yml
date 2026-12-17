@@ -1,0 +1,43 @@
+# 공허 해파리 (MythicMobs 5 + BetterModel)
+# 엔드 섬 사이 허공을 둥실둥실 떠다니는 커다란 해파리. 눈은 없다.
+# 공중에서 빙빙 돌다가 내려와 촉수로 쏘고, 천천히 따라오는 공허 구슬을 쏘아 상대를 붕 띄운다.
+# 맞으면 가끔 자락을 확 펼쳐 주변을 밀쳐낸다.
+# 소환: /mm mobs spawn VoidJelly
+VoidJelly:
+  Type: PHANTOM               # 하늘을 떠다니며 빙빙 돌고 내려오는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&d공허 해파리'
+  Health: 40
+  Damage: 5
+  Armor: 2
+  Options:
+    FollowRange: 32
+    Silent: true              # 팬텀 소리 끄기
+    PreventOtherDrops: true   # 팬텀 막 안 떨어뜨리기
+    PreventSunburn: true      # 낮에 타지 않게 (오버월드로 데려갔을 때)
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  Skills:
+  # 모델 입히기 (idle=떠 있기, walk=헤엄, death 는 BetterModel 이 알아서 재생)
+  - model{mid=voidjelly} @self ~onSpawn
+  - state{mid=voidjelly;s=appear;li=0;lo=3} @self ~onSpawn
+  - effect:particles{p=reverse_portal;a=40;hs=0.8;vs=0.8;y=1} @self ~onSpawn
+  # 촉수 쏘기 / 맞았을 때
+  - state{mid=voidjelly;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.slime.attack;v=1;p=1.4} @self ~onAttack
+  - potion{type=POISON;duration=60;level=0} @target ~onAttack
+  - state{mid=voidjelly;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.squid.hurt;v=1;p=0.7} @self ~onDamaged
+  # 맞으면 가끔 밀쳐내기
+  - skill{s=VoidJelly_Pulse} @self ~onDamaged 0.3
+  # 공허 구슬 (전투 중)
+  - skill{s=VoidJelly_Zap} @self ~onTimer:60
+  - sound{s=entity.squid.ambient;v=1;p=0.6} @self ~onTimer:160 0.4
+  - sound{s=entity.squid.death;v=1.2;p=0.6} @self ~onDeath
+  - effect:particles{p=portal;a=80;hs=1;vs=1.5;y=0.5} @self ~onDeath
+  - skill{s=VoidJelly_Loot} @self ~onDeath   # 갑옷 재료 전리품 (VoidJellyLoot.yml)
+  Drops:
+  - slime_ball 1to3 0.7
+  - ender_pearl 1 0.3

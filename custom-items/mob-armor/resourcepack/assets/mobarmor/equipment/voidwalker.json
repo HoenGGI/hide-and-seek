@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mobarmor:voidwalker"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mobarmor:voidwalker"
+      }
+    ]
+  }
+}

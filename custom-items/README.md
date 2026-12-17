@@ -8,8 +8,8 @@
 | 검은 가죽 장갑 (평범한 장갑 한 쌍, 양손에 낌, 끼어도 무술 기술이 그대로 나감, `/장갑`으로 제작) | `gloves/` | `gloves:leather_glove` |
 | 지팡이 세트 (일반 견습 · 고급 화염 · 희귀 서리 · 영웅 뇌전 · 전설 성좌) | `staffs/` | `staffs:apprentice_staff` 등 |
 | 천사의 날개 (천국 느낌 겉날개) | `angel-wings/` | `heaven:angel_wings` |
-| 몹 전리품 (갑옷 재료 44종, 커스텀 몹 22종이 떨굼) | `mob-loot/` | `loot:bison_hide` 등 |
-| 몹 갑옷 세트 (6벌, 여러 몹 재료를 섞어 `/갑옷`으로 제작, 세트 효과) | `mob-armor/` | `mobarmor:hunter_helmet` 등, 입은 모습 `mobarmor:hunter` |
+| 몹 전리품 (갑옷 재료 50종, 커스텀 몹 25종이 떨굼) | `mob-loot/` | `loot:bison_hide` 등 |
+| 몹 갑옷 세트 (7벌, 여러 몹 재료를 섞어 `/갑옷`으로 제작, 세트 효과) | `mob-armor/` | `mobarmor:hunter_helmet` 등, 입은 모습 `mobarmor:hunter` |
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 우클릭 → 요리 메뉴) | `custom-food/` | `food:potato_soup` 등 |
 
 

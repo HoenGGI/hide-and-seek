@@ -1,0 +1,53 @@
+# 코러스 골렘 (MythicMobs 5 + BetterModel)
+# 엔드 고지대의 코러스 숲을 지키는 키 2.8블록의 퍼퍼 거인. 어깨와 등에 코러스 꽃이 핀다.
+# 느리지만 묵직하다. 땅을 내리찍어 주변을 공중으로 띄우고, 꽃봉오리를 뜯어 던지고, 꽃을 피워 상처를 아물린다.
+# 소환: /mm mobs spawn ChorusGolem
+ChorusGolem:
+  Type: IRON_GOLEM            # 크고 근접 공격이 되며 해에 타지 않는 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&d코러스 골렘'
+  Health: 220
+  Damage: 15
+  Armor: 10
+  Options:
+    MovementSpeed: 0.22
+    KnockbackResistance: 1
+    FollowRange: 24
+    Silent: true              # 철 골렘 소리 끄기
+    PreventOtherDrops: true   # 철, 양귀비 안 떨어뜨리기
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - attacker
+  - players
+  AIGoalSelectors:
+  - clear
+  - float
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  - randomlookaround
+  Skills:
+  # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
+  - model{mid=chorusgolem} @self ~onSpawn
+  - skill{s=ChorusGolem_Appear} @self ~onSpawn
+  # 양귀비 주기 같은 상호작용 막기
+  - cancelevent @self ~onInteract
+  # 주먹 / 맞았을 때
+  - state{mid=chorusgolem;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.iron_golem.attack;v=1.5;p=0.6} @self ~onAttack
+  - state{mid=chorusgolem;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.iron_golem.hurt;v=1;p=0.6} @self ~onDamaged
+  - sound{s=block.chorus_flower.death;v=1;p=0.8} @self ~onDamaged 0.5
+  # 특수 공격 (전투 중) / 회복
+  - skill{s=ChorusGolem_Slam} @self ~onTimer:40
+  - skill{s=ChorusGolem_Throw} @self ~onTimer:50
+  - skill{s=ChorusGolem_Bloom} @self ~onTimer:100
+  - sound{s=block.chorus_flower.grow;v=1;p=0.6} @self ~onTimer:200 0.4
+  - sound{s=entity.iron_golem.death;v=1.5;p=0.6} @self ~onDeath
+  - effect:particles{p=reverse_portal;a=150;hs=1.5;vs=2;y=1.5} @self ~onDeath
+  - skill{s=ChorusGolem_Loot} @self ~onDeath   # 갑옷 재료 전리품 (ChorusGolemLoot.yml)
+  Drops:
+  - chorus_fruit 4to8 1
+  - popped_chorus_fruit 2to4 0.6
+  - purpur_block 2to6 0.5
+  - chorus_flower 1 0.3

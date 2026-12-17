@@ -29,7 +29,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 10개를 하나로 합친 팩입니다 (파일 1219개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국문 리소스팩 10개를 하나로 합친 팩입니다 (파일 1252개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -46,8 +46,8 @@
 | 무술 (주먹 기술) | O | O | `fist.sk` | `custom-items/fist/README.md` |
 | 검은 가죽 장갑 (한 쌍, 양손) | O | - | `gloves.sk` | `custom-items/gloves/README.md` |
 | 천사의 날개 (겉날개) | O | - | - | `custom-items/angel-wings/README.md` |
-| 몹 전리품 (갑옷 재료 44종, 몹 22종이 떨굼) | O | - | - | `custom-items/mob-loot/README.md` |
-| 몹 갑옷 세트 (6벌, 여러 몹 재료를 섞어 제작, 세트 효과) | O | - | `mob_armor.sk` | `custom-items/mob-armor/README.md` |
+| 몹 전리품 (갑옷 재료 50종, 몹 25종이 떨굼) | O | - | - | `custom-items/mob-loot/README.md` |
+| 몹 갑옷 세트 (7벌, 여러 몹 재료를 섞어 제작, 세트 효과) | O | - | `mob_armor.sk` | `custom-items/mob-armor/README.md` |
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴) | O | - | `cooking_food.sk` | `custom-items/custom-food/README.md` |
 
 ### 천국 차원
@@ -56,12 +56,13 @@
 |---|---|---|
 | 천국 차원 + 천국문 (발광석 틀 + 물) | `천국_데이터팩.zip`, `heaven.sk`, 천국문 그림은 통합 리소스팩에 | `dimension-heaven/README.md` |
 
-### 커스텀 몹 (25종)
+### 커스텀 몹 (28종)
 
 | 몹 | 소환 명령어 | 비고 |
 |---|---|---|
 | 들소 | `/mm mobs spawn Bison` |  |
 | 대왕고래 | `/mm mobs spawn BlueWhale` |  |
+| 코러스 골렘 | `/mm mobs spawn ChorusGolem` |  |
 | 철판 화덕 | `/mm mobs spawn CookingGriddle` | 요리 기구 (`cooking_stations.sk`와 함께) |
 | 가마솥 | `/mm mobs spawn CookingPot` | 요리 기구 (`cooking_stations.sk`와 함께) |
 | 악어 | `/mm mobs spawn Crocodile` |  |
@@ -84,6 +85,8 @@
 | 눈표범 | `/mm mobs spawn SnowLeopard` |  |
 | 티라노사우루스 | `/mm mobs spawn TRex` |  |
 | 트로오돈 | `/mm mobs spawn Troodon` |  |
+| 공허 해파리 | `/mm mobs spawn VoidJelly` |  |
+| 공허 추적자 | `/mm mobs spawn VoidStalker` |  |
 | 화산 거북 | `/mm mobs spawn VolcanoTortoise` | 네더 보스 |
 
 몹마다 자세한 설명은 `mythicmobs-<이름>/README.md`에 있습니다.
@@ -105,7 +108,7 @@ Skript 없이 주려면 `아이템_지급_명령어.txt`의 `/give` 명령어를
 
 ## 7. 몹 갑옷 세트
 
-여러 몹의 재료를 섞어 만드는 갑옷 6벌(사냥꾼, 설원 모피, 심해, 천상, 용암, 폭군)입니다. 대장장이 작업대 근처에서 `/갑옷` (목록), `/갑옷 사냥꾼 흉갑` (만들기).
+여러 몹의 재료를 섞어 만드는 갑옷 7벌(사냥꾼, 설원 모피, 심해, 천상, 용암, 폭군, 공허 걸음)입니다. 대장장이 작업대 근처에서 `/갑옷` (목록), `/갑옷 사냥꾼 흉갑` (만들기).
 네 부위를 다 입으면 세트 효과가 켜집니다. 오피는 `/갑옷 <세트> 전부 [플레이어]`로 재료 없이 줄 수 있습니다. 자세한 내용은 `custom-items/mob-armor/README.md`.
 
 ## 7-1. 장갑

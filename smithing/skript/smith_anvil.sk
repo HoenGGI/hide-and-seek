@@ -6,7 +6,7 @@
 #
 #   /대장간 [플레이어]   (오피) 설치 아이템 '대장장이의 모루' 받기
 #   설치 아이템을 바닥에 놓으면 모루(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.
-#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트 x 4부위, 오른쪽: 검 4자루)
+#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트, 오른쪽 세로줄: 나머지 갑옷 세트, 검 4자루)
 #   웅크리고 빈손 우클릭  -> 회수 (만드는 중에는 안 됨)
 #   메뉴에서 누르면 재료를 빼고 망치질 애니메이션 -> 시간이 다 되면 완성 애니메이션과 함께 아이템을 준다.
 
@@ -64,6 +64,14 @@ on load:
 	set {-smith::slot::47} to "a:폭군:흉갑"
 	set {-smith::slot::48} to "a:폭군:각반"
 	set {-smith::slot::49} to "a:폭군:부츠"
+	set {-smith::slot::6} to "label:공허걸음"
+	set {-smith::setkey::공허걸음} to "voidwalker"
+	set {-smith::settime::공허걸음} to 8
+	set {-smith::setcolor::공허걸음} to "&d"
+	set {-smith::slot::15} to "a:공허걸음:투구"
+	set {-smith::slot::24} to "a:공허걸음:흉갑"
+	set {-smith::slot::33} to "a:공허걸음:각반"
+	set {-smith::slot::42} to "a:공허걸음:부츠"
 	set {-smith::pieceid::투구} to "helmet"
 	set {-smith::piecebase::투구} to leather helmet
 	set {-smith::pieceid::흉갑} to "chestplate"
@@ -72,7 +80,7 @@ on load:
 	set {-smith::piecebase::각반} to leather leggings
 	set {-smith::pieceid::부츠} to "boots"
 	set {-smith::piecebase::부츠} to leather boots
-	set {-smith::slot::16} to "s:wooden_katana"
+	set {-smith::slot::17} to "s:wooden_katana"
 	set {-smith::sname::wooden_katana} to "목도"
 	set {-smith::scolor::wooden_katana} to "&f"
 	set {-smith::stier::wooden_katana} to "일반"
@@ -92,7 +100,7 @@ on load:
 	set {-smith::needitem::wooden_katana::3} to string
 	set {-smith::needcount::wooden_katana::3} to 2
 	set {-smith::needname::wooden_katana::3} to "실"
-	set {-smith::slot::25} to "s:iron_longsword"
+	set {-smith::slot::26} to "s:iron_longsword"
 	set {-smith::sname::iron_longsword} to "철 롱소드"
 	set {-smith::scolor::iron_longsword} to "&a"
 	set {-smith::stier::iron_longsword} to "고급"
@@ -116,7 +124,7 @@ on load:
 	set {-smith::needitem::iron_longsword::4} to redstone
 	set {-smith::needcount::iron_longsword::4} to 2
 	set {-smith::needname::iron_longsword::4} to "레드스톤"
-	set {-smith::slot::34} to "s:diamond_rapier"
+	set {-smith::slot::35} to "s:diamond_rapier"
 	set {-smith::sname::diamond_rapier} to "다이아 레이피어"
 	set {-smith::scolor::diamond_rapier} to "&b"
 	set {-smith::stier::diamond_rapier} to "희귀"
@@ -140,7 +148,7 @@ on load:
 	set {-smith::needitem::diamond_rapier::4} to amethyst shard
 	set {-smith::needcount::diamond_rapier::4} to 4
 	set {-smith::needname::diamond_rapier::4} to "자수정 조각"
-	set {-smith::slot::43} to "s:tyrant_twinblade"
+	set {-smith::slot::44} to "s:tyrant_twinblade"
 	set {-smith::sname::tyrant_twinblade} to "폭군 쌍검"
 	set {-smith::scolor::tyrant_twinblade} to "&d"
 	set {-smith::stier::tyrant_twinblade} to "영웅"
@@ -164,7 +172,7 @@ on load:
 	set {-smith::needitem::tyrant_twinblade::4} to leather
 	set {-smith::needcount::tyrant_twinblade::4} to 4
 	set {-smith::needname::tyrant_twinblade::4} to "가죽"
-	set {-smith::slot::7} to "label:검"
+	set {-smith::slot::8} to "label:검"
 
 # ---------------------------------------------------------------- 애니메이션 신호
 function smithSignal(station: entity, sig: text):

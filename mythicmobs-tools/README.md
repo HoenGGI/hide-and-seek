@@ -21,6 +21,9 @@ python3 mythicmobs-tools/sealion.py      # -> mythicmobs-sealion/sealion.bbmodel
 python3 mythicmobs-tools/orca.py         # -> mythicmobs-orca/orca.bbmodel, orca.png
 python3 mythicmobs-tools/salamander.py   # -> mythicmobs-salamander/salamander.bbmodel, salamander.png
 python3 mythicmobs-tools/enderleviathan.py  # -> mythicmobs-enderleviathan/enderleviathan.bbmodel, enderleviathan.png
+python3 mythicmobs-tools/voidstalker.py   # -> mythicmobs-voidstalker/voidstalker.bbmodel, voidstalker.png
+python3 mythicmobs-tools/chorusgolem.py   # -> mythicmobs-chorusgolem/chorusgolem.bbmodel, chorusgolem.png
+python3 mythicmobs-tools/voidjelly.py     # -> mythicmobs-voidjelly/voidjelly.bbmodel, voidjelly.png
 python3 mythicmobs-tools/skymanta.py     # -> mythicmobs-skymanta/skymanta.bbmodel, skymanta.png
 python3 mythicmobs-tools/seraph.py       # -> mythicmobs-seraph/seraph.bbmodel, seraph.png
 python3 mythicmobs-tools/skylion.py      # -> mythicmobs-skylion/skylion.bbmodel, skylion.png
