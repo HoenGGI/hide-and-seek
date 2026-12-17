@@ -25,7 +25,7 @@ ITEMS = [
     ("cherry-blossom-sword", "매화도 (예전 이름 벚꽃 검)", "벚꽃검_리소스팩.zip", "벚꽃검_데이터팩.zip", "skript/cherry_sword.sk"),
     ("swords", "검 세트 (목도 · 철 롱소드 · 다이아 레이피어 · 폭군 쌍검 · 티렉스 이빨)",
      "검세트_리소스팩.zip", "검세트_이펙트_데이터팩.zip", "skript/swords.sk"),
-    ("staffs", "지팡이 세트 (견습 · 화염 · 서리 · 뇌전) + 마법 수련 (엘프)",
+    ("staffs", "지팡이 세트 (견습 · 화염 · 서리 · 뇌전 · 전설 성좌) + 마법 수련 (엘프)",
      "지팡이세트_리소스팩.zip", "지팡이세트_이펙트_데이터팩.zip", "skript/staffs.sk"),
     ("fist", "무술 (주먹 기술)", "주먹_리소스팩.zip", "주먹_이펙트_데이터팩.zip", "skript/fist.sk"),
     ("gloves", "검은 가죽 장갑 (한 쌍, 양손)", "장갑_리소스팩.zip", None, "skript/gloves.sk"),

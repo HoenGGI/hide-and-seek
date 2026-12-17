@@ -282,6 +282,23 @@ def sym_grove(d, w, c1, c2, c3):
         d.polygon(P(w, 32 + s_ * 4, 30, 32 + s_ * 14, 20, 32 + s_ * 22, 24, 32 + s_ * 12, 34), fill=c2)
 
 
+def sym_meteor(d, w, c1, c2, c3):
+    # 유성: 오른쪽 아래로 떨어지는 둥근 머리 + 뒤로 길게 늘어진 꼬리 세 줄
+    for k, (dx, dy, wd) in enumerate(((0, 0, 5), (-5, 5, 2), (5, -5, 2))):
+        d.line(P(w, 6 + dx, 6 + dy, 36 + dx * 0.4, 36 + dy * 0.4), fill=c3 if k else c1, width=wd * w)
+    d.ellipse(P(w, 30, 30, 56, 56), fill=c1)
+    d.ellipse(P(w, 36, 36, 50, 50), fill=c2)
+
+
+def sym_shower(d, w, c1, c2, c3):
+    # 유성우: 비스듬히 떨어지는 작은 유성 셋 + 바닥 고리
+    d.ellipse(P(w, 6, 46, 58, 60), outline=c3, width=3 * w)
+    for x, y, r in ((40, 30, 7), (22, 40, 6), (50, 12, 5)):
+        d.line(P(w, x - 3 * r, y - 3 * r, x, y), fill=c1, width=3 * w)
+        d.ellipse(P(w, x - r, y - r, x + r, y + r), fill=c1)
+        d.ellipse(P(w, x - r / 2, y - r / 2, x + r / 2, y + r / 2), fill=c2)
+
+
 # ---------------------------------------------------------------- 칸 한 장
 def icon(sym, sec, cd, hint, pal):
     s = SS
@@ -329,6 +346,7 @@ ICE = ((150, 220, 255), (240, 252, 255), (70, 150, 220), (160, 225, 255))
 VOLT = ((255, 225, 80), (255, 252, 220), (190, 140, 30), (255, 225, 90))
 AURA = ((222, 228, 240), (255, 255, 255), (120, 132, 156), (226, 232, 244))
 LEAF = ((120, 225, 140), (232, 255, 236), (40, 130, 80), (130, 230, 150))
+COSMO = ((190, 150, 255), (255, 246, 214), (110, 60, 200), (255, 214, 120))
 
 # 세트: (아이템 폴더, 네임스페이스, 리소스팩 zip, [(쿨타임 키, 그림, 기본 쿨타임, 키 안내, 팔레트), ...])
 # 칸 번호(i)는 목록 순서다. 스크립트의 글자도 이 순서를 따른다.
@@ -355,6 +373,9 @@ SETS = {
         ("m_bind", sym_vine, 10, "⇧L", LEAF),
         ("m_star", sym_starfall, 9, "↑L", LEAF),
         ("m_grove", sym_grove, 20, "F", LEAF),
+        # 전설 성좌 지팡이
+        ("meteor", sym_meteor, 6, "R", COSMO),
+        ("shower", sym_shower, 16, "⇧R", COSMO),
     ]),
     "fist": ("fist", "fist", "주먹_리소스팩.zip", [
         ("dash", sym_fist_dash, 5, "»L", AURA),

@@ -1,8 +1,9 @@
 """지팡이 세트 모델 생성: python3 custom-items/tools/staff_set.py
 (보통은 staffs_fx.py 를 실행하면 이 파일도 같이 돌아서 모델 + 이펙트 + 데이터팩이 한 번에 만들어진다)
 
-등급마다 원소가 다른 마법 지팡이 네 개. 검 세트(sword_set.py)와 같은 복셀 스타일과 텍스처 배치를 쓴다.
-  일반 견습 지팡이(비전) / 고급 화염 지팡이 / 희귀 서리 지팡이 / 영웅 뇌전 지팡이
+등급마다 원소가 다른 마법 지팡이 다섯 개. 검 세트 고급판과 같은 방식(텍스처 밀도 6, 3차원 위치로 칠하기)으로 만든다.
+모양은 staff_models.py 에 있다 (아래 shape_* 함수는 예전 저해상도 모양으로, 지금은 쓰지 않는다).
+  일반 견습 지팡이(비전) / 고급 화염 지팡이 / 희귀 서리 지팡이 / 영웅 뇌전 지팡이 / 전설 성좌 지팡이(별)
 지팡이 머리의 수정·보석·구슬은 어두운 곳에서도 빛난다 (모델 light_emission).
 
 결과 (custom-items/staffs/):
@@ -20,6 +21,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cherry_sword as cs  # noqa: E402  (텍스처 배치)
 import sword_set as ss  # noqa: E402  (칠하기 규칙, 인벤토리 크기 계산, 명령어 문자열)
+import staff_models as smod  # noqa: E402  (고급판 모양: 텍스처 밀도 6, 3차원 위치로 칠하기)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "staffs")
@@ -208,9 +210,9 @@ def shape_thunder():
     return parts
 
 
-SHAPES = {"apprentice": shape_apprentice, "fire": shape_fire, "frost": shape_frost, "thunder": shape_thunder}
+SHAPES = smod.SHAPES
 
-TIERS = ss.TIERS
+TIERS = dict(ss.TIERS, 전설="gold")
 
 # skills: 아이템 설명에 들어가는 줄. 스킬 숫자는 staffs.sk 와 같게 맞춘다
 STAFFS = [
@@ -251,6 +253,14 @@ STAFFS = [
                 "gold": (236, 196, 84), "gold_hi": (255, 232, 140), "gold_d": (184, 136, 48), "leather": (40, 36, 44),
                 "orb": (255, 222, 80), "orb_hi": (255, 252, 214), "orb_d": (226, 160, 30)},
     },
+    {
+        "id": "celestial_staff", "name": "성좌 지팡이", "tier": "전설", "shape": "celestial",
+        "skills": ["때리기: 별똥 (맞은 적 위로 작은 별이 떨어져 피해 5)",
+                   "우클릭: 유성 (바라보는 곳에 유성이 떨어져 주변 3.5칸 피해 14, 밀어냄, 쿨타임 6초)",
+                   "웅크리고 우클릭: 유성우 (바라보는 곳 주변에 유성 7개, 하나에 주변 2.5칸 피해 8, 쿨타임 16초)"],
+        "desc": "별자리를 새긴 밤하늘빛 자루, 자수정을 박은 금 왕관 위로 은빛 초승달이 감싼 여덟 갈래 별 수정",
+        "pal": {},
+    },
 ]
 BASE = "stick"          # 쓰기 동작이 없는 막대기 (우클릭해도 아무 일 없이 스킬만 나간다)
 
@@ -275,16 +285,18 @@ def give_command(k):
 def build_one(k):
     cs.PAL = dict(k["pal"])
     cs.PARTS = SHAPES[k["shape"]]()
-    for t in (64, 128, 256):
+    cs.D = smod.HQ_D
+    for t in (256, 512, 1024, 2048):                      # 부품이 다 들어가는 가장 작은 텍스처
         cs.T = t
         try:
             img, elements = cs.build()
             break
         except SystemExit:
             continue
+    names, level = smod.GLOW[k["shape"]]
     for e in elements:
-        if e["name"].startswith(GLOW):
-            e["light_emission"] = 12
+        if e["name"].startswith(names):
+            e["light_emission"] = level
     gui_scale, gui_move = ss.gui_fit(elements)
     model = {
         "parent": "minecraft:item/handheld",
@@ -300,7 +312,7 @@ write = ss.write
 
 
 def main():
-    base_parts, base_pal, base_t = cs.PARTS, dict(cs.PAL), cs.T
+    base_parts, base_pal, base_t, base_d = cs.PARTS, dict(cs.PAL), cs.T, cs.D
     rp = os.path.join(OUT, "resourcepack")
     if os.path.isdir(rp):
         shutil.rmtree(rp)
@@ -320,7 +332,8 @@ def main():
         write(os.path.join(OUT, f"{kid}.json"),
               json.dumps(dict(model, textures={"0": kid, "particle": kid}), ensure_ascii=False, indent=1))
         img.save(os.path.join(OUT, f"{kid}.png"))
-    cs.PARTS, cs.PAL, cs.T = base_parts, base_pal, base_t
+        print(f"  {kid}: {len(model['elements'])} parts, texture {img.size[0]}")
+    cs.PARTS, cs.PAL, cs.T, cs.D = base_parts, base_pal, base_t, base_d
     with open(os.path.join(OUT, "give_commands.txt"), "w", encoding="utf-8") as fh:
         for k in STAFFS:
             fh.write(give_command(k) + "\n")

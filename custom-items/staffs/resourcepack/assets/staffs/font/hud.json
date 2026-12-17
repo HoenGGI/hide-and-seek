@@ -91,6 +91,24 @@
    ]
   },
   {
+   "type": "bitmap",
+   "file": "staffs:font/hud_meteor.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue380\ue381\ue382\ue383\ue384\ue385\ue386\ue387\ue388\ue389\ue38a\ue38b\ue38c\ue38d\ue38e\ue38f\ue390\ue391\ue392\ue393\ue394\ue395\ue396\ue397\ue398\ue399\ue39a\ue39b\ue39c\ue39d\ue39e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "staffs:font/hud_shower.png",
+   "height": 20,
+   "ascent": -44,
+   "chars": [
+    "\ue3c0\ue3c1\ue3c2\ue3c3\ue3c4\ue3c5\ue3c6\ue3c7\ue3c8\ue3c9\ue3ca\ue3cb\ue3cc\ue3cd\ue3ce\ue3cf\ue3d0\ue3d1\ue3d2\ue3d3\ue3d4\ue3d5\ue3d6\ue3d7\ue3d8\ue3d9\ue3da\ue3db\ue3dc\ue3dd\ue3de"
+   ]
+  },
+  {
    "type": "space",
    "advances": {
     "\ue000": 98,

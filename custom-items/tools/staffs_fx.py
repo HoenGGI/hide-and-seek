@@ -28,6 +28,12 @@
   thorn        : 땅에서 솟는 가시덩굴                                            - 덩굴 속박
   star         : 별빛 화살 (빛살 여덟 갈래)                                      - 별빛 화살비
   beam         : 하늘로 솟는 빛기둥                                              - 숲의 심판 마지막
+
+전설 성좌 지팡이 (별빛 보라·금)
+  rune_c       : 성좌 마법진 (여덟 갈래 별 + 별자리 선)                         - 시전, 유성 떨어질 자리, 유성우 바닥
+  meteor       : 꼬리 달린 유성 (그림 아래가 머리)                               - 유성, 유성우
+  nova         : 유성이 떨어진 자리의 별빛 폭발 / cring: 바닥에 퍼지는 별 고리     - 유성 맞음
+  star_c       : 작은 별 (빛살 여덟 갈래)                                        - 별똥 (때리기)
 """
 
 import json
@@ -61,6 +67,7 @@ ICE = ((40, 130, 210), (140, 215, 255), (240, 255, 255))
 VOLT = ((215, 150, 10), (255, 222, 70), (255, 255, 232))
 LEAF = ((30, 150, 80), (130, 235, 150), (240, 255, 235))        # 엘프 마법: 숲빛 초록
 STAR = ((70, 190, 140), (200, 255, 215), (255, 255, 240))
+COSMO = ((110, 60, 210), (200, 170, 255), (255, 250, 236))       # 성좌: 별빛 보라
 
 
 # ---------------------------------------------------------------- 그림
@@ -385,6 +392,78 @@ def tex_beam():
     return paint(m, LEAF, glow_r=14, mid_r=4, core_shrink=5)
 
 
+def star4(d, x, y, r, thin=0.3):
+    """작은 네 갈래 별 (가로·세로 칼자국 두 개를 겹친다)."""
+    wf.lens(d, x - r, y, x + r, y, r * thin, steps=30)
+    wf.lens(d, x, y - r, x, y + r, r * thin, steps=30)
+
+
+def tex_rune_c():
+    """성좌 마법진: 바깥 틀 + 여덟 갈래 별 테두리 + 안쪽 고리 + 별자리 (네 갈래 별을 선으로 잇는다)."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    rune_base(d)
+    pts = []
+    for k in range(16):
+        a = math.pi / 8 * k - math.pi / 2
+        r = S * (0.37 if k % 2 == 0 else 0.22)
+        pts.append((C + r * math.cos(a), C + r * math.sin(a)))
+    wf.outline(d, pts, 5)
+    sf.ring_line(d, C, C, S * 0.14, 4)
+    star4(d, C, C, S * 0.09)
+    cons = [[(0.62, 0.3), (0.7, 0.24), (0.76, 0.33)], [(0.25, 0.66), (0.33, 0.72), (0.3, 0.8)]]
+    for chain in cons:
+        xy = [(S * u, S * v) for u, v in chain]
+        d.line(xy, fill=255, width=3)
+        for x, y in xy:
+            star4(d, x, y, S * 0.03)
+    return paint(m, COSMO, glow_r=10, mid_r=3, core_shrink=3)
+
+
+def tex_meteor():
+    """유성 (그림 아래가 머리, 위로 꼬리): 둥근 머리에서 위로 가늘어지는 물방울 꼬리 + 양옆으로 갈라지는 가는 꼬리 넷."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    hx, hy, r = C, S * 0.8, S * 0.085
+    left, right = [], []
+    for i in range(41):
+        v = i / 40
+        y = hy - (hy - S * 0.03) * v
+        w = r * (1 - v) ** 1.4
+        left.append((hx - w, y))
+        right.append((hx + w, y))
+    d.polygon(left + right[::-1], fill=255)
+    for dx, wd, top in ((-0.09, 0.022, 0.2), (0.09, 0.022, 0.24), (-0.16, 0.014, 0.42), (0.15, 0.014, 0.46)):
+        wf.lens(d, hx + S * dx * 0.35, hy - r * 0.5, hx + S * dx, S * top, S * wd, steps=60)
+    d.ellipse((hx - r, hy - r, hx + r, hy + r), fill=255)
+    return paint(m, COSMO, glow_r=14, mid_r=4, core_shrink=9)
+
+
+def tex_nova():
+    """별빛 폭발: 긴 살 넷 + 짧은 살 넷 + 고리 + 가운데 빛."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    for k in range(8):
+        a = math.pi / 4 * k + math.pi / 8
+        L = S * (0.48 if k % 2 == 0 else 0.3)
+        wf.lens(d, C, C, C + L * math.cos(a), C + L * math.sin(a), S * (0.035 if k % 2 == 0 else 0.025), steps=40)
+    sf.ring_line(d, C, C, S * 0.26, 5)
+    d.ellipse((C - S * 0.06, C - S * 0.06, C + S * 0.06, C + S * 0.06), fill=255)
+    return paint(m, COSMO, glow_r=12, mid_r=3, core_shrink=3)
+
+
+def tex_cring():
+    """바닥에 퍼지는 별 고리: 굵은 고리 + 가는 고리 + 둘레의 네 갈래 별 여덟."""
+    m = sf.new_mask()
+    d = ImageDraw.Draw(m)
+    sf.ring_line(d, C, C, S * 0.44, 10)
+    sf.ring_line(d, C, C, S * 0.36, 3)
+    for k in range(8):
+        a = math.pi / 4 * k
+        star4(d, C + S * 0.4 * math.cos(a), C + S * 0.4 * math.sin(a), S * 0.05)
+    return paint(m, COSMO, glow_r=8, mid_r=3, core_shrink=3)
+
+
 TEXTURES = {
     "rune_a": lambda: tex_rune("a"), "rune_f": lambda: tex_rune("f"),
     "rune_i": lambda: tex_rune("i"), "rune_l": lambda: tex_rune("l"),
@@ -394,6 +473,7 @@ TEXTURES = {
     "frost": tex_frost, "icespike": lambda: with_crystal(ICE, wf.tex_spike),
     "zap": tex_zap, "thunder": tex_thunder, "scorch": tex_scorch, "spark": tex_spark,
     "rune_n": tex_rune_n, "leaf": tex_leaf, "thorn": tex_thorn, "star": lambda: tex_orb(STAR, 8), "beam": tex_beam,
+    "rune_c": tex_rune_c, "meteor": tex_meteor, "nova": tex_nova, "cring": tex_cring, "star_c": lambda: tex_orb(COSMO, 8),
 }
 
 
@@ -478,7 +558,7 @@ def blink(name, steps, k):
 ANIM = {
     # 시전 마법진: 지팡이 끝에서 펼쳐지며 돌다 사라진다
     **{f"rune_{e}": [(1, merge(2, scale=(1.5, 1.5, 1))), (3, merge(6, left=(80, Z)))] + fade(f"rune_{e}", 6, 8, 10)
-       for e in "afiln"},
+       for e in "afilnc"},
     # 날아가는 구슬 자취: 매 틱 새로 생겨 작아지며 사라진다 (이어 보면 꼬리 달린 구슬)
     "trail_a": [(1, merge(4, scale=(0.2, 0.2, 1)))] + fade("orb_a", 2, 3, 5),
     "trail_f": [(1, merge(5, scale=(0.3, 0.3, 1)))] + fade("orb_f", 3, 4, 6),
@@ -525,6 +605,22 @@ ANIM = {
     "grove": [(1, merge(6, scale=(12, 1, 12), left=(60, Y))), (7, merge(10, left=(150, Y))), (17, merge(10, left=(240, Y))),
               (27, merge(6, scale=(13.5, 1, 13.5), left=(330, Y)))] + fade("rune_n", 34, 38, 42),
     "beam": [(1, merge(3, scale=(5, 18, 1), trans=(0, 9, 0)))] + fade("beam", 6, 9, 12),
+    # ---- 성좌 지팡이
+    # 유성: 하늘 높이(앞쪽 위)에서 띄워 9틱 동안 노린 자리로 미끄러져 내려온다. 닿는 순간 사라지고 폭발이 대신한다
+    "meteor": [(1, merge(9, trans=(0, 2.6, 0)))] + [(10, "kill @s")],
+    "meteor_s": [(1, merge(7, trans=(0, 1.7, 0)))] + [(8, "kill @s")],
+    # 떨어질 자리 표시: 작은 성좌 마법진이 펴져 돌다 사라진다
+    "mmark": [(1, merge(3, scale=(3.4, 1, 3.4), left=(60, Y))), (4, merge(6, left=(170, Y)))] + fade("rune_c", 9, 11, 13),
+    "nova": [(1, merge(3, scale=(6, 6, 1), left=(30, Z)))] + fade("nova", 4, 6, 8),
+    "nova_s": [(1, merge(3, scale=(3.8, 3.8, 1), left=(30, Z)))] + fade("nova", 4, 6, 8),
+    "cring": [(1, merge(5, scale=(8, 1, 8), left=(40, Y)))] + fade("cring", 7, 10, 13),
+    "cring_s": [(1, merge(5, scale=(5, 1, 5), left=(40, Y)))] + fade("cring", 7, 10, 13),
+    # 유성우: 바닥 큰 성좌 마법진이 2초 동안 돌다 사라진다
+    "shower": [(1, merge(5, scale=(10.5, 1, 10.5), left=(60, Y))), (6, merge(10, left=(150, Y))), (16, merge(10, left=(240, Y))),
+               (26, merge(10, left=(330, Y))), (36, merge(8, left=(420, Y)))] + fade("rune_c", 44, 47, 50),
+    # 별똥 (때리기): 머리 위에서 작은 별이 떨어져 번쩍
+    "mfall": [(1, merge(4, trans=(0, 0, 0)))] + fade("star_c", 5, 6, 7),
+    "mpop": [(1, merge(2, scale=(1.9, 1.9, 1), left=(30, Z)))] + fade("star_c", 3, 4, 5),
 }
 
 # 덩굴 속박 가시 자리: 가운데에서 (각도, 거리)
@@ -556,6 +652,7 @@ def zap_lines():
 
 
 D_LEAF = dust(0.45, 0.9, 0.5)
+D_COSMO, D_GOLD = dust(0.72, 0.6, 1.0), dust(1.0, 0.85, 0.5)
 
 
 FUNCS = {
@@ -683,6 +780,47 @@ FUNCS = {
                   f"particle {D_LEAF} ~ ~1 ~ 4 1 4 0.1 120",
                   "particle minecraft:end_rod ~ ~3 ~ 0.6 3 0.6 0.05 50",
                   "particle minecraft:totem_of_undying ~ ~1 ~ 3 1 3 0.3 40"],
+    # ---- 성좌 지팡이 (전설): 별똥, 유성, 유성우
+    "cast_c": cast("c", [SND % ("block.amethyst_block.chime", 1, 1.2), SND % ("block.beacon.power_select", 0.5, 1.8),
+                         TIP + "particle minecraft:end_rod ~ ~ ~ 0.15 0.15 0.15 0.02 8",
+                         TIP + f"particle {D_COSMO} ~ ~ ~ 0.2 0.2 0.2 0 8"]),
+    "meteor": ["# 유성: 노린 자리 앞쪽 하늘에서 비스듬히 떨어진다 (10틱 뒤 닿는다). 바닥에 떨어질 자리 표시",
+               summon("~ ~ ~", "meteor", "meteor", (2.4, 5.5, 1), left=(29, (1, 0, 0)), right=VX, trans=(0, 15, 7)), FACE,
+               summon("~ ~0.07 ~", "mmark", "rune_c", TINY_FLAT), UNTAG,
+               SND % ("item.trident.riptide_3", 0.6, 0.7), SND % ("entity.phantom.swoop", 0.8, 0.6),
+               "particle minecraft:end_rod ~ ~0.3 ~ 1.2 0.1 1.2 0.02 12"],
+    "meteor_s": ["# 유성우의 작은 유성 한 개 (8틱 뒤 닿는다)",
+                 summon("~ ~ ~", "meteor_s", "meteor", (1.6, 3.6, 1), left=(26, (1, 0, 0)), right=VX, trans=(0, 12, 5)), FACE,
+                 SND % ("entity.phantom.swoop", 0.5, 1.0)],
+    "meteor_hit": ["# 유성 떨어짐: 별빛 폭발 + 바닥에 퍼지는 별 고리",
+                   summon("~ ~1 ~", "nova", "nova", (0.6, 0.6, 1), right=VX, extra=BILL_C),
+                   summon("~ ~0.08 ~", "cring", "cring", TINY_FLAT), UNTAG,
+                   SND % ("entity.generic.explode", 0.8, 1.3), SND % ("block.amethyst_cluster.break", 1, 0.7),
+                   SND % ("entity.firework_rocket.blast", 1, 0.8),
+                   "particle minecraft:end_rod ~ ~0.6 ~ 1.6 0.5 1.6 0.15 50",
+                   f"particle {D_COSMO} ~ ~0.5 ~ 1.8 0.4 1.8 0 40",
+                   f"particle {D_GOLD} ~ ~0.5 ~ 1.2 0.4 1.2 0 20",
+                   "particle minecraft:explosion ~ ~0.5 ~ 0.4 0.2 0.4 0 2"],
+    "meteor_hit_s": ["# 유성우 한 개 떨어짐",
+                     summon("~ ~0.8 ~", "nova_s", "nova", (0.5, 0.5, 1), right=VX, extra=BILL_C),
+                     summon("~ ~0.09 ~", "cring_s", "cring", TINY_FLAT), UNTAG,
+                     SND % ("entity.firework_rocket.blast", 0.8, 1.1), SND % ("block.amethyst_block.break", 1, 0.8),
+                     "particle minecraft:end_rod ~ ~0.5 ~ 1 0.4 1 0.12 24",
+                     f"particle {D_COSMO} ~ ~0.4 ~ 1.2 0.3 1.2 0 20"],
+    "shower": ["# 유성우: 노린 자리 바닥에 큰 성좌 마법진",
+               summon("~ ~0.08 ~", "shower", "rune_c", TINY_FLAT), UNTAG,
+               SND % ("block.beacon.activate", 1, 1.4), SND % ("block.amethyst_block.resonate", 1, 0.8),
+               SND % ("entity.evoker.prepare_summon", 0.6, 1.4),
+               "particle minecraft:end_rod ~ ~6 ~ 4 1 4 0.02 40",
+               f"particle {D_COSMO} ~ ~0.3 ~ 4 0.2 4 0 60"],
+    "mfall": ["# 별똥 (때리기): 맞은 적 머리 위에서 작은 별이 떨어진다",
+              summon("~ ~1.2 ~", "mfall", "star_c", (0.9, 0.9, 1), right=VX, extra=BILL_V, trans=(0, 4, 0)),
+              UNTAG, SND % ("block.amethyst_block.chime", 1, 1.6)],
+    "mpop": ["# 별똥이 닿음",
+             summon("~ ~1 ~", "mpop", "star_c", (0.5, 0.5, 1), right=VX, extra=BILL_C), UNTAG,
+             SND % ("entity.shulker_bullet.hit", 0.6, 1.6),
+             "particle minecraft:end_rod ~ ~1 ~ 0.2 0.3 0.2 0.08 8",
+             f"particle {D_COSMO} ~ ~1 ~ 0.3 0.4 0.3 0 8"],
 }
 
 

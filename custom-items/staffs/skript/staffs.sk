@@ -11,6 +11,11 @@
 #                      연쇄 번개: 우클릭. 앞의 적(18칸)에게 번개, 가장 가까운 다른 적에게 3번 더 튄다. 한 번에 피해 9 (쿨타임 5초)
 #                      천둥벼락 : 웅크리고 우클릭. 바라보는 곳(최대 20칸)에 번개 마법진, 0.3초 뒤 벼락 세 번.
 #                                 한 번에 주변 3칸 피해 9 (쿨타임 15초)
+# 전설   성좌 지팡이   별똥     : 지팡이로 때리면 맞은 적 머리 위로 작은 별이 떨어져 피해 5
+#                      유성     : 우클릭. 바라보는 곳(최대 24칸)에 유성이 비스듬히 떨어진다 (0.5초 뒤).
+#                                 주변 3.5칸 피해 14 + 밀어냄 (쿨타임 6초)
+#                      유성우   : 웅크리고 우클릭. 바라보는 곳 바닥에 큰 성좌 마법진, 그 주변 4.5칸 안에 유성 7개가 0.2초마다.
+#                                 하나에 주변 2.5칸 피해 8 (쿨타임 16초)
 #
 # 마법 수련 (엘프 전용, race.sk): 지팡이 스킬을 쓸 때마다 수련치가 1 오르고, 쌓이면 마법을 하나씩 깨닫는다.
 # 깨달은 마법은 어느 지팡이를 들고 있어도 쓴다 (좌클릭 / F키. 우클릭은 지팡이 스킬 그대로).
@@ -42,6 +47,8 @@ options:
 	glacier_cooldown: 12
 	chain_cooldown: 5
 	storm_cooldown: 15
+	meteor_cooldown: 6
+	shower_cooldown: 16
 	# 연쇄 번개가 튀는 횟수 (첫 대상 다음)
 	chain_jumps: 3
 	# 마법 수련 (엘프): 깨닫는 수련치와 쿨타임
@@ -57,7 +64,7 @@ options:
 
 
 # ---------------------------------------------------------------- 공통
-# 손에 든 아이템이 어떤 지팡이인지: "apprentice", "fire", "frost", "thunder", 아니면 "none"
+# 손에 든 아이템이 어떤 지팡이인지: "apprentice", "fire", "frost", "thunder", "celestial", 아니면 "none"
 function staffKind(i: item) :: text:
 	set {_n} to uncolored (name of {_i})
 	if {_n} is not set:
@@ -76,6 +83,9 @@ function staffKind(i: item) :: text:
 		if {_l} is "영웅 등급":
 			if {_n} is "뇌전 지팡이":
 				return "thunder"
+		if {_l} is "전설 등급":
+			if {_n} is "성좌 지팡이":
+				return "celestial"
 	return "none"
 
 # 엔티티 자리에서 바닐라 명령어 실행
@@ -221,6 +231,14 @@ on right click:
 		else:
 			staffReady(player, "chain", {@chain_cooldown}, "&e연쇄 번개") is true
 			thunderChain(player)
+	else if {_k} is "celestial":
+		if player is sneaking:
+			staffReady(player, "shower", {@shower_cooldown}, "&d유성우") is true
+			celestialShower(player)
+		else:
+			staffReady(player, "meteor", {@meteor_cooldown}, "&d유성") is true
+			staffRun(player, "cast_c")
+			celestialMeteor(player, staffTarget(player, 24), yaw of player, true)
 
 
 # ---------------------------------------------------------------- 날아가는 마법 (마법탄, 화염구, 얼음 창)
@@ -413,6 +431,66 @@ function thunderStorm(p: player):
 					staffHit({_p}, loop-entity, 4.5, "zap_hit")
 					staffPush({_s}, loop-entity, 0.3, 0.4)
 		wait 5 ticks
+
+# ---------------------------------------------------------------- 성좌 지팡이 (전설)
+# 별똥: 지팡이로 때린 적 머리 위에서 작은 별이 0.2초 동안 떨어져 닿으면 피해 (스킬 피해는 때린 사람이 없어서 다시 터지지 않는다)
+on damage:
+	attacker is a player
+	victim is not attacker
+	staffKind(tool of attacker) is "celestial"
+	set {_p} to attacker
+	set {_v} to victim
+	staffRunOn({_p}, {_v}, "mfall")
+	wait 4 ticks
+	{_p} is online
+	{_v} is alive
+	staffHit({_p}, {_v}, 2.5, "mpop")
+
+# 유성 하나: 떨어질 자리 표시와 함께 하늘에서 유성이 내려오고, 닿으면 폭발 피해.
+# big: true 면 유성 (3.5칸, 피해 14, 밀어냄), false 면 유성우의 작은 유성 (2.5칸, 피해 8)
+# 안에서 기다리므로(wait) 부른 쪽은 바로 다음 줄로 넘어간다 (유성우가 여러 개를 겹쳐 떨어뜨린다)
+function celestialMeteor(p: player, l: location, yaw: number, big: boolean):
+	if {_big} is true:
+		staffRunAt({_p}, {_l}, {_yaw}, 0, "meteor")
+		wait 10 ticks
+		set {_r} to 3.5
+		set {_h} to 7
+		set {_fx} to "meteor_hit"
+	else:
+		staffRunAt({_p}, {_l}, {_yaw}, 0, "meteor_s")
+		wait 8 ticks
+		set {_r} to 2.5
+		set {_h} to 4
+		set {_fx} to "meteor_hit_s"
+	if {_p} is not online:
+		stop
+	staffRunAt({_p}, {_l}, {_yaw}, 0, {_fx})
+	loop all living entities in radius ({_r} + 2) around {_l}:
+		if staffCanHit({_p}, loop-entity) is true:
+			if distance between {_l} and location of loop-entity <= {_r}:
+				staffHit({_p}, loop-entity, {_h}, "")
+				if {_big} is true:
+					staffPush({_l}, loop-entity, 0.9, 0.5)
+				else:
+					staffPush({_l}, loop-entity, 0.3, 0.3)
+
+# 유성우: 바라보는 곳(24칸) 바닥에 큰 성좌 마법진, 0.2초마다 그 주변 4.5칸 안 아무 데나 유성 7개 (첫 번째는 가운데)
+function celestialShower(p: player):
+	staffRun({_p}, "cast_c")
+	set {_g} to staffTarget({_p}, 24)
+	set {_yaw} to yaw of {_p}
+	staffRunAt({_p}, {_g}, {_yaw}, 0, "shower")
+	wait 6 ticks
+	loop 7 times:
+		if {_p} is not online:
+			stop
+		set {_s} to {_g}
+		if loop-number > 1:
+			set {_a} to random number between 0 and 360
+			set {_d} to random number between 1 and 4.5
+			set {_s} to {_g} ~ vector({_d} * cos({_a}), 0, {_d} * sin({_a}))
+		celestialMeteor({_p}, {_s}, {_yaw} + random number between -25 and 25, false)
+		wait 4 ticks
 
 # ---------------------------------------------------------------- 마법 수련 (엘프 전용)
 # 종족(race.sk)이 엘프이거나 아직 종족이 없으면(race.sk 가 없을 때도) 익힐 수 있다
@@ -691,6 +769,9 @@ every 5 ticks:
 		else if {_k} is "thunder":
 			add staffHudSlot({_p}, "chain", "") to {_g::*}
 			add staffHudSlot({_p}, "storm", "") to {_g::*}
+		else if {_k} is "celestial":
+			add staffHudSlot({_p}, "meteor", "") to {_g::*}
+			add staffHudSlot({_p}, "shower", "") to {_g::*}
 		# 마법 수련 (엘프): 깨달은 마법 칸
 		if {_k} is not "none":
 			if magicCan({_p}) is true:
