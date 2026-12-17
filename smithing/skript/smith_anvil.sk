@@ -2,11 +2,12 @@
 # 넣을 곳: plugins/Skript/scripts/smith_anvil.sk  ->  /sk reload smith_anvil
 # 함께 필요한 것
 #   - MythicMobs 몹 SmithAnvil + BetterModel 모델 smithanvil (mythicmobs-smithanvil 폴더)
-#   - mob_armor.sk (갑옷 재료·지급 함수), 몹 갑옷·몹 전리품·검 세트 리소스팩
+#   - mob_armor.sk (갑옷 재료·지급 함수), 몹 갑옷·몹 전리품·검 세트·지팡이 세트 리소스팩
+#   - race.sk (지팡이는 종족이 엘프인 사람만 만든다. race.sk 가 없으면 아무도 못 만든다)
 #
 #   /대장간 [플레이어]   (오피) 설치 아이템 '대장장이의 모루' 받기
 #   설치 아이템을 바닥에 놓으면 모루(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.
-#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트, 오른쪽 세로줄: 나머지 갑옷 세트, 검 4자루)
+#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트, 그 오른쪽 세로줄: 나머지 갑옷 세트, 맨 오른쪽 두 줄: 지팡이 5개(엘프만), 검 4자루)
 #   웅크리고 빈손 우클릭  -> 회수 (만드는 중에는 안 됨)
 #   메뉴에서 누르면 재료를 빼고 망치질 애니메이션 -> 시간이 다 되면 완성 애니메이션과 함께 아이템을 준다.
 
@@ -64,14 +65,14 @@ on load:
 	set {-smith::slot::47} to "a:폭군:흉갑"
 	set {-smith::slot::48} to "a:폭군:각반"
 	set {-smith::slot::49} to "a:폭군:부츠"
-	set {-smith::slot::6} to "label:공허걸음"
+	set {-smith::slot::5} to "label:공허걸음"
 	set {-smith::setkey::공허걸음} to "voidwalker"
 	set {-smith::settime::공허걸음} to 8
 	set {-smith::setcolor::공허걸음} to "&d"
-	set {-smith::slot::15} to "a:공허걸음:투구"
-	set {-smith::slot::24} to "a:공허걸음:흉갑"
-	set {-smith::slot::33} to "a:공허걸음:각반"
-	set {-smith::slot::42} to "a:공허걸음:부츠"
+	set {-smith::slot::14} to "a:공허걸음:투구"
+	set {-smith::slot::23} to "a:공허걸음:흉갑"
+	set {-smith::slot::32} to "a:공허걸음:각반"
+	set {-smith::slot::41} to "a:공허걸음:부츠"
 	set {-smith::pieceid::투구} to "helmet"
 	set {-smith::piecebase::투구} to leather helmet
 	set {-smith::pieceid::흉갑} to "chestplate"
@@ -80,6 +81,7 @@ on load:
 	set {-smith::piecebase::각반} to leather leggings
 	set {-smith::pieceid::부츠} to "boots"
 	set {-smith::piecebase::부츠} to leather boots
+	set {-smith::skind::wooden_katana} to "검"
 	set {-smith::slot::17} to "s:wooden_katana"
 	set {-smith::sname::wooden_katana} to "목도"
 	set {-smith::scolor::wooden_katana} to "&f"
@@ -100,6 +102,7 @@ on load:
 	set {-smith::needitem::wooden_katana::3} to string
 	set {-smith::needcount::wooden_katana::3} to 2
 	set {-smith::needname::wooden_katana::3} to "실"
+	set {-smith::skind::iron_longsword} to "검"
 	set {-smith::slot::26} to "s:iron_longsword"
 	set {-smith::sname::iron_longsword} to "철 롱소드"
 	set {-smith::scolor::iron_longsword} to "&a"
@@ -124,6 +127,7 @@ on load:
 	set {-smith::needitem::iron_longsword::4} to redstone
 	set {-smith::needcount::iron_longsword::4} to 2
 	set {-smith::needname::iron_longsword::4} to "레드스톤"
+	set {-smith::skind::diamond_rapier} to "검"
 	set {-smith::slot::35} to "s:diamond_rapier"
 	set {-smith::sname::diamond_rapier} to "다이아 레이피어"
 	set {-smith::scolor::diamond_rapier} to "&b"
@@ -148,6 +152,7 @@ on load:
 	set {-smith::needitem::diamond_rapier::4} to amethyst shard
 	set {-smith::needcount::diamond_rapier::4} to 4
 	set {-smith::needname::diamond_rapier::4} to "자수정 조각"
+	set {-smith::skind::tyrant_twinblade} to "검"
 	set {-smith::slot::44} to "s:tyrant_twinblade"
 	set {-smith::sname::tyrant_twinblade} to "폭군 쌍검"
 	set {-smith::scolor::tyrant_twinblade} to "&d"
@@ -172,7 +177,142 @@ on load:
 	set {-smith::needitem::tyrant_twinblade::4} to leather
 	set {-smith::needcount::tyrant_twinblade::4} to 4
 	set {-smith::needname::tyrant_twinblade::4} to "가죽"
+	set {-smith::skind::apprentice_staff} to "지팡이"
+	set {-smith::selfonly::apprentice_staff} to true
+	set {-smith::slot::16} to "s:apprentice_staff"
+	set {-smith::sname::apprentice_staff} to "견습 지팡이"
+	set {-smith::scolor::apprentice_staff} to "&f"
+	set {-smith::stier::apprentice_staff} to "일반"
+	set {-smith::smodel::apprentice_staff} to "staffs:apprentice_staff"
+	set {-smith::sbase::apprentice_staff} to stick
+	set {-smith::scount::apprentice_staff} to 1
+	set {-smith::stime::apprentice_staff} to 3
+	set {-smith::needkind::apprentice_staff::1} to "vanilla"
+	set {-smith::needitem::apprentice_staff::1} to stick
+	set {-smith::needcount::apprentice_staff::1} to 4
+	set {-smith::needname::apprentice_staff::1} to "막대기"
+	set {-smith::needkind::apprentice_staff::2} to "vanilla"
+	set {-smith::needitem::apprentice_staff::2} to amethyst shard
+	set {-smith::needcount::apprentice_staff::2} to 2
+	set {-smith::needname::apprentice_staff::2} to "자수정 조각"
+	set {-smith::needkind::apprentice_staff::3} to "vanilla"
+	set {-smith::needitem::apprentice_staff::3} to string
+	set {-smith::needcount::apprentice_staff::3} to 2
+	set {-smith::needname::apprentice_staff::3} to "실"
+	set {-smith::needkind::apprentice_staff::4} to "custom"
+	set {-smith::needcustom::apprentice_staff::4} to "사슴 뿔"
+	set {-smith::needcount::apprentice_staff::4} to 1
+	set {-smith::needname::apprentice_staff::4} to "사슴 뿔"
+	set {-smith::skind::fire_staff} to "지팡이"
+	set {-smith::selfonly::fire_staff} to true
+	set {-smith::slot::25} to "s:fire_staff"
+	set {-smith::sname::fire_staff} to "화염 지팡이"
+	set {-smith::scolor::fire_staff} to "&a"
+	set {-smith::stier::fire_staff} to "고급"
+	set {-smith::smodel::fire_staff} to "staffs:fire_staff"
+	set {-smith::sbase::fire_staff} to stick
+	set {-smith::scount::fire_staff} to 1
+	set {-smith::stime::fire_staff} to 5
+	set {-smith::needkind::fire_staff::1} to "vanilla"
+	set {-smith::needitem::fire_staff::1} to blaze rod
+	set {-smith::needcount::fire_staff::1} to 2
+	set {-smith::needname::fire_staff::1} to "블레이즈 막대기"
+	set {-smith::needkind::fire_staff::2} to "custom"
+	set {-smith::needcustom::fire_staff::2} to "불꽃 분비샘"
+	set {-smith::needcount::fire_staff::2} to 2
+	set {-smith::needname::fire_staff::2} to "불꽃 분비샘"
+	set {-smith::needkind::fire_staff::3} to "custom"
+	set {-smith::needcustom::fire_staff::3} to "불도롱뇽 점액"
+	set {-smith::needcount::fire_staff::3} to 3
+	set {-smith::needname::fire_staff::3} to "불도롱뇽 점액"
+	set {-smith::needkind::fire_staff::4} to "vanilla"
+	set {-smith::needitem::fire_staff::4} to iron ingot
+	set {-smith::needcount::fire_staff::4} to 2
+	set {-smith::needname::fire_staff::4} to "철 주괴"
+	set {-smith::skind::frost_staff} to "지팡이"
+	set {-smith::selfonly::frost_staff} to true
+	set {-smith::slot::34} to "s:frost_staff"
+	set {-smith::sname::frost_staff} to "서리 지팡이"
+	set {-smith::scolor::frost_staff} to "&b"
+	set {-smith::stier::frost_staff} to "희귀"
+	set {-smith::smodel::frost_staff} to "staffs:frost_staff"
+	set {-smith::sbase::frost_staff} to stick
+	set {-smith::scount::frost_staff} to 1
+	set {-smith::stime::frost_staff} to 7
+	set {-smith::needkind::frost_staff::1} to "vanilla"
+	set {-smith::needitem::frost_staff::1} to blue ice
+	set {-smith::needcount::frost_staff::1} to 4
+	set {-smith::needname::frost_staff::1} to "푸른 얼음"
+	set {-smith::needkind::frost_staff::2} to "custom"
+	set {-smith::needcustom::frost_staff::2} to "눈표범 송곳니"
+	set {-smith::needcount::frost_staff::2} to 2
+	set {-smith::needname::frost_staff::2} to "눈표범 송곳니"
+	set {-smith::needkind::frost_staff::3} to "custom"
+	set {-smith::needcustom::frost_staff::3} to "바다사자 수염"
+	set {-smith::needcount::frost_staff::3} to 2
+	set {-smith::needname::frost_staff::3} to "바다사자 수염"
+	set {-smith::needkind::frost_staff::4} to "vanilla"
+	set {-smith::needitem::frost_staff::4} to diamond
+	set {-smith::needcount::frost_staff::4} to 2
+	set {-smith::needname::frost_staff::4} to "다이아몬드"
+	set {-smith::skind::thunder_staff} to "지팡이"
+	set {-smith::selfonly::thunder_staff} to true
+	set {-smith::slot::43} to "s:thunder_staff"
+	set {-smith::sname::thunder_staff} to "뇌전 지팡이"
+	set {-smith::scolor::thunder_staff} to "&d"
+	set {-smith::stier::thunder_staff} to "영웅"
+	set {-smith::smodel::thunder_staff} to "staffs:thunder_staff"
+	set {-smith::sbase::thunder_staff} to stick
+	set {-smith::scount::thunder_staff} to 1
+	set {-smith::stime::thunder_staff} to 9
+	set {-smith::needkind::thunder_staff::1} to "vanilla"
+	set {-smith::needitem::thunder_staff::1} to lightning rod
+	set {-smith::needcount::thunder_staff::1} to 2
+	set {-smith::needname::thunder_staff::1} to "피뢰침"
+	set {-smith::needkind::thunder_staff::2} to "vanilla"
+	set {-smith::needitem::thunder_staff::2} to gold ingot
+	set {-smith::needcount::thunder_staff::2} to 6
+	set {-smith::needname::thunder_staff::2} to "금 주괴"
+	set {-smith::needkind::thunder_staff::3} to "custom"
+	set {-smith::needcustom::thunder_staff::3} to "독수리 칼깃"
+	set {-smith::needcount::thunder_staff::3} to 4
+	set {-smith::needname::thunder_staff::3} to "독수리 칼깃"
+	set {-smith::needkind::thunder_staff::4} to "custom"
+	set {-smith::needcustom::thunder_staff::4} to "구름 결정"
+	set {-smith::needcount::thunder_staff::4} to 1
+	set {-smith::needname::thunder_staff::4} to "구름 결정"
+	set {-smith::skind::celestial_staff} to "지팡이"
+	set {-smith::selfonly::celestial_staff} to true
+	set {-smith::slot::52} to "s:celestial_staff"
+	set {-smith::sname::celestial_staff} to "성좌 지팡이"
+	set {-smith::scolor::celestial_staff} to "&6"
+	set {-smith::stier::celestial_staff} to "전설"
+	set {-smith::smodel::celestial_staff} to "staffs:celestial_staff"
+	set {-smith::sbase::celestial_staff} to stick
+	set {-smith::scount::celestial_staff} to 1
+	set {-smith::stime::celestial_staff} to 12
+	set {-smith::needkind::celestial_staff::1} to "vanilla"
+	set {-smith::needitem::celestial_staff::1} to nether star
+	set {-smith::needcount::celestial_staff::1} to 1
+	set {-smith::needname::celestial_staff::1} to "네더의 별"
+	set {-smith::needkind::celestial_staff::2} to "custom"
+	set {-smith::needcustom::celestial_staff::2} to "후광 조각"
+	set {-smith::needcount::celestial_staff::2} to 1
+	set {-smith::needname::celestial_staff::2} to "후광 조각"
+	set {-smith::needkind::celestial_staff::3} to "custom"
+	set {-smith::needcustom::celestial_staff::3} to "수호자의 깃털"
+	set {-smith::needcount::celestial_staff::3} to 2
+	set {-smith::needname::celestial_staff::3} to "수호자의 깃털"
+	set {-smith::needkind::celestial_staff::4} to "vanilla"
+	set {-smith::needitem::celestial_staff::4} to amethyst shard
+	set {-smith::needcount::celestial_staff::4} to 8
+	set {-smith::needname::celestial_staff::4} to "자수정 조각"
+	set {-smith::needkind::celestial_staff::5} to "vanilla"
+	set {-smith::needitem::celestial_staff::5} to gold ingot
+	set {-smith::needcount::celestial_staff::5} to 4
+	set {-smith::needname::celestial_staff::5} to "금 주괴"
 	set {-smith::slot::8} to "label:검"
+	set {-smith::slot::7} to "label:지팡이"
 
 # ---------------------------------------------------------------- 애니메이션 신호
 function smithSignal(station: entity, sig: text):
@@ -205,7 +345,7 @@ function smithIsStation(e: entity) :: boolean:
 
 # ---------------------------------------------------------------- 설치 아이템
 function smithStationGive(p: player):
-	execute console command "give %{_p}% minecraft:anvil[minecraft:custom_name={text:""대장장이의 모루"",color:""gold"",italic:false},minecraft:lore=[{text:""대장간 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 모루가 설치됩니다"",color:""dark_gray"",italic:false},{text:""우클릭: 갑옷·검 만들기"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+	execute console command "give %{_p}% minecraft:anvil[minecraft:custom_name={text:""대장장이의 모루"",color:""gold"",italic:false},minecraft:lore=[{text:""대장간 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 모루가 설치됩니다"",color:""dark_gray"",italic:false},{text:""우클릭: 갑옷·검·지팡이 만들기"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
 
 function smithStationItem(i: item) :: boolean:
 	loop lore of {_i}:
@@ -283,7 +423,17 @@ function smithHas(p: player, id: text, k: number) :: number:
 				add item amount of loop-item to {_n}
 	return {_n}
 
+# 지팡이는 엘프만 (race.sk 의 종족). 검은 누구나
+function smithElfOk(p: player, id: text) :: boolean:
+	if {-smith::selfonly::%{_id}%} is not set:
+		return true
+	if {race::%uuid of {_p}%} is "elf":
+		return true
+	return false
+
 function smithSwordCanMake(p: player, id: text) :: boolean:
+	if smithElfOk({_p}, {_id}) is false:
+		return false
 	loop {-smith::needcount::%{_id}%::*}:
 		if smithHas({_p}, {_id}, loop-index parsed as number) < loop-value:
 			return false
@@ -347,7 +497,9 @@ function smithSetLabel(k: text) :: item:
 function smithSwordIcon(p: player, id: text) :: item:
 	set {_i} to {-smith::sbase::%{_id}%} with item model {-smith::smodel::%{_id}%}
 	set {_c} to {-smith::scolor::%{_id}%}
-	add "&7%{-smith::stier::%{_id}%}% 등급 · 검" to {_lore::*}
+	add "&7%{-smith::stier::%{_id}%}% 등급 · %{-smith::skind::%{_id}%}%" to {_lore::*}
+	if {-smith::selfonly::%{_id}%} is set:
+		add "&d엘프만 만들 수 있다" to {_lore::*}
 	if {-smith::scount::%{_id}%} > 1:
 		add "&7%{-smith::scount::%{_id}%}%자루 (양손에 하나씩)" to {_lore::*}
 	add "" to {_lore::*}
@@ -364,6 +516,9 @@ function smithSwordIcon(p: player, id: text) :: item:
 	if smithSwordCanMake({_p}, {_id}) is true:
 		add "&a▶ 눌러서 만들기" to {_lore::*}
 		set name of {_i} to "%{_c}%%{-smith::sname::%{_id}%}%"
+	else if smithElfOk({_p}, {_id}) is false:
+		add "&c엘프만 만들 수 있어요" to {_lore::*}
+		set name of {_i} to "&7%{-smith::sname::%{_id}%}%"
 	else:
 		add "&c재료가 모자라요" to {_lore::*}
 		set name of {_i} to "&7%{-smith::sname::%{_id}%}%"
@@ -381,6 +536,11 @@ function smithMenuOpen(p: player, station: entity):
 		else if {_v} is "label:검":
 			set {_l} to iron sword named "&6&l검"
 			set lore of {_l} to "&7아래 검을 눌러 만든다" and "&7바닐라 검과 재료를 모루에서 벼린다"
+			set slot {_s} of {_inv} to {_l}
+		else if {_v} is "label:지팡이":
+			set {_l} to stick with item model "staffs:apprentice_staff"
+			set name of {_l} to "&d&l지팡이"
+			set lore of {_l} to "&7아래 지팡이를 눌러 만든다" and "&d엘프만 만들 수 있다" and "&7마법은 지팡이 세트 설명 참고"
 			set slot {_s} of {_inv} to {_l}
 		else if {_v} starts with "label:":
 			set {_k} to subtext of {_v} from characters 7 to (length of {_v})
@@ -430,6 +590,10 @@ function smithMake(p: player, station: entity, v: text):
 		set {_secs} to {-smith::settime::%{_k}%}
 	else:
 		set {_id} to {_parts::2}
+		if smithElfOk({_p}, {_id}) is false:
+			send action bar "&c지팡이는 엘프만 만들 수 있어요" to {_p}
+			play sound "block.note_block.bass" to {_p}
+			stop
 		if smithSwordCanMake({_p}, {_id}) is false:
 			send action bar "&c재료가 모자라요" to {_p}
 			play sound "block.note_block.bass" to {_p}
@@ -451,7 +615,7 @@ function smithMake(p: player, station: entity, v: text):
 	send action bar "&a%{_name}%&a 완성!" to {_p}
 	send "&6[대장간] %{_name}%&f을(를) 만들었어요!" to {_p}
 
-# ---------------------------------------------------------------- 검 주기 (custom-items/swords/README.md 의 /give 와 같다)
+# ---------------------------------------------------------------- 검·지팡이 주기 (swords/README.md, staffs/README.md 의 /give 와 같다)
 function smithSwordGive(p: player, id: text):
 	if {_id} is "wooden_katana":
 		execute console command "give %{_p}% minecraft:wooden_sword[minecraft:item_model=""swords:wooden_katana"",minecraft:custom_name={text:""목도"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급"",color:""white"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:5.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1"
@@ -461,3 +625,13 @@ function smithSwordGive(p: player, id: text):
 		execute console command "give %{_p}% minecraft:diamond_sword[minecraft:item_model=""swords:diamond_rapier"",minecraft:custom_name={text:""다이아 레이피어"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급"",color:""aqua"",italic:false},{text:"""",italic:false},{text:""때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +2, 공격 속도 증가)"",color:""gray"",italic:false},{text:""우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 12, 쿨타임 7초)"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:8.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1"
 	if {_id} is "tyrant_twinblade":
 		execute console command "give %{_p}% minecraft:netherite_sword[minecraft:item_model=""swords:tyrant_twinblade"",minecraft:custom_name={text:""폭군 쌍검"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",italic:false},{text:""때리기: 출혈 (최대 5중첩, 3초 동안 1초마다 중첩당 피해 1)"",color:""gray"",italic:false},{text:""우클릭: X자 베기 (앞쪽 피해 12, 출혈 2중첩, 쿨타임 8초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 폭군의 포효 (주변 7칸 구속 II, 나약함 4초, 쿨타임 15초)"",color:""gray"",italic:false},{text:""  이어서 회전베기 (주변 5칸 피해 12, 출혈 2중첩, 밀어냄)"",color:""gray"",italic:false},{text:""왼손에도 쌍검을 들면 X자 베기가 더 강해진다"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:10.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 2"
+	if {_id} is "apprentice_staff":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:apprentice_staff"",minecraft:custom_name={text:""견습 지팡이"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급"",color:""white"",italic:false},{text:"""",italic:false},{text:""우클릭: 마법탄 (빛 구슬 한 발, 피해 7, 쿨타임 1초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+	if {_id} is "fire_staff":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:fire_staff"",minecraft:custom_name={text:""화염 지팡이"",color:""green"",italic:false},minecraft:lore=[{text:""고급 등급"",color:""green"",italic:false},{text:"""",italic:false},{text:""우클릭: 화염구 (맞은 자리 3칸 폭발, 피해 11, 불 붙음, 쿨타임 3초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+	if {_id} is "frost_staff":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:frost_staff"",minecraft:custom_name={text:""서리 지팡이"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급"",color:""aqua"",italic:false},{text:"""",italic:false},{text:""우클릭: 얼음 창 (꿰뚫고 날아가 지나간 적 모두 피해 9, 구속 2초, 쿨타임 4초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 빙결 (바라보는 곳에 얼음 가시, 주변 3.5칸 피해 12, 3초 얼림, 쿨타임 12초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+	if {_id} is "thunder_staff":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:thunder_staff"",minecraft:custom_name={text:""뇌전 지팡이"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",italic:false},{text:""때리기: 감전 (맞은 적 주변 4칸의 다른 적에게 전기가 튀어 피해 4)"",color:""gray"",italic:false},{text:""우클릭: 연쇄 번개 (앞의 적을 치고 가까운 적에게 3번 튄다, 한 번에 피해 9, 쿨타임 5초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 천둥벼락 (바라보는 곳에 벼락 세 번, 한 번에 주변 3칸 피해 9, 쿨타임 15초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"
+	if {_id} is "celestial_staff":
+		execute console command "give %{_p}% minecraft:stick[minecraft:item_model=""staffs:celestial_staff"",minecraft:custom_name={text:""성좌 지팡이"",color:""gold"",italic:false},minecraft:lore=[{text:""전설 등급"",color:""gold"",italic:false},{text:"""",italic:false},{text:""때리기: 별똥 (맞은 적 위로 작은 별이 떨어져 피해 5)"",color:""gray"",italic:false},{text:""우클릭: 유성 (바라보는 곳에 유성이 떨어져 주변 3.5칸 피해 14, 밀어냄, 쿨타임 6초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 유성우 (바라보는 곳 주변에 유성 7개, 하나에 주변 2.5칸 피해 8, 쿨타임 16초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1"

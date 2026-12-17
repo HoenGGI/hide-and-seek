@@ -66,6 +66,7 @@ function raceLines(r: text) :: texts:
 	else if {_r} is "elf":
 		add "&e잘 쓰는 것: &f지팡이 (마법), 활" to {_l::*}
 		add "&a+ &f마법 수련(공격 마법 / 지원 마법 중 골라 익힘)은 엘프만" to {_l::*}
+		add "&a+ &f대장장이의 모루에서 지팡이를 만들 수 있는 건 엘프만" to {_l::*}
 		add "&a+ &f지팡이 스킬 쿨타임 -25%%" to {_l::*}
 		add "&a+ &f활·쇠뇌 피해 +25%%" to {_l::*}
 		add "&a+ &f이동 속도 +10%%, 점프 조금 더 높게, 낙하 피해 1칸 덜" to {_l::*}

@@ -1,12 +1,14 @@
 """대장장이의 모루 제작 메뉴 만들기: python3 custom-items/tools/smithing.py
 
 만드는 것
-  smithing/skript/smith_anvil.sk  설치형 모루(MythicMobs SmithAnvil) 설치·회수·우클릭 + 갑옷·검 제작 메뉴
+  smithing/skript/smith_anvil.sk  설치형 모루(MythicMobs SmithAnvil) 설치·회수·우클릭 + 갑옷·검·지팡이 제작 메뉴
   smithing/README.md
 
 갑옷 7세트(28부위)는 몹 갑옷(custom-items/tools/mob_armor.py)의 재료와 mob_armor.sk 의 함수
 (mobArmorCanMake, mobArmorTake, mobArmorGive, mobArmorCount)를 그대로 쓴다.
 검 4자루는 아래 SWORDS 의 재료로 만들고, 아이템은 custom-items/swords/README.md 의 /give 줄을 그대로 준다.
+지팡이 5개는 아래 STAFFS 의 재료로 만들고(엘프만, race.sk 의 {race::<uuid>} 가 "elf"),
+아이템은 custom-items/staffs/README.md 의 /give 줄을 그대로 준다.
 """
 
 import os
@@ -29,6 +31,8 @@ VAN = {
     "redstone": ("redstone", "레드스톤"), "diamond": ("diamond", "다이아몬드"),
     "gold_ingot": ("gold ingot", "금 주괴"), "amethyst": ("amethyst shard", "자수정 조각"),
     "netherite_ingot": ("netherite ingot", "네더라이트 주괴"), "bone": ("bone", "뼈"),
+    "blaze_rod": ("blaze rod", "블레이즈 막대기"), "blue_ice": ("blue ice", "푸른 얼음"),
+    "lightning_rod": ("lightning rod", "피뢰침"), "nether_star": ("nether star", "네더의 별"),
 }
 
 # 검: README 의 이름, 재료 [(바닐라 아이디 또는 "@몹 재료 이름", 개수)], 만드는 시간(초)
@@ -39,20 +43,30 @@ SWORDS = [
          time=7),
     dict(name="폭군 쌍검", need=[("@티렉스 이빨", 4), ("netherite_ingot", 1), ("bone", 8), ("leather", 4)], time=9),
 ]
+# 지팡이 (엘프만 만들 수 있다): README 의 이름, 재료, 만드는 시간(초)
+STAFFS = [
+    dict(name="견습 지팡이", need=[("stick", 4), ("amethyst", 2), ("string", 2), ("@사슴 뿔", 1)], time=3),
+    dict(name="화염 지팡이", need=[("blaze_rod", 2), ("@불꽃 분비샘", 2), ("@불도롱뇽 점액", 3), ("iron_ingot", 2)], time=5),
+    dict(name="서리 지팡이", need=[("blue_ice", 4), ("@눈표범 송곳니", 2), ("@바다사자 수염", 2), ("diamond", 2)], time=7),
+    dict(name="뇌전 지팡이", need=[("lightning_rod", 2), ("gold_ingot", 6), ("@독수리 칼깃", 4), ("@구름 결정", 1)], time=9),
+    dict(name="성좌 지팡이", need=[("nether_star", 1), ("@후광 조각", 1), ("@수호자의 깃털", 2), ("amethyst", 8),
+                               ("gold_ingot", 4)], time=12),
+]
 ARMOR_TIME = {2: 4, 3: 6, 4: 8, 5: 10}     # 갑옷 등급 -> 만드는 시간(초)
 TIER_COLOR = {"white": "&f", "green": "&a", "aqua": "&b", "light_purple": "&d", "gold": "&6"}
 SWORD_COL = 8                               # 메뉴에서 검이 놓이는 세로줄 (0~8)
-EXTRA_COLS = (6, 7)                         # 7번째부터의 갑옷 세트가 세로로 놓이는 줄 (위: 이름표, 아래: 네 부위)
+STAFF_COL = 7                               # 지팡이가 놓이는 세로줄 (맨 위 이름표, 아래로 다섯 개)
+EXTRA_COLS = (5, 6)                         # 7번째부터의 갑옷 세트가 세로로 놓이는 줄 (위: 이름표, 아래: 네 부위)
 
 
 def sk_text(s):
     return s.replace('"', '""').replace("%", "%%")
 
 
-def sword_gives():
-    """swords/README.md 의 /give 줄 -> {이름: (아이템, 개수, 등급, 색 코드)}"""
+def sword_gives(folder="swords"):
+    """swords/README.md (또는 staffs/README.md) 의 /give 줄 -> {이름: (아이템, 개수, 등급, 색 코드, 모델, 바탕)}"""
     out = {}
-    with open(os.path.join(ROOT, "custom-items", "swords", "README.md"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "custom-items", folder, "README.md"), encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line.startswith("/give @s "):
@@ -72,6 +86,13 @@ def sword_gives():
     return out
 
 
+def weapons():
+    """(세로줄 안 순서, 검/지팡이 정보, 종류, 세로줄)"""
+    out = [(i, sw, "검", SWORD_COL) for i, sw in enumerate(SWORDS)]
+    out += [(i, st, "지팡이", STAFF_COL) for i, st in enumerate(STAFFS)]
+    return out
+
+
 def need_label(ing, n):
     if ing.startswith("@"):
         return f"{ing[1:]} {n}"
@@ -85,11 +106,12 @@ def write_skript(sets, gives):
     w("# 넣을 곳: plugins/Skript/scripts/smith_anvil.sk  ->  /sk reload smith_anvil")
     w("# 함께 필요한 것")
     w("#   - MythicMobs 몹 SmithAnvil + BetterModel 모델 smithanvil (mythicmobs-smithanvil 폴더)")
-    w("#   - mob_armor.sk (갑옷 재료·지급 함수), 몹 갑옷·몹 전리품·검 세트 리소스팩")
+    w("#   - mob_armor.sk (갑옷 재료·지급 함수), 몹 갑옷·몹 전리품·검 세트·지팡이 세트 리소스팩")
+    w("#   - race.sk (지팡이는 종족이 엘프인 사람만 만든다. race.sk 가 없으면 아무도 못 만든다)")
     w("#")
     w("#   /대장간 [플레이어]   (오피) 설치 아이템 '대장장이의 모루' 받기")
     w("#   설치 아이템을 바닥에 놓으면 모루(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.")
-    w("#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트, 오른쪽 세로줄: 나머지 갑옷 세트, 검 4자루)")
+    w("#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트, 그 오른쪽 세로줄: 나머지 갑옷 세트, 맨 오른쪽 두 줄: 지팡이 5개(엘프만), 검 4자루)")
     w("#   웅크리고 빈손 우클릭  -> 회수 (만드는 중에는 안 됨)")
     w("#   메뉴에서 누르면 재료를 빼고 망치질 애니메이션 -> 시간이 다 되면 완성 애니메이션과 함께 아이템을 준다.")
     w("")
@@ -116,10 +138,13 @@ def write_skript(sets, gives):
     for pid, pname, base, *_rest in MA.PIECES:
         w(f'\tset {{-smith::pieceid::{pname}}} to "{pid}"')
         w(f'\tset {{-smith::piecebase::{pname}}} to {base.replace("_", " ")}')
-    for i, sw in enumerate(SWORDS):
+    for i, sw, kind, col_x in weapons():
         body, count, tier, col, model, base = gives[sw["name"]]
         sid = model.split(":")[1]
-        slot = (i + 1) * 9 + SWORD_COL
+        slot = (i + 1) * 9 + col_x
+        w(f'\tset {{-smith::skind::{sid}}} to "{kind}"')
+        if kind == "지팡이":
+            w(f'\tset {{-smith::selfonly::{sid}}} to true')
         w(f'\tset {{-smith::slot::{slot}}} to "s:{sid}"')
         w(f'\tset {{-smith::sname::{sid}}} to "{sk_text(sw["name"])}"')
         w(f'\tset {{-smith::scolor::{sid}}} to "{col}"')
@@ -138,12 +163,13 @@ def write_skript(sets, gives):
             w(f'\tset {{-smith::needcount::{sid}::{k}}} to {n}')
             w(f'\tset {{-smith::needname::{sid}::{k}}} to "{sk_text(need_label(ing, n).rsplit(" ", 1)[0])}"')
     w(f'\tset {{-smith::slot::{SWORD_COL}}} to "label:검"')
+    w(f'\tset {{-smith::slot::{STAFF_COL}}} to "label:지팡이"')
     w("")
     w(SKRIPT_BODY.strip("\n"))
     w("")
-    w("# ---------------------------------------------------------------- 검 주기 (custom-items/swords/README.md 의 /give 와 같다)")
+    w("# ---------------------------------------------------------------- 검·지팡이 주기 (swords/README.md, staffs/README.md 의 /give 와 같다)")
     w("function smithSwordGive(p: player, id: text):")
-    for sw in SWORDS:
+    for _i, sw, _k, _c in weapons():
         body, count, *_rest, model, base = gives[sw["name"]]
         w(f'\tif {{_id}} is "{model.split(":")[1]}":')
         w(f'\t\texecute console command "give %{{_p}}% {sk_text(body)} {count}"')
@@ -184,7 +210,7 @@ function smithIsStation(e: entity) :: boolean:
 
 # ---------------------------------------------------------------- 설치 아이템
 function smithStationGive(p: player):
-	execute console command "give %{_p}% minecraft:anvil[minecraft:custom_name={text:""대장장이의 모루"",color:""gold"",italic:false},minecraft:lore=[{text:""대장간 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 모루가 설치됩니다"",color:""dark_gray"",italic:false},{text:""우클릭: 갑옷·검 만들기"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+	execute console command "give %{_p}% minecraft:anvil[minecraft:custom_name={text:""대장장이의 모루"",color:""gold"",italic:false},minecraft:lore=[{text:""대장간 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 모루가 설치됩니다"",color:""dark_gray"",italic:false},{text:""우클릭: 갑옷·검·지팡이 만들기"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
 
 function smithStationItem(i: item) :: boolean:
 	loop lore of {_i}:
@@ -262,7 +288,17 @@ function smithHas(p: player, id: text, k: number) :: number:
 				add item amount of loop-item to {_n}
 	return {_n}
 
+# 지팡이는 엘프만 (race.sk 의 종족). 검은 누구나
+function smithElfOk(p: player, id: text) :: boolean:
+	if {-smith::selfonly::%{_id}%} is not set:
+		return true
+	if {race::%uuid of {_p}%} is "elf":
+		return true
+	return false
+
 function smithSwordCanMake(p: player, id: text) :: boolean:
+	if smithElfOk({_p}, {_id}) is false:
+		return false
 	loop {-smith::needcount::%{_id}%::*}:
 		if smithHas({_p}, {_id}, loop-index parsed as number) < loop-value:
 			return false
@@ -326,7 +362,9 @@ function smithSetLabel(k: text) :: item:
 function smithSwordIcon(p: player, id: text) :: item:
 	set {_i} to {-smith::sbase::%{_id}%} with item model {-smith::smodel::%{_id}%}
 	set {_c} to {-smith::scolor::%{_id}%}
-	add "&7%{-smith::stier::%{_id}%}% 등급 · 검" to {_lore::*}
+	add "&7%{-smith::stier::%{_id}%}% 등급 · %{-smith::skind::%{_id}%}%" to {_lore::*}
+	if {-smith::selfonly::%{_id}%} is set:
+		add "&d엘프만 만들 수 있다" to {_lore::*}
 	if {-smith::scount::%{_id}%} > 1:
 		add "&7%{-smith::scount::%{_id}%}%자루 (양손에 하나씩)" to {_lore::*}
 	add "" to {_lore::*}
@@ -343,6 +381,9 @@ function smithSwordIcon(p: player, id: text) :: item:
 	if smithSwordCanMake({_p}, {_id}) is true:
 		add "&a▶ 눌러서 만들기" to {_lore::*}
 		set name of {_i} to "%{_c}%%{-smith::sname::%{_id}%}%"
+	else if smithElfOk({_p}, {_id}) is false:
+		add "&c엘프만 만들 수 있어요" to {_lore::*}
+		set name of {_i} to "&7%{-smith::sname::%{_id}%}%"
 	else:
 		add "&c재료가 모자라요" to {_lore::*}
 		set name of {_i} to "&7%{-smith::sname::%{_id}%}%"
@@ -360,6 +401,11 @@ function smithMenuOpen(p: player, station: entity):
 		else if {_v} is "label:검":
 			set {_l} to iron sword named "&6&l검"
 			set lore of {_l} to "&7아래 검을 눌러 만든다" and "&7바닐라 검과 재료를 모루에서 벼린다"
+			set slot {_s} of {_inv} to {_l}
+		else if {_v} is "label:지팡이":
+			set {_l} to stick with item model "staffs:apprentice_staff"
+			set name of {_l} to "&d&l지팡이"
+			set lore of {_l} to "&7아래 지팡이를 눌러 만든다" and "&d엘프만 만들 수 있다" and "&7마법은 지팡이 세트 설명 참고"
 			set slot {_s} of {_inv} to {_l}
 		else if {_v} starts with "label:":
 			set {_k} to subtext of {_v} from characters 7 to (length of {_v})
@@ -409,6 +455,10 @@ function smithMake(p: player, station: entity, v: text):
 		set {_secs} to {-smith::settime::%{_k}%}
 	else:
 		set {_id} to {_parts::2}
+		if smithElfOk({_p}, {_id}) is false:
+			send action bar "&c지팡이는 엘프만 만들 수 있어요" to {_p}
+			play sound "block.note_block.bass" to {_p}
+			stop
 		if smithSwordCanMake({_p}, {_id}) is false:
 			send action bar "&c재료가 모자라요" to {_p}
 			play sound "block.note_block.bass" to {_p}
@@ -435,11 +485,12 @@ function smithMake(p: player, station: entity, v: text):
 def write_docs(sets, gives):
     a = []
     w = a.append
-    w("# 대장장이의 모루 (갑옷·검 제작)")
+    w("# 대장장이의 모루 (갑옷·검·지팡이 제작)")
     w("")
     w("![모루](../mythicmobs-smithanvil/animations.gif)")
     w("")
-    w(f"바닥에 놓는 **대장장이의 모루**를 우클릭하면 제작 메뉴가 열려, 몹 갑옷 {len(sets)}세트와 검 4자루를 만듭니다.")
+    w(f"바닥에 놓는 **대장장이의 모루**를 우클릭하면 제작 메뉴가 열려, 몹 갑옷 {len(sets)}세트, 검 {len(SWORDS)}자루, "
+      f"지팡이 {len(STAFFS)}개(**엘프만**)를 만듭니다.")
     w("누르면 재료가 빠지고, 모루 위에 달군 쇠막대가 올라와 망치가 내리치며 불티가 튑니다. 시간이 다 되면 완성 애니메이션과 함께 아이템이 들어옵니다.")
     w("")
     w("## 설치")
@@ -452,7 +503,8 @@ def write_docs(sets, gives):
     w("| `../mythicmobs-smithanvil/MythicMobs/Skills/SmithAnvilSkills.yml` | `plugins/MythicMobs/Skills/` |")
     w("")
     w("- `mob_armor.sk`(몹 갑옷)도 들어 있어야 합니다. 갑옷 재료와 지급은 그 스크립트의 함수를 씁니다.")
-    w("- 메뉴 그림은 몹 갑옷·몹 전리품·검 세트 리소스팩이 입힙니다 (`downloads/플레이어용_통합_리소스팩.zip`에 다 들어 있음).")
+    w("- 메뉴 그림은 몹 갑옷·몹 전리품·검 세트·지팡이 세트 리소스팩이 입힙니다 (`downloads/플레이어용_통합_리소스팩.zip`에 다 들어 있음).")
+    w("- 지팡이는 종족이 엘프인지 `race.sk`(종족)로 봅니다. `race.sk`가 없으면 아무도 지팡이를 만들 수 없습니다.")
     w("- 넣은 뒤 `/mm reload`, `/bm reload`, `/sk reload all`.")
     w("")
     w("## 쓰는 법")
@@ -465,7 +517,8 @@ def write_docs(sets, gives):
     w("| 회수 | 웅크리고 빈손으로 우클릭 (만드는 중에는 안 됨). 설치 아이템이 돌아옴 |")
     w("")
     w("메뉴는 6줄 상자 화면입니다. 왼쪽은 한 줄에 갑옷 한 세트(세트 이름표 + 투구·흉갑·각반·부츠)로 여섯 세트, "
-      f"오른쪽 세로줄은 {', '.join(x['name'] for x in sets[6:])} 세트(맨 위 이름표, 아래로 네 부위)와 검 4자루입니다.")
+      f"그 오른쪽 세로줄은 {', '.join(x['name'] for x in sets[6:])} 세트(맨 위 이름표, 아래로 네 부위)입니다. "
+      f"맨 오른쪽 두 세로줄은 지팡이 {len(STAFFS)}개와 검 {len(SWORDS)}자루입니다 (맨 위 이름표, 아래로 하나씩).")
     w("")
     w(f"## 갑옷 (몹 갑옷 {len(sets)}세트)")
     w("")
@@ -489,8 +542,22 @@ def write_docs(sets, gives):
         w(f"| {sw['name']}{extra} | {tier} | {', '.join(need_label(i, n) for i, n in sw['need'])} | {sw['time']}초 |")
     w("")
     w("- 티렉스 이빨은 티라노사우루스가 떨굽니다.")
+    w("")
+    w("## 지팡이 (엘프만)")
+    w("")
+    w("종족이 **엘프**인 사람만 만들 수 있습니다. 다른 종족에게는 메뉴에 지팡이가 회색으로 보이고 `엘프만 만들 수 있어요`라고 나옵니다. "
+      "마법은 `../custom-items/staffs/README.md`. 이름을 붙인 막대기(이미 가진 지팡이)는 재료 막대기로 치지 않습니다.")
+    w("")
+    w("| 지팡이 | 등급 | 재료 | 시간 |")
+    w("|---|---|---|---|")
+    for st in STAFFS:
+        body, count, tier, *_rest = gives[st["name"]]
+        w(f"| {st['name']} | {tier} | {', '.join(need_label(i, n) for i, n in st['need'])} | {st['time']}초 |")
+    w("")
+    w("- 몹 재료: 사슴 뿔(사슴), 불꽃 분비샘·불도롱뇽 점액(불도롱뇽), 눈표범 송곳니(눈표범), 바다사자 수염(바다사자), "
+      "독수리 칼깃(독수리), 구름 결정(하늘가오리), 후광 조각·수호자의 깃털(천국의 천상의 수호자)")
     w("- 전설 검 매화도는 여기서 만들지 않습니다 (보상용).")
-    w("- 재료와 시간은 `custom-items/tools/smithing.py`의 `SWORDS`, `ARMOR_TIME`을 고치고 다시 실행하면 바뀝니다.")
+    w("- 재료와 시간은 `custom-items/tools/smithing.py`의 `SWORDS`, `STAFFS`, `ARMOR_TIME`을 고치고 다시 실행하면 바뀝니다.")
     w("")
     w("## 참고")
     w("")
@@ -506,13 +573,14 @@ def main():
     sets = MA.all_sets()
     assert len(sets) <= 6 + len(EXTRA_COLS)
     gives = sword_gives()
-    for sw in SWORDS:
+    gives.update(sword_gives("staffs"))
+    for sw in SWORDS + STAFFS:
         assert sw["name"] in gives, sw["name"]
         for ing, _ in sw["need"]:
             assert ing.startswith("@") or ing in VAN, ing
     write_skript(sets, gives)
     write_docs(sets, gives)
-    print(f"{len(sets)} armor sets, {len(SWORDS)} swords -> {os.path.relpath(OUT, ROOT)}")
+    print(f"{len(sets)} armor sets, {len(SWORDS)} swords, {len(STAFFS)} staffs -> {os.path.relpath(OUT, ROOT)}")
 
 
 if __name__ == "__main__":
