@@ -87,6 +87,9 @@ function swordHit(p: player, e: living entity, hearts: number, fx: text):
 # 쿨타임이 끝나는 시각은 {-swords::cd::<키>::<uuid>} 에 있다 (맨 아래 쿨타임 표시가 읽는다)
 function swordReady(p: player, key: text, cd: number, label: text) :: boolean:
 	set {_now} to unix timestamp of now
+	# 기술의 경지(realm.sk): 단계마다 쿨타임이 줄어든다 (realm.sk 가 없으면 그대로)
+	if {realm::cdmul::%uuid of {_p}%} is set:
+		set {_cd} to {_cd} * {realm::cdmul::%uuid of {_p}%}
 	set {_end} to {-swords::cd::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
 		if {_end} > {_now}:
@@ -96,6 +99,8 @@ function swordReady(p: player, key: text, cd: number, label: text) :: boolean:
 					send action bar "%colored {_label}% &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
 			return false
 	set {-swords::cd::%{_key}%::%uuid of {_p}%} to {_now} + {_cd}
+	# 기술의 경지(realm.sk)가 스킬 쓴 횟수를 센다
+	add 1 to {-realm::skilluse::%uuid of {_p}%}
 	return true
 
 # 플레이어가 바라보는 쪽(수평)과 대상 방향의 각도 코사인. 1 = 정면, 0 = 옆, -1 = 뒤

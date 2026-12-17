@@ -108,6 +108,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "dimension-heaven", "천국_데이터팩.zip"), "world/datapacks/천국_데이터팩.zip")
         add(os.path.join(ROOT, "dimension-heaven", "skript", "heaven.sk"), "plugins/Skript/scripts/heaven.sk")
         add(os.path.join(ROOT, "cooking", "skript", "cooking_stations.sk"), "plugins/Skript/scripts/cooking_stations.sk")
+        add(os.path.join(ROOT, "realm", "skript", "realm.sk"), "plugins/Skript/scripts/realm.sk")
     return buf.getvalue()
 
 
@@ -164,7 +165,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문, 조리 기구 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문, 조리 기구, 경지 (.sk)")
     w("   world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)")
     w("   ```")
     w("   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.")
@@ -231,6 +232,11 @@ def readme(mob_list, n_files):
     w("조리 기구를 우클릭하면 요리 메뉴가 열려 작물로 커스텀 음식 20가지(가마솥 10, 철판 10)를 만듭니다 (`cooking_food.sk`). "
       "목록은 `custom-items/custom-food/README.md`, 조리 기구는 `cooking/README.md`.")
     w("오피는 `/무기 음식전부`로 음식을 전부 받을 수 있습니다.")
+    w("")
+    w("## 9. 경지 (맷집 · 힘 · 기술)")
+    w("")
+    w("많이 맞으면 **맷집의 경지**(체력), 많이 때리면 **힘의 경지**(공격력), 스킬을 많이 쓰면 **기술의 경지**(쿨타임 감소)가 오릅니다. "
+      "단계는 입문 → 소성 → 대성 → 화경 → 현경. `/경지`로 확인합니다 (`realm.sk`). 자세한 내용은 `realm/README.md`.")
     w("")
     w("## 다시 만들기")
     w("")

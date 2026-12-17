@@ -129,6 +129,9 @@ on left click:
 # 쿨타임이 끝나는 시각은 {-sakura::<dash|storm|wave>::<uuid>} 에 있다 (아래 쿨타임 표시가 이걸 읽어 화면에 보여 준다)
 function sakuraReady(p: player, key: text, cd: number) :: boolean:
 	set {_now} to unix timestamp of now
+	# 기술의 경지(realm.sk): 단계마다 쿨타임이 줄어든다 (realm.sk 가 없으면 그대로)
+	if {realm::cdmul::%uuid of {_p}%} is set:
+		set {_cd} to {_cd} * {realm::cdmul::%uuid of {_p}%}
 	set {_end} to {-sakura::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
 		if {_end} > {_now}:
@@ -138,6 +141,8 @@ function sakuraReady(p: player, key: text, cd: number) :: boolean:
 					send action bar "&d매화도 &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
 			return false
 	set {-sakura::%{_key}%::%uuid of {_p}%} to {_now} + {_cd}
+	# 기술의 경지(realm.sk)가 스킬 쓴 횟수를 센다
+	add 1 to {-realm::skilluse::%uuid of {_p}%}
 	return true
 
 on right click:

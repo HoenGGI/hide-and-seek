@@ -1,0 +1,282 @@
+# 경지 (Skript 2.17 이상, Paper 26.3)
+# 넣을 곳: plugins/Skript/scripts/realm.sk  ->  /sk reload realm
+#
+# 몸으로 겪은 만큼 강해진다. 세 가지 경지가 따로 오른다.
+#
+#   맷집의 경지   많이 맞을수록    몹·플레이어·화살에 맞은 횟수       체력 +1칸, 밀치기 저항 +5%      (단계마다)
+#   힘의 경지     많이 때릴수록    근접 공격(맨손, 무기)으로 때린 횟수  공격력 +0.5, 밀어내는 힘 +0.1    (단계마다)
+#   기술의 경지   스킬 많이 쓸수록  무기·지팡이·매화도·무술 스킬 쓴 횟수  모든 스킬 쿨타임 -4%            (단계마다)
+#
+# 단계: 1 입문 -> 2 소성 -> 3 대성 -> 4 화경 -> 5 현경
+# 현경에 이르면 맷집은 체력 +5칸, 힘은 공격력 +2.5, 기술은 쿨타임 -20%.
+#
+# 체력·공격력은 바닐라 속성(attribute) 수정자로 붙는다 (realm:body_health 등). 죽거나 나갔다 와도 남는다.
+# 기술의 경지는 swords.sk, staffs.sk, cherry_sword.sk, fist.sk 가 스킬을 쓸 때 세는 값을 읽고,
+# 그 스크립트들이 {realm::cdmul::<uuid>} 를 보고 쿨타임을 줄인다.
+#
+# 명령어
+#   /경지                                 내 경지 보기
+#   /경지 보기 <플레이어>                 다른 사람 경지 보기
+#   /경지 설정 <플레이어> <맷집|힘|기술> <횟수>   (OP) 횟수 정하기 (테스트용)
+#   /경지 초기화 <플레이어>               (OP) 세 경지 모두 0으로
+
+options:
+	# 단계마다 필요한 누적 횟수 (1 입문, 2 소성, 3 대성, 4 화경, 5 현경)
+	body_need: 100, 400, 1200, 3000 and 7000
+	power_need: 200, 800, 2500, 6000 and 15000
+	tech_need: 30, 120, 400, 1000 and 2500
+	# 단계마다 붙는 능력
+	body_health: 2
+	body_knockback: 0.05
+	power_damage: 0.5
+	power_knockback: 0.1
+	tech_cooldown: 0.04
+	# 누가 경지에 오르면 서버 전체에 알릴지
+	broadcast: true
+
+
+on load:
+	delete {-realm::need::*}
+	set {_l::*} to {@body_need}
+	loop {_l::*}:
+		set {-realm::need::body::%loop-index%} to loop-value
+	set {_l::*} to {@power_need}
+	loop {_l::*}:
+		set {-realm::need::power::%loop-index%} to loop-value
+	set {_l::*} to {@tech_need}
+	loop {_l::*}:
+		set {-realm::need::tech::%loop-index%} to loop-value
+
+
+# ---------------------------------------------------------------- 공통
+function realmName(kind: text) :: text:
+	if {_kind} is "body":
+		return "맷집"
+	if {_kind} is "power":
+		return "힘"
+	return "기술"
+
+function realmColor(kind: text) :: text:
+	if {_kind} is "body":
+		return "&c"
+	if {_kind} is "power":
+		return "&6"
+	return "&b"
+
+function realmStageName(s: number) :: text:
+	if {_s} is 1:
+		return "입문"
+	if {_s} is 2:
+		return "소성"
+	if {_s} is 3:
+		return "대성"
+	if {_s} is 4:
+		return "화경"
+	if {_s} is 5:
+		return "현경"
+	return "없음"
+
+function realmCount(p: player, kind: text) :: number:
+	set {_n} to {realm::%{_kind}%::%uuid of {_p}%}
+	if {_n} is not set:
+		return 0
+	return {_n}
+
+function realmStageOf(n: number, kind: text) :: number:
+	set {_s} to 0
+	loop 5 times:
+		if {_n} >= {-realm::need::%{_kind}%::%loop-value%}:
+			set {_s} to loop-value
+	return {_s}
+
+function realmStage(p: player, kind: text) :: number:
+	return realmStageOf(realmCount({_p}, {_kind}), {_kind})
+
+# 단계에 맞는 능력 붙이기. 이미 붙어 있는 단계면 아무것도 안 한다
+function realmApply(p: player, kind: text):
+	set {_s} to realmStage({_p}, {_kind})
+	set {_old} to {realm::applied::%{_kind}%::%uuid of {_p}%}
+	if {_old} is not set:
+		set {_old} to 0
+	{_s} is not {_old}
+	set {_u} to name of {_p}
+	if {_kind} is "body":
+		if {_old} > 0:
+			execute console command "attribute %{_u}% minecraft:max_health modifier remove realm:body_health"
+			execute console command "attribute %{_u}% minecraft:knockback_resistance modifier remove realm:body_knockback"
+		if {_s} > 0:
+			execute console command "attribute %{_u}% minecraft:max_health modifier add realm:body_health %{_s} * {@body_health}% add_value"
+			execute console command "attribute %{_u}% minecraft:knockback_resistance modifier add realm:body_knockback %{_s} * {@body_knockback}% add_value"
+	else if {_kind} is "power":
+		if {_old} > 0:
+			execute console command "attribute %{_u}% minecraft:attack_damage modifier remove realm:power_damage"
+			execute console command "attribute %{_u}% minecraft:attack_knockback modifier remove realm:power_knockback"
+		if {_s} > 0:
+			execute console command "attribute %{_u}% minecraft:attack_damage modifier add realm:power_damage %{_s} * {@power_damage}% add_value"
+			execute console command "attribute %{_u}% minecraft:attack_knockback modifier add realm:power_knockback %{_s} * {@power_knockback}% add_value"
+	else:
+		if {_s} > 0:
+			set {realm::cdmul::%uuid of {_p}%} to 1 - {_s} * {@tech_cooldown}
+		else:
+			delete {realm::cdmul::%uuid of {_p}%}
+	set {realm::applied::%{_kind}%::%uuid of {_p}%} to {_s}
+
+# 횟수 더하기. 단계가 오르면 돌파 연출과 능력 붙이기
+function realmAdd(p: player, kind: text, n: number):
+	set {_before} to realmStage({_p}, {_kind})
+	add {_n} to {realm::%{_kind}%::%uuid of {_p}%}
+	set {_after} to realmStage({_p}, {_kind})
+	{_after} > {_before}
+	realmApply({_p}, {_kind})
+	realmBreak({_p}, {_kind}, {_after})
+
+function realmBreak(p: player, kind: text, s: number):
+	set {_c} to realmColor({_kind})
+	set {_t} to "%realmName({_kind})%의 경지 · %realmStageName({_s})%"
+	send title "&e&l경지 돌파" with subtitle "%{_c}%%{_t}%" to {_p} for 3 seconds
+	send "&6[경지] %{_c}%%{_t}%&f에 올랐다. &7(%realmPerk({_kind}, {_s})%)" to {_p}
+	set {_u} to uuid of {_p}
+	execute console command "execute as %{_u}% at @s run playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1"
+	execute console command "execute as %{_u}% at @s run playsound minecraft:block.beacon.power_select player @a ~ ~ ~ 1 1.2"
+	if {_kind} is "body":
+		execute console command "execute as %{_u}% at @s run particle minecraft:dust{color:[0.85,0.15,0.15],scale:1.4} ~ ~1 ~ 0.6 0.9 0.6 0 80 normal"
+	else if {_kind} is "power":
+		execute console command "execute as %{_u}% at @s run particle minecraft:flame ~ ~1 ~ 0.5 0.8 0.5 0.06 60 normal"
+	else:
+		execute console command "execute as %{_u}% at @s run particle minecraft:enchant ~ ~1.2 ~ 0.6 0.8 0.6 1 120 normal"
+	execute console command "execute as %{_u}% at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.4 0.6 0.4 0.4 40 normal"
+	if {@broadcast} is true:
+		broadcast "&6[경지] &f%{_p}%님이 %{_c}%%{_t}%&f에 올랐습니다."
+
+function realmPerk(kind: text, s: number) :: text:
+	if {_s} <= 0:
+		return "능력 없음"
+	if {_kind} is "body":
+		return "체력 +%{_s} * {@body_health} / 2%칸, 밀치기 저항 +%{_s} * {@body_knockback} * 100%%%"
+	if {_kind} is "power":
+		return "공격력 +%{_s} * {@power_damage}%, 밀어내는 힘 +%{_s} * {@power_knockback}%"
+	return "스킬 쿨타임 -%{_s} * {@tech_cooldown} * 100%%%"
+
+
+# ---------------------------------------------------------------- 세기
+# 맷집: 무언가에게 맞을 때 (몹, 플레이어, 화살 등 쏜 것 포함). 낙하, 불, 용암 같은 건 세지 않는다
+on damage of player:
+	attacker is set
+	attacker is not victim
+	damage > 0
+	set {_p} to victim
+	realmAdd({_p}, "body", 1)
+
+# 힘: 근접 공격으로 생명체를 때릴 때 (휩쓸기 포함). 갑옷 거치대, 조리 기구는 빼고
+on damage:
+	attacker is a player
+	victim is not an armor stand
+	damage cause is attack or sweep attack
+	damage > 0
+	set {_p} to attacker
+	realmAdd({_p}, "power", 1)
+
+# 기술: 스킬 스크립트들이 스킬을 쓸 때마다 {-realm::skilluse::<uuid>} 에 1 씩 더해 둔다
+every 5 ticks:
+	loop all players:
+		set {_id} to uuid of loop-player
+		if {-realm::skilluse::%{_id}%} is set:
+			set {_n} to {-realm::skilluse::%{_id}%}
+			delete {-realm::skilluse::%{_id}%}
+			realmAdd(loop-player, "tech", {_n})
+
+on join:
+	wait 1 second
+	player is online
+	realmApply(player, "body")
+	realmApply(player, "power")
+	realmApply(player, "tech")
+
+
+# ---------------------------------------------------------------- 보기
+function realmBar(n: number, a: number, b: number) :: text:
+	set {_f} to floor(20 * ({_n} - {_a}) / ({_b} - {_a}))
+	if {_f} < 0:
+		set {_f} to 0
+	if {_f} > 20:
+		set {_f} to 20
+	set {_s} to "&a"
+	loop {_f} times:
+		set {_s} to "%{_s}%|"
+	set {_s} to "%{_s}%&8"
+	loop 20 - {_f} times:
+		set {_s} to "%{_s}%|"
+	return {_s}
+
+function realmLine(s: command sender, p: player, kind: text):
+	set {_n} to realmCount({_p}, {_kind})
+	set {_st} to realmStage({_p}, {_kind})
+	set {_c} to realmColor({_kind})
+	send "%{_c}%&l%realmName({_kind})%의 경지 &f%realmStageName({_st})% &7(%{_st}%단)" to {_s}
+	if {_st} >= 5:
+		send "  &6|||||||||||||||||||| &e최고 경지 &7(%{_n}%회)" to {_s}
+	else:
+		set {_a} to 0
+		if {_st} > 0:
+			set {_a} to {-realm::need::%{_kind}%::%{_st}%}
+		set {_b} to {-realm::need::%{_kind}%::%{_st} + 1%}
+		send "  %realmBar({_n}, {_a}, {_b})% &f%{_n}%&7/%{_b}%회 &8-> &7%realmStageName({_st} + 1)%" to {_s}
+	send "  &8능력: &7%realmPerk({_kind}, {_st})%" to {_s}
+
+function realmShow(s: command sender, p: player):
+	send "&6&l[경지] &f%{_p}%" to {_s}
+	realmLine({_s}, {_p}, "body")
+	realmLine({_s}, {_p}, "power")
+	realmLine({_s}, {_p}, "tech")
+	send "&8맷집: 맞은 횟수  힘: 근접 공격 횟수  기술: 스킬 쓴 횟수" to {_s}
+
+command /경지 [<text>] [<player>] [<text>] [<number>]:
+	aliases: /realm
+	trigger:
+		if arg-1 is not set:
+			if sender is not a player:
+				send "&c콘솔에서는 /경지 보기 <플레이어>"
+				stop
+			realmShow(sender, player)
+			stop
+		if arg-1 is "보기":
+			if arg-2 is not set:
+				send "&c/경지 보기 <플레이어>"
+				stop
+			realmShow(sender, arg-2)
+			stop
+		if sender is a player:
+			if player is not op:
+				send "&c오피만 쓸 수 있어요"
+				stop
+		if arg-2 is not set:
+			send "&c/경지 설정 <플레이어> <맷집|힘|기술> <횟수>  /경지 초기화 <플레이어>"
+			stop
+		set {_p} to arg-2
+		if arg-1 is "초기화":
+			delete {realm::body::%uuid of {_p}%}
+			delete {realm::power::%uuid of {_p}%}
+			delete {realm::tech::%uuid of {_p}%}
+			realmApply({_p}, "body")
+			realmApply({_p}, "power")
+			realmApply({_p}, "tech")
+			send "&6[경지] &f%{_p}%의 경지를 모두 0으로 돌렸어요."
+			stop
+		if arg-1 is "설정":
+			if arg-4 is not set:
+				send "&c/경지 설정 <플레이어> <맷집|힘|기술> <횟수>"
+				stop
+			if arg-3 is "맷집":
+				set {_k} to "body"
+			else if arg-3 is "힘":
+				set {_k} to "power"
+			else if arg-3 is "기술":
+				set {_k} to "tech"
+			else:
+				send "&c맷집, 힘, 기술 중 하나를 적어 주세요"
+				stop
+			set {realm::%{_k}%::%uuid of {_p}%} to arg-4
+			realmApply({_p}, {_k})
+			send "&6[경지] &f%{_p}%의 %realmName({_k})% 횟수를 %arg-4%로 정했어요. (%realmStageName(realmStage({_p}, {_k}))%)"
+			stop
+		send "&c/경지, /경지 보기 <플레이어>, /경지 설정 ..., /경지 초기화 ..."

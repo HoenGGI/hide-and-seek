@@ -19,7 +19,7 @@
    plugins/MythicMobs/Mobs/         몹 설정
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
-   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문, 조리 기구 (.sk)
+   plugins/Skript/scripts/          아이템 스킬, 무술, 천국문, 조리 기구, 경지 (.sk)
    world/datapacks/                 이펙트·천국 차원 데이터팩 (.zip 그대로 둠)
    ```
    기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.
@@ -112,6 +112,10 @@ Skript 없이 주려면 `아이템_지급_명령어.txt`의 `/give` 명령어를
 가마솥(끓이기)과 철판 화덕(볶기·굽기)을 바닥에 설치하는 MythicMobs 가구입니다. 오피가 `/조리기구 가마솥`, `/조리기구 철판`으로 설치 아이템을 받아 바닥에 놓고, 웅크리고 빈손 우클릭으로 회수합니다.
 조리 기구를 우클릭하면 요리 메뉴가 열려 작물로 커스텀 음식 20가지(가마솥 10, 철판 10)를 만듭니다 (`cooking_food.sk`). 목록은 `custom-items/custom-food/README.md`, 조리 기구는 `cooking/README.md`.
 오피는 `/무기 음식전부`로 음식을 전부 받을 수 있습니다.
+
+## 9. 경지 (맷집 · 힘 · 기술)
+
+많이 맞으면 **맷집의 경지**(체력), 많이 때리면 **힘의 경지**(공격력), 스킬을 많이 쓰면 **기술의 경지**(쿨타임 감소)가 오릅니다. 단계는 입문 → 소성 → 대성 → 화경 → 현경. `/경지`로 확인합니다 (`realm.sk`). 자세한 내용은 `realm/README.md`.
 
 ## 다시 만들기
 
