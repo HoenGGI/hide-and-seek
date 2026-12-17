@@ -31,6 +31,7 @@ ITEMS = [
     ("gauntlet", "강철 건틀릿", "건틀릿_리소스팩.zip", None, None),
     ("angel-wings", "천사의 날개 (겉날개)", "천사날개_리소스팩.zip", None, None),
     ("mob-loot", "몹 전리품 (갑옷 재료 42종, 몹 21종이 떨굼)", "몹전리품_리소스팩.zip", None, None),
+    ("mob-armor", "몹 갑옷 세트 (21벌, 세트 효과)", "몹갑옷_리소스팩.zip", None, "skript/mob_armor.sk"),
 ]
 
 
@@ -65,7 +66,7 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 몹 전리품, 천국문)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 천국문)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
@@ -168,7 +169,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 몹 전리품, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 강철 건틀릿, 천사의 날개, 몹 전리품, 몹 갑옷, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")
@@ -209,8 +210,13 @@ def readme(mob_list, n_files):
     w("")
     w("## 6. 몹 전리품 (갑옷 재료)")
     w("")
-    w("커스텀 몹이 죽으면 그 몹의 재료(주재료 + 낮은 확률로 핵심 재료)를 떨굽니다. 나중에 만들 커스텀 갑옷의 재료입니다.")
+    w("커스텀 몹이 죽으면 그 몹의 재료(주재료 + 낮은 확률로 핵심 재료)를 떨굽니다.")
     w("몹 스킬 파일(`Skills/<몹>Loot.yml`)은 서버용 묶음에 들어 있고, 모양은 통합 리소스팩에 있습니다. 목록은 `custom-items/mob-loot/README.md`.")
+    w("")
+    w("## 7. 몹 갑옷 세트")
+    w("")
+    w("몹 재료로 몹마다 갑옷 한 벌을 만듭니다. 대장장이 작업대 근처에서 `/갑옷` (목록), `/갑옷 들소 흉갑` (만들기).")
+    w("네 부위를 다 입으면 세트 효과가 켜집니다. 오피는 `/갑옷 <세트> 전부 [플레이어]`로 재료 없이 줄 수 있습니다. 자세한 내용은 `custom-items/mob-armor/README.md`.")
     w("")
     w("## 다시 만들기")
     w("")

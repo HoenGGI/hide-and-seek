@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mobarmor:enderleviathan"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mobarmor:enderleviathan"
+      }
+    ]
+  }
+}

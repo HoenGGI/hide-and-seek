@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mobarmor:grizzly"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mobarmor:grizzly"
+      }
+    ]
+  }
+}

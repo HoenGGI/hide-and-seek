@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mobarmor:skylion"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mobarmor:skylion"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mobarmor:troodon"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mobarmor:troodon"
+      }
+    ]
+  }
+}

@@ -127,12 +127,6 @@ MOBS = [
      "main_drops": [1, 1, 1, 1, 1, 0.5], "core_drops": [0.6]},
 ]
 
-# 종류 -> 어울리는 갑옷 (설명용. 실제 갑옷은 아직 없다)
-KIND_ROLE = {
-    "가죽": "가벼운 갑옷", "털가죽": "방한 갑옷", "모피": "방한 갑옷", "비늘": "비늘 갑옷", "깃털": "깃털 갑옷",
-    "막": "깃털 갑옷", "점액": "가벼운 갑옷", "판": "판금 갑옷", "갈기": "방한 갑옷",
-}
-
 
 # ---------------------------------------------------------------- 색
 def mix(a, b, t):
@@ -727,8 +721,8 @@ def all_items():
 def lore(it):
     color, _ = TIERS[it["tier"]]
     g = lambda t, c="gray": {"text": t, "color": c, "italic": False}
-    role = "주재료 · 갑옷 몸체" if it["role"] == "main" else "핵심 재료 · 세트 효과"
-    use = KIND_ROLE.get(it["kind"], "모든 갑옷") if it["role"] == "main" else "같은 몹 재료로 만든 갑옷"
+    role = "주재료 · 갑옷 몸체" if it["role"] == "main" else "핵심 재료 · 흉갑"
+    use = f"{it['mob']['name']} 갑옷 " + ("(투구 5 · 흉갑 8 · 각반 7 · 부츠 4)" if it["role"] == "main" else "흉갑 (1개)")
     return [g(f"{it['tier']} 등급 · 갑옷 재료", color), g(""),
             {"text": "", "italic": False, "extra": [g("종류  ", "dark_gray"), g(it["kind"], "white")]},
             {"text": "", "italic": False, "extra": [g("역할  ", "dark_gray"), g(role, "white")]},
@@ -947,16 +941,20 @@ def write_docs(items):
     w.append("")
     w.append("티라노사우루스는 이것과 따로 **티렉스 이빨**(폭군 쌍검 재료, `custom-items/swords`)도 그대로 떨굽니다.")
     w.append("")
-    w.append("## 갑옷 만들 때 쓰는 법 (준비)")
+    w.append("## 갑옷 만들기")
+    w.append("")
+    w.append("이 재료로 몹마다 갑옷 한 벌(투구 · 흉갑 · 각반 · 부츠)을 만듭니다: 대장장이 작업대 근처에서 `/갑옷`. "
+             "자세한 내용은 `../mob-armor/README.md`.")
+    w.append("한 벌에 주재료 24개(투구 5, 흉갑 8, 각반 7, 부츠 4)와 핵심 재료 1개(흉갑)가 듭니다.")
+    w.append("")
+    w.append("### 재료 데이터")
     w.append("")
     w.append("모든 재료에 `minecraft:custom_data={mob_loot:{id:\"...\",mob:\"...\",role:\"main|core\",tier:1~5}}`가 붙어 있습니다.")
-    w.append("갑옷 제작 스크립트는 이름이나 설명 대신 이 값으로 재료를 알아보면 됩니다 (이름을 바꿔도 안전).")
+    w.append("다른 플러그인(SkBee 등)으로 재료를 알아볼 때 이 값을 쓰면 됩니다. `/갑옷`(mob_armor.sk)은 바탕 아이템과 이름으로 셉니다.")
     w.append("")
     w.append("- `id`: 재료 아이디 (아래 표), `mob`: 몹 폴더 이름, `role`: `main` 주재료 / `core` 핵심 재료")
     w.append("- `tier`: 1 일반, 2 고급, 3 희귀, 4 영웅, 5 전설")
-    w.append("- 생각해 둔 짜임: 갑옷 한 벌 = 같은 몹의 주재료 여러 개(투구 5, 흉갑 8, 각반 7, 부츠 4처럼) + 핵심 재료 1개로 세트 효과.")
-    w.append("- 종류별로 어울리는 갑옷 계열 (설명의 '쓰임'): 가죽 → 가벼운 갑옷, 털가죽·모피·갈기 → 방한 갑옷, 비늘 → 비늘 갑옷,")
-    w.append("  깃털·막 → 깃털 갑옷, 판 → 판금 갑옷")
+
     w.append("")
     w.append("| 아이디 | 이름 | 역할 | 등급 |")
     w.append("|---|---|---|---|")

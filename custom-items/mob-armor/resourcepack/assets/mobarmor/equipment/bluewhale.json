@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mobarmor:bluewhale"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mobarmor:bluewhale"
+      }
+    ]
+  }
+}
