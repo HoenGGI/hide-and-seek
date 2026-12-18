@@ -118,7 +118,8 @@ function raceDescribe(s: command sender, r: text):
 
 # ---------------------------------------------------------------- 고르는 화면
 # 화면 그림은 리소스팩(race/종족선택창_리소스팩.zip, 통합 팩에 들어 있음)의 기본 폰트 글자 세 개로 제목 자리에 깐다.
-#   \uE900 왼쪽으로 8칸 / \uE901 그림(인간·엘프·언데드 카드 세 장) / \uE902 다시 제목 자리로
+#   \uE900 왼쪽으로 8칸 / \uE901 그림(평원 마을 · 숲 속 연못 · 밤 묘지 풍경 카드 세 장) / \uE902 다시 제목 자리로
+#   &f 는 그림이 제목 색으로 어두워지지 않게, &r 은 제목 글씨를 바닐라 색으로
 # 위쪽 27칸이 카드 세 장(각 3x3칸)으로 덮여 있고, 카드 아무 칸이나 누르면 그 종족을 고른다.
 # 칸마다 투명 모델(race:blank) 아이템이 있어서 마우스를 올리면 설명이 뜬다.
 # 리소스팩이 없으면 제목 앞에 네모 글자가 보이고, 칸에는 색유리판과 머리·지팡이 아이콘이 보인다.
@@ -159,7 +160,7 @@ function raceIcon(r: text, center: boolean) :: item:
 	return {_i}
 
 function raceOpen(p: player):
-	set {_inv} to chest inventory with 3 rows named "&f&e종족을 고르세요"
+	set {_inv} to chest inventory with 3 rows named "&f&r종족을 고르세요"
 	loop 27 times:
 		set {_n} to loop-number - 1
 		set {_r} to raceOfSlot({_n})

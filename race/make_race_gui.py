@@ -1,7 +1,9 @@
 """종족 고르는 화면 그림 만들기: python3 race/make_race_gui.py
 
-상자 화면(3줄) 제목 자리에 폰트 글자 하나로 큰 그림을 깐다.
-  - 위쪽 상자 칸 27개를 세 장의 카드(인간, 엘프, 언데드, 각 3x3칸)로 덮는다. 카드 아무 칸이나 누르면 그 종족.
+상자 화면(3줄) 제목 자리에 폰트 글자 하나로 그림을 깐다. 바닐라 회색 화면은 그대로 두고,
+  - 위쪽 상자 칸 27개만 마인크래프트 도트 풍경 카드 세 장으로 덮는다 (인물 없음).
+      인간 = 평원 마을 낮 / 엘프 = 숲 속 연못 해질녘 / 언데드 = 밤 묘지
+    카드 아무 칸이나 누르면 그 종족.
   - 칸마다 투명 모델(race:blank) 아이템을 넣어 두어서, 마우스를 올리면 종족 설명이 뜬다.
   - 아래쪽 내 인벤토리는 바닐라 그대로.
 
@@ -12,9 +14,9 @@
 
 글자 (기본 폰트, 사용자 영역)
   U+E900  -8 칸 (제목 시작점 8 -> 화면 왼쪽 끝 0)
-  U+E901  그림 176 x 73 (텍스처는 4배 704 x 292). 폭 177 만큼 나아감
-  U+E902  -169 칸 (다시 제목 시작점 8 로)
-race.sk 제목: "&f" + E900 E901 E902 + "&e종족을 고르세요"
+  U+E901  그림 176 x 73 (텍스처는 2배 352 x 146, 도트는 1:1, 이름 글씨만 반 픽셀). 오른쪽 끝 카드까지의 폭만큼 나아감
+  U+E902  다시 제목 시작점 8 로 (폭에 맞춰 계산)
+race.sk 제목: "&f" + E900 E901 E902 + "&r종족을 고르세요" (&f = 그림이 제목 색으로 어두워지지 않게, &r = 바닐라 제목 색)
 """
 
 import json
@@ -33,8 +35,6 @@ FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 UNIFONT = "/usr/share/fonts/opentype/unifont/unifont.otf"
 
 GW, GH = 176, 73          # 그림 크기 (화면 픽셀)
-S = 8                     # 그릴 때 배율 (나중에 4배로 줄여 부드럽게)
-OUTX = 4                  # 텍스처 배율
 CARD_X = [7, 61, 115]     # 카드 왼쪽 (상자 칸 테두리와 맞춤: 칸은 x=7+18c, y=17+18r)
 CARD_Y = 17
 CARD = 54
@@ -49,328 +49,197 @@ def hexc(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-class Pen:
-    """카드 한 장 (54 x 54 화면 픽셀) 을 S 배로 그리는 붓. 좌표는 화면 픽셀 단위 실수."""
+class Px:
+    """카드 한 장 (54 x 54) 을 1:1 화면 픽셀로 찍는 도트 붓"""
 
-    def __init__(self, size=CARD):
-        self.n = size * S
-        self.img = Image.new("RGBA", (self.n, self.n), (0, 0, 0, 0))
+    def __init__(self):
+        self.img = Image.new("RGBA", (CARD, CARD), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.img)
 
-    def layer(self):
-        return Image.new("RGBA", (self.n, self.n), (0, 0, 0, 0))
+    def r(self, x0, y0, x1, y1, col):          # x1, y1 포함 안 함
+        if x1 > x0 and y1 > y0:
+            self.d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=hexc(col) if isinstance(col, str) else col)
 
-    def comp(self, lay):
-        self.img = Image.alpha_composite(self.img, lay)
+    def px(self, x, y, col):
+        self.r(x, y, x + 1, y + 1, col)
 
-    def poly(self, pts, col, outline=None, w=0.6):
-        lay = self.layer()
-        d = ImageDraw.Draw(lay)
-        p = [(x * S, y * S) for x, y in pts]
-        d.polygon(p, fill=col)
-        if outline:
-            d.line(p + [p[0]], fill=outline, width=max(1, int(w * S)), joint="curve")
-        self.comp(lay)
-
-    def ell(self, cx, cy, rx, ry, col, outline=None, w=0.6):
-        lay = self.layer()
-        d = ImageDraw.Draw(lay)
-        d.ellipse([(cx - rx) * S, (cy - ry) * S, (cx + rx) * S, (cy + ry) * S], fill=col,
-                  outline=outline, width=max(1, int(w * S)) if outline else 0)
-        self.comp(lay)
-
-    def line(self, pts, col, w=0.8):
-        lay = self.layer()
-        d = ImageDraw.Draw(lay)
-        p = [(x * S, y * S) for x, y in pts]
-        d.line(p, fill=col, width=max(1, int(w * S)), joint="curve")
-        for x, y in (p[0], p[-1]):
-            r = w * S / 2
-            d.ellipse([x - r, y - r, x + r, y + r], fill=col)
-        self.comp(lay)
-
-    def glow(self, cx, cy, r, col, blur=4):
-        lay = self.layer()
-        d = ImageDraw.Draw(lay)
-        d.ellipse([(cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S], fill=col)
-        self.comp(lay.filter(ImageFilter.GaussianBlur(blur * S)))
-
-    def gradient(self, top, bottom):
+    def bands(self, y0, y1, top, bottom, step=4):
         t, b = hexc(top), hexc(bottom)
-        lay = self.layer()
-        d = ImageDraw.Draw(lay)
-        for y in range(self.n):
-            k = y / (self.n - 1)
-            d.line([(0, y), (self.n, y)], fill=tuple(int(t[i] + (b[i] - t[i]) * k) for i in range(3)) + (255,))
-        self.comp(lay)
+        n = max(1, (y1 - y0 + step - 1) // step)
+        for i in range(n):
+            k = i / max(1, n - 1)
+            self.r(0, y0 + i * step, CARD, min(y1, y0 + (i + 1) * step),
+                   tuple(int(t[j] + (b[j] - t[j]) * k) for j in range(3)) + (255,))
 
-    def shade(self, pts, col):
-        """바탕 위에만 얹는 그늘 (모양 그대로)"""
-        self.poly(pts, col)
+    def blocks(self, x0, y0, x1, y1, a, b, size=6, off=0):
+        """블록 판 무늬: 칸마다 두 색을 번갈아 (점이 아니라 판)"""
+        for by in range(y0, y1, size):
+            for bx in range(x0 - off, x1, size):
+                k = ((bx + off) // size * 7 + by // size * 3) % 3
+                self.r(max(bx, x0), by, min(bx + size, x1), min(by + size, y1), a if k else b)
+
+    def ground(self, y, top, top2, dirt, dirt2, deep, deep2, deep_y=44):
+        self.r(0, y, CARD, y + 1, top)
+        self.r(0, y + 1, CARD, y + 2, top2)
+        self.blocks(0, y + 2, CARD, deep_y, dirt, dirt2, 6, 2)
+        self.blocks(0, deep_y, CARD, CARD, deep, deep2, 6, 4)
 
 
-def mirror(pts, cx=27):
-    return [(2 * cx - x, y) for x, y in pts]
+def tree(p, x, y_ground, h, trunk, trunk2, leaf, leaf2, w=11, birch=False):
+    """참나무/자작나무: 줄기 2칸 + 네모 잎 덩어리"""
+    p.r(x, y_ground - h, x + 2, y_ground, trunk)
+    p.r(x + 1, y_ground - h, x + 2, y_ground, trunk2)
+    if birch:
+        for k, yy in enumerate(range(y_ground - h + 2, y_ground, 3)):
+            p.r(x + (k % 2), yy, x + (k % 2) + 1 + (k % 3 == 0), yy + 1, "#33302C")
+    top = y_ground - h - 6
+    p.r(x + 1 - w // 2, top + 2, x + 1 + w // 2 + 1, top + 7, leaf)
+    p.r(x + 3 - w // 2, top, x + w // 2, top + 2, leaf)
+    p.r(x + 1 - w // 2, top + 6, x + 1 + w // 2 + 1, top + 7, leaf2)
+    p.r(x + 3 - w // 2, top, x + w // 2, top + 1, leaf2 if False else leaf)
+    for bx in range(x + 1 - w // 2, x + 2 + w // 2, 4):                      # 잎 판 (밝은 네모)
+        p.r(bx, top + 2, min(bx + 2, x + 2 + w // 2), top + 4, leaf2)
 
 
-# ---------------------------------------------------------------- 인간: 주먹
+# ---------------------------------------------------------------- 인간: 평원 마을, 낮
 def human():
-    p = Pen()
-    p.gradient("#F7C46A", "#A9482A")
-    p.glow(27, 21, 17, hexc("#FFF0C0", 170), 3)
-    for i in range(18):                                   # 해살 (가는 선)
-        a = math.radians(i * 20 + 10)
-        p.line([(27 + 13 * math.cos(a), 21 + 13 * math.sin(a)), (27 + 40 * math.cos(a), 21 + 40 * math.sin(a))],
-               hexc("#FFE6A6", 70), 0.7)
-    # 몸통 (윗옷) + 어깨 솔기
-    p.poly([(6, 55), (9, 42), (17, 36.5), (37, 36.5), (45, 42), (48, 55)], hexc("#7C3A24"))
-    p.poly([(9, 42), (17, 36.5), (20, 37), (13, 45), (11, 55), (6, 55)], hexc("#5E2A1A"))
-    p.poly(mirror([(9, 42), (17, 36.5), (20, 37), (13, 45), (11, 55), (6, 55)]), hexc("#5E2A1A"))
-    p.line([(20, 37), (27, 47), (34, 37)], hexc("#C98A3A"), 0.9)            # 깃 테두리
-    p.poly([(21.5, 36.5), (32.5, 36.5), (27, 45.5)], hexc("#D59C72"))       # 목 아래 살
-    # 목, 귀, 얼굴
-    p.poly([(22.8, 30), (31.2, 30), (31.6, 38), (22.4, 38)], hexc("#D79E76"))
-    p.poly([(22.8, 33), (31.2, 33), (31.4, 35.5), (22.6, 35.5)], hexc("#C4885F"))
-    for x in (18.6, 35.4):
-        p.ell(x, 25.2, 1.7, 2.7, hexc("#E2A982"))
-    p.poly([(18.6, 18), (19, 28), (21.5, 32.5), (25, 34.8), (29, 34.8), (32.5, 32.5), (35, 28), (35.4, 18),
-            (31, 13.5), (23, 13.5)], hexc("#EDB78D"))
-    p.poly([(31.5, 29), (35, 26), (35, 28), (32.5, 32.5), (29, 34.8), (28, 34.6)], hexc("#D89C74"))   # 턱 그늘
-    # 머리띠 (빨강) + 휘날리는 끈
-    p.poly([(18.3, 18.6), (35.7, 18.6), (35.7, 21.2), (18.3, 21.2)], hexc("#B8251F"))
-    p.line([(18.3, 19.2), (35.7, 19.2)], hexc("#E2483C"), 0.5)
-    p.poly([(35, 19), (42, 15.5), (44.5, 17.2), (36, 21)], hexc("#B8251F"))
-    p.poly([(35, 20.4), (41.5, 23), (40.5, 25.2), (35.2, 21.4)], hexc("#9A1C17"))
-    # 머리카락 (짧고 삐죽)
-    p.poly([(18.2, 18.8), (17.6, 14.5), (20.5, 10.8), (24.5, 9.2), (29.5, 9.2), (33.5, 10.8), (36.4, 14.5),
-            (35.8, 18.8), (33.8, 16.6), (31.5, 18.2), (29.6, 15.6), (27, 17.8), (24.4, 15.6), (22.5, 18.2),
-            (20.2, 16.6)], hexc("#3B2415"))
-    for a, b in (((21, 11.5), (24, 15.5)), ((26, 10), (27.5, 15)), ((31, 11), (30, 15))):
-        p.line([a, b], hexc("#5A3822"), 0.5)
-    # 눈썹, 눈, 코, 입 (선)
-    p.line([(21.3, 23.4), (25.4, 24.3)], hexc("#3B2415"), 1.0)
-    p.line([(28.6, 24.3), (32.7, 23.4)], hexc("#3B2415"), 1.0)
-    p.line([(22.2, 25.9), (25.1, 26.1)], hexc("#24160D"), 0.85)
-    p.line([(28.9, 26.1), (31.8, 25.9)], hexc("#24160D"), 0.85)
-    p.line([(27.3, 26.5), (26.4, 29.4), (27.8, 29.7)], hexc("#B97A55"), 0.6)
-    p.line([(25, 31.6), (29, 31.4)], hexc("#8A4434"), 0.75)
-    # 주먹 둘 (붕대 감은 손, 가드 자세로 어깨 앞)
-    for side in (0, 1):
-        x0 = 4.5 if side == 0 else 39.5
-        y = 31.5
-        fist = [(x0, y + 2.5), (x0 + 1.5, y), (x0 + 9, y), (x0 + 10.5, y + 2.5), (x0 + 10.5, y + 9), (x0 + 9, y + 10.5),
-                (x0 + 1.5, y + 10.5), (x0, y + 9)]
-        p.poly(fist, hexc("#EBB48A"), hexc("#7A4A30"), 0.5)
-        for k in range(1, 4):                                 # 손가락 마디 (세로 선)
-            p.line([(x0 + 2.6 * k, y + 0.4), (x0 + 2.6 * k, y + 3.5)], hexc("#B57A55"), 0.45)
-        p.poly([(x0 + 0.4, y + 5.5), (x0 + 10.1, y + 5.5), (x0 + 10.1, y + 10.5), (x0 + 0.4, y + 10.5)], hexc("#EFE8D8"))
-        for yy in (y + 7, y + 8.7):
-            p.line([(x0 + 0.6, yy), (x0 + 9.9, yy - 0.6)], hexc("#C9BEA6"), 0.4)
-        p.poly([(x0 + 2, y + 10.5), (x0 + 8.5, y + 10.5), (x0 + 9.5, 55), (x0 + 1, 55)], hexc("#E2D9C4"))
-        p.line([(x0 + 1.8, y + 13), (x0 + 8.8, y + 12.4)], hexc("#C9BEA6"), 0.4)
+    p = Px()
+    p.bands(0, 34, "#79A6FF", "#B9D3FF", 5)
+    p.r(36, 5, 45, 14, "#FFF6B0"); p.r(38, 7, 43, 12, "#FFE66A")                 # 네모 해
+    p.r(4, 11, 18, 14, "#FFFFFF"); p.r(7, 9, 15, 11, "#FFFFFF"); p.r(4, 13, 18, 14, "#E4EAF6")   # 구름
+    p.r(28, 18, 44, 20, "#FFFFFF"); p.r(31, 16, 39, 18, "#FFFFFF"); p.r(28, 19, 44, 20, "#E4EAF6")
+    for i, h in enumerate([27, 26, 26, 25, 25, 26, 27, 27, 26, 25, 24, 25, 26, 27]):   # 먼 언덕
+        p.r(i * 4, h, i * 4 + 4, 34, "#83AE6A")
+    p.ground(33, "#86C84F", "#5E9C36", "#8B6240", "#80593A", "#7E7E7E", "#8A8A8A")
+    # 집 (참나무 판자 + 통나무 기둥 + 조약돌 바닥 + 짙은 참나무 계단 지붕)
+    p.r(5, 22, 22, 33, "#B8925A")
+    for yy in (24, 27, 30):
+        p.r(5, yy, 22, yy + 1, "#9C7944")
+    for xx in (5, 20):
+        p.r(xx, 22, xx + 2, 33, "#6E5232"); p.r(xx + 1, 22, xx + 2, 33, "#5A4228")
+    p.r(4, 32, 23, 33, "#7C7C7C")
+    for xx in range(4, 23, 3):
+        p.r(xx, 32, xx + 1, 33, "#9A9A9A")
+    for i in range(8):                                                            # 지붕 (계단처럼)
+        p.r(3 + i, 21 - i, 24 - i, 22 - i, "#5B3D20")
+        p.r(3 + i, 21 - i, 4 + i, 22 - i, "#7A5634")
+        p.r(23 - i, 21 - i, 24 - i, 22 - i, "#7A5634")
+    p.r(11, 13, 16, 14, "#7A5634")
+    p.r(12, 26, 15, 33, "#6B4A28"); p.r(13, 26, 14, 33, "#5A3D20"); p.r(14, 29, 15, 30, "#3A2A18")   # 문
+    for xx in (7, 17):                                                           # 유리창
+        p.r(xx, 25, xx + 3, 28, "#A9DCEE"); p.r(xx + 1, 25, xx + 2, 28, "#D6F0F8")
+    # 밀밭 (세로 줄)
+    p.r(25, 33, 39, 34, "#5A3A22")
+    for xx in range(25, 39, 2):
+        p.r(xx, 29, xx + 1, 33, "#C9A23A"); p.r(xx, 28, xx + 1, 29, "#E5C960")
+    # 참나무
+    tree(p, 45, 33, 9, "#6B5130", "#57412A", "#4C8C2C", "#61A538", 11)
     return p
 
 
-# ---------------------------------------------------------------- 엘프: 지팡이
+# ---------------------------------------------------------------- 엘프: 숲 속 연못, 해질녘
 def elf():
-    p = Pen()
-    p.gradient("#2F8064", "#0E2B29")
-    p.glow(27, 22, 16, hexc("#A6F0C8", 120), 3.5)
-    # 덩굴과 잎 (선 + 잎판)
-    for flip in (False, True):
-        f = (lambda pts: mirror(pts)) if flip else (lambda pts: pts)
-        p.line(f([(0, 9), (4, 7.5), (8, 8.5), (11, 6)]), hexc("#2C6B45"), 0.6)
-        for (x, y, a) in ((3, 7.8, -40), (7, 8.3, 30), (10, 6.3, -60)):
-            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-            leaf = [(0, 0), (1.3, -0.9), (2.8, 0), (1.3, 0.9)]
-            pts = [(x + u * ca - v * sa, y + u * sa + v * ca) for u, v in leaf]
-            p.poly(f(pts), hexc("#4FB37A"))
-    # 지팡이 (오른쪽)
-    p.glow(45, 8.5, 6, hexc("#BDF2FF", 150), 2)
-    p.line([(45, 55), (45, 12)], hexc("#6E4A28"), 2.0)
-    p.line([(45.6, 55), (45.6, 12)], hexc("#8E6538"), 0.6)
-    p.line([(45, 13), (42.5, 11), (42.2, 7.5), (44, 5.2)], hexc("#6E4A28"), 1.1)       # 휘감은 머리
-    p.line([(45, 13), (47.5, 11), (47.8, 7.5), (46, 5.2)], hexc("#6E4A28"), 1.1)
-    p.poly([(45, 3.6), (47.3, 8.5), (45, 13), (42.7, 8.5)], hexc("#8FE4FA"), hexc("#E8FBFF"), 0.35)
-    p.poly([(45, 3.6), (45, 13), (42.7, 8.5)], hexc("#6CC6E6"))
-    # 망토 + 내려진 두건
-    p.poly([(5, 55), (8, 42), (16, 36), (38, 36), (46, 42), (49, 55)], hexc("#2E6B3C"))
-    p.poly([(8, 42), (16, 36), (19, 36.5), (12, 46), (10, 55), (5, 55)], hexc("#22522D"))
-    p.poly(mirror([(8, 42), (16, 36), (19, 36.5), (12, 46), (10, 55), (5, 55)]), hexc("#22522D"))
-    p.poly([(14, 37.5), (18, 33.5), (36, 33.5), (40, 37.5), (35, 40), (19, 40)], hexc("#3E8A4F"))
-    p.line([(17, 38.5), (27, 41), (37, 38.5)], hexc("#C9A84A"), 0.6)                  # 금 테두리
-    p.poly([(27, 39), (28.6, 41), (27, 43), (25.4, 41)], hexc("#E2C25A"))              # 브로치
-    p.poly([(27, 40), (27.8, 41), (27, 42), (26.2, 41)], hexc("#3EA06A"))
-    # 긴 머리 (뒤)
-    back = [(17.6, 16), (19, 10), (27, 7.6), (35, 10), (36.4, 16), (38.6, 39), (33.8, 40.5), (32, 31),
-            (22, 31), (20.2, 40.5), (15.4, 39)]
-    p.poly(back, hexc("#E8DCA0"))
-    p.line([(18, 20), (16.6, 37)], hexc("#C9BB7C"), 0.5)
-    p.line(mirror([(18, 20), (16.6, 37)]), hexc("#C9BB7C"), 0.5)
-    # 목, 얼굴
-    p.poly([(24, 29), (30, 29), (30.4, 35.5), (23.6, 35.5)], hexc("#EBCDB6"))
-    p.poly([(19.4, 18), (19.8, 27), (22, 31.5), (25.2, 33.6), (28.8, 33.6), (32, 31.5), (34.2, 27), (34.6, 18),
-            (31, 13.5), (23, 13.5)], hexc("#F5DECB"))
-    p.poly([(31.6, 28), (34.2, 25), (34.2, 27), (32, 31.5), (28.8, 33.6), (28, 33.4)], hexc("#E6C7B0"))
-    # 옆 머리 (얼굴 앞)
-    p.poly([(19, 17.5), (21.3, 17.5), (21.6, 31.5), (19.2, 34)], hexc("#E8DCA0"))
-    p.poly(mirror([(19, 17.5), (21.3, 17.5), (21.6, 31.5), (19.2, 34)]), hexc("#E8DCA0"))
-    # 긴 뾰족 귀 (머리카락 사이로)
-    for pts in ([(19.6, 22.2), (9.5, 14.6), (11, 16.8), (19.8, 26.6)],):
-        p.poly(pts, hexc("#F2D6C0"), hexc("#C9A28A"), 0.35)
-        p.poly(mirror(pts), hexc("#F2D6C0"), hexc("#C9A28A"), 0.35)
-        p.line([(18.6, 23.4), (12, 16.6)], hexc("#DDB49C"), 0.4)
-        p.line(mirror([(18.6, 23.4), (12, 16.6)]), hexc("#DDB49C"), 0.4)
-    # 앞머리
-    p.poly([(19.2, 20.5), (19.8, 13.5), (23.5, 10.4), (30.5, 10.4), (34.2, 13.5), (34.8, 20.5), (32.2, 15.8),
-            (29.2, 18.2), (27, 14.8), (24.8, 18.2), (21.8, 15.8)], hexc("#F0E5B0"))
-    # 머리띠 (금) + 초록 보석
-    p.line([(19.6, 18.2), (23, 19), (27, 19.3), (31, 19), (34.4, 18.2)], hexc("#D7B24A"), 0.55)
-    p.poly([(27, 18.3), (28, 19.4), (27, 20.5), (26, 19.4)], hexc("#3FC07A"))
-    # 눈썹, 눈 (아몬드), 코, 입
-    p.line([(21.8, 22.3), (25, 21.8)], hexc("#B9A663"), 0.5)
-    p.line(mirror([(21.8, 22.3), (25, 21.8)]), hexc("#B9A663"), 0.5)
-    eye = [(21.9, 24.6), (23.7, 23.5), (25.4, 24.3), (23.8, 25.3)]
-    p.poly(eye, hexc("#2E9A62"))
-    p.poly(mirror(eye), hexc("#2E9A62"))
-    p.line([(21.7, 24.5), (23.7, 23.3), (25.6, 24.2)], hexc("#3A2A1A"), 0.45)
-    p.line(mirror([(21.7, 24.5), (23.7, 23.3), (25.6, 24.2)]), hexc("#3A2A1A"), 0.45)
-    p.line([(27.2, 25.4), (26.7, 28), (27.5, 28.2)], hexc("#D7AE97"), 0.5)
-    p.line([(25.6, 30.1), (27, 30.6), (28.4, 30.1)], hexc("#B9766C"), 0.55)
+    p = Px()
+    p.bands(0, 34, "#1D3B4E", "#467E70", 5)
+    p.r(0, 18, CARD, 34, "#21473A")                                               # 먼 숲
+    for i, h in enumerate([16, 14, 15, 12, 14, 16, 13, 15, 14, 12, 15, 16, 14, 13]):
+        p.r(i * 4, h, i * 4 + 4, 20, "#21473A")
+    p.ground(34, "#5F9A3A", "#4A7E2C", "#6A4E36", "#5F4530", "#5A5A5E", "#66666B", 45)
+    # 연못
+    p.r(26, 36, 52, 41, "#3966C9"); p.r(28, 41, 50, 43, "#3966C9")
+    p.r(26, 36, 52, 37, "#6E9AF0")
+    for xx, yy in ((30, 38), (42, 39)):
+        p.r(xx, yy, xx + 5, yy + 1, "#5585E3")                                    # 물결 (가로 줄)
+    p.r(45, 37, 48, 38, "#3F8A2A")                                                # 수련잎
+    # 큰 짙은 참나무 (가운데 뒤)
+    p.r(21, 4, 27, 34, "#3E2C1A"); p.r(25, 4, 27, 34, "#33240F")
+    p.r(12, 0, 38, 9, "#2C6328"); p.r(14, 9, 36, 12, "#2C6328")
+    for bx in range(12, 38, 5):
+        p.r(bx, 2, bx + 3, 4, "#3B7D33")
+    for xx, l in ((15, 7), (30, 9), (34, 5)):                                      # 늘어진 덩굴 (선)
+        p.r(xx, 12, xx + 1, 12 + l, "#3E8E36")
+    # 자작나무 둘
+    tree(p, 6, 34, 18, "#E4E1D8", "#CFCBC0", "#6EA84A", "#86BF5C", 9, birch=True)
+    tree(p, 44, 34, 15, "#E4E1D8", "#CFCBC0", "#6EA84A", "#86BF5C", 9, birch=True)
+    # 진달래 덤불 + 꽃 (줄기 선 + 네모 꽃)
+    p.r(11, 30, 19, 34, "#4E8A2E"); p.r(12, 29, 18, 30, "#4E8A2E")
+    p.r(12, 30, 14, 32, "#D57AD3"); p.r(16, 31, 18, 33, "#D57AD3")
+    for xx, col in ((22, "#2FA4E8"), (32, "#B56BE0")):
+        p.r(xx, 31, xx + 1, 34, "#3F7F2A"); p.r(xx - 1, 29, xx + 2, 31, col)
     return p
 
 
-# ---------------------------------------------------------------- 언데드: 검
+# ---------------------------------------------------------------- 언데드: 밤 묘지
 def undead():
-    p = Pen()
-    p.gradient("#3E2559", "#0F0717")
-    p.glow(38, 13, 11, hexc("#D9CCF2", 90), 3)
-    p.ell(38, 13, 8.5, 8.5, hexc("#E6DFF0"))                                           # 보름달
-    p.ell(40.5, 11.5, 7.2, 7.6, hexc("#CFC5E0"))
-    p.ell(41.6, 10.8, 6.2, 6.6, hexc("#E6DFF0"))
-    # 마른 가지 (선)
-    p.line([(0, 18), (6, 15.5), (10, 10), (13, 7.5)], hexc("#1B1026"), 1.0)
-    p.line([(6, 15.5), (9.5, 16.5), (12, 14.5)], hexc("#1B1026"), 0.7)
-    p.line([(10, 10), (9, 5.5)], hexc("#1B1026"), 0.6)
-    # 검 (등 뒤로 비스듬히)
-    a = math.atan2(54 - 12.5, 53 - 12.5)
-    nx, ny = -math.sin(a), math.cos(a)
-    bw = 1.7
-    tipx, tipy = 56, 57
-    p.poly([(12.5 + nx * bw, 12.5 + ny * bw), (tipx + nx * 0.3, tipy + ny * 0.3), (tipx - nx * 0.3, tipy - ny * 0.3),
-            (12.5 - nx * bw, 12.5 - ny * bw)], hexc("#B7BECB"))
-    p.line([(12.5 + nx * 0.2, 12.5 + ny * 0.2), (tipx, tipy)], hexc("#EEF2F8"), 0.45)
-    p.line([(12.5 + nx * 4.5, 12.5 + ny * 4.5), (12.5 - nx * 4.5, 12.5 - ny * 4.5)], hexc("#6B4FA0"), 1.3)   # 코등이
-    p.line([(12.2, 12.2), (8.6, 8.6)], hexc("#3A2347"), 1.5)                                                # 손잡이
-    for k in (0.3, 0.55, 0.8):
-        x = 12.2 - 3.6 * k
-        p.line([(x - 0.8, x + 0.8), (x + 0.8, x - 0.8)], hexc("#6B4FA0"), 0.35)
-    p.ell(8.1, 8.1, 1.3, 1.3, hexc("#8E6BC7"))
-    # 해진 망토 + 어깨 판갑
-    p.poly([(4, 55), (8, 41), (17, 35), (37, 35), (46, 41), (50, 55)], hexc("#2A1F35"))
-    p.poly([(37, 35), (46, 41), (50, 55), (44, 55), (41, 46)], hexc("#20172A"))
-    for x in (12, 20, 34, 42):                                                          # 망토 주름 (선)
-        p.line([(x + 1.5, 41), (x, 55)], hexc("#1A1222"), 0.5)
-    p.poly([(6.5, 43.5), (9.5, 38.5), (18, 36), (19.5, 42), (12.5, 46.5)], hexc("#5A5468"), hexc("#8C86A0"), 0.4)
-    p.line([(8.5, 42), (18.4, 39)], hexc("#8C86A0"), 0.35)
-    # 두건 (얼굴 둘레)
-    p.poly([(15, 36), (15.4, 22), (19, 12), (27, 8.4), (35, 12), (38.6, 22), (39, 36), (33.5, 35.5),
-            (27, 37), (20.5, 35.5)], hexc("#3B2D4A"))
-    p.poly([(17.6, 33), (18, 22), (21, 14.5), (27, 12), (33, 14.5), (36, 22), (36.4, 33)], hexc("#1B1324"))
-    p.line([(19, 12), (27, 8.4), (35, 12)], hexc("#56456A"), 0.45)
-    # 얼굴 (잿빛)
-    p.poly([(20.4, 20), (20.8, 27.5), (22.6, 31.4), (25.4, 33.4), (28.6, 33.4), (31.4, 31.4), (33.2, 27.5),
-            (33.6, 20), (30.6, 15.8), (23.4, 15.8)], hexc("#A3B09D"))
-    p.poly([(31, 27), (33.2, 24), (33.2, 27.5), (31.4, 31.4), (28.6, 33.4), (28, 33.2)], hexc("#8A9886"))
-    p.line([(21.8, 26.2), (23.2, 30.2)], hexc("#728070"), 0.5)                          # 꺼진 볼
-    p.line(mirror([(21.8, 26.2), (23.2, 30.2)]), hexc("#728070"), 0.5)
-    # 눈구멍 (빛나지 않음)
-    for cx in (24, 30):
-        p.ell(cx, 23.9, 2.1, 1.55, hexc("#2B2234"))
-        p.line([(cx - 0.6, 23.9), (cx + 0.6, 23.9)], hexc("#8E8899"), 0.4)
-    p.line([(21.7, 21.6), (25.6, 22.2)], hexc("#4A4552"), 0.6)
-    p.line(mirror([(21.7, 21.6), (25.6, 22.2)]), hexc("#4A4552"), 0.6)
-    # 코 (두 줄), 꿰맨 흉터, 이를 드러낸 입
-    p.line([(26.4, 26.5), (26.4, 27.9)], hexc("#5D6A5B"), 0.45)
-    p.line([(27.6, 26.5), (27.6, 27.9)], hexc("#5D6A5B"), 0.45)
-    p.line([(29.6, 17.4), (32.6, 26.4)], hexc("#5B3D52"), 0.5)
-    for t in (0.2, 0.45, 0.7):
-        x, y = 29.6 + 3 * t, 17.4 + 9 * t
-        p.line([(x - 0.9, y + 0.3), (x + 0.9, y - 0.3)], hexc("#5B3D52"), 0.35)
-    p.poly([(24.4, 29.8), (29.6, 29.8), (29.2, 31.4), (24.8, 31.4)], hexc("#2B2234"))
-    for x in (25.4, 26.5, 27.6, 28.7):
-        p.line([(x, 29.9), (x, 31.3)], hexc("#C9C3B3"), 0.35)
-    # 늘어진 머리카락 (선)
-    for x0, x1 in ((21, 20), (22.3, 21.8), (33, 34), (31.7, 32.3)):
-        p.line([(x0, 16.5), (x1, 31)], hexc("#BDB7AC"), 0.45)
+    p = Px()
+    p.bands(0, 34, "#0A0818", "#2D1F4A", 5)
+    p.r(6, 5, 16, 15, "#E8E8F4")                                                   # 네모 달
+    p.r(8, 7, 10, 9, "#C8C8DA"); p.r(12, 10, 14, 13, "#C8C8DA"); p.r(8, 11, 10, 13, "#D6D6E6")
+    # 무너진 탑 (심층암)
+    p.r(37, 11, 47, 34, "#1F1B2B")
+    for xx in (37, 41, 45):
+        p.r(xx, 9, xx + 2, 11, "#1F1B2B")
+    p.r(44, 7, 46, 9, "#1F1B2B")
+    p.r(41, 16, 43, 19, "#4A3478"); p.r(41, 24, 43, 27, "#4A3478")
+    # 죽은 나무 (선)
+    p.r(27, 14, 29, 34, "#1A1422")
+    for x0, y0, dx, n in ((29, 18, 1, 6), (27, 21, -1, 5), (29, 25, 1, 4), (27, 16, -1, 3)):
+        for k in range(n):
+            p.r(x0 + dx * k - (0 if dx > 0 else 1), y0 - k, x0 + dx * k + (1 if dx > 0 else 0), y0 - k + 1, "#1A1422")
+    p.ground(33, "#4E3D30", "#3E3026", "#3A3A44", "#32323B", "#26262E", "#2C2C35", 42)
+    # 묘비 셋 (돌, 십자)
+    p.r(5, 27, 11, 33, "#8E8E98"); p.r(6, 26, 10, 27, "#8E8E98"); p.r(10, 27, 11, 33, "#6C6C78")
+    p.r(7, 28, 9, 29, "#5C5C66")
+    p.r(18, 23, 20, 33, "#8E8E98"); p.r(16, 25, 22, 27, "#8E8E98"); p.r(19, 23, 20, 33, "#6C6C78")
+    p.r(31, 29, 37, 33, "#7A7A86"); p.r(31, 29, 37, 30, "#9A9AA6")
+    # 영혼 불 (청록)
+    p.r(45, 32, 48, 33, "#3A6E78")
+    p.r(45, 30, 48, 32, "#4FC9D6"); p.r(46, 28, 47, 30, "#8BF0F4")
+    # 보랏빛 안개 (반투명 띠)
+    lay = Image.new("RGBA", p.img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(lay).rectangle([0, 29, CARD - 1, 33], fill=(150, 120, 210, 55))
+    p.img.alpha_composite(lay)
+    p.d = ImageDraw.Draw(p.img)
     return p
 
 
-RACES = [("human", "인간", "#FFB347", human), ("elf", "엘프", "#8CF0B0", elf), ("undead", "언데드", "#CDA8FF", undead)]
-
-
-# ---------------------------------------------------------------- 전체 그림
-def text_img(s, px, col):
-    """유니폰트로 글자 그리기 (px = 글자 높이, 그릴 때 배율 기준)"""
-    f = ImageFont.truetype(UNIFONT, px)
-    box = f.getbbox(s)
-    im = Image.new("RGBA", (box[2] - box[0] + 8, px + 8), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.text((4 - box[0], 4 - box[1] + (px - (box[3] - box[1])) // 2), s, font=f, fill=(0, 0, 0, 170))
-    d.text((4 - box[0] - px // 16, 4 - box[1] + (px - (box[3] - box[1])) // 2 - px // 16), s, font=f, fill=col)
-    return im
+RACES = [("human", "인간", "#FFAA00", human), ("elf", "엘프", "#55FF55", elf), ("undead", "언데드", "#FF55FF", undead)]
+TEX = 2                    # 텍스처 배율 (그림은 1:1 도트, 글씨만 반 픽셀로 또렷하게)
 
 
 def build():
-    W, H = GW * S, GH * S
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    def R(x0, y0, x1, y1, col):   # 화면 픽셀 칸 단위 (x1, y1 포함 안 함)
-        d.rectangle([x0 * S, y0 * S, x1 * S - 1, y1 * S - 1], fill=col)
-    # 바닐라 상자 화면 테두리 흉내 (아래쪽 바닐라 부분과 이어지게)
-    R(0, 0, GW, GH, hexc("#C6C6C6"))
-    R(2, 0, GW - 2, 1, hexc("#000000"))
-    R(1, 1, 2, 2, hexc("#000000"))
-    R(GW - 2, 1, GW - 1, 2, hexc("#000000"))
-    R(0, 2, 1, GH, hexc("#000000"))
-    R(GW - 1, 2, GW, GH, hexc("#000000"))
-    R(2, 1, GW - 2, 3, hexc("#FFFFFF"))
-    R(1, 2, 3, GH, hexc("#FFFFFF"))
-    R(GW - 3, 3, GW - 1, GH, hexc("#555555"))
-    for x, y in ((0, 0), (1, 0), (0, 1), (GW - 1, 0), (GW - 2, 0), (GW - 1, 1)):
-        R(x, y, x + 1, y + 1, (0, 0, 0, 0))
-    # 제목 띠 (글씨는 게임이 그 위에 쓴다: x=8, y=6~13)
-    R(4, 3, GW - 4, 16, hexc("#2A1D14"))
-    R(4, 3, GW - 4, 4, hexc("#120C08"))
-    R(5, 4, GW - 5, 5, hexc("#C9A04A"))
-    R(5, 14, GW - 5, 15, hexc("#C9A04A"))
-    for x in (5, GW - 6):
-        R(x, 4, x + 1, 15, hexc("#C9A04A"))
-    for k, x in enumerate((GW - 60, GW - 40, GW - 20)):                               # 오른쪽 장식 (선과 판)
-        R(x, 8, x + 14, 9, hexc("#8C6A2E"))
-        R(x + 5, 6, x + 9, 11, hexc(RACES[k][2]))
-        R(x + 6, 7, x + 8, 10, hexc("#2A1D14"))
-    # 카드 바탕 (칸 영역 전체)
-    R(CARD_X[0] - 1, CARD_Y - 1, CARD_X[2] + CARD + 1, CARD_Y + CARD + 1, hexc("#120C08"))
+    """바닐라 회색 화면 위에 카드 세 장만 (나머지는 투명)"""
+    img = Image.new("RGBA", (GW * TEX, GH * TEX), (0, 0, 0, 0))
+    f = ImageFont.truetype(UNIFONT, 16)
     for (rid, name, col, fn), cx in zip(RACES, CARD_X):
-        pen = fn()
-        card = pen.img
-        # 이름판
+        card = fn().img
+        # 이름 칸: 땅속을 조금 어둡게
+        dark = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        ImageDraw.Draw(dark).rectangle([0, 43, CARD - 1, CARD - 1], fill=(0, 0, 0, 80))
+        card = Image.alpha_composite(card, dark)
+        # 칸처럼 들어간 테두리 (위·왼쪽 어둡게, 아래·오른쪽 밝게)
         cd = ImageDraw.Draw(card)
-        band = Image.new("RGBA", card.size, (0, 0, 0, 0))
-        bd = ImageDraw.Draw(band)
-        bd.rectangle([0, 43 * S, CARD * S, CARD * S], fill=(10, 6, 4, 190))
-        bd.rectangle([0, 43 * S, CARD * S, 43 * S + S // 2], fill=hexc("#C9A04A"))
-        card = Image.alpha_composite(card, band)
-        t = text_img(name, 16 * S // 2, hexc(col))
-        card.alpha_composite(t, ((CARD * S - t.width) // 2, int(44.2 * S)))
-        # 테두리 (검정 1 + 금 선)
-        cd = ImageDraw.Draw(card)
-        cd.rectangle([0, 0, CARD * S - 1, CARD * S - 1], outline=hexc("#120C08"), width=S)
-        cd.rectangle([S, S, CARD * S - 1 - S, CARD * S - 1 - S], outline=hexc("#C9A04A"), width=S // 2)
-        img.alpha_composite(card, (cx * S, CARD_Y * S))
-    out = img.resize((GW * OUTX, GH * OUTX), Image.LANCZOS)
-    return out
+        cd.rectangle([0, 0, CARD - 1, 0], fill=hexc("#373737"))
+        cd.rectangle([0, 0, 0, CARD - 1], fill=hexc("#373737"))
+        cd.rectangle([0, CARD - 1, CARD - 1, CARD - 1], fill=hexc("#FFFFFF"))
+        cd.rectangle([CARD - 1, 0, CARD - 1, CARD - 1], fill=hexc("#FFFFFF"))
+        big = card.resize((CARD * TEX, CARD * TEX), Image.NEAREST)
+        # 이름 (게임 글씨처럼 그림자 1칸)
+        bd = ImageDraw.Draw(big)
+        w = bd.textlength(name, font=f)
+        tx, ty = (CARD * TEX - w) / 2, 44 * TEX - 1
+        c = hexc(col)
+        bd.text((tx + TEX, ty + TEX), name, font=f, fill=(c[0] // 4, c[1] // 4, c[2] // 4, 255))
+        bd.text((tx, ty), name, font=f, fill=c)
+        img.alpha_composite(big, (cx * TEX, CARD_Y * TEX))
+    return img
+
+
+def advance(img):
+    """글자 폭 = 오른쪽 끝 불투명 열까지 x 배율 + 1"""
+    a = img.getchannel("A")
+    right = max(x for x in range(img.width) if a.crop((x, 0, x + 1, img.height)).getbbox())
+    return int(0.5 + (right + 1) / TEX) + 1
 
 
 # ---------------------------------------------------------------- 리소스팩
@@ -392,7 +261,7 @@ def resourcepack(art):
     art.save(os.path.join(RP, "assets", "race", "textures", "font", "select.png"))
     # 기본 폰트에 글자 셋 더하기 (폰트는 팩끼리 합쳐지므로 바닐라 글자는 그대로)
     write(os.path.join(RP, "assets", "minecraft", "font", "default.json"), json.dumps({"providers": [
-        {"type": "space", "advances": {GLYPH_NEG: -8, GLYPH_BACK: -169}},
+        {"type": "space", "advances": {GLYPH_NEG: -8, GLYPH_BACK: 8 - advance(art)}},
         {"type": "bitmap", "file": "race:font/select.png", "height": GH, "ascent": 13, "chars": [GLYPH_IMG]},
     ]}, ensure_ascii=True, indent=2) + "\n")
     # 투명 아이템 모델 (카드 칸에 넣어 설명만 보이게)
@@ -438,10 +307,10 @@ def preview(art, path, k=4):
     for c in range(9):
         slot(7 + 18 * c, 141)
     # 제목 그림
-    g.alpha_composite(art.resize((GW * k, GH * k), Image.LANCZOS), (0, 0))
+    g.alpha_composite(art.resize((GW * k, GH * k), Image.NEAREST), (0, 0))
     f = ImageFont.truetype(UNIFONT, 8 * k)
     d = ImageDraw.Draw(g)
-    d.text((8 * k, 6 * k - k), "종족을 고르세요", font=f, fill=hexc("#FFFF55"))
+    d.text((8 * k, 6 * k - k), "종족을 고르세요", font=f, fill=hexc("#404040"))
     d.text((8 * k, 74 * k - k), "인벤토리", font=f, fill=hexc("#404040"))
     # 마우스를 올린 칸 + 설명 상자 흉내
     hx, hy = 61 + 18, 17 + 36
@@ -452,8 +321,8 @@ def preview(art, path, k=4):
              ("...", "#AAAAAA"), ("▶ 눌러서 고르기", "#55FF55")]
     tw = max(int(ImageDraw.Draw(g).textlength(s, font=f)) for s, _ in lines) // k + 8
     th = len(lines) * 10 + 6
-    tx, ty = hx + 14, hy + 14
-    big = Image.new("RGBA", ((W + 120) * k, H * k), (0, 0, 0, 0))
+    tx, ty = 180, hy - 20
+    big = Image.new("RGBA", ((W + 150) * k, H * k), (0, 0, 0, 0))
     big.alpha_composite(g, (0, 0))
     d = ImageDraw.Draw(big)
     d.rectangle([tx * k, ty * k, (tx + tw) * k, (ty + th) * k], fill=(16, 0, 16, 240), outline=hexc("#2A0A5E"), width=k)
