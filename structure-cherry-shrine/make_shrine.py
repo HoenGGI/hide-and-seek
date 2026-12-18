@@ -465,8 +465,8 @@ def shrine():
 
 
 LOOT = {"type": "minecraft:chest", "pools": [
-    # 매화 부적: 30% (나머지는 빈 칸)
-    {"rolls": 1, "entries": [None, {"type": "minecraft:empty", "weight": 7}]},
+    # 매화 부적: 상자마다 무조건 하나
+    {"rolls": 1, "entries": [None]},
     pool(3, 6, [item("cherry_sapling", 8, 1, 3), item("pink_petals", 8, 2, 8), item("emerald", 8, 2, 6),
                 item("gold_ingot", 6, 1, 4), item("experience_bottle", 6, 2, 6), item("amethyst_shard", 5, 2, 6),
                 item("golden_apple", 4), item("honey_bottle", 4, 1, 2), item("white_candle", 4, 1, 3),

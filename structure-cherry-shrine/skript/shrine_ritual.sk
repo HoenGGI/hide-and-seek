@@ -6,7 +6,7 @@
 # 꽃잎이 흩날리고 신사 앞마당(거울 앞 20칸)에 매화 검령(MythicMobs: PlumWraith)이 솟아오른다.
 # 쓰러뜨리면 {@sword_chance}% 확률로 의식을 치른 사람에게 매화도를 준다 (나머지 보상은 MythicMobs Drops).
 # 신사마다 한 번만. 검령이 쓰러지면 그 거울은 빛을 잃는다.
-# 매화 부적은 신사 보물 상자에서 30% 확률로 나온다.
+# 매화 부적은 신사 보물 상자에서 반드시 하나 나온다.
 #
 # 필요한 것: MythicMobs + BetterModel (mythicmobs-plumwraith), race.sk (종족), give_items.sk (매화도 주기)
 #
