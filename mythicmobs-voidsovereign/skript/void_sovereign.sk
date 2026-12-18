@@ -128,7 +128,7 @@ on right click on dragon egg:
 		set {_r} to 7 - ({_i} - 1) * 5 / ({@ritual_time} - 1)
 		loop 24 times:
 			set {_a} to loop-number-2 * 15 + {_i} * 20
-			sovParticle(player, {_s} ~ vector({_r} * cos({_a}), 0.2, {_r} * sin({_a})), "minecraft:dragon_breath", "0 0 0 0 1")
+			sovParticle(player, {_s} ~ vector({_r} * cos({_a}), 0.2, {_r} * sin({_a})), "minecraft:dragon_breath{power:1.0f}", "0 0 0 0 1")
 		sovParticle(player, {_s}, "minecraft:reverse_portal", "2 0.5 2 0.05 %40 * {_i}%")
 		sovParticle(player, {_s}, "minecraft:block{block_state:""minecraft:end_stone""}", "1.5 0.1 1.5 0.1 %10 * {_i}%")
 		loop all players in radius 96 around {_egg}:

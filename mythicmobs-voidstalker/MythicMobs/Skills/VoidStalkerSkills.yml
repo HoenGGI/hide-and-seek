@@ -55,7 +55,7 @@ VoidStalker_Howl:
   - state{mid=voidstalker;s=howl;li=0;lo=2} @self
   - delay 12
   - sound{s=entity.enderman.scream;v=1.5;p=0.6} @self
-  - sound{s=entity.wolf.howl;v=1;p=0.6} @self
+  - sound{s=entity.wolf_angry.growl;v=1.2;p=0.5} @self
   - potion{type=SPEED;duration=100;level=1} @self
   - potion{type=DARKNESS;duration=60;level=0} @PlayersInRadius{r=10}
   - effect:particlering{p=reverse_portal;r=3;points=30;a=1;y=0.5} @self

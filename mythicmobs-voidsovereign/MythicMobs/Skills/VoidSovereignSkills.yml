@@ -9,7 +9,7 @@ VoidSovereign_Appear:
   - state{mid=voidsovereign;s=appear;li=0;lo=3} @self
   - sound{s=entity.wither.spawn;v=2;p=0.5} @PlayersInRadius{r=96}
   - effect:particles{p=reverse_portal;a=300;hs=3;vs=3;y=1;s=0.1} @self
-  - effect:particlering{p=dragon_breath;r=5;points=40;a=2;y=0.2} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=5;points=40;a=2;y=0.2} @self
   - effect:particles{p=block;m=end_stone;a=60;hs=2.5;vs=0.2;y=0.2;s=0.2} @self
   - delay 10
   - effect:particlering{p=reverse_portal;r=4;points=36;a=3;y=1} @self
@@ -24,7 +24,7 @@ VoidSovereign_Appear:
   - effect:particlering{p=portal;r=7;points=60;a=4;y=0.5} @self
   - effect:particles{p=explosion_emitter;a=1;y=2} @self
   - delay 4
-  - effect:particlering{p=dragon_breath;r=10;points=80;a=1;y=0.3} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=10;points=80;a=1;y=0.3} @self
   - message{m="&5☠ 공허의 군주&f: ...알을 깨운 것이 너희냐. 끝의 끝을 보여 주마."} @PlayersInRadius{r=96}
 
 # ---------------------------------------------------------------- 기본 공격
@@ -51,14 +51,14 @@ VoidSovereign_Slam:
   Skills:
   - state{mid=voidsovereign;s=slam;li=0;lo=2} @self
   - sound{s=entity.ravager.roar;v=1.5;p=0.6} @self
-  - effect:particlering{p=dragon_breath;r=6;points=48;a=1;y=0.2} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=6;points=48;a=1;y=0.2} @self
   - delay 5
-  - effect:particlering{p=dragon_breath;r=6;points=48;a=1;y=0.2} @self
-  - effect:particlering{p=dragon_breath;r=4;points=32;a=1;y=0.2} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=6;points=48;a=1;y=0.2} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=4;points=32;a=1;y=0.2} @self
   - delay 5
   - sound{s=block.respawn_anchor.charge;v=1.5;p=0.6} @self
-  - effect:particlering{p=dragon_breath;r=6;points=48;a=1;y=0.2} @self
-  - effect:particlering{p=dragon_breath;r=2;points=16;a=1;y=0.2} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=6;points=48;a=1;y=0.2} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=2;points=16;a=1;y=0.2} @self
   - effect:particles{p=end_rod;a=10;hs=0.2;vs=0.6;y=4.5;s=0.01} @self
   - delay 8
   - sound{s=entity.generic.explode;v=2;p=0.6} @self
@@ -77,7 +77,7 @@ VoidSovereign_Slam:
   - effect:particlering{p=reverse_portal;r=6;points=44;a=4;y=0.3} @self
   - effect:particlering{p=cloud;r=6;points=44;a=1;y=0.2;s=0.05} @self
   - delay 2
-  - effect:particlering{p=dragon_breath;r=8;points=56;a=1;y=0.3} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=8;points=56;a=1;y=0.3} @self
 
 # ---------------------------------------------------------------- 순간이동 베기
 # 멀리 있는 상대 곁으로 공허를 타고 건너가 바로 벤다 (blink 0.8초)
@@ -91,9 +91,9 @@ VoidSovereign_Blink:
   - effect:particles{p=portal;a=150;hs=1.5;vs=2;y=1.5} @self
   - effect:particlering{p=reverse_portal;r=3;points=30;a=3;y=0.2} @self
   - sound{s=entity.enderman.teleport;v=2;p=0.4} @self
-  - effect:particlering{p=dragon_breath;r=2.5;points=24;a=1;y=0.1} @target
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=2.5;points=24;a=1;y=0.1} @target
   - delay 8
-  - effect:particles{p=dragon_breath;a=80;hs=1;vs=2;y=1.5;s=0.02} @self
+  - effect:particles{p=dust;color=#B040F0;size=1.5;a=80;hs=1;vs=2;y=1.5;s=0.02} @self
   - teleport{spreadh=3;spreadv=0} @target
   - effect:particles{p=reverse_portal;a=150;hs=1.5;vs=2;y=1.5;s=0.05} @self
   - effect:particlering{p=reverse_portal;r=3;points=30;a=3;y=0.2} @self
@@ -122,7 +122,7 @@ VoidSovereign_Rift:
 
 VoidSovereign_Rift-Mark:
   Skills:
-  - effect:particlering{p=dragon_breath;r=2;points=16;a=1;y=0.1} @origin
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=2;points=16;a=1;y=0.1} @origin
   - effect:particles{p=end_rod;a=1;hs=0.05;vs=3;y=6;s=0} @origin
   - effect:particles{p=reverse_portal;a=3;hs=0.1;vs=0.2;y=9;s=0.02} @origin
 
@@ -131,7 +131,7 @@ VoidSovereign_Rift-Strike:
   - effect:particles{p=end_rod;a=40;hs=0.3;vs=6;y=6;s=0.02} @origin
   - effect:particles{p=reverse_portal;a=80;hs=1;vs=0.6;y=0.5;s=0.1} @origin
   - effect:particles{p=block;m=end_stone;a=40;hs=1;vs=0.2;y=0.2;s=0.3} @origin
-  - effect:particlering{p=dragon_breath;r=2.5;points=20;a=1;y=0.2} @origin
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=2.5;points=20;a=1;y=0.2} @origin
   - sound{s=entity.shulker_bullet.hit;v=2;p=0.5} @origin
   - sound{s=entity.generic.explode;v=1;p=1.4} @origin
   - damage{a=14} @PlayersNearOrigin{r=2.2}
@@ -155,7 +155,7 @@ VoidSovereign_Beam:
 
 VoidSovereign_Beam-Tick:
   Skills:
-  - effect:particles{p=dragon_breath;a=4;hs=0.15;vs=0.15;s=0.01} @origin
+  - effect:particles{p=dust;color=#B040F0;size=1.5;a=4;hs=0.15;vs=0.15;s=0.01} @origin
   - effect:particles{p=reverse_portal;a=3;hs=0.1;vs=0.1;s=0} @origin
   - effect:particles{p=end_rod;a=1;hs=0.05;vs=0.05;s=0} @origin
 
@@ -168,7 +168,7 @@ VoidSovereign_Beam-Hit:
 VoidSovereign_Beam-End:
   Skills:
   - effect:particles{p=reverse_portal;a=40;hs=0.6;vs=0.6;s=0.1} @origin
-  - effect:particles{p=dragon_breath;a=20;hs=0.4;vs=0.4;s=0.03} @origin
+  - effect:particles{p=dust;color=#B040F0;size=1.5;a=20;hs=0.4;vs=0.4;s=0.03} @origin
 
 # ---------------------------------------------------------------- 소용돌이 (80% 아래)
 # 두 손을 앞으로 뻗어 공허의 소용돌이를 연다. 16칸 안 상대를 2초 동안 끌어당기다가 터뜨린다 (vortex 2.5초)
@@ -203,9 +203,9 @@ VoidSovereign_Vortex:
   - damage{a=22} @PlayersInRadius{r=5}
   - throw{velocity=8;velocityY=4} @PlayersInRadius{r=8}
   - delay 2
-  - effect:particlering{p=dragon_breath;r=5;points=40;a=1;y=0.5} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=5;points=40;a=1;y=0.5} @self
   - delay 2
-  - effect:particlering{p=dragon_breath;r=8;points=60;a=1;y=0.5} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=8;points=60;a=1;y=0.5} @self
 
 # ---------------------------------------------------------------- 공허의 그림자 (66% 아래)
 # 공허를 찢어 그림자 셋을 부른다 (주변에 셋 아래일 때만)
@@ -243,12 +243,12 @@ VoidSovereign_Awaken:
   - sound{s=entity.warden.sonic_boom;v=2;p=0.5} @self
   - sound{s=block.beacon.activate;v=2;p=0.4} @PlayersInRadius{r=64}
   - effect:particles{p=explosion_emitter;a=1;y=1} @self
-  - effect:particlering{p=dragon_breath;r=3;points=30;a=2;y=0.5} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=3;points=30;a=2;y=0.5} @self
   - delay 2
-  - effect:particlering{p=dragon_breath;r=6;points=48;a=2;y=0.5} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=6;points=48;a=2;y=0.5} @self
   - effect:particles{p=block;m=end_stone;a=80;hs=5;vs=0.3;y=0.2;s=0.3} @self
   - delay 2
-  - effect:particlering{p=dragon_breath;r=9;points=64;a=2;y=0.5} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=9;points=64;a=2;y=0.5} @self
   - delay 2
   - effect:particlering{p=reverse_portal;r=12;points=80;a=2;y=0.5} @self
 
@@ -266,7 +266,7 @@ VoidSovereign_Doom:
   - potion{type=DARKNESS;duration=100;level=0} @PlayersInRadius{r=64}
   - message{m="&5☠ 공허의 군주&f: 모든 것은 결국 공허로 돌아간다. &5종말&f."} @PlayersInRadius{r=96}
   - sound{s=entity.ender_dragon.growl;v=2;p=0.5} @PlayersInRadius{r=96}
-  - effect:particles{p=dragon_breath;a=400;hs=5;vs=3;y=2;s=0.05} @self
+  - effect:particles{p=dust;color=#B040F0;size=1.5;a=400;hs=5;vs=3;y=2;s=0.05} @self
   - effect:particles{p=end_rod;a=80;hs=0.4;vs=10;y=10;s=0.03} @self
   - delay 20
   - sound{s=entity.warden.sonic_boom;v=2;p=0.4} @self
@@ -318,7 +318,7 @@ VoidSovereign_Ambient-Awake:
   Conditions:
   - variableequals{var=caster.vs_phase;value=0} false
   Skills:
-  - effect:particlering{p=dragon_breath;r=2.5;points=16;a=1;y=0.3} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=2.5;points=16;a=1;y=0.3} @self
   - effect:particles{p=portal;a=8;hs=1.5;vs=1;y=3;s=0.3} @self
 
 VoidSovereign_Ambient-Doom:
@@ -326,7 +326,7 @@ VoidSovereign_Ambient-Doom:
   - variableequals{var=caster.vs_phase;value=2} true
   Skills:
   - effect:particles{p=large_smoke;a=4;hs=0.8;vs=1;y=1.5;s=0.01} @self
-  - effect:particles{p=dragon_breath;a=6;hs=1;vs=1.5;y=2;s=0.02} @self
+  - effect:particles{p=dust;color=#B040F0;size=1.5;a=6;hs=1;vs=1.5;y=2;s=0.02} @self
 
 # 쓰러짐: 고리가 멈추고 공허 속으로 가라앉는다. 남은 그림자도 사라진다
 VoidSovereign_Death:
@@ -339,11 +339,11 @@ VoidSovereign_Death:
   - delay 12
   - sound{s=block.respawn_anchor.deplete;v=2;p=0.5} @self
   - effect:particles{p=block;m=obsidian;a=60;hs=1.5;vs=2;y=2;s=0.3} @self
-  - effect:particlering{p=dragon_breath;r=4;points=36;a=1;y=0.3} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=4;points=36;a=1;y=0.3} @self
   - delay 16
   - sound{s=block.glass.break;v=2;p=0.5} @self
   - effect:particles{p=end_rod;a=40;hs=1.5;vs=2;y=2;s=0.05} @self
-  - effect:particlering{p=dragon_breath;r=7;points=56;a=1;y=0.3} @self
+  - effect:particlering{p=dust;color=#B040F0;size=1.5;r=7;points=56;a=1;y=0.3} @self
   - delay 24
   - sound{s=entity.generic.explode;v=2;p=0.5} @self
   - effect:particles{p=explosion_emitter;a=2;hs=1;vs=1;y=1} @self

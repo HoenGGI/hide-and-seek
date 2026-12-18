@@ -577,7 +577,7 @@ FUNCS = {
         "tag @e[type=minecraft:item_display,tag=ffx_new] remove ffx_new",
         "particle minecraft:dust{color:[0.72f,0.35f,1.0f],scale:1.6f} ~ ~1 ~ 0.5 0.9 0.5 0 40",
         "particle minecraft:reverse_portal ~ ~1 ~ 0.4 0.8 0.4 0.3 40",
-        "particle minecraft:dragon_breath ~ ~0.3 ~ 0.6 0.1 0.6 0.02 20",
+        "particle minecraft:dragon_breath{power:1.0f} ~ ~0.3 ~ 0.6 0.1 0.6 0.02 20",
         SND % ("entity.warden.heartbeat", 1.2, 0.9),
         SND % ("block.beacon.activate", 0.7, 0.7),
         SND % ("entity.wither.ambient", 0.35, 1.6),

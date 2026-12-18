@@ -33,14 +33,14 @@ EnderLeviathan_Breath:
 
 EnderLeviathan_Breath-Tick:
   Skills:
-  - effect:particles{p=dragon_breath;a=8;hs=0.4;vs=0.4} @origin
+  - effect:particles{p=dust;color=#B040F0;size=1.5;a=8;hs=0.4;vs=0.4} @origin
   - effect:particles{p=portal;a=4;hs=0.3;vs=0.3} @origin
 
 EnderLeviathan_Breath-Hit:
   Skills:
   - damage{a=5}
   - potion{type=LEVITATION;duration=30;level=0}
-  - effect:particles{p=dragon_breath;a=30;hs=0.6;vs=0.6;y=1}
+  - effect:particles{p=dust;color=#B040F0;size=1.5;a=30;hs=0.6;vs=0.6;y=1}
 
 # 돌진: 4~24칸 떨어진 상대에게 몸을 움츠렸다가 쏘아 들이받는다 (dive 1.4초, 0.7초 = 14틱에 부딪힘)
 EnderLeviathan_Dive:
