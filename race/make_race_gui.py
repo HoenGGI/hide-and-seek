@@ -16,7 +16,10 @@
   U+E900  -8 칸 (제목 시작점 8 -> 화면 왼쪽 끝 0)
   U+E901  그림 176 x 73 (텍스처는 2배 352 x 146, 도트는 1:1, 이름 글씨만 반 픽셀). 오른쪽 끝 카드까지의 폭만큼 나아감
   U+E902  다시 제목 시작점 8 로 (폭에 맞춰 계산)
-race.sk 제목: "&f" + E900 E901 E902 + "&r종족을 고르세요" (&f = 그림이 제목 색으로 어두워지지 않게, &r = 바닐라 제목 색)
+  U+E903  그림 오른쪽 반 (텍스처 한 장을 두 글자로 나눔: 한 글자가 256 칸을 넘으면 게임이 안 그린다)
+  U+E904  왼쪽 반 뒤에 붙는 1칸을 되돌림
+race.sk 제목: "&f" + E900 E901 E904 E903 E902 + "&r종족을 고르세요" (이 스크립트가 race.sk 제목 줄을 고쳐 준다.
+  &f = 그림이 제목 색으로 어두워지지 않게, &r = 바닐라 제목 색)
 """
 
 import json
@@ -42,6 +45,11 @@ CARD = 54
 GLYPH_NEG = "\ue900"
 GLYPH_IMG = "\ue901"
 GLYPH_BACK = "\ue902"
+GLYPH_IMG2 = "\ue903"      # 그림 오른쪽 반
+GLYPH_FIX = "\ue904"       # 왼쪽 반 글자 뒤 1칸 띄움 되돌리기
+# 게임은 폰트 글자 그림을 256 x 256 장에 모아 붙인다. 한 글자가 그보다 크면 (그림 텍스처 352 x 146)
+# 조용히 빠져서 화면에 안 나온다. 그래서 그림을 왼쪽·오른쪽 반 (176 x 146 씩) 두 글자로 나눈다.
+SK = os.path.join(HERE, "skript", "race.sk")
 
 
 def hexc(h, a=255):
@@ -242,6 +250,22 @@ def advance(img):
     return int(0.5 + (right + 1) / TEX) + 1
 
 
+def title_glyphs():
+    """race.sk 제목 앞에 붙는 글자들: 왼쪽 끝으로 -> 왼쪽 반 -> (1칸 되돌림) -> 오른쪽 반 -> 제목 시작점으로"""
+    return GLYPH_NEG + GLYPH_IMG + GLYPH_FIX + GLYPH_IMG2 + GLYPH_BACK
+
+
+def patch_skript():
+    """race.sk 의 종족 화면 제목 줄을 지금 글자들로 바꾼다."""
+    import re
+    t = open(SK, encoding="utf-8").read()
+    new = re.sub(r'(chest inventory with 3 rows named "&f)[\ue900-\ue9ff]*(&r종족을 고르세요")',
+                 lambda m: m.group(1) + title_glyphs() + m.group(2), t)
+    assert new.count(title_glyphs()) >= 1, "race.sk 제목 줄을 못 찾았습니다"
+    if new != t:
+        open(SK, "w", encoding="utf-8").write(new)
+
+
 # ---------------------------------------------------------------- 리소스팩
 def write(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -251,6 +275,9 @@ def write(path, data):
 
 
 def resourcepack(art):
+    half = art.width // 2
+    left, right = art.crop((0, 0, half, art.height)), art.crop((half, 0, art.width, art.height))
+    assert half <= 256 and art.height <= 256
     if os.path.isdir(RP):
         shutil.rmtree(RP)
     write(os.path.join(RP, "pack.mcmeta"), json.dumps({"pack": {
@@ -261,8 +288,10 @@ def resourcepack(art):
     art.save(os.path.join(RP, "assets", "race", "textures", "font", "select.png"))
     # 기본 폰트에 글자 셋 더하기 (폰트는 팩끼리 합쳐지므로 바닐라 글자는 그대로)
     write(os.path.join(RP, "assets", "minecraft", "font", "default.json"), json.dumps({"providers": [
-        {"type": "space", "advances": {GLYPH_NEG: -8, GLYPH_BACK: 8 - advance(art)}},
-        {"type": "bitmap", "file": "race:font/select.png", "height": GH, "ascent": 13, "chars": [GLYPH_IMG]},
+        # 왼쪽 반은 화면 0 ~ 88, 오른쪽 반은 88 ~ 176 에 그린다. 글자마다 뒤에 1칸이 붙으므로 FIX 로 되돌린다
+        {"type": "space", "advances": {GLYPH_NEG: -8, GLYPH_FIX: GW // 2 - advance(left),
+                                       GLYPH_BACK: 8 - (GW // 2 + advance(right))}},
+        {"type": "bitmap", "file": "race:font/select.png", "height": GH, "ascent": 13, "chars": [GLYPH_IMG + GLYPH_IMG2]},
     ]}, ensure_ascii=True, indent=2) + "\n")
     # 투명 아이템 모델 (카드 칸에 넣어 설명만 보이게)
     write(os.path.join(RP, "assets", "race", "items", "blank.json"),
@@ -335,6 +364,7 @@ def preview(art, path, k=4):
 def main():
     art = build()
     resourcepack(art)
+    patch_skript()
     preview(art, os.path.join(HERE, "gui_preview.png"))
     art.save(os.path.join(HERE, "art_preview.png"))
     print("race gui:", art.size)

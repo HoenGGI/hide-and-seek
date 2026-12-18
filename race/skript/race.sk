@@ -179,7 +179,7 @@ function raceIcon(r: text, center: boolean) :: item:
 	return {_i}
 
 function raceOpen(p: player):
-	set {_inv} to chest inventory with 3 rows named "&f&r종족을 고르세요"
+	set {_inv} to chest inventory with 3 rows named "&f&r종족을 고르세요"
 	loop 27 times:
 		set {_n} to loop-number - 1
 		set {_r} to raceOfSlot({_n})
