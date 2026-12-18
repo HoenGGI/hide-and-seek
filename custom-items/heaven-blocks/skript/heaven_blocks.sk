@@ -227,9 +227,9 @@ on place of note block:
 		set {_id} to hbIdOf(player's offhand tool)
 	{_id} is set
 	set {_n} to {-hb::note::%{_id}%}
-	set {_x} to x-coordinate of event-block
-	set {_y} to y-coordinate of event-block
-	set {_z} to z-coordinate of event-block
+	set {_x} to floor(x-coordinate of event-block)
+	set {_y} to floor(y-coordinate of event-block)
+	set {_z} to floor(z-coordinate of event-block)
 	set {_loc} to location of event-block
 	set {_p} to player
 	wait 1 tick

@@ -60,8 +60,8 @@ function sovSpot(egg: location, p: player) :: location:
 		set {_z} to z-coordinate of {_egg} + {@spawn_dist} * sin({_a})
 		set {_b} to highest solid block at location({_x}, 128, {_z}, {_w})
 		if {_b} is set:
-			if y-coordinate of {_b} > 5:
-				return location(x-coordinate of {_b} + 0.5, y-coordinate of {_b} + 1, z-coordinate of {_b} + 0.5, {_w})
+			if floor(y-coordinate of {_b}) > 5:
+				return location(floor(x-coordinate of {_b}) + 0.5, floor(y-coordinate of {_b}) + 1, floor(z-coordinate of {_b}) + 0.5, {_w})
 	return location of {_p}
 
 function sovParticle(p: player, l: location, what: text, rest: text):

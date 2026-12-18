@@ -276,9 +276,9 @@ command /대장간 [<player>]:
 on place of anvil:
 	smithStationItem(player's tool) is true
 	cancel event
-	set {_x} to x-coordinate of event-block + 0.5
-	set {_y} to y-coordinate of event-block
-	set {_z} to z-coordinate of event-block + 0.5
+	set {_x} to floor(x-coordinate of event-block) + 0.5
+	set {_y} to floor(y-coordinate of event-block)
+	set {_z} to floor(z-coordinate of event-block) + 0.5
 	set {_w} to world of event-block
 	loop entities in radius 0.9 of location({_x}, {_y} + 0.5, {_z}, {_w}):
 		if smithIsStation(loop-entity) is true:

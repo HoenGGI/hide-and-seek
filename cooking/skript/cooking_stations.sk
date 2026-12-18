@@ -149,9 +149,9 @@ on place of cauldron or smoker:
 		set {_mob} to "{@pot_mob}"
 	else:
 		set {_mob} to "{@griddle_mob}"
-	set {_x} to x-coordinate of event-block + 0.5
-	set {_y} to y-coordinate of event-block
-	set {_z} to z-coordinate of event-block + 0.5
+	set {_x} to floor(x-coordinate of event-block) + 0.5
+	set {_y} to floor(y-coordinate of event-block)
+	set {_z} to floor(z-coordinate of event-block) + 0.5
 	set {_w} to world of event-block
 	# 같은 자리에 이미 조리 기구가 있으면 안 놓는다
 	loop entities in radius 0.9 of location({_x}, {_y} + 0.5, {_z}, {_w}):
