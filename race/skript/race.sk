@@ -117,13 +117,40 @@ function raceDescribe(s: command sender, r: text):
 
 
 # ---------------------------------------------------------------- 고르는 화면
-function raceIcon(r: text) :: item:
-	if {_r} is "human":
-		set {_i} to player head
-	else if {_r} is "elf":
-		set {_i} to stick with item model "staffs:apprentice_staff"
+# 화면 그림은 리소스팩(race/종족선택창_리소스팩.zip, 통합 팩에 들어 있음)의 기본 폰트 글자 세 개로 제목 자리에 깐다.
+#   \uE900 왼쪽으로 8칸 / \uE901 그림(인간·엘프·언데드 카드 세 장) / \uE902 다시 제목 자리로
+# 위쪽 27칸이 카드 세 장(각 3x3칸)으로 덮여 있고, 카드 아무 칸이나 누르면 그 종족을 고른다.
+# 칸마다 투명 모델(race:blank) 아이템이 있어서 마우스를 올리면 설명이 뜬다.
+# 리소스팩이 없으면 제목 앞에 네모 글자가 보이고, 칸에는 색유리판과 머리·지팡이 아이콘이 보인다.
+
+# 칸 번호 -> 종족 (0~2열 인간, 3~5열 엘프, 6~8열 언데드)
+function raceOfSlot(n: number) :: text:
+	if {_n} < 0:
+		return ""
+	if {_n} > 26:
+		return ""
+	set {_c} to mod({_n}, 9)
+	if {_c} < 3:
+		return "human"
+	if {_c} < 6:
+		return "elf"
+	return "undead"
+
+function raceIcon(r: text, center: boolean) :: item:
+	if {_center} is true:
+		if {_r} is "human":
+			set {_i} to player head with item model "race:blank"
+		else if {_r} is "elf":
+			set {_i} to stick with item model "race:blank"
+		else:
+			set {_i} to zombie head with item model "race:blank"
 	else:
-		set {_i} to zombie head
+		if {_r} is "human":
+			set {_i} to orange stained glass pane with item model "race:blank"
+		else if {_r} is "elf":
+			set {_i} to lime stained glass pane with item model "race:blank"
+		else:
+			set {_i} to purple stained glass pane with item model "race:blank"
 	set name of {_i} to "%raceColor({_r})%&l%raceName({_r})%"
 	set {_l::*} to raceLines({_r})
 	add "" to {_l::*}
@@ -132,10 +159,14 @@ function raceIcon(r: text) :: item:
 	return {_i}
 
 function raceOpen(p: player):
-	set {_inv} to chest inventory with 3 rows named "종족을 고르세요"
-	set slot 11 of {_inv} to raceIcon("human")
-	set slot 13 of {_inv} to raceIcon("elf")
-	set slot 15 of {_inv} to raceIcon("undead")
+	set {_inv} to chest inventory with 3 rows named "&f&e종족을 고르세요"
+	loop 27 times:
+		set {_n} to loop-number - 1
+		set {_r} to raceOfSlot({_n})
+		if {_n} is 10, 13 or 16:
+			set slot {_n} of {_inv} to raceIcon({_r}, true)
+		else:
+			set slot {_n} of {_inv} to raceIcon({_r}, false)
 	open {_inv} to {_p}
 	set {-race::menu::%uuid of {_p}%} to true
 
@@ -152,15 +183,8 @@ on inventory click:
 	{-race::menu::%uuid of player%} is set
 	cancel event
 	event-inventory is not player's inventory
-	set {_n} to index of event-slot
-	if {_n} is 11:
-		set {_r} to "human"
-	else if {_n} is 13:
-		set {_r} to "elf"
-	else if {_n} is 15:
-		set {_r} to "undead"
-	else:
-		stop
+	set {_r} to raceOfSlot(index of event-slot)
+	{_r} is not ""
 	raceOf(player) is ""
 	raceSet(player, {_r})
 	delete {-race::menu::%uuid of player%}
