@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "지옥 신전 - 네더에 저절로 생기는 신전 (hell:temple)",
+    "pack_format": 121,
+    "supported_formats": {
+      "min_inclusive": 121,
+      "max_inclusive": 999
+    },
+    "min_format": 121,
+    "max_format": 999
+  }
+}
