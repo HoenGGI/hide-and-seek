@@ -446,6 +446,7 @@ on place of anvil:
 	loop entities in radius 0.9 of location({_x}, {_y} + 0.5, {_z}, {_w}):
 		if smithIsStation(loop-entity) is true:
 			send action bar "&c여기에는 이미 모루가 있어요" to player
+			set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 			stop
 	# 놓는 사람을 바라보게 (90도 단위)
 	set {_yaw} to round((yaw of player + 180) / 90) * 90
@@ -475,6 +476,7 @@ on arm swing:
 	{-smithhit::%{_id}%::gone} is not set
 	if smithBusy({_s}) is true:
 		send action bar "&c만드는 중에는 부술 수 없어요" to player
+		set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 		stop
 	if {-smithhit::%{_id}%::t} is set:
 		if difference between {-smithhit::%{_id}%::t} and now > 2 seconds:
@@ -485,6 +487,7 @@ on arm swing:
 		execute console command "execute at %{_id}% run playsound minecraft:block.anvil.hit block @a ~ ~0.5 ~ 0.7 1.3"
 		execute console command "execute at %{_id}% run particle minecraft:block{block_state:""minecraft:oak_log""} ~ ~0.6 ~ 0.3 0.3 0.3 0 12"
 		send action bar "&7모루 부수는 중 &f%{-smithhit::%{_id}%::n}%&7/3" to player
+		set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 		stop
 	set {-smithhit::%{_id}%::gone} to true
 	delete {-smithhit::%{_id}%::t}
@@ -493,6 +496,7 @@ on arm swing:
 	if player's gamemode is not creative:
 		smithStationGive(player)
 	send action bar "&a모루를 부숴서 돌려받았어요" to player
+	set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 
 
 # ---------------------------------------------------------------- 우클릭 / 회수
@@ -505,6 +509,7 @@ on right click on armor stand:
 			stop
 		if smithBusy(event-entity) is true:
 			send action bar "&c만드는 중에는 회수할 수 없어요" to player
+			set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 			stop
 		smithSignal(event-entity, "PICKUP")
 		smithStationGive(player)
@@ -677,6 +682,7 @@ function smithMake(p: player, station: entity, v: text):
 		stop
 	if smithBusy({_station}) is true:
 		send action bar "&e아직 망치질 중이에요" to {_p}
+		set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 		stop
 	set {_parts::*} to {_v} split at ":"
 	if {_parts::1} is "a":
@@ -684,6 +690,7 @@ function smithMake(p: player, station: entity, v: text):
 		set {_piece} to {_parts::3}
 		if mobArmorCanMake({_p}, {_k}, {_piece}) is false:
 			send action bar "&c재료가 모자라요" to {_p}
+			set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 			play sound "block.note_block.bass" to {_p}
 			stop
 		loop {-mobarmor::needname::%{_k}%::%{_piece}%::*}:
@@ -694,10 +701,12 @@ function smithMake(p: player, station: entity, v: text):
 		set {_id} to {_parts::2}
 		if smithElfOk({_p}, {_id}) is false:
 			send action bar "&c지팡이는 엘프만 만들 수 있어요" to {_p}
+			set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 			play sound "block.note_block.bass" to {_p}
 			stop
 		if smithSwordCanMake({_p}, {_id}) is false:
 			send action bar "&c재료가 모자라요" to {_p}
+			set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 			play sound "block.note_block.bass" to {_p}
 			stop
 		smithSwordTake({_p}, {_id})
@@ -705,6 +714,7 @@ function smithMake(p: player, station: entity, v: text):
 		set {_secs} to {-smith::stime::%{_id}%}
 	smithStart({_station})
 	send action bar "&6%{_name}%&6 벼리는 중... (%{_secs}%초)" to {_p}
+	set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 	# 숫자 변수를 바로 "초"로 못 읽어서 글자로 만들어 시간으로 바꾼다
 	set {_wait} to "%{_secs}% seconds" parsed as timespan
 	wait {_wait}
@@ -717,6 +727,7 @@ function smithMake(p: player, station: entity, v: text):
 	else:
 		smithSwordGive({_p}, {_id})
 	send action bar "&a%{_name}%&a 완성!" to {_p}
+	set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 	send "&6[대장간] %{_name}%&f을(를) 만들었어요!" to {_p}
 
 # ---------------------------------------------------------------- 검·지팡이 주기 (swords/README.md, staffs/README.md 의 /give 와 같다)

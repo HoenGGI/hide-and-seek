@@ -204,6 +204,7 @@ on inventory close:
 	player is online
 	raceOf(player) is ""
 	send action bar "&e종족을 골라야 시작할 수 있어요" to player
+	set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 	raceOpen(player)
 
 on quit:

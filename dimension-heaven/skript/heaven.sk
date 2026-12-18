@@ -314,6 +314,7 @@ function heavenTravel(p: player):
 	execute console command "execute as %{_u}% at @s run playsound minecraft:block.amethyst_block.chime player @s ~ ~ ~ 1 0.8"
 	execute console command "execute as %{_u}% at @s run particle minecraft:end_rod ~ ~1 ~ 0.6 1 0.6 0.05 40"
 	send action bar "&b&l천국" to {_p}
+	set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 
 
 # ---------------------------------------------------------------- 천국문 열기
@@ -345,6 +346,7 @@ on right click on glowstone:
 				if player's gamemode is not creative:
 					set player's tool to bucket
 				send action bar "&b천국문이 열렸다" to player
+				set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 				stop
 
 

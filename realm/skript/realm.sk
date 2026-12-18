@@ -298,10 +298,13 @@ every 5 ticks:
 			if {realm::overcome::%{_id}%} is set:
 				if realmSkillHud({_id}) is false:
 					set {-realm::hud::%{_id}%} to true
+					set {_gold} to {-goldhud::%{_id}%::1}
+					if {_gold} is not set:
+						set {_gold} to ""
 					if {-realm::overlow::%{_id}%} is set:
-						send action bar formatted "<font:fist:hud>" to {_p}
+						send action bar formatted "<font:fist:hud><gold>%{_gold}%" to {_p}
 					else:
-						send action bar formatted "<font:fist:hud>" to {_p}
+						send action bar formatted "<font:fist:hud><gold>%{_gold}%" to {_p}
 					continue
 			if {-realm::hud::%{_id}%} is set:
 				delete {-realm::hud::%{_id}%}

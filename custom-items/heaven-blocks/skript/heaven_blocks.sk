@@ -352,10 +352,12 @@ on inventory click:
 	{_id} is set
 	if hbNearTable(player) is false:
 		send action bar "&c작업대 근처({@table_radius}칸 안)에서 만들 수 있어요" to player
+		set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 		play sound "block.note_block.bass" to player
 		stop
 	if hbCanMake(player, {_id}) is false:
 		send action bar "&c재료가 모자라요" to player
+		set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 		play sound "block.note_block.bass" to player
 		stop
 	set {_times} to 1
@@ -369,6 +371,7 @@ on inventory click:
 			add 1 to {_made}
 	play sound "block.amethyst_block.chime" with volume 0.8 to player
 	send action bar "&b%{-hb::name::%{_id}%}% &f%{_made} * {-hb::count::%{_id}%}%개를 만들었어요" to player
+	set {-goldhold::%uuid of player%} to (unix timestamp of now) + 2.5
 	set slot (index of event-slot) of event-inventory to hbIcon(player, {_id})
 
 

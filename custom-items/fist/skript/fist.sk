@@ -150,6 +150,7 @@ function fistReady(p: player, key: text, cd: number, label: text) :: boolean:
 			if {@cooldown_message} is true:
 				if {_end} - {_now} < {_cd} - 0.3:
 					send action bar "%colored {_label}% &7| &f%ceil({_end} - {_now})%초 뒤에 다시 쓸 수 있어요" to {_p}
+					set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 			return false
 	set {-fist::cd::%{_key}%::%uuid of {_p}%} to {_now} + {_cd}
 	# 기술의 경지(realm.sk)가 스킬 쓴 횟수를 센다
@@ -412,7 +413,11 @@ every 5 ticks:
 		if size of {_g::*} > 0:
 			set {-fisthud::%{_id}%} to true
 			# Skript 2.15 부터 <font:> 태그는 formatted 로 감싸야 글꼴이 바뀐다 (안 감싸면 태그가 글자 그대로 보인다)
-			send action bar formatted "<font:fist:hud>%fistHudLine({_g::*})%" to {_p}
+			# 골드 (shop.sk): 스킬 칸 수에 맞춰 칸 뒤에 금화와 금액을 붙인다. shop.sk 가 없으면 빈 글자
+			set {_gold} to {-goldhud::%uuid of {_p}%::%size of {_g::*}%}
+			if {_gold} is not set:
+				set {_gold} to ""
+			send action bar formatted "<font:fist:hud>%fistHudLine({_g::*})%<gold>%{_gold}%" to {_p}
 		else if {-fisthud::%{_id}%} is set:
 			# 무기를 내려놓으면 바로 지운다
 			delete {-fisthud::%{_id}%}

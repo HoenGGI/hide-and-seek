@@ -421,20 +421,24 @@ function cookFoodMake(p: player, station: entity, id: text):
 		stop
 	if cookStationBusy({_station}) is true:
 		send action bar "&e아직 요리 중이에요" to {_p}
+		set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 		stop
 	if cookFoodCanMake({_p}, {_id}) is false:
 		send action bar "&c재료가 모자라요" to {_p}
+		set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 		play sound "block.note_block.bass" to {_p}
 		stop
 	cookFoodTake({_p}, {_id})
 	cookStart({_station})
 	send action bar "&6%{-cookfood::name::%{_id}%}% 만드는 중..." to {_p}
+	set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 	wait {-cookfood::time::%{_id}%}
 	# 그사이 회수되었거나 cookStop 으로 멈췄으면 끝
 	cookStationBusy({_station}) is true
 	cookDone({_station})
 	cookFoodGive({_p}, {_id})
 	send action bar "&a%{-cookfood::name::%{_id}%}% 완성!" to {_p}
+	set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 
 # 음식 주기 (바닐라 /give, 아이템 구성은 custom-items/custom-food/README.md 와 같다)
 function cookFoodGive(p: player, id: text):

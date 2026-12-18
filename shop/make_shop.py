@@ -311,6 +311,8 @@ def build_sk():
     w("\tanywhere: false")
     w("\t# true 면 /판매 를 어디서든 쓴다 (false 면 상점 화면의 [판매함] 단추로만)")
     w("\tsell_anywhere: true")
+    w("\t# true 면 핫바 오른쪽(스킬 쿨타임 칸 뒤)에 금화와 가진 돈을 띄운다. 리소스팩(검·지팡이·매화도·무술 글꼴)이 필요하다")
+    w("\tgold_hud: true")
     w("")
     w("")
     w("# ---------------------------------------------------------------- 돈")
@@ -488,11 +490,13 @@ def build_sk():
     w("\tif {-shop::item::%{_k}%::elf} is true:")
     w('\t\tif {race::%uuid of {_p}%} is not "elf":')
     w('\t\t\tsend action bar "&d엘프만 살 수 있어요" to {_p}')
+    w('\t\t\tset {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5')
     w('\t\t\tshopSound({_p}, "entity.villager.no", 1)')
     w("\t\t\tstop")
     w("\tset {_total} to {_price} * {_times}")
     w("\tif moneyTake({_p}, {_total}) is false:")
     w('\t\tsend action bar "&c돈이 모자라요 &7(필요 %{_total}%{@unit}, 가진 돈 %moneyOf({_p})%{@unit})" to {_p}')
+    w('\t\tset {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5')
     w('\t\tshopSound({_p}, "entity.villager.no", 1)')
     w("\t\tstop")
     w("\tset {_svc} to {-shop::item::%{_k}%::svc}")
@@ -507,6 +511,7 @@ def build_sk():
     w("\tif {_times} > 1:")
     w('\t\tset {_x} to " x%{_times}%"')
     w('\tsend action bar "%{-shop::item::%{_k}%::label}%%{_x}% &a구매! &6-%{_total}%{@unit} &7(남은 돈 %moneyOf({_p})%{@unit})" to {_p}')
+    w('\tset {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5')
     w('\tshopSound({_p}, "entity.experience_orb.pickup", 1.2)')
     w("\tset slot 49 of current inventory of {_p} to shopMoneyIcon({_p})")
     w("")
@@ -722,6 +727,7 @@ def build_sk():
     w("\t\t\tset slot {_n} of {_inv} to air")
     w("\tif {_c} is 0:")
     w('\t\tsend action bar "&c팔 수 있는 물건이 없어요" to {_p}')
+    w('\t\tset {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5')
     w('\t\tshopSound({_p}, "entity.villager.no", 1)')
     w("\t\tstop")
     w("\tmoneyAdd({_p}, {_t})")
@@ -798,6 +804,9 @@ def build_sk():
     w('\t\t\t\tsend "&c판매는 마을 상인 화면의 [판매함]에서 할 수 있어요" to player')
     w("\t\t\t\tstop")
     w("\t\tsellOpen(player)")
+    w("")
+    w("")
+    L.append(GOLD_HUD.strip("\n").replace("@POS@", POS).replace("@NEG@", NEG).replace("@COIN@", COIN))
     return "\n".join(L) + "\n"
 
 
@@ -870,6 +879,16 @@ def build_md():
       f"영웅 {LOOT_PRICE[4]}, 전설 {LOOT_PRICE[5]}")
     w(f"- **커스텀 음식** 28가지: {FOOD_SELL} (상점에서는 {FOOD_BUY}에 팜)")
     w("")
+    w("## 골드 표시 (핫바 오른쪽)")
+    w("")
+    w("![골드 표시](gold_hud_preview.png)")
+    w("")
+    w("- 스킬 쿨타임 칸처럼 핫바 바로 오른쪽에 금화와 가진 돈이 뜹니다. 검·지팡이·매화도·주먹 스킬 칸이 떠 있으면 그 칸들 뒤에 붙습니다.")
+    w("- 숫자는 마인크래프트 기본 글씨를 핫바 높이로 내려 쓴 것이라 금액에 제한이 없습니다 (세 자리마다 쉼표).")
+    w("- 리소스팩(통합 리소스팩, 또는 검·지팡이·매화도·무술 중 하나)이 필요합니다. 없는 플레이어에게는 네모 글자가 보이니 그럴 땐 `options:`의 `gold_hud`를 `false`로.")
+    w("- 다른 스크립트가 액션바에 안내 글(재료가 모자라요 등)을 띄우면 2.5초 동안은 골드를 다시 그리지 않아 글이 가려지지 않습니다 (`{-goldhold::<uuid>}`).")
+    w("- 위 그림은 자리 확인용 그림이라 숫자 모양이 실제 글씨와 조금 다릅니다.")
+    w("")
     w("## 고치기")
     w("")
     w("물건, 가격, 판매가는 모두 `make_shop.py` 위쪽 표에 있습니다. 고친 뒤:")
@@ -881,6 +900,103 @@ def build_md():
     w("")
     w("다른 스크립트에서 돈을 쓰려면 `moneyOf(플레이어)`, `moneyAdd(플레이어, 금액)`, `moneyTake(플레이어, 금액)`(모자라면 false) 함수를 부르면 됩니다.")
     return "\n".join(L) + "\n"
+
+
+# ---------------------------------------------------------------- 골드 표시 (custom-items/tools/hud.py 의 글꼴)
+POS = "".join(chr(0xE0D0 + k) for k in range(10))   # +1, +2, +4 ... +512 픽셀
+NEG = "".join(chr(0xE0E0 + k) for k in range(10))   # -1, -2, -4 ... -512 픽셀
+COIN = "\ue0f8"
+GOLD_SHIFT = 98      # 화면 가운데 -> 첫 스킬 칸 (hud.py SHIFT)
+GOLD_ADV = 21        # 스킬 칸 폭 (hud.py ADV)
+GOLD_GAP = 2         # 스킬 칸 사이 (hud.py GAP)
+GOLD_HUD = """
+# ---------------------------------------------------------------- 골드 표시 (핫바 오른쪽)
+# 쿨타임 칸과 같은 방식: 액션바에 리소스팩 글꼴(<네임스페이스>:hud, custom-items/tools/hud.py)의 글자를 보낸다.
+#   금화 = U+E0F8, 숫자와 쉼표 = 마인크래프트 기본 글씨를 핫바 높이로 내린 것 (숫자 폭 6, 쉼표 2, 금화 10)
+#   빈칸 = U+E0D0+k (+2^k 픽셀), U+E0E0+k (-2^k 픽셀)
+# 스킬 칸이 n 개 떠 있을 때 붙일 글자열을 {-goldhud::<uuid>::<n>} (n = 0~6) 에 만들어 둔다:
+#   스킬 칸 끝으로 밀기 -> 금화 -> 금액 -> 처음 자리로 되돌리기 (전체 폭 0 이라 가운데 정렬이 그대로)
+# 검·지팡이·매화도·무술·극복의 힘 스크립트는 자기 칸 뒤에 이것을 <gold> 색으로 붙이고,
+# 스킬 칸이 하나도 없을 때는 여기서 골드만 띄운다.
+# 다른 스크립트가 액션바에 안내 글을 띄우면 {-goldhold::<uuid>} 에 시각을 적어 2.5초 동안 덮어쓰지 않는다.
+function goldSpace(n: number) :: text:
+	set {_s} to ""
+	set {_pos} to "@POS@"
+	set {_neg} to "@NEG@"
+	set {_a} to abs(round({_n}))
+	set {_k} to 9
+	while {_k} >= 0:
+		set {_b} to 2 ^ {_k}
+		if {_a} >= {_b}:
+			remove {_b} from {_a}
+			set {_c} to {_k} + 1
+			if {_n} > 0:
+				set {_s} to "%{_s}%%subtext of {_pos} from character {_c} to character {_c}%"
+			else:
+				set {_s} to "%{_s}%%subtext of {_neg} from character {_c} to character {_c}%"
+		remove 1 from {_k}
+	return {_s}
+
+# 1234567 -> "1,234,567"
+function goldFmt(m: number) :: text:
+	set {_t} to "%floor({_m})%"
+	set {_o} to ""
+	set {_c} to 0
+	set {_i} to length of {_t}
+	while {_i} > 0:
+		if {_c} is 3:
+			set {_o} to ",%{_o}%"
+			set {_c} to 0
+		set {_o} to "%subtext of {_t} from character {_i} to character {_i}%%{_o}%"
+		add 1 to {_c}
+		remove 1 from {_i}
+	return {_o}
+
+function goldBuild(p: player):
+	set {_id} to "%uuid of {_p}%"
+	set {_m} to floor(moneyOf({_p}))
+	if {-goldhud::%{_id}%::m} is {_m}:
+		stop
+	set {-goldhud::%{_id}%::m} to {_m}
+	set {_t} to goldFmt({_m})
+	set {_d} to length of "%{_m}%"
+	set {_w} to 12 + 6 * {_d} + 2 * floor(({_d} - 1) / 3)
+	set {_n} to 0
+	while {_n} <= 6:
+		set {_x} to @SHIFT@
+		if {_n} > 0:
+			set {_x} to @SHIFT@ + @ADV@ * {_n} + @GAP@ * ({_n} - 1) + 5
+		set {-goldhud::%{_id}%::%{_n}%} to "%goldSpace({_x})%@COIN@%goldSpace(2)%%{_t}%%goldSpace(0 - {_x} - {_w})%"
+		add 1 to {_n}
+
+every 5 ticks:
+	"{@gold_hud}" is "true"
+	loop all players:
+		set {_p} to loop-player
+		set {_id} to "%uuid of {_p}%"
+		goldBuild({_p})
+		# 스킬 칸이 떠 있으면 그 스크립트가 골드도 같이 보낸다
+		if {-fisthud::%{_id}%} is set:
+			continue
+		if {-swordshud::%{_id}%} is set:
+			continue
+		if {-staffshud::%{_id}%} is set:
+			continue
+		if {-sakurahud::%{_id}%} is set:
+			continue
+		if {-realm::hud::%{_id}%} is set:
+			continue
+		# 상점 화면·판매함이 열려 있거나 방금 안내 글이 떴으면 기다린다
+		if {-goldhold::%{_id}%} is set:
+			if {-goldhold::%{_id}%} > unix timestamp of now:
+				continue
+			delete {-goldhold::%{_id}%}
+		send action bar formatted "<font:fist:hud><gold>%{-goldhud::%{_id}%::0}%" to {_p}
+
+on quit:
+	delete {-goldhud::%uuid of player%::*}
+	delete {-goldhold::%uuid of player%}
+""".replace("@SHIFT@", str(GOLD_SHIFT)).replace("@ADV@", str(GOLD_ADV)).replace("@GAP@", str(GOLD_GAP))
 
 
 def main():

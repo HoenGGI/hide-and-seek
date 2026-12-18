@@ -17,6 +17,12 @@
         U+E002 = -SHIFT       (맨 끝)
   예) 칸 셋: E000 a E001 b E001 c E004 E003 E003 E002  -> 전체 폭 0
 
+골드 (shop.sk, 네 글꼴 모두에 들어 있다)
+  U+E0F8 = 금화 그림 (9x9), 숫자 0~9 와 쉼표는 마인크래프트 기본 글씨(minecraft:font/ascii.png)를 그대로 쓰고 높이만 내린다
+  (숫자 폭은 모두 6, 쉼표 2, 금화 10). 자리를 맞추는 빈칸: U+E0D0+k = +2^k, U+E0E0+k = -2^k (k = 0..9)
+  shop.sk 가 스킬 칸 수(0~4)마다 '스킬 칸 바로 뒤 -> 금화 + 금액 -> 처음 자리로 되돌림' 글자열을 만들어 두고,
+  스킬 스크립트는 자기 줄 뒤에 그것을 붙인다 (폭 0 이라 가운데 정렬이 흐트러지지 않는다).
+
 극복의 힘 칸 (realm.sk, 네 글꼴 모두에 들어 있다)
   U+E0F0 = 꺼짐 (회색), U+E0F1 = 켜짐 (보라색, 체력 30% 이하로 3배 피해 중)
   스킬 칸 뒤에 한 칸 더 붙인다. 스킬 칸이 없을 때는 realm.sk 가 fist:hud 글꼴로 이 칸만 띄운다.
@@ -490,6 +496,44 @@ def sheet(sym, cd, hint, pal):
     return img
 
 
+COIN = "\ue0f8"
+COIN_PX = 9
+DIGIT_ASCENT = -50      # 숫자 윗줄 = 화면 아래에서 15 (스킬 칸 가운데 높이에 숫자 가운데)
+COIN_ASCENT = -49
+
+
+def coin_png():
+    """금화 9x9: 어두운 테두리, 판, 밝은 안쪽 선 (점무늬 없이 선과 판).
+    회색으로 그리고, 스크립트가 <gold> 색을 입혀 금색이 된다 (숫자와 같은 색)"""
+    S = 8
+    img = Image.new("RGBA", (COIN_PX * S, COIN_PX * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((0, 0, COIN_PX * S - 1, COIN_PX * S - 1), fill=(96, 96, 96, 255))
+    d.ellipse((S, S, (COIN_PX - 1) * S - 1, (COIN_PX - 1) * S - 1), fill=(210, 210, 210, 255))
+    d.ellipse((2 * S, 2 * S, (COIN_PX - 2) * S - 1, (COIN_PX - 2) * S - 1), outline=(255, 255, 255, 255), width=S)
+    d.rectangle((4 * S, 3 * S, 5 * S - 1, 6 * S - 1), fill=(150, 150, 150, 255))
+    return img.resize((COIN_PX, COIN_PX), Image.NEAREST)
+
+
+def gold_providers(ns):
+    rows = []
+    for r in range(16):
+        row = ""
+        for c in range(16):
+            ch = chr(r * 16 + c)
+            row += ch if (ch.isdigit() or ch == ",") else "\u0000"
+        rows.append(row)
+    adv = {}
+    for k in range(10):
+        adv[chr(0xE0D0 + k)] = 2 ** k
+        adv[chr(0xE0E0 + k)] = -(2 ** k)
+    return [
+        {"type": "bitmap", "file": f"{ns}:font/hud_coin.png", "height": COIN_PX, "ascent": COIN_ASCENT, "chars": [COIN]},
+        {"type": "bitmap", "file": "minecraft:font/ascii.png", "height": 8, "ascent": DIGIT_ASCENT, "chars": rows},
+        {"type": "space", "advances": adv},
+    ]
+
+
 def font_json(ns, skills):
     providers = []
     for i, (key, *_rest) in enumerate(skills):
@@ -499,6 +543,7 @@ def font_json(ns, skills):
                       "chars": [OVER_OFF + OVER_ON]})
     providers.append({"type": "space", "advances": {
         "\ue000": SHIFT, "\ue001": GAP, "\ue002": -SHIFT, "\ue003": -(ADV + GAP), "\ue004": -ADV}})
+    providers += gold_providers(ns)
     return {"providers": providers}
 
 
@@ -511,6 +556,7 @@ def build_set(name, rp=None):
     for key, sym, cd, hint, pal in skills:
         sheet(sym, cd, hint, pal).save(os.path.join(tex, f"hud_{key}.png"))
     over_sheet().save(os.path.join(tex, "hud_overcome.png"))
+    coin_png().save(os.path.join(tex, "hud_coin.png"))
     fdir = os.path.join(rp, f"assets/{ns}/font")
     os.makedirs(fdir, exist_ok=True)
     with open(os.path.join(fdir, "hud.json"), "w", encoding="utf-8") as f:
