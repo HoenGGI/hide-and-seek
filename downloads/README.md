@@ -19,7 +19,7 @@
    plugins/MythicMobs/Mobs/         몹 설정
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
-   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰 (.sk)
+   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)
    plugins/WorldEdit/schematics/    스폰 마을 설계도 (spawn_village.schem, 직접 붙여 넣어야 생김)
    world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)
    ```

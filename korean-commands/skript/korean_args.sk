@@ -1,0 +1,74 @@
+# 한국어 명령어 인자에 따옴표 자동으로 붙이기 (Skript 2.17 이상, Paper 26.3)
+# 넣을 곳: plugins/Skript/scripts/korean_args.sk  ->  /sk reload korean_args
+#
+# 서버의 명령어 해석기(Brigadier)는 따옴표 없는 인자에 영어·숫자·_-.+ 만 받는다.
+# 그래서 /무술 전수 이름, /갑옷 폭군 전부 처럼 한국어 인자를 쓰면 "전수" 처럼 따옴표를 붙여야 했다.
+# 이 스크립트는 우리 명령어를 칠 때 한국어 낱말마다 따옴표를 붙여 다시 실행한다.
+#   /갑옷 폭군 전부             ->  /갑옷 "폭군" "전부"
+#   /경지 설정 Steve 맷집 5000  ->  /경지 "설정" Steve "맷집" 5000
+# /무기 는 아이템 이름에 띄어쓰기가 있어서 이어진 한국어 낱말을 한 덩어리로 묶는다.
+#   /무기 엔더 양날도끼 Steve   ->  /무기 "엔더 양날도끼" Steve
+# 이미 따옴표를 쓴 명령어는 그대로 둔다. 다른 플러그인 명령어(/msg 등)는 건드리지 않는다.
+
+on load:
+	delete {-karg::cmds::*}
+	loop "무기", "weapon", "커스텀아이템", "갑옷", "mobarmor", "갑옷제작", "경지", "realm", "공허군주", "마법", "매화도", "벚꽃검", "sakurasword", "매화신사", "무술", "상점", "shop", "자연스폰", "장갑", "gloves", "조리기구", "종족", "race", "천국문", "천국블록", "heavenblocks", "천국건축", "판매", "sell", "돈관리" and "대장간":
+		add loop-value to {-karg::cmds::*}
+
+# 낱말에 영어·숫자가 아닌 글자(한글 등)가 있나
+function kargWide(w: text) :: boolean:
+	if {_w} matches ".*[^\x00-\x7F].*":
+		return true
+	return false
+
+# 한국어 낱말에 따옴표를 붙인 인자 문자열 (merge 면 이어진 낱말을 한 덩어리로). 바꿀 게 없으면 "" 를 돌려준다.
+function kargQuote(args: text, merge: boolean) :: text:
+	set {_w::*} to {_args} split at " "
+	set {_out} to ""
+	set {_run} to ""
+	set {_changed} to false
+	loop {_w::*}:
+		set {_v} to loop-value
+		if {_v} is "":
+			continue
+		if kargWide({_v}) is true:
+			if {_run} is "":
+				set {_run} to {_v}
+			else if {_merge} is true:
+				set {_run} to "%{_run}% %{_v}%"
+			else:
+				set {_out} to "%{_out}% ""%{_run}%"""
+				set {_run} to {_v}
+		else:
+			if {_run} is not "":
+				set {_out} to "%{_out}% ""%{_run}%"""
+				set {_run} to ""
+				set {_changed} to true
+			set {_out} to "%{_out}% %{_v}%"
+	if {_run} is not "":
+		set {_out} to "%{_out}% ""%{_run}%"""
+		set {_changed} to true
+	if {_changed} is false:
+		return ""
+	return subtext of {_out} from character 2 to character (length of {_out})
+
+on command:
+	set {_label} to command
+	if {_label} contains ":":
+		# skript:무술 처럼 앞에 붙은 이름 빼기
+		set {_parts::*} to {_label} split at ":"
+		set {_label} to last element of {_parts::*}
+	{-karg::cmds::*} contains {_label}
+	set {_args} to arguments
+	{_args} is set
+	{_args} does not contain """"
+	set {_merge} to false
+	if {_label} is "무기" or "weapon" or "커스텀아이템":
+		set {_merge} to true
+	set {_new} to kargQuote({_args}, {_merge})
+	{_new} is not ""
+	cancel event
+	if sender is a player:
+		make player execute command "/%{_label}% %{_new}%"
+	else:
+		execute console command "%{_label}% %{_new}%"
