@@ -9,6 +9,7 @@
 #         근처(128칸 안)에 이미 천국문이 있으면 그 앞으로 간다.
 # 돌아오기: 천국에서 아무 천국문에나 들어가면 천국에 들어오기 직전에 서 있던 자리로 돌아간다.
 # 닫기: 틀의 발광석을 하나라도 부수면 그 천국문은 닫힌다.
+# 떨어지기: 천국 섬에서 아래(공허)로 떨어지면 공허 피해를 받기 전에 오버월드의 같은 x, z 땅 위로 떨어진다.
 #
 # 천국문 모습: 틀 안 한 칸마다 네더 포탈처럼 일렁이는 하늘빛 막 (item_display, '천국_리소스팩' 의 heaven:heaven_portal)
 #             + 빛 블록, 반짝이는 가루와 물방울.
@@ -28,6 +29,8 @@ options:
 	link_range: 128
 	# 섬이 없을 때 구름 위 발판 높이
 	platform_y: 100
+	# 천국에서 이 높이보다 아래로 떨어지면 오버월드로 (천국 바닥 = 0, 공허 피해는 -64 부터)
+	fall_y: -8
 
 
 # ---------------------------------------------------------------- 공통
@@ -442,6 +445,29 @@ every 5 ticks:
 					delete {-heaven::t::%{_u}%}
 					set {-heaven::cd::%{_u}%} to now
 					heavenTravel({_p})
+
+
+# ---------------------------------------------------------------- 천국에서 떨어지면 오버월드로
+# 공허(높이 {@fall_y} 아래)로 떨어지면 오버월드의 같은 x, z 땅 위(나뭇잎 제외 가장 높은 블록 위)로 옮긴다.
+# 옮길 때 떨어진 거리는 없어지고, 혹시 몰라 느린 낙하 3초를 준다.
+every 5 ticks:
+	loop all players:
+		set {_p} to loop-player
+		if heavenInHeaven({_p}) is false:
+			continue
+		if y-coordinate of {_p} >= {@fall_y}:
+			continue
+		set {_u} to uuid of {_p}
+		set {_x} to floor(x-coordinate of {_p}) + 0.5
+		set {_z} to floor(z-coordinate of {_p}) + 0.5
+		execute console command "execute in minecraft:overworld positioned %{_x}% 0 %{_z}% positioned over motion_blocking_no_leaves run tp %{_u}% ~ ~ ~"
+		execute console command "effect give %{_u}% minecraft:slow_falling 3 0 true"
+		set {-heaven::cd::%{_u}%} to now
+		wait 1 tick
+		execute console command "execute as %{_u}% at @s run playsound minecraft:block.beacon.deactivate player @s ~ ~ ~ 1 1.2"
+		execute console command "execute as %{_u}% at @s run particle minecraft:cloud ~ ~1 ~ 0.5 0.8 0.5 0.02 30"
+		send action bar "&f구름 아래로 떨어졌다" to {_p}
+		set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
 
 
 # ---------------------------------------------------------------- 반짝임 (근처에 사람이 있을 때만)
