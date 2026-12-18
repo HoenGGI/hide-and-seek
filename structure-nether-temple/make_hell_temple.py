@@ -370,15 +370,21 @@ LOOT = {
     ]},
 }
 
+def spawn(mob, lo, hi, weight):
+    """26.x 형식: 마릿수는 count (정수 범위). 예전 minCount/maxCount 는 서버가 못 읽는다 (천국 바이옴과 같은 형식)."""
+    return {"type": f"minecraft:{mob}", "count": {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi},
+            "weight": weight}
+
+
 STRUCT = {
     "type": "minecraft:jigsaw",
     "biomes": "#minecraft:is_nether",
     "step": "surface_structures",
     "spawn_overrides": {
         "monster": {"bounding_box": "full", "spawns": [
-            {"type": "minecraft:blaze", "weight": 10, "minCount": 1, "maxCount": 2},
-            {"type": "minecraft:wither_skeleton", "weight": 8, "minCount": 1, "maxCount": 2},
-            {"type": "minecraft:magma_cube", "weight": 4, "minCount": 1, "maxCount": 3},
+            spawn("blaze", 1, 2, 10),
+            spawn("wither_skeleton", 1, 2, 8),
+            spawn("magma_cube", 1, 3, 4),
         ]}},
     "terrain_adaptation": "beard_box",
     "start_pool": f"{NS}:{NAME}/start",
