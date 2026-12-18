@@ -1,0 +1,907 @@
+# 상점 · 판매 · 돈 (Skript 2.17 이상, Paper 26.3)
+# 넣을 곳: plugins/Skript/scripts/shop.sk  ->  /sk reload shop
+# 이 파일은 shop/make_shop.py 가 만든다. 가격이나 물건을 바꾸려면 그쪽을 고치고 다시 실행하세요.
+#
+# 돈
+#   단위는 G. 처음 들어오면 100G. 변수 {money::<uuid>} 에 저장 (서버를 껐다 켜도 남음)
+#   /돈 [플레이어]                내 돈 (다른 사람 돈)
+#   /송금 <플레이어> <금액>       돈 보내기
+#   /돈순위                       부자 순위 10명
+#   /돈관리 <주기|빼기|설정> <플레이어> <금액>   (오피)
+# 상점 (스폰 마을 건물과 같은 8곳)
+#   상인 NPC 를 우클릭하면 그 상점이 열린다. 좌클릭 = 1번 사기, 쉬프트+좌클릭 = 5번 사기 (묶음 물건만)
+#   /상점                         상점 목록 (오피는 /상점 <이름> 으로 바로 열기)
+#   /상점 npc <이름>              (오피) 지금 서 있는 곳에 상인 NPC 세우기 (내가 보는 방향을 봄)
+#   /상점 npc제거                 (오피) 가까운(4칸) 상인 NPC 지우기
+# 판매
+#   /판매                         판매함 열기: 물건을 넣고 [판매하기]. 못 파는 물건은 닫을 때 돌려받음
+#   /판매 손                      손에 든 물건 한 묶음 바로 팔기
+#   /판매 가격                    손에 든 물건 값 보기
+#   /판매 목록                    파는 물건 가격표
+#   팔 수 있는 것: 바닐라 광물·몹 전리품·농작물·물고기·원목 (이름 안 붙인 것), 커스텀 몹 전리품, 커스텀 음식
+
+options:
+	unit: G
+	start_money: 100
+	# true 면 누구나 /상점 <이름> 으로 어디서든 상점을 연다 (false 면 상인 NPC 에게 가야 함, 오피는 언제나 됨)
+	anywhere: false
+	# true 면 /판매 를 어디서든 쓴다 (false 면 상점 화면의 [판매함] 단추로만)
+	sell_anywhere: true
+
+
+# ---------------------------------------------------------------- 돈
+function moneyOf(p: offline player) :: number:
+	set {_m} to {money::%uuid of {_p}%}
+	if {_m} is not set:
+		return 0
+	return {_m}
+
+function moneyAdd(p: offline player, n: number):
+	set {money::%uuid of {_p}%} to moneyOf({_p}) + {_n}
+
+# 모자라면 false (빼지 않음)
+function moneyTake(p: offline player, n: number) :: boolean:
+	if moneyOf({_p}) < {_n}:
+		return false
+	set {money::%uuid of {_p}%} to moneyOf({_p}) - {_n}
+	return true
+
+function shopSound(p: player, s: text, pitch: number):
+	execute console command "execute as %uuid of {_p}% at @s run playsound minecraft:%{_s}% player @s ~ ~ ~ 0.7 %{_pitch}%"
+
+on join:
+	delete {-shop::open::%uuid of player%}
+	set {moneyname::%uuid of player%} to name of player
+	if {money::%uuid of player%} is not set:
+		set {money::%uuid of player%} to {@start_money}
+		wait 3 seconds
+		send "&6[상점] &f용돈 &6{@start_money}{@unit}&f을 받았어요. &7/돈 · /판매 · 마을 상인을 우클릭해 보세요" to player
+
+command /돈 [<offline player>]:
+	aliases: /money, /잔액
+	trigger:
+		if arg-1 is set:
+			send "&6[돈] &f%arg-1%: &6%moneyOf(arg-1)%{@unit}" to sender
+		else if sender is a player:
+			send "&6[돈] &f내 돈: &6%moneyOf(player)%{@unit}" to sender
+		else:
+			send "/돈 <플레이어>" to sender
+
+command /송금 <offline player> <integer>:
+	aliases: /pay
+	trigger:
+		if sender is not a player:
+			send "&c플레이어만 쓸 수 있어요. 콘솔은 /돈관리" to sender
+			stop
+		if uuid of arg-1 is uuid of player:
+			send "&c나에게는 보낼 수 없어요" to player
+			stop
+		if {money::%uuid of arg-1%} is not set:
+			send "&c이 서버에 온 적 없는 사람이에요" to player
+			stop
+		if arg-2 <= 0:
+			send "&c1{@unit} 이상 보낼 수 있어요" to player
+			stop
+		if moneyTake(player, arg-2) is false:
+			send "&c돈이 모자라요 &7(가진 돈 %moneyOf(player)%{@unit})" to player
+			stop
+		moneyAdd(arg-1, arg-2)
+		send "&6[돈] &f%arg-1%에게 &6%arg-2%{@unit}&f을 보냈어요. &7남은 돈 %moneyOf(player)%{@unit}" to player
+		loop all players:
+			if uuid of loop-player is uuid of arg-1:
+				send "&6[돈] &f%player%님이 &6%arg-2%{@unit}&f을 보냈어요. &7가진 돈 %moneyOf(arg-1)%{@unit}" to loop-player
+
+command /돈순위:
+	aliases: /moneytop
+	trigger:
+		set {_ids::*} to sorted indices of {money::*} in descending order
+		send "&6&l[부자 순위]" to sender
+		set {_k} to 0
+		loop {_ids::*}:
+			add 1 to {_k}
+			if {_k} > 10:
+				stop loop
+			set {_name} to {moneyname::%loop-value%}
+			if {_name} is not set:
+				set {_name} to "?"
+			send "&e%{_k}%. &f%{_name}% &6%{money::%loop-value%}%{@unit}" to sender
+
+command /돈관리 <text> <offline player> <integer>:
+	permission: shop.admin
+	usage: /돈관리 <주기|빼기|설정> <플레이어> <금액>
+	trigger:
+		if arg-1 is "주기" or "give":
+			moneyAdd(arg-2, arg-3)
+		else if arg-1 is "빼기" or "take":
+			set {money::%uuid of arg-2%} to max(0, moneyOf(arg-2) - arg-3)
+		else if arg-1 is "설정" or "set":
+			set {money::%uuid of arg-2%} to max(0, arg-3)
+		else:
+			send "&c/돈관리 <주기|빼기|설정> <플레이어> <금액>" to sender
+			stop
+		send "&6[돈] &f%arg-2%: &6%moneyOf(arg-2)%{@unit}" to sender
+
+
+# ---------------------------------------------------------------- 상점 물건
+# shopAdd(상점, 칸, 아이콘, 이름, 가격, 지급 명령(@p = 산 사람), 묶음 구매, 엘프만, 서비스, 설명, 아이콘에 이름 붙이기)
+function shopAdd(shop: text, slot: number, icon: item, label: text, price: number, cmd: text, bulk: boolean, elf: boolean, svc: text, desc: text, named: boolean):
+	set {_k} to "%{_shop}%::%{_slot}%"
+	set {-shop::item::%{_k}%::price} to {_price}
+	set {-shop::item::%{_k}%::cmd} to {_cmd}
+	set {-shop::item::%{_k}%::bulk} to {_bulk}
+	set {-shop::item::%{_k}%::elf} to {_elf}
+	set {-shop::item::%{_k}%::label} to {_label}
+	if {_svc} is not "":
+		set {-shop::item::%{_k}%::svc} to {_svc}
+	if {_named} is true:
+		set name of {_icon} to {_label}
+	if {_desc} is not "":
+		add "&7%{_desc}%" to {_l::*}
+	add "" to {_l::*}
+	add "&7가격  &6%{_price}%{@unit}" to {_l::*}
+	if {_elf} is true:
+		add "&d엘프만 살 수 있어요" to {_l::*}
+	add "" to {_l::*}
+	if {_svc} is not "":
+		add "&e좌클릭 &f이용하기" to {_l::*}
+	else:
+		add "&e좌클릭 &f사기" to {_l::*}
+	if {_bulk} is true:
+		add "&e쉬프트+좌클릭 &f5번 사기 &7(%{_price} * 5%{@unit})" to {_l::*}
+	set lore of {_icon} to {_l::*}
+	set {-shop::item::%{_k}%::icon} to {_icon}
+
+on load:
+	delete {-shop::item::*}
+	delete {-shop::name::*}
+	delete {-shop::prof::*}
+	set {-shop::name::weapon} to "무기점"
+	set {-shop::prof::weapon} to "weaponsmith"
+	shopAdd("weapon", 0, stone sword, "&f돌 검", 20, "give @p minecraft:stone_sword 1", false, false, "", "", false)
+	shopAdd("weapon", 1, iron sword, "&f철 검", 60, "give @p minecraft:iron_sword 1", false, false, "", "", false)
+	shopAdd("weapon", 2, diamond sword, "&f다이아몬드 검", 400, "give @p minecraft:diamond_sword 1", false, false, "", "", false)
+	shopAdd("weapon", 3, wooden sword with item model "swords:wooden_katana", "&f목도", 80, "give @p minecraft:wooden_sword[minecraft:item_model=""swords:wooden_katana"",minecraft:custom_name={text:""목도"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급"",color:""white"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:5.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1", false, false, "", "검", true)
+	shopAdd("weapon", 4, iron sword with item model "swords:iron_longsword", "&a철 롱소드", 300, "give @p minecraft:iron_sword[minecraft:item_model=""swords:iron_longsword"",minecraft:custom_name={text:""철 롱소드"",color:""green"",italic:false},minecraft:lore=[{text:""고급 등급"",color:""green"",italic:false},{text:"""",italic:false},{text:""때리기: 20%% 확률로 내려베기 (피해 +5, 상대를 1초 묶음)"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:7.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1", false, false, "", "검", true)
+	shopAdd("weapon", 5, diamond sword with item model "swords:diamond_rapier", "&b다이아 레이피어", 1500, "give @p minecraft:diamond_sword[minecraft:item_model=""swords:diamond_rapier"",minecraft:custom_name={text:""다이아 레이피어"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급"",color:""aqua"",italic:false},{text:"""",italic:false},{text:""때리기: 연속 찌르기 (2초 안에 이어 찌르면 최대 3단계, 단계마다 피해 +2, 공격 속도 증가)"",color:""gray"",italic:false},{text:""우클릭: 수정 찌르기 (앞으로 돌진하며 찌르기, 피해 12, 쿨타임 7초)"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:8.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-2.4,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""}]] 1", false, false, "", "검", true)
+	shopAdd("weapon", 9, bow, "&f활", 50, "give @p minecraft:bow 1", false, false, "", "", false)
+	shopAdd("weapon", 10, crossbow, "&f쇠뇌", 80, "give @p minecraft:crossbow 1", false, false, "", "", false)
+	shopAdd("weapon", 11, 16 of arrow, "&f화살 16개", 20, "give @p minecraft:arrow 16", true, false, "", "", false)
+	shopAdd("weapon", 12, 8 of spectral arrow, "&f분광 화살 8개", 40, "give @p minecraft:spectral_arrow 8", true, false, "", "", false)
+	shopAdd("weapon", 13, shield, "&f방패", 40, "give @p minecraft:shield 1", false, false, "", "", false)
+	shopAdd("weapon", 18, iron axe, "&f철 도끼", 70, "give @p minecraft:iron_axe 1", false, false, "", "", false)
+	shopAdd("weapon", 19, diamond axe, "&f다이아몬드 도끼", 450, "give @p minecraft:diamond_axe 1", false, false, "", "", false)
+	shopAdd("weapon", 20, debug stick with item model "gloves:leather_glove", "&f검은 가죽 장갑 2개", 120, "give @p minecraft:debug_stick[minecraft:item_model=""gloves:leather_glove"",minecraft:custom_name={text:""검은 가죽 장갑"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급 · 장갑"",color:""white"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:""leather_glove""}}] 2", false, false, "", "장갑 (한 쌍)", true)
+	set {-shop::name::armor} to "방어구점"
+	set {-shop::prof::armor} to "armorer"
+	shopAdd("armor", 0, leather helmet, "&f가죽 모자", 15, "give @p minecraft:leather_helmet 1", false, false, "", "", false)
+	shopAdd("armor", 1, leather chestplate, "&f가죽 튜닉", 25, "give @p minecraft:leather_chestplate 1", false, false, "", "", false)
+	shopAdd("armor", 2, leather leggings, "&f가죽 바지", 20, "give @p minecraft:leather_leggings 1", false, false, "", "", false)
+	shopAdd("armor", 3, leather boots, "&f가죽 장화", 15, "give @p minecraft:leather_boots 1", false, false, "", "", false)
+	shopAdd("armor", 9, chainmail helmet, "&f사슬 투구", 40, "give @p minecraft:chainmail_helmet 1", false, false, "", "", false)
+	shopAdd("armor", 10, chainmail chestplate, "&f사슬 흉갑", 70, "give @p minecraft:chainmail_chestplate 1", false, false, "", "", false)
+	shopAdd("armor", 11, chainmail leggings, "&f사슬 레깅스", 60, "give @p minecraft:chainmail_leggings 1", false, false, "", "", false)
+	shopAdd("armor", 12, chainmail boots, "&f사슬 부츠", 40, "give @p minecraft:chainmail_boots 1", false, false, "", "", false)
+	shopAdd("armor", 18, iron helmet, "&f철 투구", 80, "give @p minecraft:iron_helmet 1", false, false, "", "", false)
+	shopAdd("armor", 19, iron chestplate, "&f철 흉갑", 140, "give @p minecraft:iron_chestplate 1", false, false, "", "", false)
+	shopAdd("armor", 20, iron leggings, "&f철 레깅스", 120, "give @p minecraft:iron_leggings 1", false, false, "", "", false)
+	shopAdd("armor", 21, iron boots, "&f철 부츠", 80, "give @p minecraft:iron_boots 1", false, false, "", "", false)
+	shopAdd("armor", 27, diamond helmet, "&f다이아몬드 투구", 500, "give @p minecraft:diamond_helmet 1", false, false, "", "", false)
+	shopAdd("armor", 28, diamond chestplate, "&f다이아몬드 흉갑", 900, "give @p minecraft:diamond_chestplate 1", false, false, "", "", false)
+	shopAdd("armor", 29, diamond leggings, "&f다이아몬드 레깅스", 800, "give @p minecraft:diamond_leggings 1", false, false, "", "", false)
+	shopAdd("armor", 30, diamond boots, "&f다이아몬드 부츠", 500, "give @p minecraft:diamond_boots 1", false, false, "", "", false)
+	shopAdd("armor", 36, shield, "&f방패", 40, "give @p minecraft:shield 1", false, false, "", "", false)
+	shopAdd("armor", 37, turtle helmet, "&f거북 등딱지", 300, "give @p minecraft:turtle_helmet 1", false, false, "", "", false)
+	shopAdd("armor", 38, iron horse armor, "&f철 말 갑옷", 150, "give @p minecraft:iron_horse_armor 1", false, false, "", "", false)
+	shopAdd("armor", 39, diamond horse armor, "&f다이아몬드 말 갑옷", 600, "give @p minecraft:diamond_horse_armor 1", false, false, "", "", false)
+	set {-shop::name::smith} to "대장간"
+	set {-shop::prof::smith} to "toolsmith"
+	shopAdd("smith", 0, iron ingot, "&f철 주괴", 25, "give @p minecraft:iron_ingot 1", true, false, "", "", false)
+	shopAdd("smith", 1, gold ingot, "&f금 주괴", 30, "give @p minecraft:gold_ingot 1", true, false, "", "", false)
+	shopAdd("smith", 2, copper ingot, "&f구리 주괴", 6, "give @p minecraft:copper_ingot 1", true, false, "", "", false)
+	shopAdd("smith", 3, 16 of coal, "&f석탄 16개", 48, "give @p minecraft:coal 16", true, false, "", "", false)
+	shopAdd("smith", 4, diamond, "&f다이아몬드", 200, "give @p minecraft:diamond 1", false, false, "", "", false)
+	shopAdd("smith", 5, 8 of lapis lazuli, "&f청금석 8개", 24, "give @p minecraft:lapis_lazuli 8", true, false, "", "", false)
+	shopAdd("smith", 6, 16 of redstone, "&f레드스톤 가루 16개", 32, "give @p minecraft:redstone 16", true, false, "", "", false)
+	shopAdd("smith", 7, netherite upgrade smithing template, "&f네더라이트 강화 형판", 2000, "give @p minecraft:netherite_upgrade_smithing_template 1", false, false, "", "", false)
+	shopAdd("smith", 9, iron pickaxe, "&f철 곡괭이", 80, "give @p minecraft:iron_pickaxe 1", false, false, "", "", false)
+	shopAdd("smith", 10, iron shovel, "&f철 삽", 40, "give @p minecraft:iron_shovel 1", false, false, "", "", false)
+	shopAdd("smith", 11, iron hoe, "&f철 괭이", 40, "give @p minecraft:iron_hoe 1", false, false, "", "", false)
+	shopAdd("smith", 12, diamond pickaxe, "&f다이아몬드 곡괭이", 450, "give @p minecraft:diamond_pickaxe 1", false, false, "", "", false)
+	shopAdd("smith", 13, diamond shovel, "&f다이아몬드 삽", 250, "give @p minecraft:diamond_shovel 1", false, false, "", "", false)
+	shopAdd("smith", 14, shears, "&f가위", 30, "give @p minecraft:shears 1", false, false, "", "", false)
+	shopAdd("smith", 15, flint and steel, "&f부싯돌과 부시", 20, "give @p minecraft:flint_and_steel 1", false, false, "", "", false)
+	shopAdd("smith", 16, bucket, "&f양동이", 40, "give @p minecraft:bucket 1", false, false, "", "", false)
+	shopAdd("smith", 18, anvil, "&f모루", 250, "give @p minecraft:anvil 1", false, false, "", "", false)
+	shopAdd("smith", 19, grindstone, "&f숫돌", 40, "give @p minecraft:grindstone 1", false, false, "", "", false)
+	shopAdd("smith", 20, smithing table, "&f대장장이 작업대", 30, "give @p minecraft:smithing_table 1", false, false, "", "", false)
+	shopAdd("smith", 21, blast furnace, "&f용광로", 60, "give @p minecraft:blast_furnace 1", false, false, "", "", false)
+	shopAdd("smith", 22, stonecutter, "&f석재 절단기", 30, "give @p minecraft:stonecutter 1", false, false, "", "", false)
+	shopAdd("smith", 23, anvil, "&f대장장이의 모루 (설치형)", 500, "대장간 @p", false, false, "", "바닥에 놓으면 갑옷·검·지팡이를 만드는 모루가 놓인다", true)
+	set {-shop::name::magic} to "마법 상점"
+	set {-shop::prof::magic} to "cleric"
+	shopAdd("magic", 0, stick with item model "staffs:apprentice_staff", "&f견습 지팡이", 100, "give @p minecraft:stick[minecraft:item_model=""staffs:apprentice_staff"",minecraft:custom_name={text:""견습 지팡이"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급"",color:""white"",italic:false},{text:"""",italic:false},{text:""우클릭: 마법탄 (빛 구슬 한 발, 피해 7, 쿨타임 1초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1", false, true, "", "지팡이", true)
+	shopAdd("magic", 1, stick with item model "staffs:fire_staff", "&a화염 지팡이", 400, "give @p minecraft:stick[minecraft:item_model=""staffs:fire_staff"",minecraft:custom_name={text:""화염 지팡이"",color:""green"",italic:false},minecraft:lore=[{text:""고급 등급"",color:""green"",italic:false},{text:"""",italic:false},{text:""우클릭: 화염구 (맞은 자리 3칸 폭발, 피해 11, 불 붙음, 쿨타임 3초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1", false, true, "", "지팡이", true)
+	shopAdd("magic", 2, stick with item model "staffs:frost_staff", "&b서리 지팡이", 1500, "give @p minecraft:stick[minecraft:item_model=""staffs:frost_staff"",minecraft:custom_name={text:""서리 지팡이"",color:""aqua"",italic:false},minecraft:lore=[{text:""희귀 등급"",color:""aqua"",italic:false},{text:"""",italic:false},{text:""우클릭: 얼음 창 (꿰뚫고 날아가 지나간 적 모두 피해 9, 구속 2초, 쿨타임 4초)"",color:""gray"",italic:false},{text:""웅크리고 우클릭: 빙결 (바라보는 곳에 얼음 가시, 주변 3.5칸 피해 12, 3초 얼림, 쿨타임 12초)"",color:""gray"",italic:false}],minecraft:max_stack_size=1] 1", false, true, "", "지팡이", true)
+	shopAdd("magic", 9, potion, "&f치유 물약 II", 80, "give @p minecraft:potion[potion_contents={potion:""minecraft:strong_healing""}] 1", false, false, "", "", true)
+	shopAdd("magic", 10, potion, "&f재생 물약", 80, "give @p minecraft:potion[potion_contents={potion:""minecraft:regeneration""}] 1", false, false, "", "", true)
+	shopAdd("magic", 11, potion, "&f신속 물약", 60, "give @p minecraft:potion[potion_contents={potion:""minecraft:swiftness""}] 1", false, false, "", "", true)
+	shopAdd("magic", 12, potion, "&f힘 물약", 120, "give @p minecraft:potion[potion_contents={potion:""minecraft:strength""}] 1", false, false, "", "", true)
+	shopAdd("magic", 13, potion, "&f화염 저항 물약", 80, "give @p minecraft:potion[potion_contents={potion:""minecraft:fire_resistance""}] 1", false, false, "", "", true)
+	shopAdd("magic", 14, potion, "&f야간 투시 물약", 40, "give @p minecraft:potion[potion_contents={potion:""minecraft:night_vision""}] 1", false, false, "", "", true)
+	shopAdd("magic", 15, potion, "&f수중 호흡 물약", 60, "give @p minecraft:potion[potion_contents={potion:""minecraft:water_breathing""}] 1", false, false, "", "", true)
+	shopAdd("magic", 16, potion, "&f투명화 물약", 100, "give @p minecraft:potion[potion_contents={potion:""minecraft:invisibility""}] 1", false, false, "", "", true)
+	shopAdd("magic", 17, splash potion, "&f투척용 치유 물약 II", 120, "give @p minecraft:splash_potion[potion_contents={potion:""minecraft:strong_healing""}] 1", false, false, "", "", true)
+	shopAdd("magic", 18, 8 of experience bottle, "&f경험치 병 8개", 80, "give @p minecraft:experience_bottle 8", true, false, "", "", false)
+	shopAdd("magic", 19, enchanting table, "&f마법 부여대", 300, "give @p minecraft:enchanting_table 1", false, false, "", "", false)
+	shopAdd("magic", 20, bookshelf, "&f책장", 40, "give @p minecraft:bookshelf 1", true, false, "", "", false)
+	shopAdd("magic", 21, 8 of lapis lazuli, "&f청금석 8개", 24, "give @p minecraft:lapis_lazuli 8", true, false, "", "", false)
+	shopAdd("magic", 22, brewing stand, "&f양조기", 80, "give @p minecraft:brewing_stand 1", false, false, "", "", false)
+	shopAdd("magic", 23, 8 of nether wart, "&f네더 사마귀 8개", 40, "give @p minecraft:nether_wart 8", true, false, "", "", false)
+	shopAdd("magic", 24, 4 of blaze powder, "&f블레이즈 가루 4개", 40, "give @p minecraft:blaze_powder 4", true, false, "", "", false)
+	shopAdd("magic", 25, ender pearl, "&f엔더 진주", 60, "give @p minecraft:ender_pearl 1", true, false, "", "", false)
+	shopAdd("magic", 26, 8 of glowstone dust, "&f발광석 가루 8개", 24, "give @p minecraft:glowstone_dust 8", true, false, "", "", false)
+	shopAdd("magic", 27, enchanted book, "&f마법서: 수선", 1500, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:mending"":1}] 1", false, false, "", "", true)
+	shopAdd("magic", 28, enchanted book, "&f마법서: 내구성 III", 600, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:unbreaking"":3}] 1", false, false, "", "", true)
+	shopAdd("magic", 29, enchanted book, "&f마법서: 날카로움 III", 500, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:sharpness"":3}] 1", false, false, "", "", true)
+	shopAdd("magic", 30, enchanted book, "&f마법서: 보호 III", 500, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:protection"":3}] 1", false, false, "", "", true)
+	shopAdd("magic", 31, enchanted book, "&f마법서: 효율 III", 400, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:efficiency"":3}] 1", false, false, "", "", true)
+	shopAdd("magic", 32, enchanted book, "&f마법서: 가벼운 착지 III", 300, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:feather_falling"":3}] 1", false, false, "", "", true)
+	shopAdd("magic", 33, enchanted book, "&f마법서: 힘 III", 400, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:power"":3}] 1", false, false, "", "", true)
+	shopAdd("magic", 34, enchanted book, "&f마법서: 약탈 II", 600, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:looting"":2}] 1", false, false, "", "", true)
+	shopAdd("magic", 35, enchanted book, "&f마법서: 행운 II", 600, "give @p minecraft:enchanted_book[stored_enchantments={""minecraft:fortune"":2}] 1", false, false, "", "", true)
+	set {-shop::name::food} to "식당"
+	set {-shop::prof::food} to "butcher"
+	shopAdd("food", 0, 4 of bread, "&f빵 4개", 20, "give @p minecraft:bread 4", true, false, "", "", false)
+	shopAdd("food", 1, 4 of cooked beef, "&f스테이크 4개", 40, "give @p minecraft:cooked_beef 4", true, false, "", "", false)
+	shopAdd("food", 2, 4 of cooked porkchop, "&f익힌 돼지고기 4개", 40, "give @p minecraft:cooked_porkchop 4", true, false, "", "", false)
+	shopAdd("food", 3, 4 of cooked chicken, "&f익힌 닭고기 4개", 30, "give @p minecraft:cooked_chicken 4", true, false, "", "", false)
+	shopAdd("food", 4, 8 of baked potato, "&f구운 감자 8개", 30, "give @p minecraft:baked_potato 8", true, false, "", "", false)
+	shopAdd("food", 5, 4 of cooked cod, "&f익힌 대구 4개", 24, "give @p minecraft:cooked_cod 4", true, false, "", "", false)
+	shopAdd("food", 6, 4 of cooked salmon, "&f익힌 연어 4개", 30, "give @p minecraft:cooked_salmon 4", true, false, "", "", false)
+	shopAdd("food", 7, 4 of golden carrot, "&f황금 당근 4개", 60, "give @p minecraft:golden_carrot 4", true, false, "", "", false)
+	shopAdd("food", 8, 4 of apple, "&f사과 4개", 16, "give @p minecraft:apple 4", true, false, "", "", false)
+	shopAdd("food", 9, cake, "&f케이크", 40, "give @p minecraft:cake 1", false, false, "", "", false)
+	shopAdd("food", 10, 2 of pumpkin pie, "&f호박 파이 2개", 20, "give @p minecraft:pumpkin_pie 2", true, false, "", "", false)
+	shopAdd("food", 11, 8 of cookie, "&f쿠키 8개", 16, "give @p minecraft:cookie 8", true, false, "", "", false)
+	shopAdd("food", 12, golden apple, "&f황금 사과", 300, "give @p minecraft:golden_apple 1", false, false, "", "", false)
+	shopAdd("food", 13, 2 of honey bottle, "&f꿀이 든 병 2개", 20, "give @p minecraft:honey_bottle 2", true, false, "", "", false)
+	shopAdd("food", 14, milk bucket, "&f우유 양동이", 20, "give @p minecraft:milk_bucket 1", false, false, "", "", false)
+	shopAdd("food", 15, cauldron, "&f가마솥 (설치형)", 300, "조리기구 가마솥 @p", false, false, "", "끓이는 요리 14가지를 만드는 조리 기구", true)
+	shopAdd("food", 16, smoker, "&f철판 화덕 (설치형)", 300, "조리기구 철판 @p", false, false, "", "굽는 요리 14가지를 만드는 조리 기구", true)
+	shopAdd("food", 17, bread with item model "food:potato_soup", "&e감자 수프", 60, "give @p minecraft:bread[minecraft:item_model=""food:potato_soup"",minecraft:custom_name={text:""감자 수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 3, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""감자를 푹 삶아 곱게 으깬 걸쭉한 수프"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""potato_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 18, bread with item model "food:carrot_soup", "&e당근 수프", 60, "give @p minecraft:bread[minecraft:item_model=""food:carrot_soup"",minecraft:custom_name={text:""당근 수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""야간 투시 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""당근 3, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""눈이 맑아지는 주황빛 수프"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:night_vision"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""carrot_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 19, bread with item model "food:pumpkin_porridge", "&e단호박죽", 60, "give @p minecraft:bread[minecraft:item_model=""food:pumpkin_porridge"",minecraft:custom_name={text:""단호박죽"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 5초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""호박 1, 설탕 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""달큰하고 부드러운 노란 죽"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:100,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""pumpkin_porridge"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 20, bread with item model "food:veggie_stew", "&e채소 스튜", 60, "give @p minecraft:bread[minecraft:item_model=""food:veggie_stew"",minecraft:custom_name={text:""채소 스튜"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+13"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 8초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 1, 당근 1, 비트 2, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""밭에서 나는 건 다 넣고 오래 끓였다"",color:""gray"",italic:true}],minecraft:food={nutrition:10,saturation:13.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:160,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""veggie_stew"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 21, bread with item model "food:kelp_soup", "&e미역국", 60, "give @p minecraft:bread[minecraft:item_model=""food:kelp_soup"",minecraft:custom_name={text:""미역국"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""수중 호흡 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""켈프 4, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""바다 내음 나는 맑은 국. 한 그릇이면 숨이 길어진다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:water_breathing"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""kelp_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 22, bread with item model "food:beet_soup", "&e비트 수프", 60, "give @p minecraft:bread[minecraft:item_model=""food:beet_soup"",minecraft:custom_name={text:""비트 수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""저항 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""비트 3, 감자 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""새빨간 비트를 졸여 만든 진한 수프"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:resistance"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""beet_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 23, bread with item model "food:mushroom_hotpot", "&e버섯 전골", 60, "give @p minecraft:bread[minecraft:item_model=""food:mushroom_hotpot"",minecraft:custom_name={text:""버섯 전골"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""흡수 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""빨간 버섯 1, 갈색 버섯 2, 당근 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""버섯 세 송이가 보글보글 끓는 얼큰한 전골"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:absorption"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""mushroom_hotpot"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 24, bread with item model "food:berry_jam", "&e열매 잼", 60, "give @p minecraft:bread[minecraft:item_model=""food:berry_jam"",minecraft:custom_name={text:""열매 잼"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+3"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""신속 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""달콤한 열매 4, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""달콤한 열매를 설탕에 졸였다. 한 숟갈이면 발이 가볍다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:3.0f},minecraft:consumable={consume_seconds:1.2f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:speed"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""berry_jam"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 25, bread with item model "food:hot_choco", "&e핫초코", 60, "give @p minecraft:bread[minecraft:item_model=""food:hot_choco"",minecraft:custom_name={text:""핫초코"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+4.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""코코아 콩 2, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""코코아 콩을 갈아 끓인 따뜻한 음료"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:4.8f},minecraft:consumable={consume_seconds:1.6f,animation:""drink"",sound:""minecraft:entity.generic.drink"",has_consume_particles:false,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""hot_choco"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 26, bread with item model "food:glow_tea", "&e발광 열매 차", 60, "give @p minecraft:bread[minecraft:item_model=""food:glow_tea"",minecraft:custom_name={text:""발광 열매 차"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+4.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""야간 투시 I 120초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""발광 열매 3, 설탕 1, 유리병 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""동굴에서 딴 열매로 우린 차. 마시면 어둠이 걷힌다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:4.8f},minecraft:consumable={consume_seconds:1.6f,animation:""drink"",sound:""minecraft:entity.generic.drink"",has_consume_particles:false,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:night_vision"",duration:2400,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""glow_tea"",station:""pot""}},minecraft:use_remainder={id:""minecraft:glass_bottle"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 27, bread with item model "food:cod_stew", "&e대구탕", 60, "give @p minecraft:bread[minecraft:item_model=""food:cod_stew"",minecraft:custom_name={text:""대구탕"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 5초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 2, 감자 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""뽀얀 국물에 대구 살이 큼직하게 들었다"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:100,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""cod_stew"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 28, bread with item model "food:salmon_chowder", "&e연어 크림수프", 60, "give @p minecraft:bread[minecraft:item_model=""food:salmon_chowder"",minecraft:custom_name={text:""연어 크림수프"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""흡수 I 60초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생연어 2, 감자 1, 갈색 버섯 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""연어와 감자를 넣고 진하게 끓인 크림수프"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:absorption"",duration:1200,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""salmon_chowder"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 29, bread with item model "food:fish_spicy_stew", "&e생선 매운탕", 60, "give @p minecraft:bread[minecraft:item_model=""food:fish_spicy_stew"",minecraft:custom_name={text:""생선 매운탕"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+12"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""힘 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""열대어 2, 생대구 1, 당근 1, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""빨갛고 얼큰한 국물. 한 숟갈 뜨면 힘이 솟는다"",color:""gray"",italic:true}],minecraft:food={nutrition:10,saturation:12.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:strength"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""fish_spicy_stew"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 30, bread with item model "food:puffer_soup", "&e복어 맑은탕", 60, "give @p minecraft:bread[minecraft:item_model=""food:puffer_soup"",minecraft:custom_name={text:""복어 맑은탕"",color:""yellow"",italic:false},minecraft:lore=[{text:""가마솥 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""수중 호흡 I 90초, 돌고래의 우아함 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""복어 1, 켈프 2, 그릇 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""독은 깨끗이 손질했다. 먹고 나면 물살을 가르듯 헤엄친다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:10.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:water_breathing"",duration:1800,amplifier:0},{id:""minecraft:dolphins_grace"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=16,minecraft:custom_data={custom_food:{id:""puffer_soup"",station:""pot""}},minecraft:use_remainder={id:""minecraft:bowl"",count:1}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 31, bread with item model "food:potato_jeon", "&e감자전", 60, "give @p minecraft:bread[minecraft:item_model=""food:potato_jeon"",minecraft:custom_name={text:""감자전"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 3, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""감자를 갈아 철판에 바삭하게 부쳤다"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""potato_jeon"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 32, bread with item model "food:fries", "&e감자튀김", 60, "give @p minecraft:bread[minecraft:item_model=""food:fries"",minecraft:custom_name={text:""감자튀김"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+5"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""기름 두른 철판에 튀기듯 구운 감자. 손이 멈추지 않는다"",color:""gray"",italic:true}],minecraft:food={nutrition:5,saturation:5.0f},minecraft:consumable={consume_seconds:0.8f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""fries"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 33, bread with item model "food:pumpkin_jeon", "&e호박전", 60, "give @p minecraft:bread[minecraft:item_model=""food:pumpkin_jeon"",minecraft:custom_name={text:""호박전"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""호박 1, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""얇게 저민 호박에 밀가루 옷을 입혀 부쳤다"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""pumpkin_jeon"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 34, bread with item model "food:veggie_skewer", "&e채소 꼬치", 60, "give @p minecraft:bread[minecraft:item_model=""food:veggie_skewer"",minecraft:custom_name={text:""채소 꼬치"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""힘 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""감자 1, 당근 1, 비트 1, 대나무 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""대나무 꼬치에 꿰어 불맛을 입힌 채소"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:10.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:strength"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""veggie_skewer"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 35, bread with item model "food:mushroom_skewer", "&e버섯 꼬치", 60, "give @p minecraft:bread[minecraft:item_model=""food:mushroom_skewer"",minecraft:custom_name={text:""버섯 꼬치"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8.4"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""저항 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""갈색 버섯 2, 빨간 버섯 1, 대나무 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""통버섯 세 개를 꿰어 노릇하게 구웠다"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:8.4f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:resistance"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""mushroom_skewer"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 36, bread with item model "food:berry_pancake", "&e열매 팬케이크", 60, "give @p minecraft:bread[minecraft:item_model=""food:berry_pancake"",minecraft:custom_name={text:""열매 팬케이크"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9.6"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""신속 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""밀 2, 달콤한 열매 2, 설탕 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""세 장 쌓은 팬케이크 위에 열매 시럽을 듬뿍"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:9.6f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:speed"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""berry_pancake"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 37, bread with item model "food:choco_crepe", "&e초코 크레페", 60, "give @p minecraft:bread[minecraft:item_model=""food:choco_crepe"",minecraft:custom_name={text:""초코 크레페"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""밀 2, 코코아 콩 2, 설탕 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""얇게 부친 반죽을 접고 초코를 뿌렸다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:8.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""choco_crepe"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 38, bread with item model "food:apple_pie", "&e사과 파이", 60, "give @p minecraft:bread[minecraft:item_model=""food:apple_pie"",minecraft:custom_name={text:""사과 파이"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""재생 I 5초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""사과 2, 밀 2, 설탕 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""격자 무늬 껍질 아래 설탕에 졸인 사과"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:10.8f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:regeneration"",duration:100,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""apple_pie"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 39, bread with item model "food:kelp_bugak", "&e켈프 부각", 60, "give @p minecraft:bread[minecraft:item_model=""food:kelp_bugak"",minecraft:custom_name={text:""켈프 부각"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+2칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+3"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""말린 켈프 4, 밀 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""말린 켈프에 반죽을 입혀 바삭하게 튀겼다"",color:""gray"",italic:true}],minecraft:food={nutrition:4,saturation:3.0f},minecraft:consumable={consume_seconds:0.8f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""kelp_bugak"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 40, bread with item model "food:hotteok", "&e호떡", 60, "give @p minecraft:bread[minecraft:item_model=""food:hotteok"",minecraft:custom_name={text:""호떡"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+7.2"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""화염 저항 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""밀 2, 설탕 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""속에 녹은 설탕이 뜨겁다. 한 입 먹으면 불도 무섭지 않다"",color:""gray"",italic:true}],minecraft:food={nutrition:6,saturation:7.2f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:fire_resistance"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""hotteok"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 41, bread with item model "food:grilled_cod", "&e대구 구이", 60, "give @p minecraft:bread[minecraft:item_model=""food:grilled_cod"",minecraft:custom_name={text:""대구 구이"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+3.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+9"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""소금만 뿌려 통째로 노릇하게 구운 대구"",color:""gray"",italic:true}],minecraft:food={nutrition:7,saturation:9.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""grilled_cod"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 42, bread with item model "food:salmon_steak", "&e연어 스테이크", 60, "give @p minecraft:bread[minecraft:item_model=""food:salmon_steak"",minecraft:custom_name={text:""연어 스테이크"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+12.8"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""힘 I 20초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생연어 2, 당근 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""두툼하게 썬 연어를 겉만 바삭하게 구웠다"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:12.8f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:strength"",duration:400,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""salmon_steak"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 43, bread with item model "food:fish_skewer", "&e생선 꼬치", 60, "give @p minecraft:bread[minecraft:item_model=""food:fish_skewer"",minecraft:custom_name={text:""생선 꼬치"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4.5칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+11"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""신속 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 1, 생연어 1, 열대어 1, 대나무 1"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""세 가지 생선 살을 꿰어 불맛을 입혔다"",color:""gray"",italic:true}],minecraft:food={nutrition:9,saturation:11.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:speed"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""fish_skewer"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	shopAdd("food", 44, bread with item model "food:fish_cutlet", "&e생선까스", 60, "give @p minecraft:bread[minecraft:item_model=""food:fish_cutlet"",minecraft:custom_name={text:""생선까스"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 2, 밀 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""대구 살에 빵가루 옷을 입혀 바삭하게 튀겼다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:10.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""fish_cutlet"",station:""griddle""}}] 1", true, false, "", "커스텀 음식 (요리)", true)
+	set {-shop::name::general} to "잡화점"
+	set {-shop::prof::general} to "cartographer"
+	shopAdd("general", 0, 16 of torch, "&f횃불 16개", 16, "give @p minecraft:torch 16", true, false, "", "", false)
+	shopAdd("general", 1, lantern, "&f랜턴", 15, "give @p minecraft:lantern 1", false, false, "", "", false)
+	shopAdd("general", 2, 16 of oak log, "&f참나무 원목 16개", 32, "give @p minecraft:oak_log 16", true, false, "", "", false)
+	shopAdd("general", 3, 32 of oak planks, "&f참나무 판자 32개", 32, "give @p minecraft:oak_planks 32", true, false, "", "", false)
+	shopAdd("general", 4, 64 of cobblestone, "&f조약돌 64개", 32, "give @p minecraft:cobblestone 64", true, false, "", "", false)
+	shopAdd("general", 5, 32 of stone bricks, "&f석재 벽돌 32개", 48, "give @p minecraft:stone_bricks 32", true, false, "", "", false)
+	shopAdd("general", 6, 16 of glass, "&f유리 16개", 32, "give @p minecraft:glass 16", true, false, "", "", false)
+	shopAdd("general", 7, 8 of white wool, "&f흰색 양털 8개", 24, "give @p minecraft:white_wool 8", true, false, "", "", false)
+	shopAdd("general", 8, 8 of ladder, "&f사다리 8개", 16, "give @p minecraft:ladder 8", true, false, "", "", false)
+	shopAdd("general", 9, red bed, "&f빨간색 침대", 40, "give @p minecraft:red_bed 1", false, false, "", "", false)
+	shopAdd("general", 10, chest, "&f상자", 15, "give @p minecraft:chest 1", false, false, "", "", false)
+	shopAdd("general", 11, barrel, "&f통", 15, "give @p minecraft:barrel 1", false, false, "", "", false)
+	shopAdd("general", 12, crafting table, "&f제작대", 8, "give @p minecraft:crafting_table 1", false, false, "", "", false)
+	shopAdd("general", 13, furnace, "&f화로", 15, "give @p minecraft:furnace 1", false, false, "", "", false)
+	shopAdd("general", 14, bucket, "&f양동이", 40, "give @p minecraft:bucket 1", false, false, "", "", false)
+	shopAdd("general", 15, water bucket, "&f물 양동이", 50, "give @p minecraft:water_bucket 1", false, false, "", "", false)
+	shopAdd("general", 16, fishing rod, "&f낚싯대", 30, "give @p minecraft:fishing_rod 1", false, false, "", "", false)
+	shopAdd("general", 17, shears, "&f가위", 30, "give @p minecraft:shears 1", false, false, "", "", false)
+	shopAdd("general", 18, stone pickaxe, "&f돌 곡괭이", 15, "give @p minecraft:stone_pickaxe 1", false, false, "", "", false)
+	shopAdd("general", 19, stone axe, "&f돌 도끼", 15, "give @p minecraft:stone_axe 1", false, false, "", "", false)
+	shopAdd("general", 20, stone shovel, "&f돌 삽", 10, "give @p minecraft:stone_shovel 1", false, false, "", "", false)
+	shopAdd("general", 21, compass, "&f나침반", 50, "give @p minecraft:compass 1", false, false, "", "", false)
+	shopAdd("general", 22, clock, "&f시계", 60, "give @p minecraft:clock 1", false, false, "", "", false)
+	shopAdd("general", 23, map, "&f빈 지도", 30, "give @p minecraft:map 1", false, false, "", "", false)
+	shopAdd("general", 24, 4 of book, "&f책 4개", 20, "give @p minecraft:book 4", true, false, "", "", false)
+	shopAdd("general", 25, 16 of paper, "&f종이 16개", 16, "give @p minecraft:paper 16", true, false, "", "", false)
+	shopAdd("general", 26, 16 of bone meal, "&f뼛가루 16개", 16, "give @p minecraft:bone_meal 16", true, false, "", "", false)
+	shopAdd("general", 27, name tag, "&f이름표", 200, "give @p minecraft:name_tag 1", false, false, "", "", false)
+	shopAdd("general", 28, lead, "&f끈", 40, "give @p minecraft:lead 1", false, false, "", "", false)
+	shopAdd("general", 29, saddle, "&f안장", 300, "give @p minecraft:saddle 1", false, false, "", "", false)
+	shopAdd("general", 30, oak boat, "&f참나무 보트", 20, "give @p minecraft:oak_boat 1", false, false, "", "", false)
+	shopAdd("general", 31, minecart, "&f광산 수레", 60, "give @p minecraft:minecart 1", false, false, "", "", false)
+	shopAdd("general", 32, 16 of rail, "&f레일 16개", 64, "give @p minecraft:rail 16", true, false, "", "", false)
+	shopAdd("general", 33, 16 of scaffolding, "&f비계 16개", 32, "give @p minecraft:scaffolding 16", true, false, "", "", false)
+	shopAdd("general", 34, 8 of string, "&f실 8개", 24, "give @p minecraft:string 8", true, false, "", "", false)
+	shopAdd("general", 35, 4 of slime ball, "&f슬라임 볼 4개", 40, "give @p minecraft:slime_ball 4", true, false, "", "", false)
+	set {-shop::name::inn} to "여관"
+	set {-shop::prof::inn} to "shepherd"
+	shopAdd("inn", 0, red bed, "&e하룻밤 쉬기", 50, "", false, false, "rest", "체력·배고픔을 모두 채우고 독·위더·나약함 같은 나쁜 효과를 없앤다", true)
+	shopAdd("inn", 1, respawn anchor, "&e여기를 다시 태어날 곳으로", 100, "", false, false, "spawn", "죽으면 이 여관(지금 서 있는 곳)에서 다시 태어난다", true)
+	shopAdd("inn", 9, red bed, "&f빨간색 침대", 40, "give @p minecraft:red_bed 1", false, false, "", "", false)
+	shopAdd("inn", 10, white bed, "&f흰색 침대", 40, "give @p minecraft:white_bed 1", false, false, "", "", false)
+	shopAdd("inn", 11, light blue bed, "&f하늘색 침대", 40, "give @p minecraft:light_blue_bed 1", false, false, "", "", false)
+	shopAdd("inn", 12, campfire, "&f모닥불", 20, "give @p minecraft:campfire 1", false, false, "", "", false)
+	shopAdd("inn", 13, 4 of candle, "&f양초 4개", 20, "give @p minecraft:candle 4", true, false, "", "", false)
+	shopAdd("inn", 14, lantern, "&f랜턴", 15, "give @p minecraft:lantern 1", false, false, "", "", false)
+	shopAdd("inn", 15, cake, "&f케이크", 40, "give @p minecraft:cake 1", false, false, "", "", false)
+	shopAdd("inn", 16, 4 of bread, "&f빵 4개", 20, "give @p minecraft:bread 4", true, false, "", "", false)
+	shopAdd("inn", 17, milk bucket, "&f우유 양동이", 20, "give @p minecraft:milk_bucket 1", false, false, "", "", false)
+	set {-shop::name::flower} to "꽃집"
+	set {-shop::prof::flower} to "farmer"
+	shopAdd("flower", 0, 4 of poppy, "&f양귀비 4개", 8, "give @p minecraft:poppy 4", true, false, "", "", false)
+	shopAdd("flower", 1, 4 of dandelion, "&f민들레 4개", 8, "give @p minecraft:dandelion 4", true, false, "", "", false)
+	shopAdd("flower", 2, 4 of blue orchid, "&f파란 난초 4개", 8, "give @p minecraft:blue_orchid 4", true, false, "", "", false)
+	shopAdd("flower", 3, 4 of allium, "&f파꽃 4개", 8, "give @p minecraft:allium 4", true, false, "", "", false)
+	shopAdd("flower", 4, 4 of azure bluet, "&f선애기별꽃 4개", 8, "give @p minecraft:azure_bluet 4", true, false, "", "", false)
+	shopAdd("flower", 5, 4 of red tulip, "&f빨간색 튤립 4개", 8, "give @p minecraft:red_tulip 4", true, false, "", "", false)
+	shopAdd("flower", 6, 4 of orange tulip, "&f주황색 튤립 4개", 8, "give @p minecraft:orange_tulip 4", true, false, "", "", false)
+	shopAdd("flower", 7, 4 of white tulip, "&f하얀색 튤립 4개", 8, "give @p minecraft:white_tulip 4", true, false, "", "", false)
+	shopAdd("flower", 8, 4 of pink tulip, "&f분홍색 튤립 4개", 8, "give @p minecraft:pink_tulip 4", true, false, "", "", false)
+	shopAdd("flower", 9, 4 of oxeye daisy, "&f데이지 4개", 8, "give @p minecraft:oxeye_daisy 4", true, false, "", "", false)
+	shopAdd("flower", 10, 4 of cornflower, "&f수레국화 4개", 8, "give @p minecraft:cornflower 4", true, false, "", "", false)
+	shopAdd("flower", 11, 4 of lily of the valley, "&f은방울꽃 4개", 8, "give @p minecraft:lily_of_the_valley 4", true, false, "", "", false)
+	shopAdd("flower", 12, torchflower, "&f횃불꽃", 30, "give @p minecraft:torchflower 1", false, false, "", "", false)
+	shopAdd("flower", 13, pitcher plant, "&f낭상엽 식물", 30, "give @p minecraft:pitcher_plant 1", false, false, "", "", false)
+	shopAdd("flower", 14, sunflower, "&f해바라기", 10, "give @p minecraft:sunflower 1", false, false, "", "", false)
+	shopAdd("flower", 15, lilac, "&f라일락", 10, "give @p minecraft:lilac 1", false, false, "", "", false)
+	shopAdd("flower", 16, rose bush, "&f장미 덤불", 10, "give @p minecraft:rose_bush 1", false, false, "", "", false)
+	shopAdd("flower", 17, peony, "&f작약", 10, "give @p minecraft:peony 1", false, false, "", "", false)
+	shopAdd("flower", 18, oak sapling, "&f참나무 묘목", 10, "give @p minecraft:oak_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 19, spruce sapling, "&f가문비나무 묘목", 10, "give @p minecraft:spruce_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 20, birch sapling, "&f자작나무 묘목", 10, "give @p minecraft:birch_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 21, jungle sapling, "&f정글 나무 묘목", 10, "give @p minecraft:jungle_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 22, acacia sapling, "&f아카시아나무 묘목", 10, "give @p minecraft:acacia_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 23, dark oak sapling, "&f짙은 참나무 묘목", 10, "give @p minecraft:dark_oak_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 24, cherry sapling, "&f벚나무 묘목", 10, "give @p minecraft:cherry_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 25, pale oak sapling, "&f창백한 참나무 묘목", 10, "give @p minecraft:pale_oak_sapling 1", false, false, "", "", false)
+	shopAdd("flower", 26, mangrove propagule, "&f맹그로브 번식체", 10, "give @p minecraft:mangrove_propagule 1", false, false, "", "", false)
+	shopAdd("flower", 27, 8 of pink petals, "&f분홍 꽃잎 8개", 16, "give @p minecraft:pink_petals 8", true, false, "", "", false)
+	shopAdd("flower", 28, spore blossom, "&f포자 꽃", 40, "give @p minecraft:spore_blossom 1", false, false, "", "", false)
+	shopAdd("flower", 29, azalea, "&f진달래", 15, "give @p minecraft:azalea 1", false, false, "", "", false)
+	shopAdd("flower", 30, flowering azalea, "&f꽃 핀 진달래", 20, "give @p minecraft:flowering_azalea 1", false, false, "", "", false)
+	shopAdd("flower", 31, 8 of moss block, "&f이끼 블록 8개", 24, "give @p minecraft:moss_block 8", true, false, "", "", false)
+	shopAdd("flower", 32, 4 of flower pot, "&f화분 4개", 16, "give @p minecraft:flower_pot 4", true, false, "", "", false)
+	shopAdd("flower", 33, 4 of lily pad, "&f수련잎 4개", 12, "give @p minecraft:lily_pad 4", true, false, "", "", false)
+	shopAdd("flower", 34, 8 of vine, "&f덩굴 8개", 16, "give @p minecraft:vine 8", true, false, "", "", false)
+	shopAdd("flower", 35, 16 of bone meal, "&f뼛가루 16개", 16, "give @p minecraft:bone_meal 16", true, false, "", "", false)
+	shopAdd("flower", 36, 16 of wheat seeds, "&f밀 씨앗 16개", 8, "give @p minecraft:wheat_seeds 16", true, false, "", "", false)
+	shopAdd("flower", 37, 16 of beetroot seeds, "&f비트 씨앗 16개", 8, "give @p minecraft:beetroot_seeds 16", true, false, "", "", false)
+	shopAdd("flower", 38, 4 of melon seeds, "&f수박씨 4개", 12, "give @p minecraft:melon_seeds 4", true, false, "", "", false)
+	shopAdd("flower", 39, 4 of pumpkin seeds, "&f호박씨 4개", 12, "give @p minecraft:pumpkin_seeds 4", true, false, "", "", false)
+	shopAdd("flower", 40, 8 of sweet berries, "&f달콤한 열매 8개", 16, "give @p minecraft:sweet_berries 8", true, false, "", "", false)
+	shopAdd("flower", 41, 8 of cocoa beans, "&f코코아 콩 8개", 16, "give @p minecraft:cocoa_beans 8", true, false, "", "", false)
+	shopAdd("flower", 42, 8 of sugar cane, "&f사탕수수 8개", 16, "give @p minecraft:sugar_cane 8", true, false, "", "", false)
+	shopAdd("flower", 43, 4 of cactus, "&f선인장 4개", 12, "give @p minecraft:cactus 4", true, false, "", "", false)
+	shopAdd("flower", 44, 8 of bamboo, "&f대나무 8개", 16, "give @p minecraft:bamboo 8", true, false, "", "", false)
+	sellSetup()
+
+# 상점 이름(띄어쓰기 없어도 됨) -> 아이디. 모르면 ""
+function shopId(t: text) :: text:
+	set {_t} to {_t}
+	replace all " " in {_t} with ""
+	if {_t} is "무기점" or "weapon":
+		return "weapon"
+	if {_t} is "방어구점" or "armor":
+		return "armor"
+	if {_t} is "대장간" or "smith":
+		return "smith"
+	if {_t} is "마법상점" or "magic" or "마법":
+		return "magic"
+	if {_t} is "식당" or "food":
+		return "food"
+	if {_t} is "잡화점" or "general":
+		return "general"
+	if {_t} is "여관" or "inn":
+		return "inn"
+	if {_t} is "꽃집" or "flower":
+		return "flower"
+	return ""
+
+
+# ---------------------------------------------------------------- 상점 화면
+function shopMoneyIcon(p: player) :: item:
+	set {_i} to gold ingot named "&6내 돈: %moneyOf({_p})%{@unit}"
+	set lore of {_i} to "&7/송금 <플레이어> <금액> 으로 보낼 수 있어요"
+	return {_i}
+
+function shopOpen(p: player, shop: text):
+	set {_inv} to chest inventory with 6 rows named "&8%{-shop::name::%{_shop}%}%"
+	loop 45 times:
+		set {_n} to loop-number - 1
+		if {-shop::item::%{_shop}%::%{_n}%::icon} is set:
+			set slot {_n} of {_inv} to {-shop::item::%{_shop}%::%{_n}%::icon}
+	loop 9 times:
+		set slot (loop-number + 44) of {_inv} to gray stained glass pane named " "
+	set slot 45 of {_inv} to chest named "&a판매함 열기" with lore "&7물건을 넣고 팔 수 있어요"
+	set slot 49 of {_inv} to shopMoneyIcon({_p})
+	set slot 53 of {_inv} to barrier named "&c닫기"
+	open {_inv} to {_p}
+	set {-shop::open::%uuid of {_p}%} to {_shop}
+
+function shopBuy(p: player, shop: text, slot: number, times: number):
+	set {_k} to "%{_shop}%::%{_slot}%"
+	set {_price} to {-shop::item::%{_k}%::price}
+	if {_price} is not set:
+		stop
+	if {-shop::item::%{_k}%::elf} is true:
+		if {race::%uuid of {_p}%} is not "elf":
+			send action bar "&d엘프만 살 수 있어요" to {_p}
+			shopSound({_p}, "entity.villager.no", 1)
+			stop
+	set {_total} to {_price} * {_times}
+	if moneyTake({_p}, {_total}) is false:
+		send action bar "&c돈이 모자라요 &7(필요 %{_total}%{@unit}, 가진 돈 %moneyOf({_p})%{@unit})" to {_p}
+		shopSound({_p}, "entity.villager.no", 1)
+		stop
+	set {_svc} to {-shop::item::%{_k}%::svc}
+	if {_svc} is set:
+		shopService({_p}, {_svc})
+	else:
+		loop {_times} times:
+			set {_c} to {-shop::item::%{_k}%::cmd}
+			replace all "@p" in {_c} with name of {_p}
+			execute console command {_c}
+	set {_x} to ""
+	if {_times} > 1:
+		set {_x} to " x%{_times}%"
+	send action bar "%{-shop::item::%{_k}%::label}%%{_x}% &a구매! &6-%{_total}%{@unit} &7(남은 돈 %moneyOf({_p})%{@unit})" to {_p}
+	shopSound({_p}, "entity.experience_orb.pickup", 1.2)
+	set slot 49 of current inventory of {_p} to shopMoneyIcon({_p})
+
+function shopService(p: player, svc: text):
+	if {_svc} is "rest":
+		heal {_p}
+		set food level of {_p} to 20
+		set saturation of {_p} to 20
+		loop "poison", "wither", "hunger", "weakness", "slowness", "mining_fatigue", "nausea", "blindness" and "darkness":
+			execute console command "effect clear %{_p}% minecraft:%loop-value%"
+		send title "&e푹 쉬었다" with subtitle "&7체력과 배고픔이 다 찼어요" to {_p} for 2 seconds
+		shopSound({_p}, "block.amethyst_block.chime", 1)
+	else if {_svc} is "spawn":
+		execute console command "execute as %uuid of {_p}% at @s run spawnpoint @s ~ ~ ~"
+		send "&6[여관] &f이제 죽으면 여기서 다시 태어나요." to {_p}
+
+on inventory click:
+	set {_s} to {-shop::open::%uuid of player%}
+	{_s} is set
+	{_s} is not "sell"
+	cancel event
+	event-inventory is not player's inventory
+	set {_n} to index of event-slot
+	if {_n} is 53:
+		wait 1 tick
+		close player's inventory
+		stop
+	if {_n} is 45:
+		wait 1 tick
+		sellOpen(player)
+		stop
+	{_n} < 45
+	set {_times} to 1
+	if click type is left mouse button with shift or right mouse button with shift:
+		if {-shop::item::%{_s}%::%{_n}%::bulk} is true:
+			set {_times} to 5
+	shopBuy(player, {_s}, {_n}, {_times})
+
+# 상점 화면에 물건을 끌어 넣지 못하게
+on inventory drag:
+	set {_s} to {-shop::open::%uuid of player%}
+	{_s} is set
+	{_s} is not "sell"
+	cancel event
+
+on inventory close:
+	set {_s} to {-shop::open::%uuid of player%}
+	{_s} is set
+	delete {-shop::open::%uuid of player%}
+	{_s} is "sell"
+	sellReturn(player, event-inventory)
+
+
+# ---------------------------------------------------------------- 상인 NPC
+# 주민(움직이지 않음, 무적, 조용함, 사라지지 않음)에 태그 shopnpc + shop_<아이디>
+function shopNpcId(e: entity) :: text:
+	loop scoreboard tags of {_e}:
+		if loop-value starts with "shop_":
+			set {_id} to loop-value
+			replace all "shop_" in {_id} with ""
+			return {_id}
+	return ""
+
+on right click on villager:
+	set {_id} to shopNpcId(event-entity)
+	{_id} is not ""
+	cancel event
+	shopOpen(player, {_id})
+	shopSound(player, "entity.villager.trade", 1)
+
+on damage of villager:
+	shopNpcId(victim) is not ""
+	cancel event
+
+command /상점 [<text>] [<text>]:
+	aliases: /shop
+	trigger:
+		if arg-1 is not set:
+			send "&6&l[상점] &f스폰 마을 상인을 우클릭하세요." to sender
+			send "&e무기점, 방어구점, 대장간, 마법 상점, 식당, 잡화점, 여관, 꽃집" to sender
+			send "&7돈 /돈 · 팔기 /판매 · 보내기 /송금" to sender
+			if sender has permission "shop.admin":
+				send "&7(오피) /상점 <이름> 열기 · /상점 npc <이름> 상인 세우기 · /상점 npc제거" to sender
+			stop
+		if arg-1 is "npc" or "엔피시":
+			if sender does not have permission "shop.admin":
+				send "&c오피만 쓸 수 있어요" to sender
+				stop
+			if sender is not a player:
+				stop
+			set {_a} to arg-2
+			if {_a} is not set:
+				set {_a} to ""
+			set {_id} to shopId({_a})
+			if {_id} is "":
+				send "&c상점 이름: 무기점, 방어구점, 대장간, 마법 상점, 식당, 잡화점, 여관, 꽃집" to sender
+				stop
+			set {_yaw} to yaw of player
+			execute console command "execute at %uuid of player% run summon minecraft:villager ~ ~ ~ {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,CustomNameVisible:1b,CustomName:{text:""%{-shop::name::%{_id}%}%"",color:""gold"",bold:true},VillagerData:{profession:""minecraft:%{-shop::prof::%{_id}%}%"",level:5,type:""minecraft:plains""},Tags:[""shopnpc"",""shop_%{_id}%""],Rotation:[%{_yaw}%f,0f]}"
+			send "&6[상점] &f%{-shop::name::%{_id}%}% 상인을 세웠어요. 지우기: /상점 npc제거" to sender
+			stop
+		if arg-1 is "npc제거" or "npc삭제":
+			if sender does not have permission "shop.admin":
+				stop
+			if sender is not a player:
+				stop
+			loop villagers in radius 4 of player:
+				if shopNpcId(loop-entity) is not "":
+					send "&6[상점] &f%{-shop::name::%shopNpcId(loop-entity)%}% 상인을 지웠어요." to sender
+					kill loop-entity
+					stop
+			send "&c4칸 안에 상인이 없어요" to sender
+			stop
+		if sender is not a player:
+			stop
+		set {_a} to arg-1
+		if arg-2 is set:
+			set {_a} to "%{_a}%%arg-2%"
+		set {_id} to shopId({_a})
+		if {_id} is "":
+			send "&c그런 상점은 없어요: 무기점, 방어구점, 대장간, 마법 상점, 식당, 잡화점, 여관, 꽃집" to sender
+			stop
+		if "{@anywhere}" is "false":
+			if sender does not have permission "shop.admin":
+				send "&c상점은 스폰 마을 상인에게 가야 열 수 있어요" to sender
+				stop
+		shopOpen(player, {_id})
+
+
+# ---------------------------------------------------------------- 판매
+# 바닐라: 이름이 없을 때 종류로 / 커스텀(몹 전리품, 음식): 이름 + 설명이 있고 바탕 아이템이 맞을 때
+function sellType(i: item, price: number):
+	set {-sell::type::%type of {_i}%} to {_price}
+
+function sellNamed(name: text, base: item, price: number):
+	set {-sell::named::%{_name}%} to {_price}
+	set {-sell::namedbase::%{_name}%} to "%type of {_base}%"
+
+function sellSetup():
+	delete {-sell::*}
+	sellType(coal, 2)
+	sellType(charcoal, 1)
+	sellType(raw iron, 5)
+	sellType(iron ingot, 8)
+	sellType(raw gold, 6)
+	sellType(gold ingot, 10)
+	sellType(raw copper, 1)
+	sellType(copper ingot, 2)
+	sellType(diamond, 60)
+	sellType(emerald, 30)
+	sellType(lapis lazuli, 1)
+	sellType(redstone, 1)
+	sellType(quartz, 2)
+	sellType(amethyst shard, 2)
+	sellType(ancient debris, 120)
+	sellType(netherite scrap, 150)
+	sellType(netherite ingot, 700)
+	sellType(rotten flesh, 1)
+	sellType(bone, 2)
+	sellType(string, 2)
+	sellType(spider eye, 3)
+	sellType(gunpowder, 4)
+	sellType(ender pearl, 15)
+	sellType(blaze rod, 15)
+	sellType(breeze rod, 15)
+	sellType(slime ball, 5)
+	sellType(leather, 4)
+	sellType(feather, 1)
+	sellType(ink sac, 2)
+	sellType(glow ink sac, 5)
+	sellType(phantom membrane, 10)
+	sellType(ghast tear, 20)
+	sellType(magma cream, 6)
+	sellType(prismarine shard, 3)
+	sellType(prismarine crystals, 4)
+	sellType(shulker shell, 40)
+	sellType(rabbit hide, 2)
+	sellType(rabbit foot, 15)
+	sellType(armadillo scute, 10)
+	sellType(turtle scute, 20)
+	sellType(nautilus shell, 30)
+	sellType(echo shard, 50)
+	sellType(heart of the sea, 500)
+	sellType(dragon breath, 30)
+	sellType(wither skeleton skull, 200)
+	sellType(totem of undying, 300)
+	sellType(nether star, 1000)
+	sellType(wheat, 1)
+	sellType(carrot, 1)
+	sellType(potato, 1)
+	sellType(beetroot, 1)
+	sellType(pumpkin, 2)
+	sellType(melon, 4)
+	sellType(sugar cane, 1)
+	sellType(cactus, 1)
+	sellType(cocoa beans, 1)
+	sellType(sweet berries, 1)
+	sellType(glow berries, 1)
+	sellType(apple, 2)
+	sellType(egg, 1)
+	sellType(honey bottle, 5)
+	sellType(honeycomb, 4)
+	sellType(nether wart, 1)
+	sellType(chorus fruit, 1)
+	sellType(cod, 2)
+	sellType(salmon, 3)
+	sellType(tropical fish, 4)
+	sellType(pufferfish, 4)
+	sellType(beef, 2)
+	sellType(porkchop, 2)
+	sellType(chicken, 1)
+	sellType(mutton, 2)
+	sellType(rabbit, 2)
+	sellType(oak log, 1)
+	sellType(spruce log, 1)
+	sellType(birch log, 1)
+	sellType(jungle log, 1)
+	sellType(acacia log, 1)
+	sellType(dark oak log, 1)
+	sellType(cherry log, 1)
+	sellType(mangrove log, 1)
+	sellType(pale oak log, 1)
+	sellType(white wool, 1)
+	sellNamed("사슴 가죽", debug stick, 10)
+	sellNamed("사슴 뿔", debug stick, 25)
+	sellNamed("방울뱀 허물", debug stick, 10)
+	sellNamed("방울뱀 독니", debug stick, 25)
+	sellNamed("불도롱뇽 점액", debug stick, 10)
+	sellNamed("불꽃 분비샘", debug stick, 25)
+	sellNamed("트로오돈 깃털", debug stick, 10)
+	sellNamed("트로오돈 낫발톱", debug stick, 25)
+	sellNamed("독수리 칼깃", debug stick, 25)
+	sellNamed("독수리 발톱", debug stick, 60)
+	sellNamed("바다사자 가죽", debug stick, 10)
+	sellNamed("바다사자 수염", debug stick, 25)
+	sellNamed("눈표범 모피", debug stick, 25)
+	sellNamed("눈표범 송곳니", debug stick, 60)
+	sellNamed("하늘가오리 날개막", debug stick, 60)
+	sellNamed("구름 결정", debug stick, 150)
+	sellNamed("들소 털가죽", debug stick, 25)
+	sellNamed("들소 뿔", debug stick, 60)
+	sellNamed("상어 가죽", debug stick, 25)
+	sellNamed("상어 이빨", debug stick, 60)
+	sellNamed("악어 비늘", debug stick, 60)
+	sellNamed("악어 골판", debug stick, 150)
+	sellNamed("회색곰 털가죽", debug stick, 25)
+	sellNamed("회색곰 발톱", debug stick, 60)
+	sellNamed("말코손바닥사슴 가죽", debug stick, 25)
+	sellNamed("손바닥 뿔", debug stick, 60)
+	sellNamed("하늘사자 갈기", debug stick, 60)
+	sellNamed("금빛 사자 심장", debug stick, 150)
+	sellNamed("코끼리 가죽", debug stick, 60)
+	sellNamed("코끼리 상아", debug stick, 150)
+	sellNamed("범고래 가죽", debug stick, 60)
+	sellNamed("범고래 등지느러미", debug stick, 150)
+	sellNamed("매머드 털가죽", debug stick, 60)
+	sellNamed("매머드 엄니", debug stick, 150)
+	sellNamed("수호자의 깃털", debug stick, 150)
+	sellNamed("후광 조각", debug stick, 400)
+	sellNamed("티렉스 비늘가죽", debug stick, 150)
+	sellNamed("폭군의 심장", debug stick, 400)
+	sellNamed("레비아탄 비늘", debug stick, 400)
+	sellNamed("공허의 핵", debug stick, 400)
+	sellNamed("공허 추적자 가죽", debug stick, 60)
+	sellNamed("위상 송곳니", debug stick, 150)
+	sellNamed("퍼퍼 갑판", debug stick, 60)
+	sellNamed("코러스 심장", debug stick, 150)
+	sellNamed("공허 해파리 갓", debug stick, 25)
+	sellNamed("해파리 결정", debug stick, 60)
+	sellNamed("고래수염 판", debug stick, 150)
+	sellNamed("심해 진주", debug stick, 400)
+	sellNamed("화산 등껍질 조각", debug stick, 400)
+	sellNamed("분화구 핵", debug stick, 400)
+	sellNamed("감자 수프", bread, 20)
+	sellNamed("당근 수프", bread, 20)
+	sellNamed("단호박죽", bread, 20)
+	sellNamed("채소 스튜", bread, 20)
+	sellNamed("미역국", bread, 20)
+	sellNamed("비트 수프", bread, 20)
+	sellNamed("버섯 전골", bread, 20)
+	sellNamed("열매 잼", bread, 20)
+	sellNamed("핫초코", bread, 20)
+	sellNamed("발광 열매 차", bread, 20)
+	sellNamed("대구탕", bread, 20)
+	sellNamed("연어 크림수프", bread, 20)
+	sellNamed("생선 매운탕", bread, 20)
+	sellNamed("복어 맑은탕", bread, 20)
+	sellNamed("감자전", bread, 20)
+	sellNamed("감자튀김", bread, 20)
+	sellNamed("호박전", bread, 20)
+	sellNamed("채소 꼬치", bread, 20)
+	sellNamed("버섯 꼬치", bread, 20)
+	sellNamed("열매 팬케이크", bread, 20)
+	sellNamed("초코 크레페", bread, 20)
+	sellNamed("사과 파이", bread, 20)
+	sellNamed("켈프 부각", bread, 20)
+	sellNamed("호떡", bread, 20)
+	sellNamed("대구 구이", bread, 20)
+	sellNamed("연어 스테이크", bread, 20)
+	sellNamed("생선 꼬치", bread, 20)
+	sellNamed("생선까스", bread, 20)
+
+# 한 개 값 (못 팔면 0)
+function sellPrice(i: item) :: number:
+	if {_i} is air:
+		return 0
+	if name of {_i} is set:
+		set {_n} to uncolored name of {_i}
+		if {-sell::named::%{_n}%} is not set:
+			return 0
+		if lore of {_i} is not set:
+			return 0
+		if "%type of {_i}%" is not {-sell::namedbase::%{_n}%}:
+			return 0
+		return {-sell::named::%{_n}%}
+	set {_v} to {-sell::type::%type of {_i}%}
+	if {_v} is set:
+		return {_v}
+	return 0
+
+function sellButton(total: number, count: number) :: item:
+	set {_i} to emerald named "&a&l판매하기 &7· &6%{_total}%{@unit}"
+	set lore of {_i} to "&7팔 수 있는 물건 %{_count}%개", "&7못 파는 물건은 그대로 남고, 닫으면 돌려받아요"
+	return {_i}
+
+function sellOpen(p: player):
+	set {_inv} to chest inventory with 6 rows named "&8판매함 &7(물건을 넣으세요)"
+	loop 9 times:
+		set slot (loop-number + 44) of {_inv} to gray stained glass pane named " "
+	set slot 47 of {_inv} to book named "&e가격표" with lore "&7/판매 목록 &f: 파는 물건 값", "&7/판매 가격 &f: 손에 든 물건 값"
+	set slot 49 of {_inv} to sellButton(0, 0)
+	set slot 51 of {_inv} to barrier named "&c닫기 &7(물건 돌려받기)"
+	open {_inv} to {_p}
+	set {-shop::open::%uuid of {_p}%} to "sell"
+
+function sellRefresh(p: player):
+	{-shop::open::%uuid of {_p}%} is "sell"
+	set {_inv} to current inventory of {_p}
+	set {_t} to 0
+	set {_c} to 0
+	loop 45 times:
+		set {_i} to slot (loop-number - 1) of {_inv}
+		set {_v} to sellPrice({_i})
+		if {_v} > 0:
+			add {_v} * (item amount of {_i}) to {_t}
+			add item amount of {_i} to {_c}
+	set slot 49 of {_inv} to sellButton({_t}, {_c})
+
+function sellConfirm(p: player):
+	set {_inv} to current inventory of {_p}
+	set {_t} to 0
+	set {_c} to 0
+	loop 45 times:
+		set {_n} to loop-number - 1
+		set {_i} to slot {_n} of {_inv}
+		set {_v} to sellPrice({_i})
+		if {_v} > 0:
+			add {_v} * (item amount of {_i}) to {_t}
+			add item amount of {_i} to {_c}
+			set slot {_n} of {_inv} to air
+	if {_c} is 0:
+		send action bar "&c팔 수 있는 물건이 없어요" to {_p}
+		shopSound({_p}, "entity.villager.no", 1)
+		stop
+	moneyAdd({_p}, {_t})
+	send "&6[판매] &f%{_c}%개를 팔아 &6+%{_t}%{@unit} &7(가진 돈 %moneyOf({_p})%{@unit})" to {_p}
+	shopSound({_p}, "entity.experience_orb.pickup", 0.8)
+	sellRefresh({_p})
+
+# 판매함에 남은 물건 돌려주기 (꽉 차면 발밑에 떨굼)
+function sellReturn(p: player, inv: inventory):
+	loop 45 times:
+		set {_n} to loop-number - 1
+		set {_i} to slot {_n} of {_inv}
+		if {_i} is not air:
+			set slot {_n} of {_inv} to air
+			if {_p} can hold {_i}:
+				give {_i} to {_p}
+			else:
+				drop {_i} at {_p}
+
+on inventory click:
+	{-shop::open::%uuid of player%} is "sell"
+	if event-inventory is not player's inventory:
+		set {_n} to index of event-slot
+		if {_n} >= 45:
+			cancel event
+			if {_n} is 49:
+				sellConfirm(player)
+			if {_n} is 51:
+				wait 1 tick
+				close player's inventory
+			stop
+	wait 1 tick
+	sellRefresh(player)
+
+# 끌어서 넣은 것도 합계에 보이게
+every 1 second:
+	loop all players:
+		if {-shop::open::%uuid of loop-player%} is "sell":
+			sellRefresh(loop-player)
+
+command /판매 [<text>]:
+	aliases: /sell
+	trigger:
+		if sender is not a player:
+			stop
+		if arg-1 is "목록" or "list":
+			send "&e광물: &f석탄 2, 숯 1, 철 원석 5, 철 주괴 8, 금 원석 6, 금 주괴 10, 구리 원석 1, 구리 주괴 2, 다이아몬드 60, 에메랄드 30, 청금석 1, 레드스톤 가루 1, 네더 석영 2, 자수정 조각 2, 고대 잔해 120, 네더라이트 파편 150, 네더라이트 주괴 700" to player
+			send "&e몹 전리품 (바닐라): &f썩은 살점 1, 뼈 2, 실 2, 거미 눈 3, 화약 4, 엔더 진주 15, 블레이즈 막대기 15, 브리즈 막대기 15, 슬라임 볼 5, 가죽 4, 깃털 1, 먹물 주머니 2, 발광 먹물 주머니 5, 팬텀 막 10, 가스트 눈물 20, 마그마 크림 6, 프리즈머린 조각 3, 프리즈머린 수정 4, 셜커 껍데기 40, 토끼 가죽 2, 토끼 발 15, 아르마딜로 인갑 10, 거북 인갑 20, 앵무조개 껍데기 30, 메아리 조각 50, 바다의 심장 500, 드래곤의 숨결 30, 위더 스켈레톤 머리 200, 불사의 토템 300, 네더의 별 1000" to player
+			send "&e농작물: &f밀 1, 당근 1, 감자 1, 비트 1, 호박 2, 수박 4, 사탕수수 1, 선인장 1, 코코아 콩 1, 달콤한 열매 1, 발광 열매 1, 사과 2, 달걀 1, 꿀이 든 병 5, 벌집 조각 4, 네더 사마귀 1, 후렴과 1" to player
+			send "&e물고기·고기: &f생대구 2, 생연어 3, 열대어 4, 복어 4, 생소고기 2, 생돼지고기 2, 생닭고기 1, 생양고기 2, 생토끼고기 2" to player
+			send "&e나무·양털: &f참나무 원목 1, 가문비나무 원목 1, 자작나무 원목 1, 정글 나무 원목 1, 아카시아나무 원목 1, 짙은 참나무 원목 1, 벚나무 원목 1, 맹그로브 나무 원목 1, 창백한 참나무 원목 1, 흰색 양털 1" to player
+			send "&e커스텀 몹 전리품: &f일반 10, 고급 25, 희귀 60, 영웅 150, 전설 400 &7· &e커스텀 음식: &f20 &7(한 개 값, 단위 G)" to player
+			stop
+		if arg-1 is "가격" or "price":
+			set {_v} to sellPrice(player's tool)
+			if {_v} is 0:
+				send "&c[판매] 손에 든 물건은 팔 수 없어요" to player
+			else:
+				send "&6[판매] &f한 개 &6%{_v}%{@unit} &7(지금 %item amount of player's tool%개 = %{_v} * (item amount of player's tool)%{@unit})" to player
+			stop
+		if arg-1 is "손" or "hand":
+			set {_i} to player's tool
+			set {_v} to sellPrice({_i})
+			if {_v} is 0:
+				send "&c[판매] 손에 든 물건은 팔 수 없어요" to player
+				stop
+			set {_c} to item amount of {_i}
+			set player's tool to air
+			moneyAdd(player, {_v} * {_c})
+			send "&6[판매] &f%{_c}%개를 팔아 &6+%{_v} * {_c}%{@unit} &7(가진 돈 %moneyOf(player)%{@unit})" to player
+			shopSound(player, "entity.experience_orb.pickup", 0.8)
+			stop
+		if "{@sell_anywhere}" is "false":
+			if player does not have permission "shop.admin":
+				send "&c판매는 마을 상인 화면의 [판매함]에서 할 수 있어요" to player
+				stop
+		sellOpen(player)

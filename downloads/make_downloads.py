@@ -120,6 +120,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "smithing", "skript", "smith_anvil.sk"), "plugins/Skript/scripts/smith_anvil.sk")
         add(os.path.join(ROOT, "realm", "skript", "realm.sk"), "plugins/Skript/scripts/realm.sk")
         add(os.path.join(ROOT, "race", "skript", "race.sk"), "plugins/Skript/scripts/race.sk")
+        add(os.path.join(ROOT, "shop", "skript", "shop.sk"), "plugins/Skript/scripts/shop.sk")
         add(os.path.join(ROOT, "spawn-village", "spawn_village.schem"), "plugins/WorldEdit/schematics/spawn_village.schem")
     return buf.getvalue()
 
@@ -189,7 +190,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈 (.sk)")
     w("   plugins/WorldEdit/schematics/    스폰 마을 설계도 (spawn_village.schem, 직접 붙여 넣어야 생김)")
     w("   world/datapacks/                 이펙트·천국 차원·벚꽃 신사 데이터팩 (.zip 그대로 둠)")
     w("   ```")
@@ -306,6 +307,12 @@ def readme(mob_list, n_files):
     w("| 언데드 | 검 | 검 피해 +20%, 검 스킬 쿨타임 -25%, 독·위더·익사 면역, 좀비·스켈레톤이 먼저 안 덤빔 | 낮에 하늘 아래서 투구 없으면 불탐 |")
     w("")
     w("자세한 내용은 `race/README.md`.")
+    w("")
+    w("## 11. 상점 · 판매 · 돈")
+    w("")
+    w("돈 단위는 G, 처음 들어오면 100G (`shop.sk`). `/돈`, `/송금 <플레이어> <금액>`, `/돈순위`. "
+      "스폰 마을 가게마다 오피가 `/상점 npc <가게 이름>`으로 상인을 세우면, 상인을 우클릭해 삽니다 (좌클릭 1번, 쉬프트+좌클릭 5번). "
+      "`/판매`로 판매함을 열어 광물·몹 전리품·농작물·커스텀 몹 전리품·커스텀 음식을 팝니다. 가격표는 `shop/README.md`.")
     w("")
     w("## 다시 만들기")
     w("")
