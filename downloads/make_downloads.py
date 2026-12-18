@@ -60,7 +60,8 @@ def mobs():
         spawns = "".join(open(y, encoding="utf-8").read() for y in ymls if "RandomSpawns" in y)
         note = "천국 전용" if heaven else ("요리 기구 (`cooking_stations.sk`와 함께)" if "요리 기구" in title
                                           else ("대장간 기구 (`smith_anvil.sk`와 함께)" if "대장간 기구" in title
-                                                else ("네더 보스" if "world_nether" in spawns else "")))
+                                                else ("벚꽃 신사 보스 (`shrine_ritual.sk`와 함께, 자연 스폰 없음)" if "신사 보스" in title
+                                                      else ("네더 보스" if "world_nether" in spawns else ""))))
         out.append({"dir": os.path.basename(d), "name": name, "heaven": heaven, "note": note,
                     "id": internal, "bbmodel": bb, "ymls": ymls})
     return out
@@ -72,11 +73,12 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
         packs.append(("dimension-heaven", os.path.join(ROOT, "dimension-heaven", "천국_리소스팩.zip")))
+        packs.append(("structure-cherry-shrine", os.path.join(ROOT, "structure-cherry-shrine", "벚꽃신사_리소스팩.zip")))
         for folder, path in packs:
             with zipfile.ZipFile(path) as z:
                 for n in sorted(z.namelist()):
@@ -110,6 +112,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "dimension-heaven", "천국_데이터팩.zip"), "world/datapacks/천국_데이터팩.zip")
         add(os.path.join(ROOT, "dimension-heaven", "skript", "heaven.sk"), "plugins/Skript/scripts/heaven.sk")
         add(os.path.join(ROOT, "structure-cherry-shrine", "벚꽃신사_데이터팩.zip"), "world/datapacks/벚꽃신사_데이터팩.zip")
+        add(os.path.join(ROOT, "structure-cherry-shrine", "skript", "shrine_ritual.sk"), "plugins/Skript/scripts/shrine_ritual.sk")
         add(os.path.join(ROOT, "cooking", "skript", "cooking_stations.sk"), "plugins/Skript/scripts/cooking_stations.sk")
         add(os.path.join(ROOT, "smithing", "skript", "smith_anvil.sk"), "plugins/Skript/scripts/smith_anvil.sk")
         add(os.path.join(ROOT, "realm", "skript", "realm.sk"), "plugins/Skript/scripts/realm.sk")
@@ -182,7 +185,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식 (.sk)")
     w("   world/datapacks/                 이펙트·천국 차원·벚꽃 신사 데이터팩 (.zip 그대로 둠)")
     w("   ```")
     w("   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.")
@@ -192,7 +195,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문 리소스팩 {len(ITEMS) + 1}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적 리소스팩 {len(ITEMS) + 2}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")
@@ -217,7 +220,7 @@ def readme(mob_list, n_files):
     w("| 내용 | 파일 | 자세한 설명 |")
     w("|---|---|---|")
     w("| 천상 신전, 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음 | `dimension-heaven/README.md` |")
-    w("| 벚꽃 신사 (오버월드 벚나무 숲에서만) | `벚꽃신사_데이터팩.zip` | `structure-cherry-shrine/README.md` |")
+    w("| 벚꽃 신사 (오버월드 벚나무 숲에서만) + 매화 검령 의식 | `벚꽃신사_데이터팩.zip`, `shrine_ritual.sk`, 매화 부적 그림은 통합 리소스팩에 | `structure-cherry-shrine/README.md` |")
     w("")
     w(f"### 커스텀 몹 ({len(mob_list)}종)")
     w("")

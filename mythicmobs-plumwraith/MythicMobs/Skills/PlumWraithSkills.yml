@@ -1,0 +1,122 @@
+# 매화 검령 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초
+
+# ---------------------------------------------------------------- 등장
+# 꽃잎 속에서 땅 밑으로부터 솟아올라 칼을 뽑아 겨눈다 (appear 2.5초)
+PlumWraith_Appear:
+  Skills:
+  - state{mid=plumwraith;s=appear;li=0;lo=3} @self
+  - sound{s=block.bell.resonate;v=2;p=0.7} @self
+  - effect:particles{p=cherry_leaves;a=150;hs=2.5;vs=2;y=1;s=0.05} @self
+  - delay 28
+  - sound{s=item.trident.return;v=2;p=0.6} @self
+  - delay 10
+  - effect:particlering{p=cherry_leaves;r=4;points=40;a=2;y=0.3} @self
+  - message{m="&d❀ 매화 검령&f: ...거울을 깨운 것이 산 자가 아니로구나. 칼로 답하마."} @PlayersInRadius{r=40}
+
+# ---------------------------------------------------------------- 공격
+# 베기: 오른쪽 위에서 왼쪽 아래로 비스듬히 (attack 0.7초, 0.35초 = 7틱에 벰)
+PlumWraith_Slash:
+  Skills:
+  - state{mid=plumwraith;s=attack;li=0;lo=1} @self
+  - sound{s=entity.player.attack.sweep;v=1.5;p=0.8} @self
+  - delay 7
+  - effect:particles{p=sweep_attack;a=1;y=1.2} @target
+  - effect:particles{p=cherry_leaves;a=15;hs=0.6;vs=0.4;y=1.2;s=0.1} @target
+
+# 암향 돌진: 몸을 낮추고 칼을 당겼다가(0.5초) 상대에게 쏘아 나가며 벤다 (dash 1.2초)
+PlumWraith_Dash:
+  Cooldown: 6
+  Conditions:
+  - targetwithin{d=20} true
+  - targetwithin{d=4} false
+  Skills:
+  - state{mid=plumwraith;s=dash;li=0;lo=2} @self
+  - sound{s=entity.breeze.charge;v=2;p=1.2} @self
+  - effect:particles{p=cherry_leaves;a=30;hs=0.6;vs=0.2;y=0.2;s=0.05} @self
+  - delay 10
+  - lunge{velocity=2.6;velocityY=0.25} @target
+  - effect:particles{p=cherry_leaves;a=40;hs=0.5;vs=0.5;y=1;s=0.2} @self
+  - delay 6
+  - sound{s=entity.player.attack.sweep;v=2;p=0.6} @self
+  - damage{a=10} @PlayersInRadius{r=3.5}
+  - effect:particlering{p=sweep_attack;r=2.5;points=8;a=1;y=1} @self
+
+# 매화 회오리: 칼을 옆으로 뻗고 두 바퀴 돌며 두 번 벤다. 두 번째에 밀어낸다 (whirl 1.2초)
+PlumWraith_Whirl:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=5} true
+  Skills:
+  - state{mid=plumwraith;s=whirl;li=0;lo=2} @self
+  - sound{s=item.trident.riptide_3;v=1.5;p=1.2} @self
+  - delay 8
+  - damage{a=7} @PlayersInRadius{r=5}
+  - effect:particlering{p=cherry_leaves;r=4;points=30;a=2;y=1} @self
+  - delay 8
+  - damage{a=7} @PlayersInRadius{r=5}
+  - throw{velocity=8;velocityY=3} @PlayersInRadius{r=5}
+  - effect:particlering{p=sweep_attack;r=3;points=10;a=1;y=1} @self
+
+# 낙화 칼비: 칼을 하늘로 치켜들면 주변 20칸 상대 발밑에 꽃잎 고리(표식)가 생기고,
+# 1.5초 뒤(30틱) 그 자리에 꽃잎 칼날이 쏟아진다 (rain 2초). 고리 밖으로 피하면 맞지 않는다.
+PlumWraith_Rain:
+  Cooldown: 16
+  Conditions:
+  - targetwithin{d=20} true
+  Skills:
+  - state{mid=plumwraith;s=rain;li=0;lo=3} @self
+  - sound{s=block.amethyst_block.resonate;v=2;p=0.6} @self
+  - sound{s=block.bell.use;v=1;p=1.6} @PlayersInRadius{r=20}
+  - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=PlumWraith_Rain-Mark;oE=PlumWraith_Rain-Strike} @PlayersInRadius{r=20}
+
+PlumWraith_Rain-Mark:
+  Skills:
+  - effect:particlering{p=cherry_leaves;r=1.8;points=14;a=1;y=0.1} @origin
+
+PlumWraith_Rain-Strike:
+  Skills:
+  - effect:particles{p=cherry_leaves;a=60;hs=0.4;vs=5;y=5;s=0.05} @origin
+  - effect:particles{p=sweep_attack;a=4;hs=0.6;vs=0.6;y=0.6} @origin
+  - sound{s=item.trident.hit;v=1.5;p=1.4} @origin
+  - damage{a=9} @PlayersNearOrigin{r=2}
+  - potion{type=SLOWNESS;duration=40;level=1} @PlayersNearOrigin{r=2}
+
+# 분신: 체력이 60% 아래면 칼을 얼굴 앞에 세우고 매화 그림자 둘을 부른다 (clone 1.6초)
+PlumWraith_Clone:
+  Cooldown: 30
+  Conditions:
+  - health{h=<270} true
+  Skills:
+  - state{mid=plumwraith;s=clone;li=0;lo=3} @self
+  - sound{s=entity.illusioner.mirror_move;v=2;p=0.8} @self
+  - delay 16
+  - summon{type=PlumShade;amount=2;radius=4} @self
+  - effect:particles{p=cherry_leaves;a=80;hs=3;vs=1;y=1;s=0.1} @self
+
+# 마지막 개화: 체력이 30% 아래로 떨어지면 한 번, 빨라지고 강해진다
+PlumWraith_Enrage:
+  Cooldown: 9999
+  Conditions:
+  - health{h=<135} true
+  Skills:
+  - potion{type=SPEED;duration=99999;level=1} @self
+  - potion{type=STRENGTH;duration=99999;level=0} @self
+  - sound{s=entity.wither.spawn;v=1;p=1.6} @self
+  - message{m="&d❀ 매화 검령&f: ...꽃은 지기 직전에 가장 붉다."} @PlayersInRadius{r=40}
+  - effect:particles{p=cherry_leaves;a=200;hs=3;vs=2;y=1;s=0.2} @self
+
+# 쓰러짐: 종소리와 함께 꽃잎으로 흩어지고, 남은 그림자도 사라진다
+PlumWraith_Death:
+  Skills:
+  - sound{s=block.bell.use;v=2;p=0.6} @self
+  - sound{s=block.beacon.deactivate;v=2;p=0.8} @self
+  - effect:particles{p=cherry_leaves;a=300;hs=3;vs=3;y=1.5;s=0.1} @self
+  - remove @MobsInRadius{r=48;types=PlumShade}
+
+# 매화 그림자는 30초 뒤 꽃잎으로 흩어진다
+PlumShade_Fade:
+  Skills:
+  - delay 600
+  - effect:particles{p=cherry_leaves;a=60;hs=0.6;vs=1;y=1;s=0.1} @self
+  - remove @self

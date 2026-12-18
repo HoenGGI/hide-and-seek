@@ -2,6 +2,74 @@
   "type": "minecraft:chest",
   "pools": [
     {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:debug_stick",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:item_model": "shrine:plum_charm",
+                "minecraft:custom_name": {
+                  "text": "매화 부적",
+                  "color": "light_purple",
+                  "italic": false
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "신사 유물 · 의식 재료",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  {
+                    "text": "",
+                    "italic": false
+                  },
+                  {
+                    "text": "밤에 이것을 들고 벚꽃 신사 본전의",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "금 거울을 우클릭하면 매화 검령이 깨어난다.",
+                    "color": "gray",
+                    "italic": false
+                  },
+                  {
+                    "text": "언데드만 의식을 치를 수 있다.",
+                    "color": "dark_purple",
+                    "italic": false
+                  },
+                  {
+                    "text": "",
+                    "italic": false
+                  },
+                  {
+                    "text": "거울 속 검객이 아직 칼을 놓지 않았다",
+                    "color": "dark_gray",
+                    "italic": true
+                  }
+                ],
+                "minecraft:enchantment_glint_override": true,
+                "minecraft:custom_data": {
+                  "shrine": {
+                    "item": "plum_charm"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 7
+        }
+      ]
+    },
+    {
       "rolls": {
         "type": "minecraft:uniform",
         "min": 3,

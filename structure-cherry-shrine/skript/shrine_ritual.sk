@@ -1,0 +1,215 @@
+# 벚꽃 신사 의식: 매화 검령 (보스) - shrine_ritual.sk
+# structure-cherry-shrine/make_shrine.py 가 만든다. 직접 고치지 말고 shrine_ritual.sk.in 을 고치세요.
+#
+# 벚꽃 신사 본전 안의 금 거울 (깎은 석영 받침 위 금 블록, 양옆 두 칸에 벚나무 받침) 을
+#   1. 밤에   2. 매화 부적을 들고   3. 언데드가   우클릭하면
+# 꽃잎이 흩날리고 신사 앞마당(거울 앞 20칸)에 매화 검령(MythicMobs: PlumWraith)이 솟아오른다.
+# 쓰러뜨리면 {@sword_chance}% 확률로 의식을 치른 사람에게 매화도를 준다 (나머지 보상은 MythicMobs Drops).
+# 신사마다 한 번만. 검령이 쓰러지면 그 거울은 빛을 잃는다.
+# 매화 부적은 신사 보물 상자에서 30% 확률로 나온다.
+#
+# 필요한 것: MythicMobs + BetterModel (mythicmobs-plumwraith), race.sk (종족), give_items.sk (매화도 주기)
+#
+# 관리자 (OP)
+#   /매화신사 부적 [플레이어]   매화 부적 주기
+#   /매화신사 소환              내 앞에 매화 검령 소환 (시험용, 매화도는 나오지 않음)
+#   /매화신사 초기화            보고 있는 금 거울을 다시 쓸 수 있게 (안 보고 있으면 모든 신사)
+#   /매화신사                   쓴 신사 수 보기
+
+options:
+	sword_chance: 25
+	boss: PlumWraith
+	night_only: true
+	spawn_ahead: 20
+
+# ---------------------------------------------------------------- 도우미
+function plumCharm(i: item) :: boolean:
+	set {_n} to uncolored (name of {_i})
+	if {_n} is not "매화 부적":
+		return false
+	set {_lore::*} to lore of {_i}
+	if uncolored {_lore::1} is not "신사 유물 · 의식 재료":
+		return false
+	return true
+
+function giveCharm(p: player):
+	execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""shrine:plum_charm"",minecraft:custom_name={text:""매화 부적"",color:""light_purple"",italic:false},minecraft:lore=[{text:""신사 유물 · 의식 재료"",color:""light_purple"",italic:false},{text:"""",italic:false},{text:""밤에 이것을 들고 벚꽃 신사 본전의"",color:""gray"",italic:false},{text:""금 거울을 우클릭하면 매화 검령이 깨어난다."",color:""gray"",italic:false},{text:""언데드만 의식을 치를 수 있다."",color:""dark_purple"",italic:false},{text:"""",italic:false},{text:""거울 속 검객이 아직 칼을 놓지 않았다"",color:""dark_gray"",italic:true}],minecraft:enchantment_glint_override=true,minecraft:custom_data={shrine:{item:""plum_charm""}}] 1"
+
+# 금 거울이면 양옆 받침이 놓인 방향 ("x" 또는 "z"), 아니면 없음
+function shrineMirror(b: block) :: text:
+	set {_q} to location of {_b} ~ vector(0, -1, 0)
+	if block at {_q} is not chiseled quartz block:
+		return ""
+	if block at ({_q} ~ vector(2, 0, 0)) is stripped cherry wood:
+		if block at ({_q} ~ vector(-2, 0, 0)) is stripped cherry wood:
+			return "x"
+	if block at ({_q} ~ vector(0, 0, 2)) is stripped cherry wood:
+		if block at ({_q} ~ vector(0, 0, -2)) is stripped cherry wood:
+			return "z"
+	return ""
+
+function shrineKey(b: block) :: text:
+	return "%world of {_b}%;%floor(x-coordinate of {_b})%;%floor(y-coordinate of {_b})%;%floor(z-coordinate of {_b})%"
+
+# 근처에 깨어 있는 매화 검령이 있는지
+function shrineBossNear(l: location, r: number) :: boolean:
+	loop all entities in radius {_r} around {_l}:
+		if scoreboard tags of loop-entity contain "shrine_boss":
+			return true
+	return false
+
+# 파티클: name 은 파티클 이름, rest 는 퍼짐 x y z, 속도, 개수 (플레이어가 있는 월드에서)
+function shrineParticle(p: player, l: location, name: text, rest: text):
+	execute console command "execute at %uuid of {_p}% run particle %{_name}% %x-coordinate of {_l}% %y-coordinate of {_l}% %z-coordinate of {_l}% %{_rest}% force"
+
+# 매화도 주기 (접속해 있지 않으면 다음 접속 때)
+function shrineReward(u: text):
+	loop all players:
+		if "%uuid of loop-player%" is {_u}:
+			giveCustomItem(loop-player, "매화도")
+			send title "&d&l매화도" with subtitle "&f거울 속 검객이 칼을 넘겨주었다" to loop-player for 4 seconds
+			play sound "ui.toast.challenge_complete" to loop-player
+			stop
+	add 1 to {shrine::pending::%{_u}%}
+
+on join:
+	if {shrine::pending::%uuid of player%} > 0:
+		wait 2 seconds
+		loop {shrine::pending::%uuid of player%} times:
+			giveCustomItem(player, "매화도")
+		send "&d❀ 매화 검령을 꺾은 보상으로 &l매화도&d를 받았습니다." to player
+		delete {shrine::pending::%uuid of player%}
+
+# ---------------------------------------------------------------- 의식
+on right click on gold block:
+	set {_axis} to shrineMirror(event-block)
+	if {_axis} is "":
+		stop
+	cancel event
+	set {_p} to player
+	set {_b} to event-block
+	set {_key} to shrineKey({_b})
+	# 양손 이벤트가 두 번 오거나 의식이 진행 중이면 (5초 안) 무시
+	if {-shrine::busy::%{_key}%} is set:
+		if difference between {-shrine::busy::%{_key}%} and now is less than 5 seconds:
+			stop
+	set {-shrine::busy::%{_key}%} to now
+	set {_m} to location of {_b} ~ vector(0.5, 0, 0.5)
+	shrineRitual({_p}, {_b}, {_axis}, {_key}, {_m})
+
+function shrineRitual(p: player, b: block, axis: text, key: text, m: location):
+	if {shrine::used::%{_key}%} is set:
+		send "&7금 거울은 빛을 잃었다. 이 신사의 검령은 이미 잠들었다." to {_p}
+		stop
+	# 거울 앞 방향: 거울을 누른 사람이 서 있는 쪽
+	if {_axis} is "x":
+		set {_sgn} to 1
+		if z-coordinate of {_p} < z-coordinate of {_m}:
+			set {_sgn} to -1
+		set {_s} to {_m} ~ vector(0, -4, {@spawn_ahead} * {_sgn})
+	else:
+		set {_sgn} to 1
+		if x-coordinate of {_p} < x-coordinate of {_m}:
+			set {_sgn} to -1
+		set {_s} to {_m} ~ vector({@spawn_ahead} * {_sgn}, -4, 0)
+	set {_free} to false
+	if {shrine::active::%{_key}%} is set:
+		if shrineBossNear({_s}, 64) is true:
+			send "&d매화 검령이 이미 깨어 있다!" to {_p}
+			stop
+		# 검령이 사라졌으면 (서버 정리 등) 부적 없이 다시 깨울 수 있다
+		set {_free} to true
+	if {_free} is false:
+		if plumCharm(tool of {_p}) is not true:
+			send "&7금 거울 속에 칼을 쥔 그림자가 비친다..." to {_p}
+			send "&8(밤에 &d매화 부적&8을 들고, &5언데드&8가 우클릭하면 의식이 시작된다)" to {_p}
+			stop
+	if raceOf({_p}) is not "undead":
+		send "&7거울이 응답하지 않는다... &5죽음을 아는 자(언데드)&7만 의식을 치를 수 있다." to {_p}
+		play sound "block.note_block.bass" to {_p}
+		stop
+	if {@night_only} is true:
+		if time in world of {_p} is between 5:30 and 18:30:
+			send "&7거울 속이 너무 밝아 아무것도 보이지 않는다... &f밤&7에 다시 오자." to {_p}
+			stop
+	if {_free} is false:
+		set tool of {_p} to air
+	set {shrine::active::%{_key}%} to true
+
+	# 연출: 종소리, 거울에서 꽃잎, 앞마당에 꽃잎 회오리
+	loop all players in radius 48 around {_m}:
+		send title "&d❀ 매화 검령" with subtitle "&f거울 속 검객이 깨어난다" to loop-player for 3 seconds
+		play sound "block.bell.use" to loop-player
+	shrineParticle({_p}, {_m} ~ vector(0, 0.5, 0), "minecraft:end_rod", "0.3 0.5 0.3 0.02 30")
+	shrineParticle({_p}, {_m}, "minecraft:cherry_leaves", "0.4 0.6 0.4 0 60")
+	loop 4 times:
+		shrineParticle({_p}, {_s} ~ vector(0, 1, 0), "minecraft:cherry_leaves", "2.5 1.5 2.5 0.05 150")
+		loop all players in radius 48 around {_s}:
+			play sound "block.cherry_leaves.break" to loop-player
+		wait 10 ticks
+	execute console command "mm mobs spawn {@boss} 1 %world of {_s}%,%x-coordinate of {_s}%,%y-coordinate of {_s}%,%z-coordinate of {_s}%"
+	wait 10 ticks
+	set {_found} to false
+	loop all entities in radius 6 around {_s}:
+		if scoreboard tags of loop-entity contain "shrine_boss":
+			if {shrine::bosskey::%uuid of loop-entity%} is not set:
+				set {shrine::bosskey::%uuid of loop-entity%} to {_key}
+				set {shrine::bossby::%uuid of loop-entity%} to "%uuid of {_p}%"
+				set {_found} to true
+	if {_found} is false:
+		delete {shrine::active::%{_key}%}
+		send "&c매화 검령을 부르지 못했습니다 (MythicMobs 의 {@boss} 를 확인하세요). 부적을 돌려드립니다." to {_p}
+		if {_free} is false:
+			giveCharm({_p})
+
+# ---------------------------------------------------------------- 검령이 쓰러지면
+on death:
+	scoreboard tags of victim contain "shrine_boss"
+	set {_u} to "%uuid of victim%"
+	set {_key} to {shrine::bosskey::%{_u}%}
+	if {_key} is not set:
+		stop
+	set {_by} to {shrine::bossby::%{_u}%}
+	delete {shrine::bosskey::%{_u}%}
+	delete {shrine::bossby::%{_u}%}
+	delete {shrine::active::%{_key}%}
+	set {shrine::used::%{_key}%} to now
+	set {_l} to location of victim
+	wait 2 seconds
+	if chance of {@sword_chance}%:
+		shrineReward({_by})
+		set {_name} to "누군가"
+		loop all players:
+			if "%uuid of loop-player%" is {_by}:
+				set {_name} to name of loop-player
+		broadcast "&d❀ &f%{_name}% 님이 매화 검령을 꺾고 &d&l매화도&f를 얻었습니다!"
+	else:
+		loop all players in radius 48 around {_l}:
+			send "&7매화 검령이 꽃잎으로 흩어졌다... 칼은 함께 사라졌다. &8(매화도 {@sword_chance}%%)" to loop-player
+			send "&7다른 벚꽃 신사의 거울은 아직 잠들어 있을지도 모른다." to loop-player
+
+# ---------------------------------------------------------------- 관리자
+command /매화신사 [<text>] [<player>]:
+	permission: op
+	trigger:
+		if arg-1 is "부적":
+			set {_t} to arg-2 ? player
+			giveCharm({_t})
+			send "&d매화 부적을 %{_t}% 님에게 주었습니다." to sender
+		else if arg-1 is "소환":
+			execute console command "mm mobs spawn {@boss} 1 %world of player%,%x-coordinate of player%,%y-coordinate of player%,%z-coordinate of player%"
+			send "&d매화 검령을 불렀습니다 (시험용이라 매화도는 나오지 않습니다)." to sender
+		else if arg-1 is "초기화":
+			set {_tb} to target block of player
+			if {_tb} is set:
+				if shrineMirror({_tb}) is not "":
+					delete {shrine::used::%shrineKey({_tb})%}
+					delete {shrine::active::%shrineKey({_tb})%}
+					send "&d이 금 거울을 다시 쓸 수 있습니다." to sender
+					stop
+			delete {shrine::used::*}
+			delete {shrine::active::*}
+			send "&d모든 신사의 금 거울을 다시 쓸 수 있습니다." to sender
+		else:
+			send "&d쓴 신사: &f%size of {shrine::used::*}%곳 &7/ 매화도 확률 {@sword_chance}%%" to sender
+			send "&7/매화신사 부적 [플레이어] · /매화신사 소환 · /매화신사 초기화" to sender

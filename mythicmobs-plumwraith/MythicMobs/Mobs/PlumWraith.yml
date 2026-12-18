@@ -1,0 +1,84 @@
+# 매화 검령 (MythicMobs 5 + BetterModel) - 벚꽃 신사 보스
+# 벚꽃 신사 본전의 금 거울에 잠들어 있던 검객의 넋.
+# 자연 스폰은 없고, 언데드가 밤에 매화 부적을 들고 금 거울을 우클릭하면 깨어난다 (shrine_ritual.sk).
+# 쓰러뜨리면 25% 확률로 매화도 (shrine_ritual.sk 가 준다). 나머지 보상은 아래 Drops.
+# 시험 소환: /mm mobs spawn PlumWraith  (이렇게 부르면 신사와 이어지지 않아 매화도는 나오지 않음)
+PlumWraith:
+  Type: VINDICATOR            # 걸어서 쫓아오는 근접 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&d매화 검령'
+  Health: 450
+  Damage: 12
+  Armor: 10
+  BossBar:
+    Enabled: true
+    Title: '&d❀ 매화 검령'
+    Range: 48
+    Color: PINK
+    Style: SEGMENTED_10
+  Options:
+    MovementSpeed: 0.3
+    KnockbackResistance: 0.9
+    FollowRange: 48
+    Silent: true              # 변명자 소리 끄기
+    PreventOtherDrops: true   # 변명자 아이템 안 떨어뜨리기
+    PreventSunburn: true
+    PreventItemPickup: true
+    Despawn: false
+  AITargetSelectors:
+  - clear
+  - players
+  Equipment:
+  - AIR HAND                  # 도끼 안 들기
+  Skills:
+  # 모델 입히기 (idle=칼 겨눔, walk=걷기, death 는 BetterModel 이 알아서 재생)
+  - model{mid=plumwraith} @self ~onSpawn
+  - addtag{tag=shrine_boss} @self ~onSpawn     # shrine_ritual.sk 가 이 표시로 알아본다
+  - skill{s=PlumWraith_Appear} @self ~onSpawn
+  # 베기 / 맞았을 때
+  - skill{s=PlumWraith_Slash} @self ~onAttack
+  - state{mid=plumwraith;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.wither_skeleton.hurt;v=1;p=1.4} @self ~onDamaged
+  # 특수 공격
+  - skill{s=PlumWraith_Dash} @self ~onTimer:80
+  - skill{s=PlumWraith_Whirl} @self ~onTimer:60
+  - skill{s=PlumWraith_Rain} @self ~onTimer:140
+  - skill{s=PlumWraith_Clone} @self ~onTimer:100
+  - skill{s=PlumWraith_Enrage} @self ~onDamaged
+  # 늘 몸에서 꽃잎이 흩날린다
+  - effect:particles{p=cherry_leaves;a=3;hs=0.6;vs=1;y=1.4;s=0} @self ~onTimer:10
+  - skill{s=PlumWraith_Death} @self ~onDeath
+  Drops:
+  - exp 300 1
+  - emerald 6to12 1
+  - golden_apple 1to2 1
+  - cherry_sapling 2to4 1
+  - enchanted_golden_apple 1 0.1
+
+# 매화 그림자: 체력이 60% 아래로 떨어지면 검령이 나눠 부르는 분신 (같은 모습, 약함)
+PlumShade:
+  Type: VINDICATOR
+  Display: '&d매화 그림자'
+  Health: 40
+  Damage: 6
+  Options:
+    MovementSpeed: 0.34
+    Silent: true
+    PreventOtherDrops: true
+    PreventSunburn: true
+    PreventItemPickup: true
+    Despawn: true
+  AITargetSelectors:
+  - clear
+  - players
+  Equipment:
+  - AIR HAND
+  Skills:
+  - model{mid=plumwraith} @self ~onSpawn
+  - effect:particles{p=cherry_leaves;a=40;hs=0.5;vs=1;y=1;s=0.05} @self ~onSpawn
+  - skill{s=PlumWraith_Slash} @self ~onAttack
+  - state{mid=plumwraith;s=hurt;li=0;lo=2} @self ~onDamaged
+  - effect:particles{p=cherry_leaves;a=2;hs=0.4;vs=0.8;y=1.2;s=0} @self ~onTimer:10
+  - effect:particles{p=cherry_leaves;a=60;hs=0.6;vs=1;y=1;s=0.1} @self ~onDeath
+  - sound{s=block.cherry_leaves.break;v=1.5;p=0.8} @self ~onDeath
+  - skill{s=PlumShade_Fade} @self ~onSpawn     # 30초가 지나면 꽃잎으로 흩어진다
+  Drops: []

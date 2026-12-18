@@ -19,7 +19,7 @@
    plugins/MythicMobs/Mobs/         몹 설정
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
-   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족 (.sk)
+   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식 (.sk)
    world/datapacks/                 이펙트·천국 차원·벚꽃 신사 데이터팩 (.zip 그대로 둠)
    ```
    기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.
@@ -29,7 +29,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문 리소스팩 11개를 하나로 합친 팩입니다 (파일 1375개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적 리소스팩 12개를 하나로 합친 팩입니다 (파일 1378개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -62,9 +62,9 @@
 | 내용 | 파일 | 자세한 설명 |
 |---|---|---|
 | 천상 신전, 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음 | `dimension-heaven/README.md` |
-| 벚꽃 신사 (오버월드 벚나무 숲에서만) | `벚꽃신사_데이터팩.zip` | `structure-cherry-shrine/README.md` |
+| 벚꽃 신사 (오버월드 벚나무 숲에서만) + 매화 검령 의식 | `벚꽃신사_데이터팩.zip`, `shrine_ritual.sk`, 매화 부적 그림은 통합 리소스팩에 | `structure-cherry-shrine/README.md` |
 
-### 커스텀 몹 (28종)
+### 커스텀 몹 (29종)
 
 | 몹 | 소환 명령어 | 비고 |
 |---|---|---|
@@ -82,6 +82,7 @@
 | 매머드 | `/mm mobs spawn Mammoth` |  |
 | 말코손바닥사슴(무스) | `/mm mobs spawn Moose` |  |
 | 범고래 | `/mm mobs spawn Orca` |  |
+| 매화 검령 | `/mm mobs spawn PlumWraith` | 벚꽃 신사 보스 (`shrine_ritual.sk`와 함께, 자연 스폰 없음) |
 | 방울뱀 | `/mm mobs spawn Rattlesnake` |  |
 | 불도롱뇽 | `/mm mobs spawn Salamander` |  |
 | 바다사자 | `/mm mobs spawn SeaLion` |  |

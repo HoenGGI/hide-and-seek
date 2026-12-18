@@ -465,6 +465,8 @@ def shrine():
 
 
 LOOT = {"type": "minecraft:chest", "pools": [
+    # 매화 부적: 30% (나머지는 빈 칸)
+    {"rolls": 1, "entries": [None, {"type": "minecraft:empty", "weight": 7}]},
     pool(3, 6, [item("cherry_sapling", 8, 1, 3), item("pink_petals", 8, 2, 8), item("emerald", 8, 2, 6),
                 item("gold_ingot", 6, 1, 4), item("experience_bottle", 6, 2, 6), item("amethyst_shard", 5, 2, 6),
                 item("golden_apple", 4), item("honey_bottle", 4, 1, 2), item("white_candle", 4, 1, 3),
@@ -502,6 +504,120 @@ FILES = {
     f"data/{NS}/loot_table/chests/{NAME}.json": LOOT,
 }
 
+# ---------------------------------------------------------------- 매화 부적 (의식 재료) 아이템 그림
+CHARM_ART = [
+    "................",
+    "....oooooooo....",
+    "....oPPPPPQo....",
+    "....oPPkkPQo....",
+    "....oPkyykQo....",
+    "....oPkyykQo....",
+    "....oPPkkPQo....",
+    "....orrrrrro....",
+    "....oPPiiPQo....",
+    "....oPiiiiQo....",
+    "....oPPiiPQo....",
+    "....oPiiiiQo....",
+    "....oPSSSSQo....",
+    "....oPSSSSQo....",
+    "....oooooooo....",
+    "......tttt......",
+]
+CHARM_COL = {"o": (92, 62, 52), "P": (246, 238, 222), "Q": (222, 208, 186), "k": (240, 150, 190), "y": (236, 196, 80),
+             "r": (196, 50, 44), "i": (60, 44, 56), "S": (206, 56, 48), "t": (236, 140, 180)}
+CHARM_NAME = "매화 부적"
+CHARM_LORE1 = "신사 유물 · 의식 재료"
+RP = os.path.join(HERE, "resourcepack")
+RP_ZIP = os.path.join(HERE, "벚꽃신사_리소스팩.zip")
+
+
+def charm_png():
+    from PIL import Image
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(CHARM_ART):
+        for x, ch in enumerate(row):
+            if ch in CHARM_COL:
+                im.putpixel((x, y), CHARM_COL[ch] + (255,))
+    return im
+
+
+def charm_components():
+    return {
+        "minecraft:item_model": f"{NS}:plum_charm",
+        "minecraft:custom_name": {"text": CHARM_NAME, "color": "light_purple", "italic": False},
+        "minecraft:lore": [
+            {"text": CHARM_LORE1, "color": "light_purple", "italic": False},
+            {"text": "", "italic": False},
+            {"text": "밤에 이것을 들고 벚꽃 신사 본전의", "color": "gray", "italic": False},
+            {"text": "금 거울을 우클릭하면 매화 검령이 깨어난다.", "color": "gray", "italic": False},
+            {"text": "언데드만 의식을 치를 수 있다.", "color": "dark_purple", "italic": False},
+            {"text": "", "italic": False},
+            {"text": "거울 속 검객이 아직 칼을 놓지 않았다", "color": "dark_gray", "italic": True},
+        ],
+        "minecraft:enchantment_glint_override": True,
+        "minecraft:custom_data": {"shrine": {"item": "plum_charm"}},
+    }
+
+
+def charm_entry(weight):
+    return {"type": "minecraft:item", "name": "minecraft:debug_stick", "weight": weight,
+            "functions": [{"function": "minecraft:set_components", "components": charm_components()}]}
+
+
+def snbt(v):
+    """명령어용 SNBT (아이템 구성 요소)."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return str(v)
+    if isinstance(v, str):
+        return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    if isinstance(v, list):
+        return "[" + ",".join(snbt(x) for x in v) + "]"
+    return "{" + ",".join(f"{k}:{snbt(x)}" for k, x in v.items()) + "}"
+
+
+def write_skript():
+    """shrine_ritual.sk.in -> skript/shrine_ritual.sk (매화 부적 이름, 설명, give 명령을 채운다)."""
+    comps = ",".join(f"{k}={snbt(v)}" for k, v in charm_components().items())
+    give = ("minecraft:debug_stick[" + comps + "]").replace('"', '""')
+    with open(os.path.join(HERE, "shrine_ritual.sk.in"), encoding="utf-8") as f:
+        text = f.read()
+    text = text.replace("{CHARM_NAME}", CHARM_NAME).replace("{CHARM_LORE1}", CHARM_LORE1).replace("{CHARM_GIVE}", give)
+    os.makedirs(os.path.join(HERE, "skript"), exist_ok=True)
+    with open(os.path.join(HERE, "skript", "shrine_ritual.sk"), "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def build_resourcepack():
+    files = {
+        "pack.mcmeta": json.dumps({"pack": {"description": "벚꽃 신사 (매화 부적)", "pack_format": 46,
+                                            "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
+                                            "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2),
+        f"assets/{NS}/items/plum_charm.json": json.dumps(
+            {"model": {"type": "minecraft:model", "model": f"{NS}:item/plum_charm"}}, indent=2),
+        f"assets/{NS}/models/item/plum_charm.json": json.dumps(
+            {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/plum_charm"}}, indent=2),
+    }
+    if os.path.isdir(RP):
+        shutil.rmtree(RP)
+    for rel, text in files.items():
+        path = os.path.join(RP, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    tex = os.path.join(RP, f"assets/{NS}/textures/item/plum_charm.png")
+    os.makedirs(os.path.dirname(tex), exist_ok=True)
+    charm_png().save(tex)
+    with zipfile.ZipFile(RP_ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        for d, _, fs in os.walk(RP):
+            for fn in sorted(fs):
+                full = os.path.join(d, fn)
+                z.write(full, os.path.relpath(full, RP).replace(os.sep, "/"))
+    big = charm_png().resize((128, 128), 0)
+    big.save(os.path.join(HERE, "charm_preview.png"))
+
+
 HS.VAN_COLOR.update({
     "pink_petals": ((246, 176, 206), (246, 176, 206)), "dirt": ((134, 96, 66), (110, 78, 52)), "clay": ((160, 166, 178), (140, 146, 158)), "stone": ((128, 128, 128), (108, 108, 108)),
     "lily_pad": ((60, 130, 50), (60, 130, 50)), "mangrove_planks": ((150, 56, 50), (122, 44, 40)),
@@ -529,6 +645,9 @@ HS.VAN_COLOR.update({
 
 
 def main():
+    LOOT["pools"][0]["entries"][0] = charm_entry(3)
+    build_resourcepack()
+    write_skript()
     t = shrine()
     FILES[f"data/{NS}/structure/{NAME}.nbt"] = HS.nbt_bytes(t.to_nbt())
     if os.path.isdir(PACK):

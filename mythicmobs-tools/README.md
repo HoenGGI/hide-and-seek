@@ -28,6 +28,7 @@ python3 mythicmobs-tools/skymanta.py     # -> mythicmobs-skymanta/skymanta.bbmod
 python3 mythicmobs-tools/seraph.py       # -> mythicmobs-seraph/seraph.bbmodel, seraph.png
 python3 mythicmobs-tools/skylion.py      # -> mythicmobs-skylion/skylion.bbmodel, skylion.png
 python3 mythicmobs-tools/volcanotortoise.py  # -> mythicmobs-volcanotortoise/volcanotortoise.bbmodel, volcanotortoise.png
+python3 mythicmobs-tools/plumwraith.py   # -> mythicmobs-plumwraith/plumwraith.bbmodel, plumwraith.png (벚꽃 신사 보스)
 python3 mythicmobs-tools/cookpot.py      # -> mythicmobs-cookpot/cookpot.bbmodel, cookpot.png (조리 기구)
 python3 mythicmobs-tools/cookgriddle.py  # -> mythicmobs-cookgriddle/cookgriddle.bbmodel, cookgriddle.png (조리 기구)
 ```
