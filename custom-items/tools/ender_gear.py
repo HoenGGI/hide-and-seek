@@ -1,7 +1,7 @@
 """엔더 장비 생성: python3 custom-items/tools/ender_gear.py
 
 엔드 느낌의 3D 아이템 두 개. 스킬과 조합법은 없고, 능력치만 붙은 아이템이다 (/give, /무기 로 받는다).
-  엔더 양날도끼 (ender:ender_double_axe)   네더라이트 도끼 바탕. 손잡이 양쪽으로 초승달 날이 둘
+  엔더 양날도끼 (ender:ender_double_axe)   네더라이트 도끼 바탕. 손잡이 양쪽으로 뿔 끝이 뾰족한 큰 초승달 날이 둘
   엔더 마법책   (ender:ender_spellbook)    펼친 책 위에 엔드 수정이 떠 있다. 어느 손에 들어도 능력치가 붙는다
 
 무늬는 점 대신 줄과 판으로만 그린다. 눈 모양은 없다.
@@ -109,52 +109,88 @@ class Item:
 
 
 # ================================================================ 엔더 양날도끼
-# 세워서 만든 뒤 (8, 8, 8) 을 축으로 -45도 눕힌다 (검 세트와 같다: 손잡이 아래 = 손에 쥐는 쪽).
-# 가운데 x = z = 8. 날은 x 양쪽(+x, -x)으로 뻗는다.
-HEAD_Y = 18.0                           # 날 가운데 높이
-SOCK_X = 1.5                            # 날 끼우는 쇠(소켓) 반 너비
+# 세워서 만든 뒤 z 축으로 -45도 눕힌다 (검 세트와 같다: 손잡이 아래 = 손에 쥐는 쪽).
+# 가운데 x = z = 8. 날은 x 양쪽(+x, -x)으로 뻗는다. 모델 좌표 -16 ~ 32 를 거의 다 쓰는 큰 도끼라
+# 회전 중심을 옮겨서 (cherry_sword.flip_and_shift 와 같은 방법) 손이 손잡이 가운데를 잡게 한다.
+HEAD_Y = 20.0                           # 날 가운데 높이
+SOCK = 2.0                              # 소켓 반 너비 (가운데에서 날이 시작하는 거리)
+NECK = 2.75                             # 날 목 반 높이: 이 안쪽은 소켓에 바로 붙는다
+HMAX = 10.0                             # 뿔 끝까지 높이 (날 가운데에서)
+CE, RE = 2.0, 11.5                      # 날끝 원호: 가운데 (CE, HEAD_Y), 반지름 RE -> 가장 먼 날끝 13.5
+K_IN = (CE + math.sqrt(RE * RE - HMAX * HMAX) - 0.3 - SOCK) / (HMAX - NECK) ** 2
+CHEEK_R, CHEEK_H = SOCK + 2.2, 3.25     # 소켓 옆 도드라진 판
+GRIP_Y = -1.75                          # 손이 잡는 자리 (손잡이 가운데)
+HAND_Y = 1.6                            # 바닐라 손 자세에서 손이 오는 자리 (세운 모델 y, 회전 중심이 (8,8,8) 일 때)
 
 
-def x_out(y):
+def r_out(y):
     """날끝(바깥 초승달) 까지 가운데에서 떨어진 거리."""
-    return 9.25 - 0.045 * (y - HEAD_Y) ** 2
+    dy = abs(y - HEAD_Y)
+    return CE + math.sqrt(max(0.0, RE * RE - dy * dy))
 
 
-def x_in(y):
-    """날이 시작하는 안쪽 거리 (가운데 목은 소켓에 붙고, 위아래 뿔 쪽은 안으로 파였다)."""
-    d = abs(y - HEAD_Y)
-    return SOCK_X + (0.21 * (d - 1.75) ** 2 if d > 1.75 else 0)
+def r_in(y):
+    """날이 시작하는 안쪽 거리: 목은 소켓에 붙고, 위아래 뿔 쪽은 안으로 깊게 파였다."""
+    dy = abs(y - HEAD_Y)
+    return SOCK + (K_IN * (dy - NECK) ** 2 if dy > NECK else 0)
+
+
+EDGE_HI = (252, 248, 255)
 
 
 def blade_paint(sign):
     def fn(x, y, z, face):
         r = (x - 8) * sign                                  # 가운데에서 날 쪽으로 거리
-        d = x_out(y) - r                                    # 날끝까지 거리
-        if face in ("north", "south"):
-            if d < 0.55:
-                return EDGE
-            if d < 1.15:
-                return mix(EDGE_D, STEEL_HI, (d - 0.55) / 0.6)
-            if d < 1.45:
-                return STEEL_D                              # 날과 몸 사이 홈
-            if 2.9 < d < 3.35 and r > SOCK_X + 0.6:
-                return RUNE                                 # 날끝을 따라 새긴 빛줄
-            if abs(y - HEAD_Y) < 0.22 and r < x_out(y) - 3.3:
-                return RUNE                                 # 소켓에서 빛줄까지 가로줄
-            if r - x_in(y) < 0.3 and r > SOCK_X + 0.2:
-                return STEEL_D                              # 안쪽(파인 쪽) 테두리 줄
-            return mix(STEEL, STEEL_HI, abs(y - HEAD_Y) / 7)
-        if d < 1.2:
-            return EDGE_D if face in ("east", "west") else mix(EDGE_D, STEEL_HI, 0.5)
-        return shade(STEEL, STEEL_HI, STEEL_D, face)
+        d = r_out(y) - r                                    # 날끝까지 거리
+        dy = abs(y - HEAD_Y)
+        flat = face in ("north", "south")
+        if r < CHEEK_R - 0.01 and dy < CHEEK_H and flat and abs(z - 8) > 0.6:
+            # 도드라진 판: 바깥 끝에 엔드 돌 색 세로 줄, 안은 흑요석, 가운데 빛줄
+            if r > CHEEK_R - 0.3:
+                return ES
+            if dy < 0.18:
+                return RUNE
+            return mix(OBS_HI, OBS, dy / CHEEK_H)
+        if not flat:
+            if d < 0.7:
+                return EDGE_D
+            if d < 2.0:
+                return mix(EDGE_D, STEEL, 0.6)
+            if r < CHEEK_R and dy < CHEEK_H:
+                return ES_D
+            return STEEL_D
+        if d < 0.25:
+            return EDGE_HI
+        if d < 0.7:
+            return EDGE
+        if d < 2.0:                                         # 비스듬히 간 날 (밝은 쪽에서 몸 쪽으로)
+            return mix(EDGE_D, STEEL_HI, (d - 0.7) / 1.3)
+        if d < 2.3:
+            return STEEL_D                                  # 날과 몸 사이 홈
+        if r - r_in(y) < 0.35 and r > SOCK + 0.3:
+            return OBS_D                                    # 안쪽(파인 쪽) 테두리 줄
+        if 3.0 <= d <= 4.0 and r > SOCK + 0.6:
+            # 날끝을 따라 새긴 두 줄 빛줄, 사이는 어두운 홈
+            return RUNE if (d < 3.22 or d > 3.78) else STEEL_D
+        if dy < 0.18 and d > 4.0:
+            return RUNE                                     # 소켓에서 빛줄까지 가로줄
+        t = min(1.0, max(0.0, (9.0 - d) / 7.0))             # 날 쪽으로 갈수록 밝게
+        return mix(mix(STEEL_D, STEEL, 0.55), STEEL_HI, t * 0.7 + dy / HMAX * 0.3)
     return fn
 
 
 def socket_paint(x, y, z, face):
+    dy = y - HEAD_Y
     if face in ("north", "south"):
-        if abs(y - HEAD_Y) < 0.22 or abs(x - 8) > SOCK_X - 0.25:
-            return RUNE if abs(y - HEAD_Y) < 0.22 else OBS_D
-        return OBS_HI if y > HEAD_Y else OBS
+        if abs(x - 8) > SOCK - 0.3:
+            return OBS_D
+        if abs(abs(dy) - 3.6) < 0.16:
+            return ES_D                                     # 가로 테 줄
+        if abs(x - 8) < 0.16 and abs(dy) > 2.0:
+            return RUNE                                     # 세로 빛줄
+        return OBS_HI if dy > 0 else OBS
+    if face in ("east", "west"):
+        return RUNE if abs(dy) < 0.18 else OBS
     return shade(OBS, OBS_HI, OBS_D, face)
 
 
@@ -163,9 +199,10 @@ def es_paint(x, y, z, face):
 
 
 def band_paint(x, y, z, face):
-    """엔드 돌 색 띠: 가운데 가로 홈 줄."""
-    c = shade(ES, ES_HI, ES_D, face)
-    return c
+    """엔드 돌 색 띠: 위아래 테두리 줄."""
+    if face in ("up", "down"):
+        return ES_HI if face == "up" else ES_D
+    return shade(ES, ES_HI, ES_D, face)
 
 
 def crystal_paint(x, y, z, face):
@@ -174,84 +211,151 @@ def crystal_paint(x, y, z, face):
 
 def gem_paint(x, y, z, face):
     if face in ("north", "south"):
-        dy = abs(y - HEAD_Y)
-        if dy > 0.75 or abs(x - 8) > 0.55:
+        dy, dx = abs(y - HEAD_Y), abs(x - 8)
+        if dy > 1.05 or dx > 0.6:
             return CRY_D                                    # 테두리
-        return CRY_HI if y > HEAD_Y else CRY
+        if abs(dx - dy * 0.55) < 0.12:
+            return CRY_HI                                   # 마름모 결 줄
+        return CRY_HI if y > HEAD_Y + 0.4 else CRY
     return CRY_D
 
 
+def frame_paint(x, y, z, face):
+    if face in ("north", "south"):
+        return ES if abs(y - HEAD_Y) > 1.25 or abs(x - 8) > 0.85 else ES_D
+    return shade(ES, ES_HI, ES_D, face)
+
+
 def shaft_paint(x, y, z, face):
-    """코러스 나무 자루: 세로 결 줄."""
+    """코러스 나무 자루: 세로 결 줄, 앞뒤 가운데 빛줄 홈."""
     if face in ("up", "down"):
         return WOOD_D
     u = x if face in ("north", "south") else z
-    return WOOD_D if abs((u * 4) % 3 - 1.5) < 0.3 else shade(WOOD, mix(WOOD, (90, 70, 110), 0.5), WOOD_D, face)
+    if face in ("north", "south") and abs(u - 8) < 0.13:
+        return RUNE
+    if abs(abs(u - 8) - 0.5) < 0.1:
+        return WOOD_D
+    return shade(WOOD, mix(WOOD, (90, 70, 110), 0.5), WOOD_D, face)
 
 
 def grip_paint(x, y, z, face):
-    """감은 가죽 끈: 가로 띠와 띠 사이 어두운 줄."""
+    """감은 가죽 끈: 가로 띠 (위는 밝고 아래는 어둡게 겹친 모양) 와 띠 사이 어두운 줄, 가운데 세로 박음질 줄."""
     if face in ("up", "down"):
         return LEA_D
-    t = (y + 4) % 1.25
-    if t < 0.22:
+    u = x if face in ("north", "south") else z
+    if abs(u - 8) < 0.1:
+        return ES_D
+    t = (y + 7.5) % 1.25
+    if t < 0.18:
         return LEA_D
-    return shade(LEA_HI if t < 0.55 else LEA, LEA_HI, LEA_D, face)
+    return shade(mix(LEA, LEA_HI, (t - 0.18) / 1.07), LEA_HI, LEA_D, face)
+
+
+def shift_origin(k):
+    """-45도 회전 중심: 모델 전체를 손잡이 축 방향으로 k 만큼 (날 쪽으로) 옮기는 자리.
+    p' = R(p - o) + o 이므로 (I - R)(o - 8) = k * R(0, 1) 을 푼다 (cherry_sword.flip_and_shift 와 같다)."""
+    a = math.radians(-45)
+    c, s_ = math.cos(a), math.sin(a)
+    tx, ty = k * -s_, k * c
+    m00, m01, m10, m11 = 1 - c, s_, -s_, 1 - c
+    det = m00 * m11 - m01 * m10
+    ux, uy = (m11 * tx - m01 * ty) / det, (-m10 * tx + m00 * ty) / det
+    return [round(8 + ux, 4), round(8 + uy, 4), 8]
+
+
+def gui_fit_rot(elements, half_max=7.7):
+    """인벤토리: 실제 회전(중심 포함)으로 돌린 윤곽이 칸 안에 들도록 줄이고 가운데로 옮긴다."""
+    xs, ys = [], []
+    for e in elements:
+        a = math.radians(e["rotation"]["angle"])
+        ox, oy = e["rotation"]["origin"][:2]
+        for x in (e["from"][0], e["to"][0]):
+            for y in (e["from"][1], e["to"][1]):
+                dx, dy = x - ox, y - oy
+                xs.append(ox + dx * math.cos(a) - dy * math.sin(a))
+                ys.append(oy + dx * math.sin(a) + dy * math.cos(a))
+    half = max(max(xs) - min(xs), max(ys) - min(ys)) / 2
+    s = min(1.0, half_max / half)
+    mx, my = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    return round(s, 3), [round(-(mx - 8) * s, 2), round(-(my - 8) * s, 2), 0]
 
 
 def axe():
     it = Item("ender_double_axe")
     c = 8
-    # 자루 끝 수정과 폼멜
-    it.part("pommel_crystal", (c - 0.5, -6.75, c - 0.5), (c + 0.5, -5.5, c + 0.5), crystal_paint, light=9)
-    it.part("pommel", (c - 1.1, -5.5, c - 1.1), (c + 1.1, -4.25, c + 1.1), es_paint)
-    it.part("pommel_ring", (c - 0.9, -4.25, c - 0.9), (c + 0.9, -3.75, c + 0.9), lambda *a: OBS_D)
-    # 손잡이 (가죽) 과 깃
-    it.part("grip", (c - 0.8, -3.75, c - 0.8), (c + 0.8, 5.5, c + 0.8), grip_paint)
-    it.part("collar", (c - 1.0, 5.5, c - 1.0), (c + 1.0, 6.25, c + 1.0), es_paint)
-    # 자루
-    it.part("shaft", (c - 0.7, 6.25, c - 0.7), (c + 0.7, 14.5, c + 0.7), shaft_paint)
-    it.part("band1", (c - 0.85, 9.0, c - 0.85), (c + 0.85, 9.5, c + 0.85), band_paint)
+    sq = lambda h, y0, y1, p, **kw: it.part(kw.pop("name"), (c - h, y0, c - h), (c + h, y1, c + h), p, **kw)  # noqa: E731
+    # 자루 끝: 아래로 뻗은 수정, 엔드 돌 폼멜 두 단
+    sq(0.35, -12.75, -12.0, crystal_paint, name="pommel_tip", light=9)
+    sq(0.7, -12.0, -10.75, crystal_paint, name="pommel_crystal", light=9)
+    sq(1.0, -10.75, -10.25, lambda *a: OBS_D, name="pommel_seat")
+    sq(1.35, -10.25, -8.75, band_paint, name="pommel")
+    sq(1.1, -8.75, -8.0, lambda *a: OBS_D, name="pommel_neck")
+    # 손잡이 (비스듬히 감은 가죽), 위아래 깃
+    sq(1.05, -8.0, -7.5, band_paint, name="grip_ring_lo")
+    sq(0.9, -7.5, 3.75, grip_paint, name="grip")
+    sq(1.05, 3.75, 4.25, band_paint, name="grip_ring_hi")
+    sq(1.2, 4.25, 5.25, band_paint, name="collar")
+    # 자루와 띠
+    sq(0.8, 5.25, 15.25, shaft_paint, name="shaft")
+    for i, yb in enumerate((8.0, 11.0)):
+        sq(0.95, yb, yb + 0.5, band_paint, name=f"band{i}")
     # 소켓 양옆으로 내려오는 쇠 띠 (랑겟)
     for sx in (-1, 1):
-        x0 = c + sx * 0.7 if sx > 0 else c - 0.95
-        it.part(f"langet{sx}", (x0, 11.0, c - 0.35), (x0 + 0.25, 14.5, c + 0.35), es_paint)
-    # 소켓 (날 끼우는 쇠), 위아래 띠, 가운데 수정
-    it.part("socket", (c - SOCK_X, 14.5, c - 1.1), (c + SOCK_X, 21.5, c + 1.1), socket_paint)
-    it.part("bind_lo", (c - SOCK_X - 0.25, 14.0, c - 1.35), (c + SOCK_X + 0.25, 15.0, c + 1.35), band_paint)
-    it.part("bind_hi", (c - SOCK_X - 0.25, 21.0, c - 1.35), (c + SOCK_X + 0.25, 22.0, c + 1.35), band_paint)
-    it.part("gem", (c - 0.75, HEAD_Y - 1.0, c - 1.3), (c + 0.75, HEAD_Y + 1.0, c + 1.3), gem_paint, light=9)
-    # 위 수정 가시
-    it.part("spike1", (c - 0.8, 22.0, c - 0.8), (c + 0.8, 23.5, c + 0.8), crystal_paint, light=9)
-    it.part("spike2", (c - 0.55, 23.5, c - 0.55), (c + 0.55, 25.0, c + 0.55), crystal_paint, light=9)
-    it.part("spike3", (c - 0.3, 25.0, c - 0.3), (c + 0.3, 26.25, c + 0.3), crystal_paint, light=9)
-    # 날: 0.5칸 높이 조각을 쌓아 초승달을 만든다. 몸(두꺼움) + 날끝(얇음)
+        x0 = c + 0.8 if sx > 0 else c - 1.1
+        it.part(f"langet{sx}", (x0, 9.5, c - 0.4), (x0 + 0.3, 15.25, c + 0.4), es_paint)
+        it.part(f"langet_tip{sx}", (x0, 9.0, c - 0.25), (x0 + 0.3, 9.5, c + 0.25), es_paint)
+    # 소켓, 위아래 띠, 가운데 수정 (엔드 돌 틀)
+    it.part("socket", (c - SOCK, HEAD_Y - 5, c - 1.2), (c + SOCK, HEAD_Y + 5, c + 1.2), socket_paint)
+    for nm, y0 in (("bind_lo", HEAD_Y - 5.5), ("bind_hi", HEAD_Y + 4.5)):
+        it.part(nm, (c - SOCK - 0.3, y0, c - 1.5), (c + SOCK + 0.3, y0 + 1.0, c + 1.5), band_paint)
+    it.part("bind_lo2", (c - SOCK + 0.3, HEAD_Y - 6.0, c - 1.2), (c + SOCK - 0.3, HEAD_Y - 5.5, c + 1.2), band_paint)
+    it.part("gem_frame", (c - 1.1, HEAD_Y - 1.6, c - 1.45), (c + 1.1, HEAD_Y + 1.6, c + 1.45), frame_paint)
+    it.part("gem", (c - 0.7, HEAD_Y - 1.15, c - 1.65), (c + 0.7, HEAD_Y + 1.15, c + 1.65), gem_paint, light=10)
+    # 위 수정 왕관: 가운데 큰 가시와 양옆 작은 가시
+    top = HEAD_Y + 5.5
+    sq(1.2, top, top + 0.5, band_paint, name="crown_base")
+    for i, (h, y0, y1) in enumerate(((0.9, top + 0.5, top + 2.0), (0.65, top + 2.0, top + 3.5),
+                                     (0.4, top + 3.5, top + 4.75), (0.2, top + 4.75, top + 5.75))):
+        sq(h, y0, y1, crystal_paint, name=f"spike{i}", light=10)
+    for sx in (-1, 1):
+        x0 = c + sx * 1.45
+        it.part(f"side_spike{sx}", (x0 - 0.35, top + 0.5, c - 0.35), (x0 + 0.35, top + 2.25, c + 0.35), crystal_paint, light=10)
+        it.part(f"side_tip{sx}", (x0 - 0.18, top + 2.25, c - 0.18), (x0 + 0.18, top + 3.0, c + 0.18), crystal_paint, light=10)
+    # 날: 0.5칸 높이 조각을 쌓아 초승달을 만든다.
+    # 한 조각 안에서 바깥으로 갈수록 얇아진다: 도드라진 판(소켓 옆) > 몸 > 비스듬히 간 날 > 날끝
     STEP = 0.5
-    y = 11.5
-    while y < 24.5 - 1e-6:
+    n = int(round(2 * HMAX / STEP))
+    for i in range(n):
+        y = round(HEAD_Y - HMAX + i * STEP, 3)
         ym = y + STEP / 2
-        xi, xo = x_in(ym), x_out(ym)
-        xe = xo - 1.2                                       # 날끝 띠 시작
+        ri, ro = r_in(ym), r_out(ym)
+        if ro - ri < 0.15:
+            continue
+        cuts = [(ri, ro - 2.0, 0.55), (ro - 2.0, ro - 0.7, 0.35), (ro - 0.7, ro, 0.15)]
+        if abs(ym - HEAD_Y) < CHEEK_H:
+            cuts = [(ri, CHEEK_R, 0.8), (CHEEK_R, ro - 2.0, 0.55)] + cuts[1:]
         for sign in (1, -1):
             paint = blade_paint(sign)
-            if xe - xi > 0.05:
-                a, b = sorted((c + sign * xi, c + sign * xe))
-                it.part(f"blade{sign}_{y}", (round(a, 3), y, c - 0.5), (round(b, 3), y + STEP, c + 0.5), paint)
-            e0 = max(xi, xe)
-            a, b = sorted((c + sign * e0, c + sign * xo))
-            it.part(f"edge{sign}_{y}", (round(a, 3), y, c - 0.25), (round(b, 3), y + STEP, c + 0.25), paint)
-        y += STEP
-    img, els = it.build(global_rot=(-45, "z", [8, 8, 8]))
-    gui_scale, gui_move = ss.gui_fit(els, half_max=7.6)
+            for j, (a0, a1, hz) in enumerate(cuts):
+                a0 = max(a0, ri)
+                if a1 - a0 < 0.05:
+                    continue
+                xa, xb = sorted((c + sign * a0, c + sign * a1))
+                it.part(f"blade{sign}_{i}_{j}", (round(xa, 3), y, c - hz), (round(xb, 3), y + STEP, c + hz), paint)
+    origin = shift_origin(HAND_Y - GRIP_Y)
+    img, els = it.build(global_rot=(-45, "z", origin))
+    gui_scale, gui_move = gui_fit_rot(els)
     model = {
         "parent": "minecraft:item/handheld",
         "textures": {"0": f"{NS}:item/{it.id}", "particle": f"{NS}:item/{it.id}"},
         "gui_light": "front",
         "display": {
             "gui": {"rotation": [0, 0, 0], "translation": gui_move, "scale": [gui_scale] * 3},
-            # 1인칭: 큰 도끼라 바닐라 도끼보다 조금 작게 들어 날이 화면 안에 보이게 한다
-            "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.55, 0.55, 0.55]},
-            "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.55, 0.55, 0.55]}},
+            # 3인칭: 바닐라 도끼 자세 그대로 조금 더 크게. 1인칭: 날이 화면 안에 보이게 조금 작게
+            "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 0.5], "scale": [0.9, 0.9, 0.9]},
+            "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4.0, 0.5], "scale": [0.9, 0.9, 0.9]},
+            "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.6, 0.6, 0.6]},
+            "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.6, 0.6, 0.6]}},
         "elements": els,
     }
     return img, model
