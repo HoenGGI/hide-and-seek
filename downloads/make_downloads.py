@@ -32,6 +32,8 @@ ITEMS = [
     ("angel-wings", "천사의 날개 (겉날개)", "천사날개_리소스팩.zip", None, None),
     ("mob-loot", "몹 전리품 (갑옷 재료 50종, 몹 25종이 떨굼)", "몹전리품_리소스팩.zip", None, None),
     ("mob-armor", "몹 갑옷 세트 (7벌, 여러 몹 재료를 섞어 제작, 세트 효과)", "몹갑옷_리소스팩.zip", None, "skript/mob_armor.sk"),
+    ("musha-armor", "매화 무사 갑옷 (매화 검령 전리품, 3D 투구와 금 햇살 후광, 고해상도 갑옷, 세트 효과)",
+     "매화무사갑옷_리소스팩.zip", None, "skript/musha_armor.sk"),
     ("custom-food", "커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴)", "커스텀음식_리소스팩.zip", None, "skript/cooking_food.sk"),
     ("heaven-blocks", "천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태 사용)", "천국블록_리소스팩.zip", None, "skript/heaven_blocks.sk"),
 ]
@@ -73,7 +75,7 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]

@@ -29,7 +29,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적 리소스팩 12개를 하나로 합친 팩입니다 (파일 1378개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적 리소스팩 13개를 하나로 합친 팩입니다 (파일 1395개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -48,6 +48,7 @@
 | 천사의 날개 (겉날개) | O | - | - | `custom-items/angel-wings/README.md` |
 | 몹 전리품 (갑옷 재료 50종, 몹 25종이 떨굼) | O | - | - | `custom-items/mob-loot/README.md` |
 | 몹 갑옷 세트 (7벌, 여러 몹 재료를 섞어 제작, 세트 효과) | O | - | `mob_armor.sk` | `custom-items/mob-armor/README.md` |
+| 매화 무사 갑옷 (매화 검령 전리품, 3D 투구와 금 햇살 후광, 고해상도 갑옷, 세트 효과) | O | - | `musha_armor.sk` | `custom-items/musha-armor/README.md` |
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴) | O | - | `cooking_food.sk` | `custom-items/custom-food/README.md` |
 | 천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태 사용) | O | - | `heaven_blocks.sk` | `custom-items/heaven-blocks/README.md` |
 

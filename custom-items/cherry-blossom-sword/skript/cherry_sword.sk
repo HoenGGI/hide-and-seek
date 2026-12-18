@@ -135,6 +135,9 @@ function sakuraReady(p: player, key: text, cd: number) :: boolean:
 	# 종족(race.sk): 언데드는 검 스킬 쿨타임 -25%
 	if {race::%uuid of {_p}%} is "undead":
 		set {_cd} to {_cd} * 0.75
+	# 매화 무사 갑옷(musha_armor.sk) 네 부위: 쿨타임 -20%
+	if {-musha::set::%uuid of {_p}%} is set:
+		set {_cd} to {_cd} * 0.8
 	set {_end} to {-sakura::%{_key}%::%uuid of {_p}%}
 	if {_end} is set:
 		if {_end} > {_now}:

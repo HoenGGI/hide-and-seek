@@ -25,6 +25,7 @@ SOURCES = [
     ("angel-wings", "장비"),
     ("mob-loot", "재료"),
     ("mob-armor", "갑옷"),
+    ("musha-armor", "갑옷"),
     ("custom-food", "음식"),
 ]
 # /무기 전부 에서 빼는 분류 (재료는 /무기 재료전부 로 따로, 갑옷은 /갑옷 <세트> 전부 로)

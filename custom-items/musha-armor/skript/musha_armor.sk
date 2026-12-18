@@ -1,0 +1,58 @@
+# 매화 무사 갑옷 세트 효과 (Skript 2.17 이상, Paper 26.3). custom-items/tools/musha_armor.py 가 만든다. 직접 고치지 말고 그쪽을 고치세요.
+# 넣을 곳: plugins/Skript/scripts/musha_armor.sk  ->  /sk reload musha_armor
+# 모양은 매화 무사 갑옷 리소스팩(musha:*). 갑옷은 매화 검령(벚꽃 신사 보스)이 떨어뜨린다.
+#
+# 네 부위(매화 무사 투구, 매화 무사 흉갑, 매화 무사 각반, 매화 무사 부츠)를 다 입으면
+#   - 힘 I
+#   - 매화도 스킬 쿨타임 20% 감소 (cherry_sword.sk 가 {-musha::set::<uuid>} 를 본다)
+#   - 무사의 각오: 체력이 30% 아래로 떨어지면 저항 II, 신속 II 6초 (60초에 한 번)
+#   - 달릴 때 매화 꽃잎이 흩날린다
+
+options:
+	# 무사의 각오가 켜지는 체력 비율과 다시 켜지기까지 걸리는 초
+	last_stand_hp: 0.3
+	last_stand_cd: 60
+
+function mushaWorn(p: player) :: boolean:
+	if uncolored name of helmet of {_p} is not "매화 무사 투구":
+		return false
+	if uncolored name of chestplate of {_p} is not "매화 무사 흉갑":
+		return false
+	if uncolored name of leggings of {_p} is not "매화 무사 각반":
+		return false
+	if uncolored name of boots of {_p} is not "매화 무사 부츠":
+		return false
+	return true
+
+every 1 second:
+	loop all players:
+		set {_p} to loop-player
+		set {_id} to uuid of {_p}
+		if mushaWorn({_p}) is false:
+			if {-musha::set::%{_id}%} is set:
+				delete {-musha::set::%{_id}%}
+			continue
+		if {-musha::set::%{_id}%} is not set:
+			set {-musha::set::%{_id}%} to true
+			send "&d[매화 무사] &f세트 효과: &b힘 I, 매화도 스킬 쿨타임 -20%%, 무사의 각오" to {_p}
+			execute console command "execute at %{_p}% run playsound minecraft:block.cherry_leaves.place player @a ~ ~ ~ 1 0.7"
+		apply potion effect of strength of tier 1 for 3 seconds to {_p}:
+			hide particles
+		# 무사의 각오
+		if health of {_p} <= max health of {_p} * {@last_stand_hp}:
+			set {_now} to unix timestamp of now
+			if {-musha::stand::%{_id}%} is not set:
+				set {-musha::stand::%{_id}%} to 0
+			if {_now} - {-musha::stand::%{_id}%} >= {@last_stand_cd}:
+				set {-musha::stand::%{_id}%} to {_now}
+				apply potion effect of resistance of tier 2 for 6 seconds to {_p}
+				apply potion effect of speed of tier 2 for 6 seconds to {_p}
+				send title "&d무사의 각오" with subtitle "&f꽃은 져도 칼은 꺾이지 않는다" to {_p} for 2 seconds
+				execute console command "execute at %{_p}% run particle minecraft:cherry_leaves ~ ~1 ~ 1 1 1 0 80 normal"
+				execute console command "execute at %{_p}% run playsound minecraft:item.trident.return player @a ~ ~ ~ 1 0.6"
+		# 달릴 때 꽃잎
+		if {_p} is sprinting:
+			execute console command "execute at %{_p}% run particle minecraft:cherry_leaves ~ ~0.8 ~ 0.3 0.4 0.3 0 3 normal"
+
+on quit:
+	delete {-musha::set::%uuid of player%}

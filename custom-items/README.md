@@ -10,6 +10,7 @@
 | 천사의 날개 (천국 느낌 겉날개) | `angel-wings/` | `heaven:angel_wings` |
 | 몹 전리품 (갑옷 재료 50종, 커스텀 몹 25종이 떨굼) | `mob-loot/` | `loot:bison_hide` 등 |
 | 몹 갑옷 세트 (7벌, 여러 몹 재료를 섞어 `/갑옷`으로 제작, 세트 효과) | `mob-armor/` | `mobarmor:hunter_helmet` 등, 입은 모습 `mobarmor:hunter` |
+| 매화 무사 갑옷 (매화 검령 전리품, 3D 투구 + 금 햇살 후광, 256x128 갑옷 그림, 세트 효과) | `musha-armor/` | `musha:helmet` 등, 입은 모습 `musha:musha` |
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 우클릭 → 요리 메뉴) | `custom-food/` | `food:potato_soup` 등 |
 | 천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태) | `heaven-blocks/` | `heavenblocks:marble` 등 |
 
@@ -49,6 +50,7 @@ python3 custom-items/tools/staffs_fx.py      # 지팡이 세트 모델 + 마법 
 python3 custom-items/tools/angel_wings.py    # 천사의 날개 (겉날개 텍스처 + 아이콘 + 리소스팩) -> custom-items/angel-wings/
 python3 custom-items/tools/hud.py           # 핫바 오른쪽 스킬 칸(쿨타임) 글꼴 -> 네 리소스팩에 넣고 다시 압축 (각 *_fx.py 도 자동으로 부름)
 python3 custom-items/tools/mob_loot.py      # 몹 전리품(갑옷 재료) 텍스처 + 리소스팩 + 몹 드롭 스킬 -> custom-items/mob-loot/, mythicmobs-*/
+python3 custom-items/tools/musha_armor.py  # 매화 무사 갑옷 (3D 투구 모델, 후광, 입은 모습, musha_armor.sk, 보스 전리품 스킬 PlumWraithLoot.yml) -> custom-items/musha-armor/
 python3 custom-items/tools/mob_armor.py     # 몹 갑옷 세트 아이콘 + 입은 모습 + 리소스팩 + mob_armor.sk -> custom-items/mob-armor/ (세트와 레시피는 armor_recipes.py)
 python3 custom-items/tools/foods.py         # 커스텀 음식 텍스처 + 리소스팩 + 요리 메뉴 cooking_food.sk -> custom-items/custom-food/
 python3 custom-items/tools/heaven_blocks.py # 천국 블록 텍스처 + 리소스팩 + heaven_blocks.sk -> custom-items/heaven-blocks/

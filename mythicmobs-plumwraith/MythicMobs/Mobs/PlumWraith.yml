@@ -1,7 +1,7 @@
 # 매화 검령 (MythicMobs 5 + BetterModel) - 벚꽃 신사 보스
 # 벚꽃 신사 본전의 금 거울에 잠들어 있던 검객의 넋.
 # 자연 스폰은 없고, 언데드가 밤에 매화 부적을 들고 금 거울을 우클릭하면 깨어난다 (shrine_ritual.sk).
-# 쓰러뜨리면 25% 확률로 매화도 (shrine_ritual.sk 가 준다). 나머지 보상은 아래 Drops.
+# 쓰러뜨리면 25% 확률로 매화도 (shrine_ritual.sk 가 준다), 매화 무사 갑옷 한 부위 확정 + 35% 로 하나 더. 나머지 보상은 아래 Drops.
 # 시험 소환: /mm mobs spawn PlumWraith  (이렇게 부르면 신사와 이어지지 않아 매화도는 나오지 않음)
 PlumWraith:
   Type: VINDICATOR            # 걸어서 쫓아오는 근접 바탕 몹. 모델이 덮어써서 안 보임
@@ -47,6 +47,7 @@ PlumWraith:
   # 늘 몸에서 꽃잎이 흩날린다
   - effect:particles{p=cherry_leaves;a=3;hs=0.6;vs=1;y=1.4;s=0} @self ~onTimer:10
   - skill{s=PlumWraith_Death} @self ~onDeath
+  - skill{s=PlumWraith_ArmorLoot} @self ~onDeath   # 매화 무사 갑옷 (Skills/PlumWraithLoot.yml, 한 부위 확정 + 35% 하나 더)
   Drops:
   - exp 300 1
   - emerald 6to12 1
