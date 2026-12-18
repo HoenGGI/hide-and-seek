@@ -9,6 +9,14 @@
 #   언데드   검      검 피해 +20%, 검 스킬(검 세트, 매화도) 쿨타임 -25%. 독·위더·익사 피해 없음.
 #                    좀비·스켈레톤 무리가 먼저 덤비지 않는다 (때리면 반격). 대신 낮에 하늘 아래서 투구가 없으면 불탄다
 #
+# 고유 능력 (종족마다 하나)
+#   인간   「투혼」 체력이 30% 이하로 떨어지는 공격을 받으면 3초 동안 아무 피해도 받지 않는다.
+#                  그 공격이 죽을 만큼 셌다면 체력 반 칸으로 버틴다. 쿨타임 3분
+#                  (극복의 힘이 있으면 무적 3초 동안 피해 3배로 몰아칠 수 있다)
+#   엘프   「바람의 가호」 몹·플레이어의 근접 공격과 화살을 15% 확률로 완전히 피한다
+#   언데드 「불사」 죽을 만큼 맞으면 한 번 되살아난다 (체력 절반, 불 꺼짐, 저항 II 3초). 쿨타임 10분
+#                  손에 불사의 토템이 있으면 토템이 먼저 쓰이고 불사는 아껴 둔다
+#
 # 다른 스크립트와 이어지는 곳 (그 스크립트들은 race.sk 가 없어도 돌아간다)
 #   fist.sk                 {race::<uuid>} 가 human 이 아니면 무술을 못 쓴다
 #   staffs.sk               엘프면 쿨타임 x0.75
@@ -27,6 +35,12 @@ options:
 	undead_sunburn: true
 	# 고르면 서버 전체에 알릴지
 	broadcast: true
+	# 고유 능력
+	guts_hp: 0.3
+	guts_time: 3
+	guts_cooldown: 180
+	elf_dodge: 15
+	undead_revive_cooldown: 600
 
 
 # ---------------------------------------------------------------- 공통
@@ -62,6 +76,8 @@ function raceLines(r: text) :: texts:
 		add "&a+ &f맨손·장갑 피해 +2" to {_l::*}
 		add "&a+ &f맷집·힘·기술의 경지가 1.25배 빨리 쌓인다" to {_l::*}
 		add "&a+ &f인간인 채로 세 경지에 모두 도달하면 &c극복의 힘&f (체력 30%% 이하일 때 피해 x3)" to {_l::*}
+		add "&d★ 고유 능력 「투혼」 &f체력이 30%% 이하로 떨어지는 공격을 받으면 3초 동안 무적" to {_l::*}
+		add "&7   죽을 만큼 맞아도 체력 반 칸으로 버틴다 · 쿨타임 3분" to {_l::*}
 		add "&7약점 없음. 무엇이든 될 수 있는 종족" to {_l::*}
 	else if {_r} is "elf":
 		add "&e잘 쓰는 것: &f지팡이 (마법), 활" to {_l::*}
@@ -70,6 +86,7 @@ function raceLines(r: text) :: texts:
 		add "&a+ &f지팡이 스킬 쿨타임 -25%%" to {_l::*}
 		add "&a+ &f활·쇠뇌 피해 +25%%" to {_l::*}
 		add "&a+ &f이동 속도 +10%%, 점프 조금 더 높게, 낙하 피해 1칸 덜" to {_l::*}
+		add "&d★ 고유 능력 「바람의 가호」 &f근접 공격과 화살을 15%% 확률로 완전히 피한다" to {_l::*}
 		add "&c- &f최대 체력 -1칸" to {_l::*}
 	else if {_r} is "undead":
 		add "&e잘 쓰는 것: &f검" to {_l::*}
@@ -77,6 +94,8 @@ function raceLines(r: text) :: texts:
 		add "&a+ &f검 스킬(검 세트, 매화도) 쿨타임 -25%%" to {_l::*}
 		add "&a+ &f독·위더·익사 피해를 받지 않는다" to {_l::*}
 		add "&a+ &f좀비·스켈레톤 무리가 먼저 덤비지 않는다 (때리면 반격)" to {_l::*}
+		add "&d★ 고유 능력 「불사」 &f죽을 만큼 맞으면 한 번 되살아난다 (체력 절반)" to {_l::*}
+		add "&7   쿨타임 10분 · 불사의 토템을 들고 있으면 토템이 먼저" to {_l::*}
 		add "&c- &f낮에 하늘 아래서 투구를 안 쓰면 불탄다" to {_l::*}
 	return {_l::*}
 
@@ -281,6 +300,109 @@ every 1 second:
 										ignite {_p} for 3 seconds
 
 
+# ---------------------------------------------------------------- 고유 능력
+# 남은 쿨타임(초). 준비됐으면 0
+function racePassiveLeft(p: player) :: number:
+	set {_r} to raceOf({_p})
+	if {_r} is "human":
+		set {_end} to {race::guts::%uuid of {_p}%}
+	else if {_r} is "undead":
+		set {_end} to {race::revive::%uuid of {_p}%}
+	else:
+		return 0
+	if {_end} is not set:
+		return 0
+	set {_left} to {_end} - (unix timestamp of now)
+	if {_left} <= 0:
+		return 0
+	return ceil({_left})
+
+function racePassiveState(p: player) :: text:
+	set {_r} to raceOf({_p})
+	if {_r} is "elf":
+		return "&a항상 켜짐"
+	set {_left} to racePassiveLeft({_p})
+	if {_left} <= 0:
+		return "&a준비됨"
+	return "&7%floor({_left} / 60)%분 %mod({_left}, 60)%초 뒤에 다시"
+
+# 막지 않는 피해: 공허, /kill, 월드 경계
+function raceUnblockable(c: text) :: boolean:
+	if {_c} is "void" or "kill" or "suicide" or "world border":
+		return true
+	return false
+
+# 인간 「투혼」: 무적 중이면 모든 피해를 막는다
+on damage of player with priority highest:
+	{-race::gutsuntil::%uuid of victim%} is set
+	{-race::gutsuntil::%uuid of victim%} > unix timestamp of now
+	raceUnblockable("%damage cause%") is false
+	cancel event
+	execute console command "execute as %uuid of victim% at @s run particle minecraft:crit ~ ~1 ~ 0.4 0.6 0.4 0.1 6"
+
+# 인간 「투혼」 켜기 / 언데드 「불사」
+on damage of player with priority highest:
+	set {_p} to victim
+	set {_r} to raceOf({_p})
+	{_r} is "human" or "undead"
+	gamemode of {_p} is survival or adventure
+	raceUnblockable("%damage cause%") is false
+	set {_u} to "%uuid of {_p}%"
+	set {_hp} to health of {_p}
+	set {_after} to {_hp} - final damage
+	if {_r} is "human":
+		# Skript 는 if 안의 조건이 틀리면 if 다음 줄로 넘어가므로, 조건마다 stop 으로 끝낸다
+		if racePassiveLeft({_p}) > 0:
+			stop
+		if {_hp} <= max health of {_p} * {@guts_hp}:
+			stop
+		if {_after} > max health of {_p} * {@guts_hp}:
+			stop
+		set {race::guts::%{_u}%} to (unix timestamp of now) + {@guts_cooldown}
+		set {-race::gutsuntil::%{_u}%} to (unix timestamp of now) + {@guts_time}
+		if {_after} <= 0:
+			# 죽을 만큼 센 공격: 체력 반 칸으로 버틴다
+			cancel event
+			set health of {_p} to 0.5
+		execute console command "effect give %{_u}% minecraft:resistance {@guts_time} 4 true"
+		execute console command "execute as %{_u}% at @s run particle minecraft:flame ~ ~1 ~ 0.4 0.8 0.4 0.08 40"
+		execute console command "execute as %{_u}% at @s run particle minecraft:crimson_spore ~ ~1 ~ 0.6 0.8 0.6 0 30"
+		execute console command "execute as %{_u}% at @s run playsound minecraft:entity.ravager.roar player @a ~ ~ ~ 0.8 1.4"
+		send title "" with subtitle "&6&l투혼 &f· &e{@guts_time}초 동안 무적" to {_p} for 2 seconds
+		stop
+	# 언데드 「불사」
+	{_after} <= 0
+	racePassiveLeft({_p}) is 0
+	type of tool of {_p} is not totem of undying
+	type of offhand tool of {_p} is not totem of undying
+	cancel event
+	set {race::revive::%{_u}%} to (unix timestamp of now) + {@undead_revive_cooldown}
+	set health of {_p} to max health of {_p} / 2
+	extinguish {_p}
+	execute console command "effect give %{_u}% minecraft:resistance 3 1 true"
+	execute console command "effect clear %{_u}% minecraft:wither"
+	execute console command "effect clear %{_u}% minecraft:poison"
+	execute console command "execute as %{_u}% at @s run particle minecraft:soul_fire_flame ~ ~1 ~ 0.5 1 0.5 0.06 60"
+	execute console command "execute as %{_u}% at @s run particle minecraft:soul ~ ~1 ~ 0.8 1 0.8 0.03 25"
+	execute console command "execute as %{_u}% at @s run particle minecraft:large_smoke ~ ~0.5 ~ 0.6 0.3 0.6 0.02 20"
+	execute console command "execute as %{_u}% at @s run playsound minecraft:entity.zombie_villager.cure player @a ~ ~ ~ 1 0.6"
+	execute console command "execute as %{_u}% at @s run playsound minecraft:block.respawn_anchor.deplete player @a ~ ~ ~ 1 0.8"
+	send title "&5&l불사" with subtitle "&7죽음에서 돌아왔다 · 10분 뒤에 다시" to {_p} for 3 seconds
+
+# 엘프 「바람의 가호」: 근접 공격과 화살을 확률로 피한다
+on damage of player:
+	set {_p} to victim
+	raceOf({_p}) is "elf"
+	damage cause is attack or sweep attack or projectile
+	chance of {@elf_dodge}%:
+		cancel event
+		execute console command "execute as %uuid of {_p}% at @s run particle minecraft:cloud ~ ~1 ~ 0.4 0.6 0.4 0.04 12"
+		execute console command "execute as %uuid of {_p}% at @s run particle minecraft:cherry_leaves ~ ~1.2 ~ 0.6 0.6 0.6 0 10"
+		execute console command "execute as %uuid of {_p}% at @s run playsound minecraft:entity.breeze.jump player @a ~ ~ ~ 0.7 1.6"
+		send action bar "&a바람의 가호 &f· 피했다!" to {_p}
+		set {-goldhold::%uuid of {_p}%} to (unix timestamp of now) + 2.5
+
+
 # ---------------------------------------------------------------- 명령어
 command /종족 [<text>] [<player>] [<text>]:
 	aliases: /race
@@ -294,6 +416,7 @@ command /종족 [<text>] [<player>] [<text>]:
 				stop
 			send "&6&l[종족] &f내 종족" to sender
 			raceDescribe(sender, raceOf(player))
+			send "  &d★ 고유 능력: %racePassiveState(player)%" to sender
 			stop
 		if arg-1 is "목록":
 			send "&6&l[종족] &f세 종족" to sender
