@@ -259,6 +259,12 @@ on place of anvil:
 	execute console command "mm mobs spawn {@anvil_mob} 1 %{_w}%,%{_x}%,%{_y}%,%{_z}%,%{_yaw}%,0"
 	if player's gamemode is not creative:
 		remove 1 of player's tool from player
+	# 몹 소환 명령의 방향 값이 무시되거나(갑옷 거치대는 머리 방향이 0으로 남음) 칸이 어긋날 수 있어서
+	# 1틱 뒤 방금 놓인 기구를 칸 한가운데, 놓는 사람 쪽 방향으로 다시 맞춘다 (tp 는 머리·몸 방향을 함께 바꾼다)
+	wait 1 tick
+	loop entities in radius 0.95 of location({_x}, {_y} + 0.5, {_z}, {_w}):
+		if smithIsStation(loop-entity) is true:
+			execute console command "minecraft:tp %uuid of loop-entity% %{_x}% %{_y}% %{_z}% %{_yaw}% 0"
 
 
 # ---------------------------------------------------------------- 우클릭 / 회수
