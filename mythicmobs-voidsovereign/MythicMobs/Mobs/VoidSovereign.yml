@@ -69,8 +69,8 @@ VoidSovereign:
   - skill{s=VoidSovereign_Cataclysm} @self ~onTimer:360
   # 아무도 없으면 천천히 회복 (도망쳤다 돌아오는 꼼수 막기)
   - skill{s=VoidSovereign_Rest} @self ~onTimer:100
-  # 늘 몸에서 공허 가루가 피어오른다
-  - effect:particles{p=reverse_portal;a=6;hs=0.8;vs=1.4;y=2;s=0.02} @self ~onTimer:10
+  # 늘 몸에서 공허 기운이 피어오른다 (단계마다 짙어짐)
+  - skill{s=VoidSovereign_Ambient} @self ~onTimer:10
   - skill{s=VoidSovereign_Death} @self ~onDeath
   - skill{s=VoidSovereign_Loot} @self ~onDeath
   Drops:

@@ -2,7 +2,8 @@
 # 넣을 곳: plugins/Skript/scripts/void_sovereign.sk  ->  /sk reload void_sovereign
 #
 # 부르기: 엔드에서 '공허의 핵'(엔더 레비아탄 전리품)을 손에 들고 드래곤 알을 우클릭한다.
-#         알은 순간이동하지 않고, 공허의 핵 하나가 쓰인다. 6초 동안 땅이 울리다가 알 근처 땅 위에서 군주가 솟아오른다.
+#         알은 순간이동하지 않고, 공허의 핵 하나가 쓰인다. 6초 동안 알에서 빛 줄기가 치솟고, 알에서 솟을 자리까지 보라 줄이 이어지며
+#         그 자리의 보라 고리가 점점 좁아진다. 마지막에 큰 빛과 함께 군주가 솟아오른다.
 #         군주는 한 번에 하나만 (엔드에 이미 있으면 부를 수 없다).
 # 보상:   군주를 한 번이라도 때린 사람 모두에게 {@reward}G (shop.sk 의 돈. shop.sk 가 없으면 변수만 쌓인다)
 #         + MythicMobs 전리품 (네더의 별, 네더라이트, 엔드 몹 전리품 꾸러미 등)
@@ -109,13 +110,38 @@ on right click on dragon egg:
 		send title "&5☠" with subtitle "&f공허가 알의 부름에 응답한다" to loop-player for 3 seconds
 		execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:block.end_portal.spawn hostile @s ~ ~ ~ 0.8 0.5"
 		execute console command "effect give %uuid of loop-player% minecraft:darkness {@ritual_time} 0 true"
+	set {_eggc} to {_egg} ~ vector(0.5, 0.5, 0.5)
+	set {_warn} to {@ritual_time} - 2
 	loop {@ritual_time} times:
-		sovParticle(player, {_egg} ~ vector(0.5, 0.5, 0.5), "minecraft:portal", "0.4 0.4 0.4 0.6 80")
-		sovParticle(player, {_s}, "minecraft:reverse_portal", "2 0.5 2 0.05 120")
-		sovParticle(player, {_s}, "minecraft:dragon_breath", "1.5 0.2 1.5 0.01 40")
+		set {_i} to loop-number
+		# 알에서 빛 줄기가 하늘로 치솟고, 알 둘레에 공허가 모인다
+		sovParticle(player, {_eggc}, "minecraft:portal", "0.4 0.4 0.4 0.6 80")
+		sovParticle(player, {_eggc} ~ vector(0, 3, 0), "minecraft:end_rod", "0.05 3 0.05 0.01 %10 * {_i}%")
+		# 알에서 군주가 솟을 자리까지 보라 줄이 이어진다
+		loop 10 times:
+			set {_t} to loop-number-2 / 10
+			set {_lx} to x-coordinate of {_eggc} + (x-coordinate of {_s} - x-coordinate of {_eggc}) * {_t}
+			set {_ly} to y-coordinate of {_eggc} + (y-coordinate of {_s} + 0.3 - y-coordinate of {_eggc}) * {_t}
+			set {_lz} to z-coordinate of {_eggc} + (z-coordinate of {_s} - z-coordinate of {_eggc}) * {_t}
+			sovParticle(player, location({_lx}, {_ly}, {_lz}, world of {_egg}), "minecraft:reverse_portal", "0.05 0.05 0.05 0 3")
+		# 솟을 자리: 점점 좁아지는 고리 (7칸 -> 2칸) + 땅에서 피어오르는 공허
+		set {_r} to 7 - ({_i} - 1) * 5 / ({@ritual_time} - 1)
+		loop 24 times:
+			set {_a} to loop-number-2 * 15 + {_i} * 20
+			sovParticle(player, {_s} ~ vector({_r} * cos({_a}), 0.2, {_r} * sin({_a})), "minecraft:dragon_breath", "0 0 0 0 1")
+		sovParticle(player, {_s}, "minecraft:reverse_portal", "2 0.5 2 0.05 %40 * {_i}%")
+		sovParticle(player, {_s}, "minecraft:block{block_state:""minecraft:end_stone""}", "1.5 0.1 1.5 0.1 %10 * {_i}%")
 		loop all players in radius 96 around {_egg}:
-			execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:entity.warden.heartbeat hostile @s ~ ~ ~ 1 0.6"
+			execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:entity.warden.heartbeat hostile @s ~ ~ ~ 1 %0.5 + {_i} * 0.05%"
+			if {_i} is {_warn}:
+				send action bar "&5땅 밑에서 무언가가 솟아오른다..." to loop-player
+				set {-goldhold::%uuid of loop-player%} to now + 2.5
 		wait 1 second
+	# 깨어나는 순간: 큰 빛과 충격
+	sovParticle(player, {_s} ~ vector(0, 1, 0), "minecraft:explosion_emitter", "0 0 0 0 1")
+	sovParticle(player, {_s} ~ vector(0, 6, 0), "minecraft:end_rod", "0.3 6 0.3 0.02 120")
+	loop all players in radius 96 around {_egg}:
+		execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:entity.generic.explode hostile @s ~ ~ ~ 1 0.5"
 	sovSummon({_s}, {_by})
 	delete {-voidsov::ritual}
 
