@@ -23,6 +23,8 @@ Crocodile:
   - attacker
   - players
   Skills:
+  - addtag{tag=cmob} @self ~onSpawn              # 자연 스폰 마릿수 세기 (natural_spawns.sk)
+  - addtag{tag=cmobk_Crocodile} @self ~onSpawn
   # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
   - model{mid=crocodile} @self ~onSpawn
   - state{mid=crocodile;s=appear;li=0;lo=3} @self ~onSpawn

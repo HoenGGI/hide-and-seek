@@ -21,6 +21,8 @@ SkyLion:
   - clear
   - attacker                  # 때린 상대만 노린다
   Skills:
+  - addtag{tag=cmob} @self ~onSpawn              # 자연 스폰 마릿수 세기 (natural_spawns.sk)
+  - addtag{tag=cmobk_SkyLion} @self ~onSpawn
   # 모델 입히기 (idle=서 있기, walk=걷기, death 는 BetterModel 이 알아서 재생)
   - model{mid=skylion} @self ~onSpawn
   - skill{s=SkyLion_Appear} @self ~onSpawn

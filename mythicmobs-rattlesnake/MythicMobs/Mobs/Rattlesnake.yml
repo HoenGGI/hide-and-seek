@@ -24,6 +24,8 @@ Rattlesnake:
   - randomstroll
   - lookatplayers
   Skills:
+  - addtag{tag=cmob} @self ~onSpawn              # 자연 스폰 마릿수 세기 (natural_spawns.sk)
+  - addtag{tag=cmobk_Rattlesnake} @self ~onSpawn
   # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
   - model{mid=rattlesnake} @self ~onSpawn
   - state{mid=rattlesnake;s=appear;li=0;lo=3} @self ~onSpawn

@@ -26,6 +26,8 @@ Grizzly:
   - lookatplayers
   - randomlookaround
   Skills:
+  - addtag{tag=cmob} @self ~onSpawn              # 자연 스폰 마릿수 세기 (natural_spawns.sk)
+  - addtag{tag=cmobk_Grizzly} @self ~onSpawn
   # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생)
   - model{mid=grizzly;s=1.1} @self ~onSpawn
   - state{mid=grizzly;s=appear;li=0;lo=3} @self ~onSpawn

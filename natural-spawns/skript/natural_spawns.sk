@@ -1,0 +1,458 @@
+# 커스텀 몹 자연 스폰 (Skript 2.17 이상, Paper 26.3, MythicMobs)
+# 넣을 곳: plugins/Skript/scripts/natural_spawns.sk  ->  /sk reload natural_spawns
+# 함께 넣을 것: world/datapacks/자연스폰_데이터팩.zip (바이옴 태그), 몹 파일(Mobs/*.yml 의 cmob 표시)
+# 이 파일은 mythicmobs-tools/natural_spawns.py 가 RandomSpawns/*.yml 을 읽어 만든다. 직접 고치지 말고 그쪽을 고치세요.
+#
+# 4초마다 플레이어마다 둘레 24~48칸에 자리를 하나 골라, 그 월드의 규칙마다 확률(Chance)을 굴려
+# 바이옴이 맞으면 몹을 부른다. 규칙마다 마릿수 제한(mobsinradius)과 쿨타임(Cooldown)을 지킨다.
+# 많이/적게 나오게 하려면 아래 mult 를 바꾼다 (2 = 두 배). /자연스폰 끄기 · 켜기 · (상태 보기)
+
+options:
+	interval: 4 seconds
+	min_dist: 24
+	max_dist: 48
+	area_cap: 10
+	mult: 1
+
+on load:
+	delete {-cms::rules::*}
+	# Bison: overworld surface, minecraft:plains, minecraft:sunflower_plains, minecraft:meadow
+	set {-cms::mob::bisonplains} to "Bison"
+	set {-cms::key::bisonplains} to "Bison"
+	set {-cms::pos::bisonplains} to "surface"
+	set {-cms::chance::bisonplains} to 0.15
+	set {-cms::cool::bisonplains} to 20
+	set {-cms::cap::bisonplains} to 6
+	set {-cms::radius::bisonplains} to 96
+	set {-cms::ymax::bisonplains} to 320
+	set {-cms::dark::bisonplains} to 15
+	add "bisonplains" to {-cms::rules::overworld::*}
+	# BlueWhale: overworld water, minecraft:deep_ocean, minecraft:deep_cold_ocean, minecraft:deep_lukewarm_ocean
+	set {-cms::mob::bluewhaledeepocean} to "BlueWhale"
+	set {-cms::key::bluewhaledeepocean} to "BlueWhale"
+	set {-cms::pos::bluewhaledeepocean} to "water"
+	set {-cms::chance::bluewhaledeepocean} to 0.012
+	set {-cms::cool::bluewhaledeepocean} to 300
+	set {-cms::cap::bluewhaledeepocean} to 1
+	set {-cms::radius::bluewhaledeepocean} to 256
+	set {-cms::ymax::bluewhaledeepocean} to 320
+	set {-cms::dark::bluewhaledeepocean} to 15
+	add "bluewhaledeepocean" to {-cms::rules::overworld::*}
+	# ChorusGolem: end surface, minecraft:end_highlands, minecraft:end_midlands
+	set {-cms::mob::chorusgolemouterend} to "ChorusGolem"
+	set {-cms::key::chorusgolemouterend} to "ChorusGolem"
+	set {-cms::pos::chorusgolemouterend} to "surface"
+	set {-cms::chance::chorusgolemouterend} to 0.015
+	set {-cms::cool::chorusgolemouterend} to 120
+	set {-cms::cap::chorusgolemouterend} to 1
+	set {-cms::radius::chorusgolemouterend} to 128
+	set {-cms::ymax::chorusgolemouterend} to 320
+	set {-cms::dark::chorusgolemouterend} to 15
+	add "chorusgolemouterend" to {-cms::rules::end::*}
+	# Crocodile: overworld surface, minecraft:swamp, minecraft:mangrove_swamp
+	set {-cms::mob::crocodileswamp} to "Crocodile"
+	set {-cms::key::crocodileswamp} to "Crocodile"
+	set {-cms::pos::crocodileswamp} to "surface"
+	set {-cms::chance::crocodileswamp} to 0.15
+	set {-cms::cool::crocodileswamp} to 15
+	set {-cms::cap::crocodileswamp} to 3
+	set {-cms::radius::crocodileswamp} to 64
+	set {-cms::ymax::crocodileswamp} to 320
+	set {-cms::dark::crocodileswamp} to 15
+	add "crocodileswamp" to {-cms::rules::overworld::*}
+	# Crocodile: overworld water, minecraft:river, minecraft:swamp, minecraft:mangrove_swamp
+	set {-cms::mob::crocodileriver} to "Crocodile"
+	set {-cms::key::crocodileriver} to "Crocodile"
+	set {-cms::pos::crocodileriver} to "water"
+	set {-cms::chance::crocodileriver} to 0.08
+	set {-cms::cool::crocodileriver} to 20
+	set {-cms::cap::crocodileriver} to 3
+	set {-cms::radius::crocodileriver} to 64
+	set {-cms::ymax::crocodileriver} to 320
+	set {-cms::dark::crocodileriver} to 15
+	add "crocodileriver" to {-cms::rules::overworld::*}
+	# Deer: overworld surface, minecraft:cherry_grove, minecraft:birch_forest, minecraft:old_growth_birch_forest, minecraft:flower_forest, minecraft:forest, minecraft:meadow
+	set {-cms::mob::deerforest} to "Deer"
+	set {-cms::key::deerforest} to "Deer"
+	set {-cms::pos::deerforest} to "surface"
+	set {-cms::chance::deerforest} to 0.18
+	set {-cms::cool::deerforest} to 15
+	set {-cms::cap::deerforest} to 4
+	set {-cms::radius::deerforest} to 64
+	set {-cms::ymax::deerforest} to 320
+	set {-cms::dark::deerforest} to 15
+	add "deerforest" to {-cms::rules::overworld::*}
+	# Eagle: overworld surface, minecraft:windswept_hills, minecraft:windswept_gravelly_hills, minecraft:windswept_forest, minecraft:stony_peaks, minecraft:jagged_peaks, minecraft:meadow
+	set {-cms::mob::eaglemountain} to "Eagle"
+	set {-cms::key::eaglemountain} to "Eagle"
+	set {-cms::pos::eaglemountain} to "surface"
+	set {-cms::chance::eaglemountain} to 0.08
+	set {-cms::cool::eaglemountain} to 30
+	set {-cms::cap::eaglemountain} to 2
+	set {-cms::radius::eaglemountain} to 128
+	set {-cms::ymax::eaglemountain} to 320
+	set {-cms::dark::eaglemountain} to 15
+	add "eaglemountain" to {-cms::rules::overworld::*}
+	# Elephant: overworld surface, minecraft:savanna, minecraft:savanna_plateau, minecraft:windswept_savanna
+	set {-cms::mob::elephantsavanna} to "Elephant"
+	set {-cms::key::elephantsavanna} to "Elephant"
+	set {-cms::pos::elephantsavanna} to "surface"
+	set {-cms::chance::elephantsavanna} to 0.15
+	set {-cms::cool::elephantsavanna} to 20
+	set {-cms::cap::elephantsavanna} to 3
+	set {-cms::radius::elephantsavanna} to 96
+	set {-cms::ymax::elephantsavanna} to 320
+	set {-cms::dark::elephantsavanna} to 15
+	add "elephantsavanna" to {-cms::rules::overworld::*}
+	# EnderLeviathan: end surface, minecraft:end_highlands, minecraft:end_midlands, minecraft:small_end_islands, minecraft:end_barrens
+	set {-cms::mob::enderleviathanouterend} to "EnderLeviathan"
+	set {-cms::key::enderleviathanouterend} to "EnderLeviathan"
+	set {-cms::pos::enderleviathanouterend} to "surface"
+	set {-cms::chance::enderleviathanouterend} to 0.008
+	set {-cms::cool::enderleviathanouterend} to 300
+	set {-cms::cap::enderleviathanouterend} to 1
+	set {-cms::radius::enderleviathanouterend} to 200
+	set {-cms::ymax::enderleviathanouterend} to 320
+	set {-cms::dark::enderleviathanouterend} to 15
+	add "enderleviathanouterend" to {-cms::rules::end::*}
+	# Grizzly: overworld surface, minecraft:forest, minecraft:flower_forest, minecraft:birch_forest, minecraft:old_growth_birch_forest, minecraft:dark_forest
+	set {-cms::mob::grizzlyforest} to "Grizzly"
+	set {-cms::key::grizzlyforest} to "Grizzly"
+	set {-cms::pos::grizzlyforest} to "surface"
+	set {-cms::chance::grizzlyforest} to 0.08
+	set {-cms::cool::grizzlyforest} to 30
+	set {-cms::cap::grizzlyforest} to 2
+	set {-cms::radius::grizzlyforest} to 128
+	set {-cms::ymax::grizzlyforest} to 320
+	set {-cms::dark::grizzlyforest} to 15
+	add "grizzlyforest" to {-cms::rules::overworld::*}
+	# Mammoth: overworld surface, minecraft:snowy_plains, minecraft:snowy_taiga, minecraft:ice_spikes, minecraft:grove, minecraft:snowy_slopes
+	set {-cms::mob::mammothsnow} to "Mammoth"
+	set {-cms::key::mammothsnow} to "Mammoth"
+	set {-cms::pos::mammothsnow} to "surface"
+	set {-cms::chance::mammothsnow} to 0.15
+	set {-cms::cool::mammothsnow} to 20
+	set {-cms::cap::mammothsnow} to 3
+	set {-cms::radius::mammothsnow} to 96
+	set {-cms::ymax::mammothsnow} to 320
+	set {-cms::dark::mammothsnow} to 15
+	add "mammothsnow" to {-cms::rules::overworld::*}
+	# Moose: overworld surface, minecraft:taiga, minecraft:old_growth_pine_taiga, minecraft:old_growth_spruce_taiga, minecraft:snowy_taiga
+	set {-cms::mob::moosetaiga} to "Moose"
+	set {-cms::key::moosetaiga} to "Moose"
+	set {-cms::pos::moosetaiga} to "surface"
+	set {-cms::chance::moosetaiga} to 0.12
+	set {-cms::cool::moosetaiga} to 25
+	set {-cms::cap::moosetaiga} to 2
+	set {-cms::radius::moosetaiga} to 96
+	set {-cms::ymax::moosetaiga} to 320
+	set {-cms::dark::moosetaiga} to 15
+	add "moosetaiga" to {-cms::rules::overworld::*}
+	# Orca: overworld water, minecraft:cold_ocean, minecraft:deep_cold_ocean, minecraft:frozen_ocean, minecraft:deep_frozen_ocean
+	set {-cms::mob::orcacoldocean} to "Orca"
+	set {-cms::key::orcacoldocean} to "Orca"
+	set {-cms::pos::orcacoldocean} to "water"
+	set {-cms::chance::orcacoldocean} to 0.06
+	set {-cms::cool::orcacoldocean} to 40
+	set {-cms::cap::orcacoldocean} to 3
+	set {-cms::radius::orcacoldocean} to 96
+	set {-cms::ymax::orcacoldocean} to 320
+	set {-cms::dark::orcacoldocean} to 15
+	add "orcacoldocean" to {-cms::rules::overworld::*}
+	# Rattlesnake: overworld surface, minecraft:desert, minecraft:badlands, minecraft:eroded_badlands, minecraft:wooded_badlands
+	set {-cms::mob::rattlesnakedesert} to "Rattlesnake"
+	set {-cms::key::rattlesnakedesert} to "Rattlesnake"
+	set {-cms::pos::rattlesnakedesert} to "surface"
+	set {-cms::chance::rattlesnakedesert} to 0.18
+	set {-cms::cool::rattlesnakedesert} to 15
+	set {-cms::cap::rattlesnakedesert} to 3
+	set {-cms::radius::rattlesnakedesert} to 48
+	set {-cms::ymax::rattlesnakedesert} to 320
+	set {-cms::dark::rattlesnakedesert} to 15
+	add "rattlesnakedesert" to {-cms::rules::overworld::*}
+	# Salamander: overworld cave, minecraft:lush_caves
+	set {-cms::mob::salamanderlushcave} to "Salamander"
+	set {-cms::key::salamanderlushcave} to "Salamander"
+	set {-cms::pos::salamanderlushcave} to "cave"
+	set {-cms::chance::salamanderlushcave} to 0.25
+	set {-cms::cool::salamanderlushcave} to 10
+	set {-cms::cap::salamanderlushcave} to 4
+	set {-cms::radius::salamanderlushcave} to 32
+	set {-cms::ymax::salamanderlushcave} to 320
+	set {-cms::dark::salamanderlushcave} to 15
+	add "salamanderlushcave" to {-cms::rules::overworld::*}
+	# SeaLion: overworld surface, minecraft:beach, minecraft:stony_shore, minecraft:snowy_beach
+	set {-cms::mob::sealionbeach} to "SeaLion"
+	set {-cms::key::sealionbeach} to "SeaLion"
+	set {-cms::pos::sealionbeach} to "surface"
+	set {-cms::chance::sealionbeach} to 0.15
+	set {-cms::cool::sealionbeach} to 20
+	set {-cms::cap::sealionbeach} to 4
+	set {-cms::radius::sealionbeach} to 64
+	set {-cms::ymax::sealionbeach} to 320
+	set {-cms::dark::sealionbeach} to 15
+	add "sealionbeach" to {-cms::rules::overworld::*}
+	# SeraphGuardian: heaven surface, heaven:meadow
+	set {-cms::mob::seraphguardianheaven} to "SeraphGuardian"
+	set {-cms::key::seraphguardianheaven} to "SeraphGuardian"
+	set {-cms::pos::seraphguardianheaven} to "surface"
+	set {-cms::chance::seraphguardianheaven} to 0.02
+	set {-cms::cool::seraphguardianheaven} to 120
+	set {-cms::cap::seraphguardianheaven} to 1
+	set {-cms::radius::seraphguardianheaven} to 128
+	set {-cms::ymax::seraphguardianheaven} to 320
+	set {-cms::dark::seraphguardianheaven} to 15
+	add "seraphguardianheaven" to {-cms::rules::heaven::*}
+	# Shark: overworld water, minecraft:ocean, minecraft:deep_ocean, minecraft:warm_ocean, minecraft:lukewarm_ocean, minecraft:deep_lukewarm_ocean
+	set {-cms::mob::sharkocean} to "Shark"
+	set {-cms::key::sharkocean} to "Shark"
+	set {-cms::pos::sharkocean} to "water"
+	set {-cms::chance::sharkocean} to 0.1
+	set {-cms::cool::sharkocean} to 25
+	set {-cms::cap::sharkocean} to 2
+	set {-cms::radius::sharkocean} to 64
+	set {-cms::ymax::sharkocean} to 320
+	set {-cms::dark::sharkocean} to 15
+	add "sharkocean" to {-cms::rules::overworld::*}
+	# SkyLion: heaven surface, heaven:meadow
+	set {-cms::mob::skylionheaven} to "SkyLion"
+	set {-cms::key::skylionheaven} to "SkyLion"
+	set {-cms::pos::skylionheaven} to "surface"
+	set {-cms::chance::skylionheaven} to 0.08
+	set {-cms::cool::skylionheaven} to 30
+	set {-cms::cap::skylionheaven} to 2
+	set {-cms::radius::skylionheaven} to 96
+	set {-cms::ymax::skylionheaven} to 320
+	set {-cms::dark::skylionheaven} to 15
+	add "skylionheaven" to {-cms::rules::heaven::*}
+	# SkyManta: heaven surface, heaven:meadow
+	set {-cms::mob::skymantaheaven} to "SkyManta"
+	set {-cms::key::skymantaheaven} to "SkyManta"
+	set {-cms::pos::skymantaheaven} to "surface"
+	set {-cms::chance::skymantaheaven} to 0.15
+	set {-cms::cool::skymantaheaven} to 15
+	set {-cms::cap::skymantaheaven} to 3
+	set {-cms::radius::skymantaheaven} to 96
+	set {-cms::ymax::skymantaheaven} to 320
+	set {-cms::dark::skymantaheaven} to 15
+	add "skymantaheaven" to {-cms::rules::heaven::*}
+	# SnowLeopard: overworld surface, minecraft:snowy_slopes, minecraft:jagged_peaks, minecraft:frozen_peaks, minecraft:grove
+	set {-cms::mob::snowleopardpeaks} to "SnowLeopard"
+	set {-cms::key::snowleopardpeaks} to "SnowLeopard"
+	set {-cms::pos::snowleopardpeaks} to "surface"
+	set {-cms::chance::snowleopardpeaks} to 0.1
+	set {-cms::cool::snowleopardpeaks} to 25
+	set {-cms::cap::snowleopardpeaks} to 2
+	set {-cms::radius::snowleopardpeaks} to 96
+	set {-cms::ymax::snowleopardpeaks} to 320
+	set {-cms::dark::snowleopardpeaks} to 15
+	add "snowleopardpeaks" to {-cms::rules::overworld::*}
+	# TRex: overworld surface, minecraft:jungle, minecraft:sparse_jungle, minecraft:bamboo_jungle
+	set {-cms::mob::trexjungle} to "TRex"
+	set {-cms::key::trexjungle} to "TRex"
+	set {-cms::pos::trexjungle} to "surface"
+	set {-cms::chance::trexjungle} to 0.015
+	set {-cms::cool::trexjungle} to 240
+	set {-cms::cap::trexjungle} to 1
+	set {-cms::radius::trexjungle} to 192
+	set {-cms::ymax::trexjungle} to 320
+	set {-cms::dark::trexjungle} to 15
+	add "trexjungle" to {-cms::rules::overworld::*}
+	# Troodon: overworld deepcave, #minecraft:is_overworld
+	set {-cms::mob::troodoncave} to "Troodon"
+	set {-cms::key::troodoncave} to "Troodon"
+	set {-cms::pos::troodoncave} to "deepcave"
+	set {-cms::chance::troodoncave} to 0.15
+	set {-cms::cool::troodoncave} to 15
+	set {-cms::cap::troodoncave} to 4
+	set {-cms::radius::troodoncave} to 48
+	set {-cms::ymax::troodoncave} to 40
+	set {-cms::dark::troodoncave} to 7
+	add "troodoncave" to {-cms::rules::overworld::*}
+	# VoidJelly: end surface, minecraft:end_highlands, minecraft:end_midlands, minecraft:small_end_islands, minecraft:end_barrens
+	set {-cms::mob::voidjellyouterend} to "VoidJelly"
+	set {-cms::key::voidjellyouterend} to "VoidJelly"
+	set {-cms::pos::voidjellyouterend} to "surface"
+	set {-cms::chance::voidjellyouterend} to 0.1
+	set {-cms::cool::voidjellyouterend} to 15
+	set {-cms::cap::voidjellyouterend} to 4
+	set {-cms::radius::voidjellyouterend} to 64
+	set {-cms::ymax::voidjellyouterend} to 320
+	set {-cms::dark::voidjellyouterend} to 15
+	add "voidjellyouterend" to {-cms::rules::end::*}
+	# VoidStalker: end surface, minecraft:end_highlands, minecraft:end_midlands, minecraft:small_end_islands, minecraft:end_barrens
+	set {-cms::mob::voidstalkerouterend} to "VoidStalker"
+	set {-cms::key::voidstalkerouterend} to "VoidStalker"
+	set {-cms::pos::voidstalkerouterend} to "surface"
+	set {-cms::chance::voidstalkerouterend} to 0.08
+	set {-cms::cool::voidstalkerouterend} to 20
+	set {-cms::cap::voidstalkerouterend} to 2
+	set {-cms::radius::voidstalkerouterend} to 64
+	set {-cms::ymax::voidstalkerouterend} to 320
+	set {-cms::dark::voidstalkerouterend} to 15
+	add "voidstalkerouterend" to {-cms::rules::end::*}
+	# VolcanoTortoise: nether ground, minecraft:basalt_deltas
+	set {-cms::mob::volcanotortoisedeltas} to "VolcanoTortoise"
+	set {-cms::key::volcanotortoisedeltas} to "VolcanoTortoise"
+	set {-cms::pos::volcanotortoisedeltas} to "ground"
+	set {-cms::chance::volcanotortoisedeltas} to 0.008
+	set {-cms::cool::volcanotortoisedeltas} to 300
+	set {-cms::cap::volcanotortoisedeltas} to 1
+	set {-cms::radius::volcanotortoisedeltas} to 200
+	set {-cms::ymax::volcanotortoisedeltas} to 320
+	set {-cms::dark::volcanotortoisedeltas} to 15
+	add "volcanotortoisedeltas" to {-cms::rules::nether::*}
+
+# 월드 이름 끝으로 종류를 고른다 (기본 월드 이름이 world 가 아니어도 된다)
+function cmsKind(w: world) :: text:
+	set {_n} to "%{_w}%"
+	if {_n} contains "heaven":
+		return "heaven"
+	if {_n} ends with "_nether":
+		return "nether"
+	if {_n} ends with "_the_end":
+		return "end"
+	return "overworld"
+
+# 몹을 놓을 자리 찾기. 못 찾으면 아무것도 돌려주지 않는다.
+#   surface  하늘이 보이는 땅 위 (물, 용암, 나뭇잎 위는 안 됨)
+#   water    바다·강 물속 (물 3칸 이상)
+#   ground   플레이어 높이 근처의 땅 (네더)
+#   cave     하늘이 안 보이는 굴 바닥 / deepcave: 거기에 높이·어두움 조건
+function cmsSpot(p: player, pos: text, ymax: number, dark: number) :: location:
+	set {_w} to world of {_p}
+	set {_a} to random number between 0 and 360
+	set {_d} to random number between {@min_dist} and {@max_dist}
+	set {_x} to floor(x-coordinate of {_p} + {_d} * cos({_a})) + 0.5
+	set {_z} to floor(z-coordinate of {_p} + {_d} * sin({_a})) + 0.5
+	if {_pos} is "surface":
+		set {_b} to highest solid block at location({_x}, 64, {_z}, {_w})
+		set {_by} to floor(y-coordinate of {_b})
+		block at location({_x}, {_by}, {_z}, {_w}) is not passable
+		block at location({_x}, {_by}, {_z}, {_w}) is not water
+		block at location({_x}, {_by}, {_z}, {_w}) is not lava
+		"%type of block at location({_x}, {_by}, {_z}, {_w})%" does not contain "leaves"
+		block at location({_x}, {_by} + 1, {_z}, {_w}) is passable
+		block at location({_x}, {_by} + 1, {_z}, {_w}) is not water
+		block at location({_x}, {_by} + 1, {_z}, {_w}) is not lava
+		return location({_x}, {_by} + 1, {_z}, {_w})
+	if {_pos} is "water":
+		set {_y} to 66
+		loop 26 times:
+			set {_b} to block at location({_x}, {_y}, {_z}, {_w})
+			if {_b} is water:
+				if block at location({_x}, {_y} - 3, {_z}, {_w}) is water:
+					set {_res} to location({_x}, {_y} - 2, {_z}, {_w})
+				exit loop
+			if {_b} is not passable:
+				if {_b} is not ice:
+					exit loop
+			subtract 1 from {_y}
+		return {_res}
+	# ground / cave / deepcave: 플레이어 높이 위 10칸부터 아래로 훑어 바닥을 찾는다
+	set {_y} to floor(y-coordinate of {_p}) + 10
+	loop 30 times:
+		if block at location({_x}, {_y}, {_z}, {_w}) is not passable:
+			if block at location({_x}, {_y} + 1, {_z}, {_w}) is passable:
+				if block at location({_x}, {_y} + 2, {_z}, {_w}) is passable:
+					if block at location({_x}, {_y} + 1, {_z}, {_w}) is not lava:
+						if block at location({_x}, {_y} + 1, {_z}, {_w}) is not water:
+							set {_res} to location({_x}, {_y} + 1, {_z}, {_w})
+							exit loop
+		subtract 1 from {_y}
+	{_res} is set
+	if {_pos} is not "ground":
+		# 굴: 머리 위가 막혀 있어야 한다
+		set {_top} to highest solid block at {_res}
+		floor(y-coordinate of {_top}) > y-coordinate of {_res} + 3
+	if {_pos} is "deepcave":
+		y-coordinate of {_res} <= {_ymax}
+		light level at {_res} <= {_dark}
+	return {_res}
+
+# 규칙의 몹이 둘레에 몇 마리 있나 (우두머리·따라오는 몹 모두)
+function cmsCount(l: location, r: text) :: number:
+	set {_c} to 0
+	set {_tag} to "cmobk_%{-cms::key::%{_r}%}%"
+	loop entities in radius {-cms::radius::%{_r}%} around {_l}:
+		if scoreboard tags of loop-entity contain {_tag}:
+			add 1 to {_c}
+	return {_c}
+
+# 몹 부르기: 그 자리 바이옴이 규칙의 바이옴 태그에 들 때만 바닐라 execute 가 mm 명령을 실행한다
+function cmsSpawn(p: player, l: location, r: text):
+	set {_x} to x-coordinate of {_l}
+	set {_y} to y-coordinate of {_l}
+	set {_z} to z-coordinate of {_l}
+	set {_yaw} to random integer between 0 and 359
+	execute console command "execute at %uuid of {_p}% positioned %{_x}% %{_y}% %{_z}% if biome ~ ~ ~ #cmspawn:%{_r}% run mm mobs spawn %{-cms::mob::%{_r}%}% 1 %world of {_l}%,%{_x}%,%{_y}%,%{_z}%,%{_yaw}%,0"
+
+function cmsTry(p: player):
+	set {_kind} to cmsKind(world of {_p})
+	set {_near} to 0
+	loop entities in radius 64 around {_p}:
+		if scoreboard tags of loop-entity contain "cmob":
+			add 1 to {_near}
+	{_near} < {@area_cap}
+	set {_now} to unix timestamp of now
+	set {_n} to 0
+	loop {-cms::rules::%{_kind}%::*}:
+		set {_r} to loop-value
+		set {_ok} to true
+		if {-cms::next::%{_r}%} is set:
+			if {-cms::next::%{_r}%} > {_now}:
+				set {_ok} to false
+		if {_ok} is true:
+			if chance of ({-cms::chance::%{_r}%} * {@mult}):
+				set {_pos} to {-cms::pos::%{_r}%}
+				if {_tried::%{_pos}%} is not set:
+					set {_tried::%{_pos}%} to true
+					set {_spot::%{_pos}%} to cmsSpot({_p}, {_pos}, {-cms::ymax::%{_r}%}, {-cms::dark::%{_r}%})
+				set {_l} to {_spot::%{_pos}%}
+				if {_l} is set:
+					set {_far} to true
+					loop all players in radius 16 around {_l}:
+						set {_far} to false
+					if {_far} is true:
+						if cmsCount({_l}, {_r}) < {-cms::cap::%{_r}%}:
+							cmsSpawn({_p}, {_l}, {_r})
+							add 1 to {_n}
+							set {_sent::%{_n}%} to {_r}
+							set {_at::%{_n}%} to {_l}
+	{_n} > 0
+	# 정말 나왔으면 (바이옴이 맞았으면) 그 규칙의 쿨타임을 건다
+	wait 3 ticks
+	loop {_n} times:
+		set {_k} to loop-number
+		set {_r} to {_sent::%{_k}%}
+		set {_tag} to "cmobk_%{-cms::key::%{_r}%}%"
+		loop entities in radius 4 around {_at::%{_k}%}:
+			if scoreboard tags of loop-entity contain {_tag}:
+				set {-cms::next::%{_r}%} to (unix timestamp of now) + {-cms::cool::%{_r}%}
+
+every {@interval}:
+	{-cms::off} is not set
+	loop all players:
+		if loop-player's gamemode is not spectator:
+			cmsTry(loop-player)
+
+command /자연스폰 [<text>]:
+	permission: op
+	trigger:
+		if arg-1 is "끄기":
+			set {-cms::off} to true
+			send "&e[자연스폰] 커스텀 몹 자연 스폰을 껐어요 (/자연스폰 켜기)"
+		else if arg-1 is "켜기":
+			delete {-cms::off}
+			send "&a[자연스폰] 커스텀 몹 자연 스폰을 켰어요"
+		else:
+			set {_k} to cmsKind(world of player)
+			set {_st} to "켜짐"
+			if {-cms::off} is set:
+				set {_st} to "꺼짐"
+			send "&6[자연스폰] &f%{_st}% &7· 지금 월드 종류: &e%{_k}% &7(규칙 %size of {-cms::rules::%{_k}%::*}%개)"
+			set {_c} to 0
+			loop entities in radius 64 around player:
+				if scoreboard tags of loop-entity contain "cmob":
+					add 1 to {_c}
+			send "&7주변 64칸 커스텀 몹 %{_c}%마리 (최대 {@area_cap}마리까지 더 부름)"

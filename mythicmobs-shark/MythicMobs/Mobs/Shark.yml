@@ -18,6 +18,8 @@ Shark:
   - attacker
   - players                   # 플레이어를 먼저 노린다
   Skills:
+  - addtag{tag=cmob} @self ~onSpawn              # 자연 스폰 마릿수 세기 (natural_spawns.sk)
+  - addtag{tag=cmobk_Shark} @self ~onSpawn
   # 모델 입히기 (idle, walk, death 는 BetterModel 이 알아서 재생.
   #  청크를 다시 불러오거나 서버를 껐다 켜도 모델은 BetterModel 이 알아서 되살린다)
   - model{mid=shark} @self ~onSpawn

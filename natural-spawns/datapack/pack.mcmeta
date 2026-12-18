@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "커스텀 몹 자연 스폰용 바이옴 태그 (cmspawn:*)",
+    "pack_format": 121,
+    "supported_formats": {
+      "min_inclusive": 121,
+      "max_inclusive": 999
+    },
+    "min_format": 121,
+    "max_format": 999
+  }
+}
