@@ -135,7 +135,7 @@ on right click on dragon egg:
 			execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:entity.warden.heartbeat hostile @s ~ ~ ~ 1 %0.5 + {_i} * 0.05%"
 			if {_i} is {_warn}:
 				send action bar "&5땅 밑에서 무언가가 솟아오른다..." to loop-player
-				set {-goldhold::%uuid of loop-player%} to now + 2.5
+				set {-goldhold::%uuid of loop-player%} to (unix timestamp of now) + 2.5
 		wait 1 second
 	# 깨어나는 순간: 큰 빛과 충격
 	sovParticle(player, {_s} ~ vector(0, 1, 0), "minecraft:explosion_emitter", "0 0 0 0 1")
