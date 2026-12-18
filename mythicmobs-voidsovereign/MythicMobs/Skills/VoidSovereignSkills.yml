@@ -28,7 +28,7 @@ VoidSovereign_Appear:
   - message{m="&5☠ 공허의 군주&f: ...알을 깨운 것이 너희냐. 끝의 끝을 보여 주마."} @PlayersInRadius{r=96}
 
 # ---------------------------------------------------------------- 기본 공격
-# 언월도 휘두르기 (attack 0.8초, 0.4초 = 8틱에 벰). 맞으면 2초 나약함
+# 낫 베기 (attack 0.8초, 0.4초 = 8틱에 벰). 맞으면 2초 나약함
 VoidSovereign_Slash:
   Skills:
   - state{mid=voidsovereign;s=attack;li=0;lo=1} @self
@@ -43,7 +43,7 @@ VoidSovereign_Slash:
   - potion{type=WEAKNESS;duration=40;level=0} @target
 
 # ---------------------------------------------------------------- 내리찍기
-# 언월도를 치켜들면(0.7초) 발밑에 보라 고리가 생기고, 0.9초에 내리찍어 6칸 안을 날려 버린다 (slam 1.6초)
+# 낫을 치켜들면(0.7초) 발밑에 보라 고리가 생기고, 0.9초에 내리찍어 6칸 안을 날려 버린다 (slam 1.6초)
 VoidSovereign_Slam:
   Cooldown: 7
   Conditions:
@@ -138,7 +138,7 @@ VoidSovereign_Rift-Strike:
   - potion{type=LEVITATION;duration=30;level=1} @PlayersNearOrigin{r=2.2}
 
 # ---------------------------------------------------------------- 공허 광선 (각성 뒤)
-# 언월도 끝에서 공허 구슬을 쏜다. 맞으면 피해 12 + 위더 3초
+# 낫 끝에서 공허 구슬을 쏜다. 맞으면 피해 12 + 위더 3초
 VoidSovereign_Beam:
   Cooldown: 6
   Conditions:

@@ -14,7 +14,7 @@
 - 등 뒤 고리: 흑요석 판 스물여섯 장이 이루는 큰 고리 (한 군데 부서진 틈) + 결정 마디 넷, 안쪽에 반대로 도는 십자 결정 판 넷.
 - 몸 둘레를 도는 결정 조각 셋.
 - 망토: 세 마디. 바깥은 검보라와 보라 가장자리 줄, 안감은 보라. 끝은 해져 있다.
-- 공허의 언월도: 띠를 감은 긴 자루, 결정이 박힌 목, 두 겹 초승달 날 (밝은 날 가장자리와 보라 물결 줄), 등 갈고리, 결정 추.
+- 공허의 큰 낫: 띠를 감은 3.7블록 자루를 세워 쥐고, 꼭대기에서 약 2블록 길이의 두 겹 초승달 날이 앞으로 뻗어 아래로 휜다\n  (날카로운 안쪽 날은 밝게, 바깥 등은 어둡게 보라 줄), 결정 박힌 목, 뒤쪽 가시, 결정 추.
 무늬는 점 대신 줄과 판 모양만 쓴다.
 """
 
@@ -324,8 +324,11 @@ for s, sd in (("l", -1), ("r", 1)):
         M.bone(f"claw_{s}{k}b", (ax + cx + 0.6, 20.5, cz + 0.6), (-25 if cz < 0 else 25, 0, 0), parent=f"claw_{s}{k}")
         M.cube(f"claw_{s}{k}b", f"claw_{s}{k}b", (ax + cx + 0.125, 17.5, cz + 0.125), (1, 3, 1), CRY_TIP)
 
-# ---------------------------------------------------------------- 공허의 언월도 (오른손, 앞 -Z 로 뻗음)
+# ---------------------------------------------------------------- 공허의 큰 낫 (오른손, 자루를 세워 쥠)
+# 가만히 있을 때 자루는 위아래로 서고, 꼭대기에서 날이 앞(-Z)으로 뻗어 아래로 휜다.
+# 날카로운 날은 휜 안쪽(아래, 군주 쪽), 바깥 등은 어둡고 보라 줄이 따라 흐른다.
 HX, HY = 12.5, 25.25
+TOP = HY + 38                                             # 자루 꼭대기
 M.bone("glaive", (HX, HY, 0), parent="hand_r")
 
 
@@ -333,52 +336,56 @@ def shaft(x, y, w, h):
     return "shaft_d" if (x + y) % 4 == 0 else "shaft"          # 비스듬히 감은 줄
 
 
-M.cube("glaive", "shaft", (HX - 0.75, HY - 0.75, -27), (1.5, 1.5, 39), {"*": shaft, "up": solid("shaft"), "down": solid("shaft_d")})
-for k, z in enumerate((-20, -12, -4, 5)):
-    M.cube("glaive", f"band{k}", (HX - 1, HY - 1, z), (2, 2, 1), PUR)
-M.cube("glaive", "neck", (HX - 1.5, HY - 1.5, -29.5), (3, 3, 2.5), OBS)
-M.cube("glaive", "neck_gem", (HX - 1.75, HY - 0.75, -29), (3.5, 1.5, 1.5), {"*": solid("cry"), "up": solid("cry_hi")})
-M.cube("glaive", "pommel", (HX - 1.5, HY - 1.5, 12), (3, 3, 3), CRY)
-for k, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
-    M.cube("glaive", f"prong{k}", (HX + dx * 1.5 - 0.5, HY + dy * 1.5 - 0.5, 11), (1, 1, 2), {"*": solid("pur_d")})
+M.cube("glaive", "shaft", (HX - 1, HY - 22, -1), (2, 60, 2), {"*": shaft, "up": solid("shaft"), "down": solid("shaft_d")})
+for k, y in enumerate((HY - 16, HY - 3, HY + 3, HY + 18, HY + 30)):
+    M.cube("glaive", f"band{k}", (HX - 1.25, y, -1.25), (2.5, 1, 2.5), PUR)
+M.cube("glaive", "collar", (HX - 1.75, TOP - 4, -1.75), (3.5, 4, 3.5), {"*": trimmed("obs_hi", "obs", "obs_d", "pur", [1, -2]),
+                                                                      "up": solid("obs_hi"), "down": solid("obs_dd")})
+M.cube("glaive", "collar_gem", (HX - 0.75, TOP - 3, -2.25), (1.5, 2, 0.5), {"*": solid("cry"), "north": solid("cry_hi")})
+M.cube("glaive", "cap", (HX - 1.25, TOP, -1.25), (2.5, 1.5, 2.5), OBS)
+M.cube("glaive", "cap_cry", (HX - 0.5, TOP + 1.5, -0.5), (1, 3, 1), CRY_TIP)
+M.cube("glaive", "pommel", (HX - 1.5, HY - 25.5, -1.5), (3, 3.5, 3), CRY)
+for k, (dx, dz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+    M.cube("glaive", f"prong{k}", (HX + dx * 1.5 - 0.5, HY - 23, dz * 1.5 - 0.5), (1, 2, 1), {"*": solid("pur_d")})
+
+BO_Z, BO_Y, BI_Z, BI_Y, BR = -12.0, TOP - 22.0, -16.0, TOP - 29.0, 24.0
 
 
-def crescent(z, y, west):
-    """초승달 날: 자루 끝에서 위로 솟아 앞으로 휜다. 바깥 가장자리 밝게, 안쪽에 보라 물결 줄."""
-    cz, cy = -31.0, HY + 4.0
-    r_out, r_in = 12.0, 8.5
-    ic_z, ic_y = -27.5, HY + 7.0
-    d = math.hypot(z - cz, y - cy)
-    if d > r_out or y < HY - 4 or z > -27:
+def scythe(z, y, west):
+    """큰 초승달 낫 날: 뿌리(자루 꼭대기)에서 앞으로 35칸 뻗으며 아래로 휘고 끝으로 갈수록 가늘어진다."""
+    if z > 1.5:
         return CLEAR
-    if math.hypot(z - ic_z, y - ic_y) < r_in:
+    d_out = BR - math.hypot(z - BO_Z, y - BO_Y)           # 바깥 등까지 거리
+    d_in = math.hypot(z - BI_Z, y - BI_Y) - BR            # 안쪽 날까지 거리
+    if d_out < 0 or d_in < 0 or y < TOP - 16:
         return CLEAR
-    if d > r_out - 1.1:
-        return "blade_hi"
-    if d > r_out - 2.0:
+    if d_in < 1.1:
+        return "blade_hi"                                 # 날카로운 안쪽 날
+    if d_out < 0.9:
+        return "obs_hi"                                   # 어두운 등
+    if d_in < 2.1:
         return "blade" if west else "blade_d"
-    if abs(d - (r_out - 3.6) - 0.8 * math.sin((y - cy) * 0.9)) < 0.55:
-        return "pur"
-    return "blade_d" if d < r_out - 5 else ("blade" if west else "blade_d")
+    if d_out < 2.4 and d_in > 1.6:
+        return "pur"                                      # 등을 따라 흐르는 보라 줄
+    return "blade_d" if (d_in > 3.5 and not west) else "blade"
 
 
 for k, xo in enumerate((-0.35, 0.35)):
-    M.cube("glaive", f"blade{k}", (HX + xo, HY - 4, -43), (0, 20, 16), plane_side(-43, HY + 16, crescent))
+    M.cube("glaive", f"blade{k}", (HX + xo, TOP - 16, -37), (0, 20, 39), plane_side(-37, TOP + 4, scythe))
 
 
-def hook(z, y, west):
-    """등 갈고리: 자루 아래로 짧게 휘어 뒤로 향한 날."""
-    t = (-27 - z) / 6.0
+def back_spike(z, y, west):
+    """뒤쪽 가시: 꼭대기에서 뒤(+Z)로 짧게 뻗어 위로 휜다."""
+    t = (z - 1.0) / 8.0
     if not (0 <= t <= 1):
         return CLEAR
-    mid = HY - 2.5 - 2.2 * t * t
-    if abs(y - mid) > 1.2 * (1 - t) + 0.3:
+    mid = TOP - 2 + 3.0 * t * t
+    if abs(y - mid) > 1.6 * (1 - t) + 0.3:
         return CLEAR
-    return "blade_hi" if y < mid - 0.4 else ("blade" if west else "blade_d")
+    return "blade_hi" if y > mid + 0.4 else ("blade" if west else "blade_d")
 
 
-M.cube("glaive", "hook", (HX, HY - 7, -33), (0, 6, 6), plane_side(-33, HY - 1, hook))
-M.cube("glaive", "spike", (HX - 0.5, HY - 0.5, -34), (1, 1, 5), {"*": solid("blade"), "north": solid("blade_hi")})
+M.cube("glaive", "spike", (HX, TOP - 5, 1), (0, 8, 8), plane_side(1, TOP + 3, back_spike))
 
 # ---------------------------------------------------------------- 머리: 공허 얼굴 투구 + 뿔
 M.bone("hi_head", (0, 51, 0), parent="body")
@@ -498,8 +505,8 @@ def claws(T, vals):
     return out
 
 
-GUARD_ARM = (28, 0, 6)                 # 언월도를 앞으로 낮게 겨눈 자세
-GUARD_GLV = rx(-18)
+GUARD_ARM = (28, 0, 6)                 # 낫을 앞으로 기울여 날이 앞을 향하게 든 자세
+GUARD_GLV = rx(-50)
 
 # idle: 둥실 떠서 숨 쉬듯, 어깨가 오르내리고 왕관·고리·결정이 천천히 돈다
 L = 6.0
@@ -538,12 +545,12 @@ M.anim("walk", L, "loop", {
     ("arm_l2", "rotation"): wave(L, lambda p: rx(18 + 6 * S(p, 0.2)), 8),
 }, "catmullrom")
 
-# attack: 언월도를 오른쪽 뒤로 크게 당겼다가(0.3초) 0.4초에 왼쪽으로 휘두르고, 몸이 따라 돈다
+# attack: 낫을 머리 위로 치켜들었다가(0.3초) 0.4초에 앞으로 크게 베어 내리고, 몸이 따라 돈다
 T = [0, 0.3, 0.4, 0.55, 0.8, 1.0]
 M.anim("attack", 1.0, "once", {
-    ("arm_r", "rotation"): keys(T, [GUARD_ARM, (75, 0, 65), (60, -60, -10), (50, -65, -15), (40, -30, 0), GUARD_ARM]),
-    ("arm_r2", "rotation"): keys(T, [rx(10), rx(25), rx(0), rx(0), rx(5), rx(10)]),
-    ("glaive", "rotation"): keys(T, [GUARD_GLV, (0, 55, 0), (-10, -40, 0), (-10, -45, 0), (-12, -20, 0), GUARD_GLV]),
+    ("arm_r", "rotation"): keys(T, [GUARD_ARM, (150, 0, 25), (55, 0, -15), (40, 0, -20), (35, 0, -5), GUARD_ARM]),
+    ("arm_r2", "rotation"): keys(T, [rx(10), rx(20), rx(0), rx(0), rx(5), rx(10)]),
+    ("glaive", "rotation"): keys(T, [GUARD_GLV, rx(-160), rx(-125), rx(-120), rx(-90), GUARD_GLV]),
     ("body", "rotation"): keys(T, [Z, (-4, -40, 0), (6, 35, 0), (6, 40, 0), (3, 15, 0), Z]),
     ("hi_head", "rotation"): keys(T, [Z, (0, 25, 0), (0, -20, 0), (0, -22, 0), (0, -8, 0), Z]),
     ("arm_l", "rotation"): keys(T, [Z, (25, 0, -30), (-10, 0, -25), (-12, 0, -25), (-5, 0, -15), Z]),
@@ -554,12 +561,12 @@ M.anim("attack", 1.0, "once", {
     **claws(T, [0, 10, 25, 25, 10, 0]),
 }, "catmullrom")
 
-# slam: 두 손으로 언월도를 머리 위로 치켜들었다가(0.7초) 0.9초에 땅을 내리찍는다
+# slam: 두 손으로 낫을 머리 위로 치켜들었다가(0.7초) 0.9초에 땅을 내리찍는다
 T = [0, 0.7, 0.85, 0.9, 1.2, 1.6]
 M.anim("slam", 1.6, "once", {
     ("arm_r", "rotation"): keys(T, [GUARD_ARM, (178, 0, -12), (100, 0, -5), (40, 0, 0), (45, 0, 0), GUARD_ARM]),
     ("arm_r2", "rotation"): keys(T, [rx(10), rx(0), rx(0), rx(0), rx(0), rx(10)]),
-    ("glaive", "rotation"): keys(T, [GUARD_GLV, rx(-55), rx(-65), rx(-78), rx(-78), GUARD_GLV]),
+    ("glaive", "rotation"): keys(T, [GUARD_GLV, rx(-160), rx(-150), rx(-145), rx(-145), GUARD_GLV]),
     ("arm_l", "rotation"): keys(T, [Z, (172, 0, 12), (100, 0, 10), (45, 0, 10), (50, 0, 10), Z]),
     ("body", "rotation"): keys(T, [Z, rx(16), rx(-10), rx(-30), rx(-26), Z]),
     ("root", "position"): keys(T, [Z, py(6), py(2), py(-4), py(-3), Z]),
@@ -581,6 +588,7 @@ M.anim("rift", 2.0, "once", {
     ("body", "rotation"): keys(T, [Z, rx(10), rx(14), rx(10), Z]),
     ("root", "position"): keys(T, [Z, py(6), py(9), py(7), Z]),
     ("arm_r", "rotation"): keys(T, [GUARD_ARM, (10, 0, 20), (8, 0, 25), (10, 0, 20), GUARD_ARM]),
+    ("glaive", "rotation"): keys(T, [GUARD_GLV, rx(-15), rx(-15), rx(-15), GUARD_GLV]),
     **{k: v for k, v in claws(T, [0, -25, 45, 40, 0]).items() if k[0].startswith("claw_l")},
     **spins(2.0, 3, -2, 12),
     **drift(2.0, 18, 8, 2),
@@ -592,7 +600,7 @@ M.anim("vortex", 2.5, "once", {
     ("arm_l", "rotation"): keys(T, [Z, (85, 0, 25), (90, 0, 30), (90, 0, 30), Z]),
     ("arm_r", "rotation"): keys(T, [GUARD_ARM, (85, 0, -25), (90, 0, -30), (90, 0, -30), GUARD_ARM]),
     ("arm_l2", "rotation"): keys(T, [rx(16), rx(10), rx(5), rx(5), rx(16)]),
-    ("glaive", "rotation"): keys(T, [GUARD_GLV, (0, 60, 0), (0, 70, 0), (0, 70, 0), GUARD_GLV]),
+    ("glaive", "rotation"): keys(T, [GUARD_GLV, (-90, 0, 25), (-95, 0, 30), (-95, 0, 30), GUARD_GLV]),
     ("body", "rotation"): keys(T, [Z, rx(-12), rx(-15), rx(-15), Z]),
     ("hi_head", "rotation"): keys(T, [Z, rx(-10), rx(-12), rx(-12), Z]),
     ("root", "position"): keys(T, [Z, py(10), py(12), py(12), Z]),
@@ -616,6 +624,7 @@ T = [0, 0.8, 1.6, 2.4, 3.0]
 M.anim("awaken", 3.0, "once", {
     ("arm_l", "rotation"): keys(T, [Z, (20, 0, -80), (30, 0, -95), (25, 0, -85), Z]),
     ("arm_r", "rotation"): keys(T, [GUARD_ARM, (20, 0, 80), (30, 0, 95), (25, 0, 85), GUARD_ARM]),
+    ("glaive", "rotation"): keys(T, [GUARD_GLV, (-20, 0, -80), (-30, 0, -95), (-25, 0, -85), GUARD_GLV]),
     ("hi_head", "rotation"): keys(T, [Z, rx(30), rx(38), rx(30), Z]),
     ("body", "rotation"): keys(T, [Z, rx(14), rx(18), rx(14), Z]),
     ("root", "position"): keys(T, [Z, py(10), py(14), py(12), Z]),
@@ -639,13 +648,14 @@ M.anim("hurt", 0.4, "once", {
     ("cape3", "rotation"): keys(T, [rx(-3), rx(-6), rx(-14), rx(-3)]),
 })
 
-# appear: 공허 아래에서 천천히 솟아올라 두 팔을 벌리고 언월도를 겨눈다 (3초)
+# appear: 공허 아래에서 천천히 솟아올라 두 팔을 벌리고 낫을 든다 (3초)
 T = [0, 1.2, 2.0, 2.6, 3.0]
 M.anim("appear", 3.0, "once", {
     ("root", "position"): keys(T, [py(-74), py(-24), py(4), py(2), Z]),
     ("body", "rotation"): keys(T, [rx(30), rx(20), rx(-6), Z, Z]),
     ("arm_l", "rotation"): keys(T, [Z, (10, 0, -20), (20, 0, -70), (15, 0, -50), Z]),
     ("arm_r", "rotation"): keys(T, [Z, (10, 0, 20), (20, 0, 70), (15, 0, 50), GUARD_ARM]),
+    ("glaive", "rotation"): keys(T, [Z, rx(-10), (-20, 0, -70), (-15, 0, -50), GUARD_GLV]),
     ("hi_head", "rotation"): keys(T, [rx(40), rx(25), rx(-15), rx(-5), Z]),
     ("cape", "rotation"): keys(T, [rx(20), rx(10), rx(-20), rx(-10), rx(-5)]),
     ("cape3", "rotation"): keys(T, [rx(30), rx(15), rx(-25), rx(-10), rx(-3)]),
@@ -660,7 +670,7 @@ M.anim("death", 3.5, "hold", {
     ("body", "rotation"): keys(T, [Z, rx(10), rx(30), rx(35), rx(35)]),
     ("hi_head", "rotation"): keys(T, [Z, rx(20), rx(40), rx(45), rx(45)]),
     ("arm_r", "rotation"): keys(T, [GUARD_ARM, (40, 0, 10), (20, 0, 20), (15, 0, 20), (15, 0, 20)]),
-    ("glaive", "rotation"): keys(T, [GUARD_GLV, rx(-40), rx(-80), rx(-85), rx(-85)]),
+    ("glaive", "rotation"): keys(T, [GUARD_GLV, rx(-70), rx(-95), rx(-100), rx(-100)]),
     ("arm_l", "rotation"): keys(T, [Z, (20, 0, -10), (10, 0, -20), (10, 0, -20), (10, 0, -20)]),
     ("ring", "rotation"): keys(T, [Z, rz(-30), rz(-40), rz(-40), rz(-40)]),
     ("ring", "position"): keys(T, [Z, py(-4), py(-12), py(-16), py(-16)]),
