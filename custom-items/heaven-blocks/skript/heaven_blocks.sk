@@ -56,7 +56,7 @@ on load:
 	set {-hb::needitem::marble::1} to calcite
 	set {-hb::needcount::marble::1} to 8
 	set {-hb::needname::marble::1} to "방해석"
-	set {-hb::needitem::marble::2} to nether quartz
+	set {-hb::needitem::marble::2} to quartz
 	set {-hb::needcount::marble::2} to 1
 	set {-hb::needname::marble::2} to "네더 석영"
 	add "marble_bricks" to {-hb::ids::*}

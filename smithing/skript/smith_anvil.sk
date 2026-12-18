@@ -389,7 +389,6 @@ function smithStationItem(i: item) :: boolean:
 command /대장간 [<player>]:
 	aliases: /대장장이모루, /모루
 	permission: op
-	permission message: &c오피만 쓸 수 있어요
 	trigger:
 		if arg-1 is set:
 			set {_p} to arg-1
@@ -635,7 +634,9 @@ function smithMake(p: player, station: entity, v: text):
 		set {_secs} to {-smith::stime::%{_id}%}
 	smithStart({_station})
 	send action bar "&6%{_name}%&6 벼리는 중... (%{_secs}%초)" to {_p}
-	wait {_secs} seconds
+	# 숫자 변수를 바로 "초"로 못 읽어서 글자로 만들어 시간으로 바꾼다
+	set {_wait} to "%{_secs}% seconds" parsed as timespan
+	wait {_wait}
 	# 그사이 회수되었거나 smithStop 으로 멈췄으면 끝 (재료는 이미 빠졌다)
 	smithBusy({_station}) is true
 	smithDone({_station})

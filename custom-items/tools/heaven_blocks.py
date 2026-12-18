@@ -366,7 +366,7 @@ def tex_starlight():
 BLOCKS = [
     ("cloud", "구름 블록", tex_cloud, 8, [("white wool", 8), ("feather", 1)], "뭉게뭉게 솟은 구름을 굳힌 블록"),
     ("cloud_bricks", "구름 벽돌", tex_cloud_bricks, 4, [("@cloud", 4)], "구름 블록을 반듯하게 다듬어 쌓은 벽돌"),
-    ("marble", "천상 대리석", tex_marble, 8, [("calcite", 8), ("nether quartz", 1)], "금빛 결이 흐르는 하얀 대리석"),
+    ("marble", "천상 대리석", tex_marble, 8, [("calcite", 8), ("quartz", 1)], "금빛 결이 흐르는 하얀 대리석"),
     ("marble_bricks", "천상 대리석 벽돌", tex_marble_bricks, 4, [("@marble", 4)], "크게 깎아 쌓은 대리석 마름돌"),
     ("marble_chiseled", "깎은 천상 대리석", tex_marble_chiseled, 4, [("@marble_bricks", 4), ("gold ingot", 1)],
      "가운데에 금빛 해 문양을 새겼다"),
@@ -382,7 +382,7 @@ BLOCKS = [
 ]
 
 # 바닐라 재료의 한글 이름 (메뉴·README 에 쓴다)
-VAN_KO = {"white wool": "흰색 양털", "feather": "깃털", "calcite": "방해석", "nether quartz": "네더 석영",
+VAN_KO = {"white wool": "흰색 양털", "feather": "깃털", "calcite": "방해석", "quartz": "네더 석영",
           "gold ingot": "금 주괴", "light blue dye": "하늘색 염료", "lapis lazuli": "청금석", "gold nugget": "금 조각"}
 
 

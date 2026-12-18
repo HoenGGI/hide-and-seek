@@ -810,7 +810,7 @@ every 1 second:
 \t\t\tsend "&d[매화 무사] &f세트 효과: &b힘 I, 매화도 스킬 쿨타임 -20%%, 무사의 각오" to {{_p}}
 \t\t\texecute console command "execute at %{{_p}}% run playsound minecraft:block.cherry_leaves.place player @a ~ ~ ~ 1 0.7"
 \t\tapply potion effect of strength of tier 1 for 3 seconds to {{_p}}:
-\t\t\thide particles
+\t\t\thide the effect's particles
 \t\t# 무사의 각오
 \t\tif health of {{_p}} <= max health of {{_p}} * {{@last_stand_hp}}:
 \t\t\tset {{_now}} to unix timestamp of now

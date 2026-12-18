@@ -37,7 +37,7 @@ every 1 second:
 			send "&d[매화 무사] &f세트 효과: &b힘 I, 매화도 스킬 쿨타임 -20%%, 무사의 각오" to {_p}
 			execute console command "execute at %{_p}% run playsound minecraft:block.cherry_leaves.place player @a ~ ~ ~ 1 0.7"
 		apply potion effect of strength of tier 1 for 3 seconds to {_p}:
-			hide particles
+			hide the effect's particles
 		# 무사의 각오
 		if health of {_p} <= max health of {_p} * {@last_stand_hp}:
 			set {_now} to unix timestamp of now

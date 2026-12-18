@@ -156,7 +156,7 @@ on load:
 	set {-cookfood::name::cod_stew} to "대구탕"
 	set {-cookfood::time::cod_stew} to 8 seconds
 	set {-cookfood::timetext::cod_stew} to "8초"
-	set {-cookfood::need::cod_stew::1} to 2 of raw cod
+	set {-cookfood::need::cod_stew::1} to 2 of cod
 	set {-cookfood::needname::cod_stew::1} to "생대구 2"
 	set {-cookfood::need::cod_stew::2} to 1 of potato
 	set {-cookfood::needname::cod_stew::2} to "감자 1"
@@ -168,7 +168,7 @@ on load:
 	set {-cookfood::name::salmon_chowder} to "연어 크림수프"
 	set {-cookfood::time::salmon_chowder} to 10 seconds
 	set {-cookfood::timetext::salmon_chowder} to "10초"
-	set {-cookfood::need::salmon_chowder::1} to 2 of raw salmon
+	set {-cookfood::need::salmon_chowder::1} to 2 of salmon
 	set {-cookfood::needname::salmon_chowder::1} to "생연어 2"
 	set {-cookfood::need::salmon_chowder::2} to 1 of potato
 	set {-cookfood::needname::salmon_chowder::2} to "감자 1"
@@ -184,7 +184,7 @@ on load:
 	set {-cookfood::timetext::fish_spicy_stew} to "10초"
 	set {-cookfood::need::fish_spicy_stew::1} to 2 of tropical fish
 	set {-cookfood::needname::fish_spicy_stew::1} to "열대어 2"
-	set {-cookfood::need::fish_spicy_stew::2} to 1 of raw cod
+	set {-cookfood::need::fish_spicy_stew::2} to 1 of cod
 	set {-cookfood::needname::fish_spicy_stew::2} to "생대구 1"
 	set {-cookfood::need::fish_spicy_stew::3} to 1 of carrot
 	set {-cookfood::needname::fish_spicy_stew::3} to "당근 1"
@@ -314,14 +314,14 @@ on load:
 	set {-cookfood::name::grilled_cod} to "대구 구이"
 	set {-cookfood::time::grilled_cod} to 5 seconds
 	set {-cookfood::timetext::grilled_cod} to "5초"
-	set {-cookfood::need::grilled_cod::1} to 2 of raw cod
+	set {-cookfood::need::grilled_cod::1} to 2 of cod
 	set {-cookfood::needname::grilled_cod::1} to "생대구 2"
 	set {-cookfood::info::grilled_cod::1} to "&7배고픔 +3.5칸 · 포만감 +9"
 	set {-cookfood::desc::grilled_cod} to "&8소금만 뿌려 통째로 노릇하게 구운 대구"
 	set {-cookfood::name::salmon_steak} to "연어 스테이크"
 	set {-cookfood::time::salmon_steak} to 6 seconds
 	set {-cookfood::timetext::salmon_steak} to "6초"
-	set {-cookfood::need::salmon_steak::1} to 2 of raw salmon
+	set {-cookfood::need::salmon_steak::1} to 2 of salmon
 	set {-cookfood::needname::salmon_steak::1} to "생연어 2"
 	set {-cookfood::need::salmon_steak::2} to 1 of carrot
 	set {-cookfood::needname::salmon_steak::2} to "당근 1"
@@ -331,9 +331,9 @@ on load:
 	set {-cookfood::name::fish_skewer} to "생선 꼬치"
 	set {-cookfood::time::fish_skewer} to 6 seconds
 	set {-cookfood::timetext::fish_skewer} to "6초"
-	set {-cookfood::need::fish_skewer::1} to 1 of raw cod
+	set {-cookfood::need::fish_skewer::1} to 1 of cod
 	set {-cookfood::needname::fish_skewer::1} to "생대구 1"
-	set {-cookfood::need::fish_skewer::2} to 1 of raw salmon
+	set {-cookfood::need::fish_skewer::2} to 1 of salmon
 	set {-cookfood::needname::fish_skewer::2} to "생연어 1"
 	set {-cookfood::need::fish_skewer::3} to 1 of tropical fish
 	set {-cookfood::needname::fish_skewer::3} to "열대어 1"
@@ -345,7 +345,7 @@ on load:
 	set {-cookfood::name::fish_cutlet} to "생선까스"
 	set {-cookfood::time::fish_cutlet} to 6 seconds
 	set {-cookfood::timetext::fish_cutlet} to "6초"
-	set {-cookfood::need::fish_cutlet::1} to 2 of raw cod
+	set {-cookfood::need::fish_cutlet::1} to 2 of cod
 	set {-cookfood::needname::fish_cutlet::1} to "생대구 2"
 	set {-cookfood::need::fish_cutlet::2} to 2 of wheat
 	set {-cookfood::needname::fish_cutlet::2} to "밀 2"

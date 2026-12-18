@@ -87,7 +87,6 @@ function cookStationItemKind(i: item) :: text:
 
 command /조리기구 [<text>] [<player>]:
 	permission: op
-	permission message: &c오피만 쓸 수 있어요
 	trigger:
 		if arg-2 is set:
 			set {_p} to arg-2

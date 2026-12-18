@@ -42,7 +42,7 @@ ING = {
     "cocoa": ("cocoa beans", "코코아 콩"), "apple": ("apple", "사과"),
     "red_mushroom": ("red mushroom", "빨간 버섯"), "brown_mushroom": ("brown mushroom", "갈색 버섯"),
     "kelp": ("kelp", "켈프"), "dried_kelp": ("dried kelp", "말린 켈프"), "bamboo": ("bamboo", "대나무"),
-    "cod": ("raw cod", "생대구"), "salmon": ("raw salmon", "생연어"),
+    "cod": ("cod", "생대구"), "salmon": ("salmon", "생연어"),
     "tropical_fish": ("tropical fish", "열대어"), "pufferfish": ("pufferfish", "복어"),
     "bowl": ("bowl", "그릇"), "bottle": ("glass bottle", "유리병"),
 }

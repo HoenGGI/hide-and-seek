@@ -524,8 +524,7 @@ every 1 second:
 			apply potion effect of speed of tier 1 for 3 seconds to {_p}:
 				hide the effect's particles
 		if mobArmorHas({_p}, "nolevi") is true:
-			if {_p} has potion effect levitation:
-				remove levitation from {_p}
+			execute console command "effect clear %{_p}% minecraft:levitation"
 		if mobArmorHas({_p}, "jump1") is true:
 			apply potion effect of jump boost of tier 1 for 3 seconds to {_p}:
 				hide the effect's particles
