@@ -380,6 +380,12 @@ function giveCustomItem(p: player, key: text) :: boolean:
 	if {_key} is "생선까스":
 		execute console command "give %{_p}% minecraft:bread[minecraft:item_model=""food:fish_cutlet"",minecraft:custom_name={text:""생선까스"",color:""yellow"",italic:false},minecraft:lore=[{text:""철판 요리"",color:""gold"",italic:false},{text:"""",color:""gray"",italic:false},{text:"""",italic:false,extra:[{text:""배고픔  "",color:""dark_gray"",italic:false},{text:""+4칸"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""포만감  "",color:""dark_gray"",italic:false},{text:""+10"",color:""white"",italic:false}]},{text:"""",italic:false,extra:[{text:""효과  "",color:""dark_gray"",italic:false},{text:""성급함 I 30초"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""재료  "",color:""dark_gray"",italic:false},{text:""생대구 2, 밀 2"",color:""yellow"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""대구 살에 빵가루 옷을 입혀 바삭하게 튀겼다"",color:""gray"",italic:true}],minecraft:food={nutrition:8,saturation:10.0f},minecraft:consumable={consume_seconds:1.6f,animation:""eat"",sound:""minecraft:entity.generic.eat"",has_consume_particles:true,on_consume_effects:[{type:""minecraft:apply_effects"",effects:[{id:""minecraft:haste"",duration:600,amplifier:0}]}]},minecraft:max_stack_size=64,minecraft:custom_data={custom_food:{id:""fish_cutlet"",station:""griddle""}}] 1"
 		return true
+	if {_key} is "엔더양날도끼":
+		execute console command "give %{_p}% minecraft:netherite_axe[minecraft:item_model=""ender:ender_double_axe"",minecraft:custom_name={text:""엔더 양날도끼"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",color:""gray"",italic:false},{text:""공허에서 벼린 두 날의 도끼"",color:""gray"",italic:false},{text:""날끝을 따라 보라 빛줄이 흐른다"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:12.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""},{type:""minecraft:attack_speed"",amount:-3.1,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_speed""},{type:""minecraft:entity_interaction_range"",amount:0.5,operation:""add_value"",slot:""mainhand"",id:""ender:axe_reach""}],minecraft:enchantment_glint_override=false] 1"
+		return true
+	if {_key} is "엔더마법책":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""ender:ender_spellbook"",minecraft:custom_name={text:""엔더 마법책"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",color:""gray"",italic:false},{text:""펼친 책장 위에 엔드 수정이 떠 있다"",color:""gray"",italic:false},{text:""어느 손에 들어도 힘이 깃든다"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:max_health"",amount:4.0,operation:""add_value"",slot:""hand"",id:""ender:book_health""},{type:""minecraft:armor"",amount:2.0,operation:""add_value"",slot:""hand"",id:""ender:book_armor""},{type:""minecraft:entity_interaction_range"",amount:1.0,operation:""add_value"",slot:""hand"",id:""ender:book_reach""},{type:""minecraft:block_interaction_range"",amount:1.5,operation:""add_value"",slot:""hand"",id:""ender:book_block_reach""},{type:""minecraft:safe_fall_distance"",amount:3.0,operation:""add_value"",slot:""hand"",id:""ender:book_fall""}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1] 1"
+		return true
 	return false
 
 command /무기 [<text>] [<player>]:
@@ -395,6 +401,7 @@ command /무기 [<text>] [<player>]:
 			send "&e재료: &f사슴 가죽, 사슴 뿔, 방울뱀 허물, 방울뱀 독니, 불도롱뇽 점액, 불꽃 분비샘, 트로오돈 깃털, 트로오돈 낫발톱, 독수리 칼깃, 독수리 발톱, 바다사자 가죽, 바다사자 수염, 눈표범 모피, 눈표범 송곳니, 하늘가오리 날개막, 구름 결정, 들소 털가죽, 들소 뿔, 상어 가죽, 상어 이빨, 악어 비늘, 악어 골판, 회색곰 털가죽, 회색곰 발톱, 말코손바닥사슴 가죽, 손바닥 뿔, 하늘사자 갈기, 금빛 사자 심장, 코끼리 가죽, 코끼리 상아, 범고래 가죽, 범고래 등지느러미, 매머드 털가죽, 매머드 엄니, 수호자의 깃털, 후광 조각, 티렉스 비늘가죽, 폭군의 심장, 레비아탄 비늘, 공허의 핵, 공허 추적자 가죽, 위상 송곳니, 퍼퍼 갑판, 코러스 심장, 공허 해파리 갓, 해파리 결정, 고래수염 판, 심해 진주, 화산 등껍질 조각, 분화구 핵" to sender
 			send "&e갑옷: &f사냥꾼 투구, 사냥꾼 흉갑, 사냥꾼 각반, 사냥꾼 부츠, 설원 모피 투구, 설원 모피 흉갑, 설원 모피 각반, 설원 모피 부츠, 심해 투구, 심해 흉갑, 심해 각반, 심해 부츠, 천상 투구, 천상 흉갑, 천상 각반, 천상 부츠, 용암 투구, 용암 흉갑, 용암 각반, 용암 부츠, 폭군 투구, 폭군 흉갑, 폭군 각반, 폭군 부츠, 공허 걸음 투구, 공허 걸음 흉갑, 공허 걸음 각반, 공허 걸음 부츠, 매화 무사 투구, 매화 무사 흉갑, 매화 무사 각반, 매화 무사 부츠" to sender
 			send "&e음식: &f감자 수프, 당근 수프, 단호박죽, 채소 스튜, 미역국, 비트 수프, 버섯 전골, 열매 잼, 핫초코, 발광 열매 차, 대구탕, 연어 크림수프, 생선 매운탕, 복어 맑은탕, 감자전, 감자튀김, 호박전, 채소 꼬치, 버섯 꼬치, 열매 팬케이크, 초코 크레페, 사과 파이, 켈프 부각, 호떡, 대구 구이, 연어 스테이크, 생선 꼬치, 생선까스" to sender
+			send "&e엔더: &f엔더 양날도끼, 엔더 마법책" to sender
 			send "&7무기·장비 전부: /무기 전부 [플레이어]  &7재료 전부: /무기 재료전부 [플레이어]  &7음식 전부: /무기 음식전부 [플레이어]" to sender
 			stop
 		set {_p} to arg-2
@@ -420,6 +427,8 @@ command /무기 [<text>] [<player>]:
 			set {_ok} to giveCustomItem({_p}, "성좌지팡이")
 			set {_ok} to giveCustomItem({_p}, "검은가죽장갑")
 			set {_ok} to giveCustomItem({_p}, "천사의날개")
+			set {_ok} to giveCustomItem({_p}, "엔더양날도끼")
+			set {_ok} to giveCustomItem({_p}, "엔더마법책")
 			send "&6[무기] &f%{_p}%에게 무기·장비를 전부 줬어요." to sender
 			stop
 		if {_key} is "재료전부":

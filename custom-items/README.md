@@ -13,6 +13,7 @@
 | 매화 무사 갑옷 (매화 검령 전리품, 3D 투구 + 금 햇살 후광, 256x128 갑옷 그림, 세트 효과) | `musha-armor/` | `musha:helmet` 등, 입은 모습 `musha:musha` |
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 우클릭 → 요리 메뉴) | `custom-food/` | `food:potato_soup` 등 |
 | 천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태) | `heaven-blocks/` | `heavenblocks:marble` 등 |
+| 엔더 장비 (엔더 양날도끼 · 엔더 마법책, 3D 모델 + 능력치만) | `ender-gear/` | `ender:ender_double_axe`, `ender:ender_spellbook` |
 
 
 ## 아이템 받기: `/무기` (Skript)
@@ -54,5 +55,6 @@ python3 custom-items/tools/musha_armor.py  # 매화 무사 갑옷 (3D 투구 모
 python3 custom-items/tools/mob_armor.py     # 몹 갑옷 세트 아이콘 + 입은 모습 + 리소스팩 + mob_armor.sk -> custom-items/mob-armor/ (세트와 레시피는 armor_recipes.py)
 python3 custom-items/tools/foods.py         # 커스텀 음식 텍스처 + 리소스팩 + 요리 메뉴 cooking_food.sk -> custom-items/custom-food/
 python3 custom-items/tools/heaven_blocks.py # 천국 블록 텍스처 + 리소스팩 + heaven_blocks.sk -> custom-items/heaven-blocks/
+python3 custom-items/tools/ender_gear.py    # 엔더 양날도끼 · 엔더 마법책 3D 모델 + 리소스팩 + give 줄 -> custom-items/ender-gear/
 python3 custom-items/tools/make_give.py     # 아이템 지급 명령어 스크립트 -> custom-items/give/give_items.sk (README 의 /give 줄로 만듦)
 ```
