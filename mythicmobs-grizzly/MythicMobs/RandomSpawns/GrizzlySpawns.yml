@@ -11,9 +11,9 @@ GrizzlyForest:
   - old_growth_birch_forest
   - dark_forest
   PositionType: LAND
-  Chance: 0.008
+  Chance: 0.08                # 스폰 시도마다 8%
   Priority: 1
-  Cooldown: 300                # 한 번 나오면 5분 동안 다시 안 나옴
+  Cooldown: 30                # 한 번 나오면 30초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Grizzly;a=<2;r=128} true
   - outside true               # 동굴 안에서는 안 나옴

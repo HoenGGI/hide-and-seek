@@ -9,9 +9,9 @@ SkyLionHeaven:
   MobType: SkyLion
   Worlds: world_heaven_heaven
   PositionType: LAND
-  Chance: 0.01
+  Chance: 0.08                # 스폰 시도마다 8%
   Priority: 1
-  Cooldown: 120
+  Cooldown: 30                # 한 번 나오면 30초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=SkyLion;a=<2;r=96} true
   - outside true

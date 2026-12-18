@@ -64,7 +64,7 @@
 
 ## 자연 스폰
 
-- 네더(`world_nether`)의 현무암 삼각주(`basalt_deltas`) 땅 위 (확률 0.2%)
+- 네더(`world_nether`)의 현무암 삼각주(`basalt_deltas`) 땅 위 (확률 0.8%)
 - 주변 200칸에 한 마리도 없을 때만 나옵니다. 쿨타임 600초.
 - 확률(`Chance`), 바이옴(`Biomes`), 최대 마릿수(`mobsinradius`의 `a=`), 쿨타임(`Cooldown`, 초)을 바꿔 조절하세요. 네더 월드 이름이 `world_nether`가 아니면 `Worlds:`를 바꾸세요.
 

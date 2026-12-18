@@ -11,8 +11,8 @@ VoidStalkerOuterEnd:
   - small_end_islands
   - end_barrens
   PositionType: LAND
-  Chance: 0.008
+  Chance: 0.08                # 스폰 시도마다 8%
   Priority: 1
-  Cooldown: 60
+  Cooldown: 20                # 한 번 나오면 20초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=VoidStalker;a=<2;r=64} true

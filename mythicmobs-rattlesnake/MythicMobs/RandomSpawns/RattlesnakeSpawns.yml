@@ -10,9 +10,9 @@ RattlesnakeDesert:
   - eroded_badlands
   - wooded_badlands
   PositionType: LAND
-  Chance: 0.03
+  Chance: 0.18                # 스폰 시도마다 18%
   Priority: 1
-  Cooldown: 60
+  Cooldown: 15                # 한 번 나오면 15초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Rattlesnake;a=<3;r=48} true
   - outside true               # 동굴 안에서는 안 나옴

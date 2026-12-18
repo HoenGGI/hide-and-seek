@@ -10,9 +10,9 @@ SnowLeopardPeaks:
   - frozen_peaks
   - grove
   PositionType: LAND
-  Chance: 0.01
+  Chance: 0.1                 # 스폰 시도마다 10%
   Priority: 1
-  Cooldown: 120
+  Cooldown: 25                # 한 번 나오면 25초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=SnowLeopard;a=<2;r=96} true
   - outside true

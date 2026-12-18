@@ -13,9 +13,9 @@ DeerForest:
   - forest
   - meadow
   PositionType: LAND
-  Chance: 0.02
+  Chance: 0.18                # 스폰 시도마다 18%
   Priority: 1
-  Cooldown: 90
+  Cooldown: 15                # 한 번 나오면 15초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Deer,DeerFollower;a=<4;r=64} true
   - outside true

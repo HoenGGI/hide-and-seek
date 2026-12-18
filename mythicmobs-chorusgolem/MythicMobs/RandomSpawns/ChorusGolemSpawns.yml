@@ -9,8 +9,8 @@ ChorusGolemOuterEnd:
   - end_highlands
   - end_midlands
   PositionType: LAND
-  Chance: 0.003
+  Chance: 0.015               # 스폰 시도마다 1.5%
   Priority: 1
-  Cooldown: 300
+  Cooldown: 120               # 한 번 나오면 120초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=ChorusGolem;a=<1;r=128} true

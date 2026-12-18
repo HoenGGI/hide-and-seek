@@ -8,9 +8,9 @@ SalamanderLushCave:
   Biomes:
   - lush_caves
   Reason: NATURAL              # 스포너 몹은 바꾸지 않음
-  Chance: 0.08
+  Chance: 0.25                # 스폰 시도마다 25%
   Priority: 1
-  Cooldown: 30
+  Cooldown: 10                # 한 번 나오면 10초 동안 다시 안 나옴
   Conditions:
   - outside false
   - mobsinradius{types=Salamander;a=<4;r=32} true

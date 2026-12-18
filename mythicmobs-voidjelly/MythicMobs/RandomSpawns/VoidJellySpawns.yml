@@ -11,8 +11,8 @@ VoidJellyOuterEnd:
   - small_end_islands
   - end_barrens
   PositionType: LAND
-  Chance: 0.01
+  Chance: 0.1                 # 스폰 시도마다 10%
   Priority: 1
-  Cooldown: 60
+  Cooldown: 15                # 한 번 나오면 15초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=VoidJelly;a=<4;r=64} true

@@ -10,9 +10,9 @@ TRexJungle:
   - sparse_jungle
   - bamboo_jungle
   PositionType: LAND
-  Chance: 0.004
+  Chance: 0.015               # 스폰 시도마다 1.5%
   Priority: 1
-  Cooldown: 600                # 한 번 나오면 10분 동안 다시 안 나옴
+  Cooldown: 240               # 한 번 나오면 240초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=TRex;a=<1;r=192} true
   - outside true

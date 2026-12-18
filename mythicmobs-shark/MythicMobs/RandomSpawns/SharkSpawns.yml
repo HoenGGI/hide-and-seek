@@ -11,8 +11,8 @@ SharkOcean:
   - lukewarm_ocean
   - deep_lukewarm_ocean
   PositionType: SEA            # 물속에서만
-  Chance: 0.02
+  Chance: 0.1                 # 스폰 시도마다 10%
   Priority: 1
-  Cooldown: 120
+  Cooldown: 25                # 한 번 나오면 25초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Shark;a=<2;r=64} true

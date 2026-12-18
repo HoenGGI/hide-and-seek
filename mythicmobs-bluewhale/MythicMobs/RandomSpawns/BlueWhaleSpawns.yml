@@ -10,8 +10,8 @@ BlueWhaleDeepOcean:
   - deep_cold_ocean
   - deep_lukewarm_ocean
   PositionType: SEA
-  Chance: 0.003
+  Chance: 0.012               # 스폰 시도마다 1.2%
   Priority: 1
-  Cooldown: 900                # 한 번 나오면 15분 동안 다시 안 나옴
+  Cooldown: 300               # 한 번 나오면 300초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=BlueWhale;a=<1;r=256} true

@@ -11,8 +11,8 @@ OrcaColdOcean:
   - frozen_ocean
   - deep_frozen_ocean
   PositionType: SEA            # 물속에서만
-  Chance: 0.006
+  Chance: 0.06                # 스폰 시도마다 6%
   Priority: 1
-  Cooldown: 180
+  Cooldown: 40                # 한 번 나오면 40초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Orca,OrcaFollower;a=<3;r=96} true

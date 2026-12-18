@@ -12,8 +12,8 @@ EnderLeviathanOuterEnd:
   - small_end_islands
   - end_barrens
   PositionType: LAND
-  Chance: 0.002
+  Chance: 0.008               # 스폰 시도마다 0.8%
   Priority: 1
-  Cooldown: 600
+  Cooldown: 300               # 한 번 나오면 300초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=EnderLeviathan;a=<1;r=200} true

@@ -9,9 +9,9 @@ SeraphGuardianHeaven:
   MobType: SeraphGuardian
   Worlds: world_heaven_heaven
   PositionType: LAND
-  Chance: 0.005
+  Chance: 0.02                # 스폰 시도마다 2%
   Priority: 1
-  Cooldown: 300
+  Cooldown: 120               # 한 번 나오면 120초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=SeraphGuardian;a=<1;r=128} true
   - outside true

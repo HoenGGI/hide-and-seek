@@ -10,9 +10,9 @@ BisonPlains:
   - sunflower_plains
   - meadow
   PositionType: LAND
-  Chance: 0.02
+  Chance: 0.15                # 스폰 시도마다 15%
   Priority: 1
-  Cooldown: 120                # 한 번 나오면 120초 동안 다시 안 나옴
+  Cooldown: 20                # 한 번 나오면 20초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Bison,BisonFollower;a=<6;r=96} true
   - outside true               # 동굴 안에서는 안 나옴

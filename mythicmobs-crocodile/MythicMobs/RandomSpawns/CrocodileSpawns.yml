@@ -8,9 +8,9 @@ CrocodileSwamp:
   - swamp
   - mangrove_swamp
   PositionType: LAND
-  Chance: 0.03
+  Chance: 0.15                # 스폰 시도마다 15%
   Priority: 1
-  Cooldown: 60
+  Cooldown: 15                # 한 번 나오면 15초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Crocodile;a=<3;r=64} true
   - outside true
@@ -24,8 +24,8 @@ CrocodileRiver:
   - swamp
   - mangrove_swamp
   PositionType: SEA            # 물속에서
-  Chance: 0.01
+  Chance: 0.08                # 스폰 시도마다 8%
   Priority: 1
-  Cooldown: 120
+  Cooldown: 20                # 한 번 나오면 20초 동안 다시 안 나옴
   Conditions:
   - mobsinradius{types=Crocodile;a=<3;r=64} true

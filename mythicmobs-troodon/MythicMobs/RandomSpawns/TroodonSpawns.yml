@@ -6,9 +6,9 @@ TroodonCave:
   MobType: Troodon
   Worlds: world
   Reason: NATURAL              # 스포너 몹은 바꾸지 않음
-  Chance: 0.04
+  Chance: 0.15                # 스폰 시도마다 15%
   Priority: 1
-  Cooldown: 60
+  Cooldown: 15                # 한 번 나오면 15초 동안 다시 안 나옴
   Conditions:
   - outside false
   - height{h=-64to40} true
