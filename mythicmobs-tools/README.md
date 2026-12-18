@@ -30,6 +30,7 @@ python3 mythicmobs-tools/skylion.py      # -> mythicmobs-skylion/skylion.bbmodel
 python3 mythicmobs-tools/volcanotortoise.py  # -> mythicmobs-volcanotortoise/volcanotortoise.bbmodel, volcanotortoise.png
 python3 mythicmobs-tools/plumwraith.py   # -> mythicmobs-plumwraith/plumwraith.bbmodel, plumwraith.png (벚꽃 신사 보스)
 python3 mythicmobs-tools/voidsovereign.py  # -> mythicmobs-voidsovereign/voidsovereign.bbmodel, voidsovereign.png (엔드 최종 보스)
+python3 mythicmobs-tools/statues.py        # -> 신전 석상 (천국 heaven:angel_statue, 지옥 hell:demon_statue) 아이템 모델 + 리소스팩 zip. 그 뒤 make_heaven.py, make_hell_temple.py
 python3 mythicmobs-tools/cookpot.py      # -> mythicmobs-cookpot/cookpot.bbmodel, cookpot.png (조리 기구)
 python3 mythicmobs-tools/cookgriddle.py  # -> mythicmobs-cookgriddle/cookgriddle.bbmodel, cookgriddle.png (조리 기구)
 ```

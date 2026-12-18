@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "지옥 신전 석상 (hell:demon_statue)",
+    "pack_format": 46,
+    "supported_formats": {
+      "min_inclusive": 46,
+      "max_inclusive": 999
+    },
+    "min_format": 46,
+    "max_format": 999
+  }
+}

@@ -76,12 +76,13 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 천국문, 매화 부적, 종족 고르는 화면)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
         packs.append(("dimension-heaven", os.path.join(ROOT, "dimension-heaven", "천국_리소스팩.zip")))
         packs.append(("structure-cherry-shrine", os.path.join(ROOT, "structure-cherry-shrine", "벚꽃신사_리소스팩.zip")))
+        packs.append(("structure-nether-temple", os.path.join(ROOT, "structure-nether-temple", "지옥신전_리소스팩.zip")))
         packs.append(("race", os.path.join(ROOT, "race", "종족선택창_리소스팩.zip")))
         for folder, path in packs:
             with zipfile.ZipFile(path) as z:
@@ -228,9 +229,9 @@ def readme(mob_list, n_files):
     w("")
     w("| 내용 | 파일 | 자세한 설명 |")
     w("|---|---|---|")
-    w("| 천상 신전, 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음 | `dimension-heaven/README.md` |")
+    w("| 천상 신전 (+ 수호천사 석상), 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음, 석상 모델은 통합 리소스팩에 | `dimension-heaven/README.md` |")
     w("| 벚꽃 신사 (오버월드 벚나무 숲에서만) + 매화 검령 의식 | `벚꽃신사_데이터팩.zip`, `shrine_ritual.sk`, 매화 부적 그림은 통합 리소스팩에 | `structure-cherry-shrine/README.md` |")
-    w("| 지옥 신전 (네더, 용암 바다 높이) | `지옥신전_데이터팩.zip` · 찾기 `/minecraft:locate structure hell:temple` | `structure-nether-temple/README.md` |")
+    w("| 지옥 신전 (네더, 용암 바다 높이) + 문지기 석상 | `지옥신전_데이터팩.zip`, 석상 모델은 통합 리소스팩에 · 찾기 `/minecraft:locate structure hell:temple` | `structure-nether-temple/README.md` |")
     w("")
     w(f"### 커스텀 몹 ({len(mob_list)}종)")
     w("")

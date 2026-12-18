@@ -32,6 +32,9 @@ from heaven_structures import Build, mc, item, pool  # noqa: E402
 
 PACK = os.path.join(HERE, "datapack")
 ZIP = os.path.join(HERE, "지옥신전_데이터팩.zip")
+RP = os.path.join(HERE, "resourcepack")            # 석상 모델 (mythicmobs-tools/statues.py 가 채움)
+RP_ZIP = os.path.join(HERE, "지옥신전_리소스팩.zip")
+STATUE_SCALE = 2.0                                  # 석상 키 48칸 x 2.0 = 6블록
 NS = "hell"
 NAME = "temple"
 FORMAT = 121                       # 마인크래프트 26.3
@@ -330,6 +333,15 @@ def temple():
     t.set(C, y0 + 4, C, SOUL_FIRE)
     for x, z in ((14, 14), (16, 14), (14, 16), (16, 16)):
         t.set(x, y0 + 4, z, wall())
+
+    # ------------------------------------------------ 지붕 앞 두 귀퉁이의 문지기 석상 (바깥쪽으로 비스듬히 본다)
+    for cx, yaw in ((8, 135), (S - 9, 225)):
+        t.fill(cx - 1, top + 2, 7, cx + 1, top + 2, 9, BRICK)            # 3 x 3 받침
+        t.ring(cx - 1, top + 2, 7, cx + 1, 9, BRICK)
+        t.set(cx, top + 2, 8, CHIS)
+        for y in range(top + 3, top + 8):                                 # 몸통 자리에 보이지 않는 벽 (부딪히게)
+            t.set(cx, y, 8, mc("barrier"))
+        t.statue(cx, top + 3, 8, "hell:demon_statue", yaw, STATUE_SCALE, brightness=(0, 12))
     return t
 
 
@@ -414,6 +426,21 @@ HS.VAN_COLOR.update({
 for k in ("chain", "soul_fire", "_wall"):
     if k not in HS.SMALL:
         HS.SMALL = HS.SMALL + (k,)
+
+
+def zip_resourcepack():
+    """석상 모델 리소스팩 묶기 (모델은 mythicmobs-tools/statues.py 가 만든다)."""
+    with open(os.path.join(RP, "pack.mcmeta"), "w", encoding="utf-8") as f:
+        json.dump({"pack": {"description": "지옥 신전 석상 (hell:demon_statue)",
+                            "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
+                            "min_format": 46, "max_format": 999}}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    with zipfile.ZipFile(RP_ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        for root, _, names in os.walk(RP):
+            for n in sorted(names):
+                full = os.path.join(root, n)
+                z.write(full, os.path.relpath(full, RP))
+    print("saved", os.path.relpath(RP_ZIP))
 
 
 def main():

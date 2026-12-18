@@ -48,6 +48,10 @@ class Double(float):
     pass
 
 
+class Float(float):
+    pass
+
+
 class NList(list):
     def __init__(self, tag, items):
         super().__init__(items)
@@ -61,6 +65,8 @@ def _tag(v):
         return 4
     if isinstance(v, Double):
         return 6
+    if isinstance(v, Float):
+        return 5
     if isinstance(v, Int) or isinstance(v, int):
         return 3
     if isinstance(v, str):
@@ -80,6 +86,8 @@ def _payload(out, v):
         out.write(struct.pack(">i", v))
     elif t == 4:
         out.write(struct.pack(">q", v))
+    elif t == 5:
+        out.write(struct.pack(">f", v))
     elif t == 6:
         out.write(struct.pack(">d", v))
     elif t == 8:
@@ -163,6 +171,26 @@ class Build:
                           "blockPos": NList(3, [Int(x), Int(y), Int(z)]),
                           "nbt": {"id": "minecraft:villager", "PersistenceRequired": Byte(1)}})
 
+    def statue(self, x, y, z, model, yaw, scale, brightness=None):
+        """석상 (아이템 디스플레이에 3D 모델을 입힌 것). x, z 는 받침 가운데 칸, y 는 발이 닿는 높이.
+        모델(statues.py)은 발이 모델 좌표 y=-16 에 있으므로 디스플레이 중심을 1.5 x 배율만큼 올린다.
+        yaw: 바라보는 방향 (180 = 북쪽, 0 = 남쪽). 구조물이 돌아가 놓이면 함께 돈다."""
+        f = lambda v: Float(v)
+        nbt = {"id": "minecraft:item_display",
+               "item": {"id": "minecraft:paper", "count": Int(1), "components": {"minecraft:item_model": model}},
+               "item_display": "none",
+               "Rotation": NList(5, [f(yaw), f(0)]),
+               "view_range": f(2.0),
+               "transformation": {"left_rotation": NList(5, [f(0), f(0), f(0), f(1)]),
+                                  "right_rotation": NList(5, [f(0), f(0), f(0), f(1)]),
+                                  "translation": NList(5, [f(0), f(0), f(0)]),
+                                  "scale": NList(5, [f(scale), f(scale), f(scale)])}}
+        if brightness:
+            nbt["brightness"] = {"sky": Int(brightness[0]), "block": Int(brightness[1])}
+        cy = y + 1.5 * scale
+        self.ents.append({"pos": NList(6, [Double(x + 0.5), Double(cy), Double(z + 0.5)]),
+                          "blockPos": NList(3, [Int(x), Int(int(cy)), Int(z)]), "nbt": nbt})
+
     def to_nbt(self):
         """비어 있는 칸은 모두 공기로 채운다 (구조물 자리의 섬 흙을 걷어 낸다)."""
         sx, sy, sz = self.size
@@ -187,6 +215,9 @@ class Build:
             blocks.append(blk)
         return {"DataVersion": Int(DATA_VERSION), "size": NList(3, [Int(v) for v in self.size]),
                 "palette": NList(10, palette), "blocks": NList(10, blocks), "entities": NList(10, self.ents)}
+
+
+ANGEL_SCALE = 1.55                   # 석상 키 48칸 x 1.55 = 4.65블록 (받침 위 y 3 ~ 7.65, 천장 y 8)
 
 
 # ---------------------------------------------------------------- 천상 신전 (17 x 14 x 17)
@@ -219,11 +250,18 @@ def temple():
         t.set(x, 2, z, mc("quartz_stairs", facing={(7, 8): "east", (9, 8): "west", (8, 7): "south"}[(x, z)],
                           half="bottom", shape="straight", waterlogged=False))
     t.chest(8, 2, 10, "north", "temple")
-    for x, z in ((5, 5), (11, 5), (5, 11), (11, 11)):
+    for x, z in ((5, 5), (11, 5)):
         t.set(x, 7, z, LANTERN_HANG)
-    for x, z in ((4, 4), (12, 4), (4, 12), (12, 12)):         # 바닥 등불 받침
+    for x, z in ((4, 4), (12, 4)):                            # 바닥 등불 받침 (앞쪽)
         t.set(x, 2, z, hb("gilded_marble"))
         t.set(x, 3, z, LANTERN)
+    # 제단 뒤 양옆: 수호천사 석상 둘 (3 x 3 받침 위, 정문 쪽을 본다). 석상 모델은 mythicmobs-tools/statues.py
+    for cx in (5, 11):
+        t.fill(cx - 1, 2, 10, cx + 1, 2, 12, hb("marble_bricks"))
+        t.set(cx, 2, 11, hb("gilded_marble"))
+        for y in range(3, 7):
+            t.set(cx, y, 11, mc("barrier"))                     # 몸통 자리에 보이지 않는 벽 (부딪히게)
+        t.statue(cx, 3, 11, "heaven:angel_statue", 180, ANGEL_SCALE)
     return t
 
 
@@ -446,7 +484,7 @@ def preview(builders, path):
         W = (sx + sz) * a + 4
         H = (sx + sz) * a // 2 + sy * a + 4 * a
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        solid = {p for p, st in t.b.items() if st[0] != "minecraft:air"}
+        solid = {p for p, st in t.b.items() if st[0] not in ("minecraft:air", "minecraft:barrier")}
         order = sorted(solid, key=lambda p: (p[0] + p[2] + p[1], p[1]))
         for (x, y, z) in order:
             if (x + 1, y, z) in solid and (x, y + 1, z) in solid and (x, y, z + 1) in solid:
