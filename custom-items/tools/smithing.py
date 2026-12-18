@@ -116,7 +116,7 @@ def write_skript(sets, gives):
     w("#   /대장간 [플레이어]   (오피) 설치 아이템 '대장장이의 모루' 받기")
     w("#   설치 아이템을 바닥에 놓으면 모루(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.")
     w("#   모루 우클릭           -> 제작 메뉴 (왼쪽: 갑옷 6세트, 그 오른쪽 세로줄: 나머지 갑옷 세트, 맨 오른쪽 두 줄: 지팡이 5개(엘프만), 검 4자루)")
-    w("#   웅크리고 빈손 우클릭  -> 회수 (만드는 중에는 안 됨)")
+    w("#   웅크리고 빈손 우클릭, 또는 2초 안에 세 번 때리기  -> 회수 (만드는 중에는 안 됨)")
     w("#   메뉴에서 누르면 재료를 빼고 망치질 애니메이션 -> 시간이 다 되면 완성 애니메이션과 함께 아이템을 준다.")
     w("")
     w("options:")
@@ -211,10 +211,44 @@ function smithIsStation(e: entity) :: boolean:
 			return true
 	return false
 
+# 플레이어가 바라보는 4.5칸 안의 모루 (벽 너머는 안 됨). 없으면 아무것도 돌려주지 않는다
+function smithAimed(p: player) :: entity:
+	loop entities in radius 6 of location of {_p}:
+		if smithIsStation(loop-entity) is true:
+			add loop-entity to {_st::*}
+	if size of {_st::*} is 0:
+		stop
+	set {_e} to eye location of {_p}
+	set {_ex} to x-coordinate of {_e}
+	set {_ey} to y-coordinate of {_e}
+	set {_ez} to z-coordinate of {_e}
+	set {_yaw} to yaw of {_p}
+	set {_pitch} to pitch of {_p}
+	set {_vx} to -1 * sin({_yaw}) * cos({_pitch})
+	set {_vy} to -1 * sin({_pitch})
+	set {_vz} to cos({_yaw}) * cos({_pitch})
+	set {_d} to 0.3
+	while {_d} <= 4.5:
+		set {_px} to {_ex} + {_vx} * {_d}
+		set {_py} to {_ey} + {_vy} * {_d}
+		set {_pz} to {_ez} + {_vz} * {_d}
+		if block at location({_px}, {_py}, {_pz}, world of {_p}) is solid:
+			stop
+		loop {_st::*}:
+			set {_l} to location of loop-value
+			set {_dy} to {_py} - y-coordinate of {_l}
+			if {_dy} >= -0.1:
+				if {_dy} <= 1.3:
+					set {_dx} to {_px} - x-coordinate of {_l}
+					set {_dz} to {_pz} - z-coordinate of {_l}
+					if sqrt({_dx} * {_dx} + {_dz} * {_dz}) <= 0.65:
+						return loop-value
+		add 0.15 to {_d}
+
 
 # ---------------------------------------------------------------- 설치 아이템
 function smithStationGive(p: player):
-	execute console command "give %{_p}% minecraft:anvil[minecraft:custom_name={text:""대장장이의 모루"",color:""gold"",italic:false},minecraft:lore=[{text:""대장간 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 모루가 설치됩니다"",color:""dark_gray"",italic:false},{text:""우클릭: 갑옷·검·지팡이 만들기"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+	execute console command "give %{_p}% minecraft:anvil[minecraft:custom_name={text:""대장장이의 모루"",color:""gold"",italic:false},minecraft:lore=[{text:""대장간 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 모루가 설치됩니다"",color:""dark_gray"",italic:false},{text:""우클릭: 갑옷·검·지팡이 만들기"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭 또는 세 번 때리기: 회수"",color:""dark_gray"",italic:false}]]"
 
 function smithStationItem(i: item) :: boolean:
 	loop lore of {_i}:
@@ -265,6 +299,37 @@ on place of anvil:
 	loop entities in radius 0.95 of location({_x}, {_y} + 0.5, {_z}, {_w}):
 		if smithIsStation(loop-entity) is true:
 			execute console command "minecraft:tp %uuid of loop-entity% %{_x}% %{_y}% %{_z}% %{_yaw}% 0"
+
+
+# ---------------------------------------------------------------- 부수기 (세 번 때리기)
+# 바탕 갑옷 거치대가 투명이라 때려도 피해 이벤트가 오지 않는다. 그래서 팔을 휘두를 때마다
+# 바라보는 곳에 모루가 있는지 직접 찾고, 2초 안에 세 번 맞으면 부서지며 설치 아이템을 돌려준다.
+# (크리에이티브는 아이템을 주지 않음. 만드는 중에는 안 부서짐)
+on arm swing:
+	set {_s} to smithAimed(player)
+	{_s} is set
+	set {_id} to uuid of {_s}
+	{-smithhit::%{_id}%::gone} is not set
+	if smithBusy({_s}) is true:
+		send action bar "&c만드는 중에는 부술 수 없어요" to player
+		stop
+	if {-smithhit::%{_id}%::t} is set:
+		if difference between {-smithhit::%{_id}%::t} and now > 2 seconds:
+			delete {-smithhit::%{_id}%::n}
+	set {-smithhit::%{_id}%::t} to now
+	add 1 to {-smithhit::%{_id}%::n}
+	if {-smithhit::%{_id}%::n} < 3:
+		execute console command "execute at %{_id}% run playsound minecraft:block.anvil.hit block @a ~ ~0.5 ~ 0.7 1.3"
+		execute console command "execute at %{_id}% run particle minecraft:block{block_state:""minecraft:oak_log""} ~ ~0.6 ~ 0.3 0.3 0.3 0 12"
+		send action bar "&7모루 부수는 중 &f%{-smithhit::%{_id}%::n}%&7/3" to player
+		stop
+	set {-smithhit::%{_id}%::gone} to true
+	delete {-smithhit::%{_id}%::t}
+	delete {-smithhit::%{_id}%::n}
+	smithSignal({_s}, "PICKUP")
+	if player's gamemode is not creative:
+		smithStationGive(player)
+	send action bar "&a모루를 부숴서 돌려받았어요" to player
 
 
 # ---------------------------------------------------------------- 우클릭 / 회수
@@ -525,7 +590,7 @@ def write_docs(sets, gives):
     w("| 설치 아이템 받기 (오피) | `/대장간 [플레이어]` (`/모루`, `/대장장이모루`도 됨) |")
     w("| 설치 | 받은 아이템(이름이 붙은 모루)을 바닥에 놓기. 블록 대신 대장장이의 모루가 놓이고 놓은 사람을 바라봄 |")
     w("| 만들기 | 모루 우클릭 → 메뉴에서 아이템 누르기 (재료가 있으면 초록 ✔, 모자라면 빨강 ✘와 가진 개수/필요 개수) |")
-    w("| 회수 | 웅크리고 빈손으로 우클릭 (만드는 중에는 안 됨). 설치 아이템이 돌아옴 |")
+    w("| 회수 | 웅크리고 빈손으로 우클릭, 또는 2초 안에 세 번 때려서 부수기 (만드는 중에는 안 됨). 설치 아이템이 돌아옴 (크리에이티브로 부수면 안 돌아옴) |")
     w("")
     w("메뉴는 6줄 상자 화면입니다. 왼쪽은 한 줄에 갑옷 한 세트(세트 이름표 + 투구·흉갑·각반·부츠)로 여섯 세트, "
       f"그 오른쪽 세로줄은 {', '.join(x['name'] for x in sets[6:])} 세트(맨 위 이름표, 아래로 네 부위)입니다. "

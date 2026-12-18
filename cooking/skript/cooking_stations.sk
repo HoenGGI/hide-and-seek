@@ -7,7 +7,7 @@
 #   - /조리기구 가마솥|철판 [플레이어]  (오피) 설치 아이템 받기
 #   - 설치 아이템을 바닥에 놓으면 블록 대신 조리 기구(MythicMobs 몹)가 놓인다. 놓는 사람을 바라본다.
 #   - 조리 기구 우클릭        -> cookStationUse() 호출  <- 여기를 요리 시스템에 맞게 고치면 된다
-#   - 웅크리고 빈손 우클릭    -> 회수 (요리 중에는 안 됨)
+#   - 웅크리고 빈손 우클릭, 또는 2초 안에 세 번 때리기 -> 회수 (요리 중에는 안 됨)
 #
 # 요리 시스템에서 쓰는 함수 (station 은 우클릭한 조리 기구 엔티티)
 #   cookStart(station)          끓이기/볶기 애니메이션 시작. cookDone/cookStop 까지 계속 되풀이
@@ -62,13 +62,47 @@ function cookStationKind(e: entity) :: text:
 			return "griddle"
 	return ""
 
+# 플레이어가 바라보는 4.5칸 안의 조리 기구 (벽 너머는 안 됨). 없으면 아무것도 돌려주지 않는다
+function cookAimed(p: player) :: entity:
+	loop entities in radius 6 of location of {_p}:
+		if cookStationKind(loop-entity) is not "":
+			add loop-entity to {_st::*}
+	if size of {_st::*} is 0:
+		stop
+	set {_e} to eye location of {_p}
+	set {_ex} to x-coordinate of {_e}
+	set {_ey} to y-coordinate of {_e}
+	set {_ez} to z-coordinate of {_e}
+	set {_yaw} to yaw of {_p}
+	set {_pitch} to pitch of {_p}
+	set {_vx} to -1 * sin({_yaw}) * cos({_pitch})
+	set {_vy} to -1 * sin({_pitch})
+	set {_vz} to cos({_yaw}) * cos({_pitch})
+	set {_d} to 0.3
+	while {_d} <= 4.5:
+		set {_px} to {_ex} + {_vx} * {_d}
+		set {_py} to {_ey} + {_vy} * {_d}
+		set {_pz} to {_ez} + {_vz} * {_d}
+		if block at location({_px}, {_py}, {_pz}, world of {_p}) is solid:
+			stop
+		loop {_st::*}:
+			set {_l} to location of loop-value
+			set {_dy} to {_py} - y-coordinate of {_l}
+			if {_dy} >= -0.1:
+				if {_dy} <= 1.3:
+					set {_dx} to {_px} - x-coordinate of {_l}
+					set {_dz} to {_pz} - z-coordinate of {_l}
+					if sqrt({_dx} * {_dx} + {_dz} * {_dz}) <= 0.65:
+						return loop-value
+		add 0.15 to {_d}
+
 
 # ------------------------------------------------------------------ 설치 아이템
 function cookStationGive(p: player, kind: text):
 	if {_kind} is "pot":
-		execute console command "give %{_p}% minecraft:cauldron[minecraft:custom_name={text:""가마솥"",color:""gold"",italic:false},minecraft:lore=[{text:""조리 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 가마솥이 설치됩니다"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+		execute console command "give %{_p}% minecraft:cauldron[minecraft:custom_name={text:""가마솥"",color:""gold"",italic:false},minecraft:lore=[{text:""조리 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 가마솥이 설치됩니다"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭 또는 세 번 때리기: 회수"",color:""dark_gray"",italic:false}]]"
 	else if {_kind} is "griddle":
-		execute console command "give %{_p}% minecraft:smoker[minecraft:custom_name={text:""철판 화덕"",color:""gold"",italic:false},minecraft:lore=[{text:""조리 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 철판 화덕이 설치됩니다"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭: 회수"",color:""dark_gray"",italic:false}]]"
+		execute console command "give %{_p}% minecraft:smoker[minecraft:custom_name={text:""철판 화덕"",color:""gold"",italic:false},minecraft:lore=[{text:""조리 기구 · 설치형"",color:""gray"",italic:false},{text:""바닥에 놓으면 철판 화덕이 설치됩니다"",color:""dark_gray"",italic:false},{text:""웅크리고 빈손 우클릭 또는 세 번 때리기: 회수"",color:""dark_gray"",italic:false}]]"
 
 # 손에 든 아이템이 설치 아이템이면 "pot"/"griddle", 아니면 ""
 function cookStationItemKind(i: item) :: text:
@@ -139,6 +173,38 @@ on place of cauldron or smoker:
 	loop entities in radius 0.95 of location({_x}, {_y} + 0.5, {_z}, {_w}):
 		if cookStationKind(loop-entity) is not "":
 			execute console command "minecraft:tp %uuid of loop-entity% %{_x}% %{_y}% %{_z}% %{_yaw}% 0"
+
+
+# ---------------------------------------------------------------- 부수기 (세 번 때리기)
+# 바탕 갑옷 거치대가 투명이라 때려도 피해 이벤트가 오지 않는다. 그래서 팔을 휘두를 때마다
+# 바라보는 곳에 조리 기구가 있는지 직접 찾고, 2초 안에 세 번 맞으면 부서지며 설치 아이템을 돌려준다.
+# (크리에이티브는 아이템을 주지 않음. 요리 중에는 안 부서짐)
+on arm swing:
+	set {_s} to cookAimed(player)
+	{_s} is set
+	set {_id} to uuid of {_s}
+	{-cookhit::%{_id}%::gone} is not set
+	if cookStationBusy({_s}) is true:
+		send action bar "&c요리 중에는 부술 수 없어요" to player
+		stop
+	if {-cookhit::%{_id}%::t} is set:
+		if difference between {-cookhit::%{_id}%::t} and now > 2 seconds:
+			delete {-cookhit::%{_id}%::n}
+	set {-cookhit::%{_id}%::t} to now
+	add 1 to {-cookhit::%{_id}%::n}
+	if {-cookhit::%{_id}%::n} < 3:
+		execute console command "execute at %{_id}% run playsound minecraft:block.metal.hit block @a ~ ~0.5 ~ 0.7 1.3"
+		execute console command "execute at %{_id}% run particle minecraft:block{block_state:""minecraft:cobblestone""} ~ ~0.6 ~ 0.3 0.3 0.3 0 12"
+		send action bar "&7조리 기구 부수는 중 &f%{-cookhit::%{_id}%::n}%&7/3" to player
+		stop
+	set {-cookhit::%{_id}%::gone} to true
+	delete {-cookhit::%{_id}%::t}
+	delete {-cookhit::%{_id}%::n}
+	set {_kind} to cookStationKind({_s})
+	cookSignal({_s}, "PICKUP")
+	if player's gamemode is not creative:
+		cookStationGive(player, {_kind})
+	send action bar "&a조리 기구를 부숴서 돌려받았어요" to player
 
 
 # ------------------------------------------------------------------ 우클릭 / 회수

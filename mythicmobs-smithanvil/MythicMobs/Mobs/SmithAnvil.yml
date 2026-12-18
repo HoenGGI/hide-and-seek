@@ -13,7 +13,7 @@ SmithAnvil:
   Health: 20
   Options:
     Invisible: true
-    Invincible: true          # 때려도 부서지지 않음 (회수는 웅크리고 우클릭)
+    Invincible: true          # 피해는 안 받음. 부수기(세 번 때리기)와 회수는 스크립트가 한다
     HasGravity: false
     HasArms: false
     Marker: false             # 마커면 우클릭이 안 된다
