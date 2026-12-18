@@ -1,0 +1,258 @@
+# 공허의 군주 스킬
+# 애니메이션 시간과 맞춘 delay: 20틱 = 1초. 체력 기준: 1500 (80% = 1200, 66% = 1000, 50% = 750, 25% = 375)
+# 단계: caster.vs_phase  0 = 1단계, 1 = 각성(50% 아래), 2 = 종말(25% 아래)
+
+# ---------------------------------------------------------------- 등장
+# 공허 아래에서 천천히 솟아올라 두 팔을 벌린다 (appear 3초)
+VoidSovereign_Appear:
+  Skills:
+  - state{mid=voidsovereign;s=appear;li=0;lo=3} @self
+  - sound{s=entity.wither.spawn;v=2;p=0.5} @PlayersInRadius{r=96}
+  - effect:particles{p=reverse_portal;a=300;hs=3;vs=3;y=1;s=0.1} @self
+  - effect:particlering{p=dragon_breath;r=5;points=40;a=2;y=0.2} @self
+  - delay 40
+  - sound{s=block.end_portal.spawn;v=1.5;p=0.6} @PlayersInRadius{r=96}
+  - effect:particlering{p=portal;r=7;points=60;a=4;y=0.5} @self
+  - message{m="&5☠ 공허의 군주&f: ...알을 깨운 것이 너희냐. 끝의 끝을 보여 주마."} @PlayersInRadius{r=96}
+
+# ---------------------------------------------------------------- 기본 공격
+# 언월도 휘두르기 (attack 0.8초, 0.4초 = 8틱에 벰). 맞으면 2초 나약함
+VoidSovereign_Slash:
+  Skills:
+  - state{mid=voidsovereign;s=attack;li=0;lo=1} @self
+  - sound{s=entity.player.attack.sweep;v=2;p=0.5} @self
+  - delay 8
+  - effect:particles{p=sweep_attack;a=2;hs=0.5;y=1.2} @target
+  - effect:particles{p=reverse_portal;a=20;hs=0.6;vs=0.4;y=1.2;s=0.1} @target
+  - potion{type=WEAKNESS;duration=40;level=0} @target
+
+# ---------------------------------------------------------------- 내리찍기
+# 언월도를 치켜들면(0.7초) 발밑에 보라 고리가 생기고, 0.9초에 내리찍어 6칸 안을 날려 버린다 (slam 1.6초)
+VoidSovereign_Slam:
+  Cooldown: 7
+  Conditions:
+  - targetwithin{d=7} true
+  Skills:
+  - state{mid=voidsovereign;s=slam;li=0;lo=2} @self
+  - sound{s=entity.ravager.roar;v=1.5;p=0.6} @self
+  - effect:particlering{p=dragon_breath;r=6;points=48;a=1;y=0.2} @self
+  - delay 10
+  - effect:particlering{p=dragon_breath;r=6;points=48;a=1;y=0.2} @self
+  - delay 8
+  - sound{s=entity.generic.explode;v=2;p=0.6} @self
+  - sound{s=block.anvil.land;v=1.5;p=0.5} @self
+  - effect:particles{p=explosion;a=6;hs=3;vs=0.3;y=0.3} @self
+  - effect:particlering{p=reverse_portal;r=5;points=40;a=6;y=0.3} @self
+  - damage{a=18} @PlayersInRadius{r=6}
+  - throw{velocity=6;velocityY=6} @PlayersInRadius{r=6}
+
+# ---------------------------------------------------------------- 순간이동 베기
+# 멀리 있는 상대 곁으로 공허를 타고 건너가 바로 벤다 (blink 0.8초)
+VoidSovereign_Blink:
+  Cooldown: 8
+  Conditions:
+  - targetwithin{d=32} true
+  - targetwithin{d=6} false
+  Skills:
+  - state{mid=voidsovereign;s=blink;li=0;lo=2} @self
+  - effect:particles{p=portal;a=150;hs=1.5;vs=2;y=1.5} @self
+  - sound{s=entity.enderman.teleport;v=2;p=0.4} @self
+  - delay 8
+  - teleport{spreadh=3;spreadv=0} @target
+  - effect:particles{p=reverse_portal;a=150;hs=1.5;vs=2;y=1.5;s=0.05} @self
+  - sound{s=entity.enderman.teleport;v=2;p=0.5} @self
+  - delay 6
+  - skill{s=VoidSovereign_Slash} @self
+  - delay 8
+  - damage{a=10} @PlayersInRadius{r=3.5}
+
+# ---------------------------------------------------------------- 하늘 찢기
+# 왼손을 하늘로 들면 24칸 안 모든 상대 발밑에 보라 고리(표식)가 생기고, 1.5초 뒤 공허 조각이 떨어진다 (rift 2초)
+# 맞으면 피해 14 + 1.5초 동안 떠오름. 고리 밖으로 피하면 맞지 않는다.
+VoidSovereign_Rift:
+  Cooldown: 12
+  Conditions:
+  - targetwithin{d=24} true
+  Skills:
+  - state{mid=voidsovereign;s=rift;li=0;lo=3} @self
+  - sound{s=block.end_portal_frame.fill;v=2;p=0.5} @self
+  - sound{s=entity.elder_guardian.curse;v=0.6;p=1.4} @PlayersInRadius{r=24}
+  - delay 12
+  - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=24}
+
+VoidSovereign_Rift-Mark:
+  Skills:
+  - effect:particlering{p=dragon_breath;r=2;points=16;a=1;y=0.1} @origin
+
+VoidSovereign_Rift-Strike:
+  Skills:
+  - effect:particles{p=end_rod;a=40;hs=0.3;vs=6;y=6;s=0.02} @origin
+  - effect:particles{p=reverse_portal;a=80;hs=1;vs=0.6;y=0.5;s=0.1} @origin
+  - sound{s=entity.shulker_bullet.hit;v=2;p=0.5} @origin
+  - sound{s=entity.generic.explode;v=1;p=1.4} @origin
+  - damage{a=14} @PlayersNearOrigin{r=2.2}
+  - potion{type=LEVITATION;duration=30;level=1} @PlayersNearOrigin{r=2.2}
+
+# ---------------------------------------------------------------- 공허 광선 (각성 뒤)
+# 언월도 끝에서 공허 구슬을 쏜다. 맞으면 피해 12 + 위더 3초
+VoidSovereign_Beam:
+  Cooldown: 6
+  Conditions:
+  - variableequals{var=caster.vs_phase;value=0} false
+  - targetwithin{d=28} true
+  - targetwithin{d=5} false
+  Skills:
+  - state{mid=voidsovereign;s=attack;li=0;lo=1} @self
+  - sound{s=entity.shulker.shoot;v=2;p=0.5} @self
+  - delay 8
+  - projectile{onTick=VoidSovereign_Beam-Tick;onHit=VoidSovereign_Beam-Hit;onEnd=VoidSovereign_Beam-End;v=18;i=1;hR=1;vR=1;md=30;syo=2.5;sE=false;g=0} @target
+
+VoidSovereign_Beam-Tick:
+  Skills:
+  - effect:particles{p=dragon_breath;a=4;hs=0.15;vs=0.15;s=0.01} @origin
+  - effect:particles{p=reverse_portal;a=3;hs=0.1;vs=0.1;s=0} @origin
+
+VoidSovereign_Beam-Hit:
+  Skills:
+  - damage{a=12} @target
+  - potion{type=WITHER;duration=60;level=1} @target
+  - sound{s=entity.wither.shoot;v=1.5;p=0.6} @target
+
+VoidSovereign_Beam-End:
+  Skills:
+  - effect:particles{p=reverse_portal;a=40;hs=0.6;vs=0.6;s=0.1} @origin
+
+# ---------------------------------------------------------------- 소용돌이 (80% 아래)
+# 두 손을 앞으로 뻗어 공허의 소용돌이를 연다. 16칸 안 상대를 2초 동안 끌어당기다가 터뜨린다 (vortex 2.5초)
+# 터질 때 5칸 안이면 피해 22. 끌려가는 동안 반대로 달려 빠져나와야 한다.
+VoidSovereign_Vortex:
+  Cooldown: 20
+  Conditions:
+  - health{h=<1200} true
+  - playerwithin{d=16} true
+  Skills:
+  - state{mid=voidsovereign;s=vortex;li=0;lo=3} @self
+  - message{m="&5☠ 공허의 군주&f: 이리 오너라."} @PlayersInRadius{r=32}
+  - sound{s=block.portal.trigger;v=2;p=0.5} @PlayersInRadius{r=24}
+  - effect:particlering{p=portal;r=8;points=60;a=4;y=1} @self
+  - pull{velocity=2} @PlayersInRadius{r=16}
+  - delay 10
+  - effect:particlering{p=portal;r=6;points=50;a=4;y=1} @self
+  - pull{velocity=2} @PlayersInRadius{r=16}
+  - delay 10
+  - effect:particlering{p=portal;r=4;points=40;a=4;y=1} @self
+  - pull{velocity=2} @PlayersInRadius{r=16}
+  - delay 10
+  - effect:particlering{p=reverse_portal;r=2;points=30;a=4;y=1} @self
+  - pull{velocity=1.5} @PlayersInRadius{r=16}
+  - delay 10
+  - sound{s=entity.generic.explode;v=2;p=0.5} @self
+  - sound{s=entity.warden.sonic_boom;v=1.5;p=0.6} @self
+  - effect:particles{p=explosion_emitter;a=1;y=1} @self
+  - effect:particles{p=reverse_portal;a=300;hs=4;vs=2;y=1;s=0.3} @self
+  - damage{a=22} @PlayersInRadius{r=5}
+  - throw{velocity=8;velocityY=4} @PlayersInRadius{r=8}
+
+# ---------------------------------------------------------------- 공허의 그림자 (66% 아래)
+# 공허를 찢어 그림자 셋을 부른다 (주변에 셋 아래일 때만)
+VoidSovereign_Shades:
+  Cooldown: 30
+  Conditions:
+  - health{h=<1000} true
+  - mobsinradius{types=SovereignShade;a=<3;r=48} true
+  Skills:
+  - state{mid=voidsovereign;s=rift;li=0;lo=3} @self
+  - sound{s=entity.evoker.prepare_summon;v=2;p=0.5} @self
+  - delay 16
+  - summon{type=SovereignShade;amount=3;radius=6} @self
+  - effect:particles{p=reverse_portal;a=200;hs=5;vs=1;y=1;s=0.1} @self
+
+# ---------------------------------------------------------------- 각성 (50% 아래, 한 번)
+# 두 팔을 벌리고 고리가 크게 열린다. 3초 동안 피해를 거의 안 받고, 주변을 밀어내고, 그 뒤로 빨라진다 (awaken 3초)
+VoidSovereign_Awaken:
+  Conditions:
+  - health{h=<750} true
+  - variableequals{var=caster.vs_phase;value=0} true
+  Skills:
+  - setvariable{var=caster.vs_phase;value=1;type=INTEGER} @self
+  - state{mid=voidsovereign;s=awaken;li=0;lo=4} @self
+  - potion{type=RESISTANCE;duration=60;level=4} @self
+  - potion{type=SPEED;duration=999999;level=0} @self
+  - message{m="&5☠ 공허의 군주&f: ...이제야 눈을 뜨는구나. &d각성&f."} @PlayersInRadius{r=96}
+  - sound{s=entity.wither.spawn;v=2;p=0.7} @PlayersInRadius{r=96}
+  - effect:particles{p=reverse_portal;a=400;hs=4;vs=4;y=2;s=0.2} @self
+  - delay 20
+  - throw{velocity=10;velocityY=3} @PlayersInRadius{r=8}
+  - effect:particlering{p=dragon_breath;r=8;points=60;a=3;y=0.5} @self
+  - sound{s=entity.warden.sonic_boom;v=2;p=0.5} @self
+
+# ---------------------------------------------------------------- 종말 단계 (25% 아래, 한 번)
+VoidSovereign_Doom:
+  Conditions:
+  - health{h=<375} true
+  - variableequals{var=caster.vs_phase;value=1} true
+  Skills:
+  - setvariable{var=caster.vs_phase;value=2;type=INTEGER} @self
+  - state{mid=voidsovereign;s=awaken;li=0;lo=4} @self
+  - potion{type=RESISTANCE;duration=60;level=4} @self
+  - potion{type=STRENGTH;duration=999999;level=1} @self
+  - potion{type=SPEED;duration=999999;level=1} @self
+  - potion{type=DARKNESS;duration=100;level=0} @PlayersInRadius{r=64}
+  - message{m="&5☠ 공허의 군주&f: 모든 것은 결국 공허로 돌아간다. &5종말&f."} @PlayersInRadius{r=96}
+  - sound{s=entity.ender_dragon.growl;v=2;p=0.5} @PlayersInRadius{r=96}
+  - effect:particles{p=dragon_breath;a=400;hs=5;vs=3;y=2;s=0.05} @self
+
+# 종말 (종말 단계에서만): 표식이 세 번 연달아 떨어지고, 마지막에 크게 내리찍는다
+VoidSovereign_Cataclysm:
+  Cooldown: 25
+  Conditions:
+  - variableequals{var=caster.vs_phase;value=2} true
+  - targetwithin{d=32} true
+  Skills:
+  - state{mid=voidsovereign;s=rift;li=0;lo=3} @self
+  - message{m="&5☠ 종말이 내린다!"} @PlayersInRadius{r=48}
+  - sound{s=entity.ender_dragon.growl;v=2;p=0.7} @PlayersInRadius{r=48}
+  - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=32}
+  - delay 20
+  - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=32}
+  - delay 20
+  - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=32}
+  - delay 40
+  - skill{s=VoidSovereign_Slam} @self
+
+# ---------------------------------------------------------------- 그 밖
+# 48칸 안에 아무도 없으면 5초마다 체력 60 회복
+VoidSovereign_Rest:
+  Cooldown: 5
+  Conditions:
+  - playerwithin{d=48} false
+  Skills:
+  - heal{amount=60} @self
+  - effect:particles{p=portal;a=30;hs=1;vs=1.5;y=2} @self
+
+# 쓰러짐: 고리가 멈추고 공허 속으로 가라앉는다. 남은 그림자도 사라진다
+VoidSovereign_Death:
+  Skills:
+  - message{m="&5☠ 공허의 군주&f: ...끝에도... 끝이 있었던가..."} @PlayersInRadius{r=96}
+  - sound{s=entity.ender_dragon.death;v=1.5;p=0.8} @PlayersInRadius{r=96}
+  - sound{s=block.beacon.deactivate;v=2;p=0.5} @self
+  - effect:particles{p=reverse_portal;a=500;hs=4;vs=4;y=2;s=0.2} @self
+  - effect:particles{p=end_rod;a=80;hs=2;vs=4;y=2;s=0.05} @self
+  - remove @MobsInRadius{r=64;types=SovereignShade}
+
+# 엔드 몹 전리품 꾸러미: 엔더 레비아탄 두 몫, 코러스 골렘·공허 추적자·공허 해파리 한 몫씩
+# (각 몹의 *_Loot 스킬을 그대로 부르므로, mob_loot.py 로 전리품을 고치면 함께 바뀐다)
+VoidSovereign_Loot:
+  Skills:
+  - skill{s=Leviathan_Loot} @self
+  - skill{s=Leviathan_Loot} @self
+  - skill{s=ChorusGolem_Loot} @self
+  - skill{s=VoidStalker_Loot} @self
+  - skill{s=VoidJelly_Loot} @self
+
+# 공허의 그림자는 40초 뒤 흩어진다
+SovereignShade_Fade:
+  Skills:
+  - delay 800
+  - effect:particles{p=reverse_portal;a=50;hs=0.5;vs=0.5;y=0.5;s=0.1} @self
+  - remove @self

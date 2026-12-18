@@ -63,7 +63,8 @@ def mobs():
         note = "천국 전용" if heaven else ("요리 기구 (`cooking_stations.sk`와 함께)" if "요리 기구" in title
                                           else ("대장간 기구 (`smith_anvil.sk`와 함께)" if "대장간 기구" in title
                                                 else ("벚꽃 신사 보스 (`shrine_ritual.sk`와 함께, 자연 스폰 없음)" if "신사 보스" in title
-                                                      else ("네더 보스" if "world_nether" in spawns else ""))))
+                                                      else ("엔드 최종 보스 (`void_sovereign.sk`와 함께, 드래곤 알 의식, 자연 스폰 없음)" if "엔드 최종 보스" in title
+                                                            else ("네더 보스" if "world_nether" in spawns else "")))))
         out.append({"dir": os.path.basename(d), "name": name, "heaven": heaven, "note": note,
                     "id": internal, "bbmodel": bb, "ymls": ymls})
     return out
@@ -121,6 +122,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "realm", "skript", "realm.sk"), "plugins/Skript/scripts/realm.sk")
         add(os.path.join(ROOT, "race", "skript", "race.sk"), "plugins/Skript/scripts/race.sk")
         add(os.path.join(ROOT, "shop", "skript", "shop.sk"), "plugins/Skript/scripts/shop.sk")
+        add(os.path.join(ROOT, "mythicmobs-voidsovereign", "skript", "void_sovereign.sk"), "plugins/Skript/scripts/void_sovereign.sk")
         add(os.path.join(ROOT, "spawn-village", "spawn_village.schem"), "plugins/WorldEdit/schematics/spawn_village.schem")
     return buf.getvalue()
 
@@ -190,7 +192,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식 (.sk)")
     w("   plugins/WorldEdit/schematics/    스폰 마을 설계도 (spawn_village.schem, 직접 붙여 넣어야 생김)")
     w("   world/datapacks/                 이펙트·천국 차원·벚꽃 신사 데이터팩 (.zip 그대로 둠)")
     w("   ```")

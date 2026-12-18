@@ -1,0 +1,193 @@
+# 공허의 군주 소환 의식과 보상 (Skript 2.17 이상, Paper 26.3, MythicMobs 의 VoidSovereign 필요)
+# 넣을 곳: plugins/Skript/scripts/void_sovereign.sk  ->  /sk reload void_sovereign
+#
+# 부르기: 엔드에서 '공허의 핵'(엔더 레비아탄 전리품)을 손에 들고 드래곤 알을 우클릭한다.
+#         알은 순간이동하지 않고, 공허의 핵 하나가 쓰인다. 6초 동안 땅이 울리다가 알 근처 땅 위에서 군주가 솟아오른다.
+#         군주는 한 번에 하나만 (엔드에 이미 있으면 부를 수 없다).
+# 보상:   군주를 한 번이라도 때린 사람 모두에게 {@reward}G (shop.sk 의 돈. shop.sk 가 없으면 변수만 쌓인다)
+#         + MythicMobs 전리품 (네더의 별, 네더라이트, 엔드 몹 전리품 꾸러미 등)
+# 공허로 떨어뜨리기 꼼수 막기: 군주가 높이 0 아래로 떨어지면 처음 솟아오른 자리로 돌아간다.
+#
+# 명령어 (오피)
+#   /공허군주          지금 엔드에 군주가 있는지, 지금까지 쓰러진 횟수
+#   /공허군주 소환     내 자리에 군주를 부른다 (시험용, 보상은 그대로 나온다)
+#   /공허군주 핵       공허의 핵 하나 받기 (시험용)
+
+options:
+	boss: VoidSovereign
+	reward: 3000
+	# 의식 시간 (초)
+	ritual_time: 6
+	# 알에서 이만큼 떨어진 땅 위에 솟아오른다 (출구 포탈에 빠지지 않게)
+	spawn_dist: 12
+
+
+# ---------------------------------------------------------------- 공통
+function sovIsEnd(w: world) :: boolean:
+	if "%{_w}%" ends with "_the_end":
+		return true
+	if "%{_w}%" is "the_end":
+		return true
+	return false
+
+# 공허의 핵인지: 디버그 막대기 바탕, 이름 '공허의 핵', 설명이 있음 (mob_loot.py 가 만든 몹 전리품)
+function sovIsCore(i: item) :: boolean:
+	if type of {_i} is not debug stick:
+		return false
+	if name of {_i} is not set:
+		return false
+	if uncolored name of {_i} is not "공허의 핵":
+		return false
+	if lore of {_i} is not set:
+		return false
+	return true
+
+# 엔드에 살아 있는 군주 수
+function sovAlive(w: world) :: number:
+	set {_n} to 0
+	loop all vindicators in {_w}:
+		if scoreboard tags of loop-entity contain "void_sovereign":
+			add 1 to {_n}
+	return {_n}
+
+# 알 둘레 네 방향 중 땅이 있는 곳 (없으면 불렀던 사람 자리)
+function sovSpot(egg: location, p: player) :: location:
+	set {_w} to world of {_egg}
+	loop 4 times:
+		set {_a} to (loop-number - 1) * 90
+		set {_x} to x-coordinate of {_egg} + {@spawn_dist} * cos({_a})
+		set {_z} to z-coordinate of {_egg} + {@spawn_dist} * sin({_a})
+		set {_b} to highest solid block at location({_x}, 128, {_z}, {_w})
+		if {_b} is set:
+			if y-coordinate of {_b} > 5:
+				return location(x-coordinate of {_b} + 0.5, y-coordinate of {_b} + 1, z-coordinate of {_b} + 0.5, {_w})
+	return location of {_p}
+
+function sovParticle(p: player, l: location, what: text, rest: text):
+	execute console command "execute in minecraft:the_end run particle %{_what}% %x-coordinate of {_l}% %y-coordinate of {_l}% %z-coordinate of {_l}% %{_rest}% force"
+
+function sovSummon(l: location, by: text):
+	set {_w} to world of {_l}
+	execute console command "mm mobs spawn {@boss} 1 %{_w}%,%x-coordinate of {_l}%,%y-coordinate of {_l}%,%z-coordinate of {_l}%"
+	wait 5 ticks
+	loop all vindicators in radius 8 around {_l}:
+		if scoreboard tags of loop-entity contain "void_sovereign":
+			if {voidsov::home::%uuid of loop-entity%} is not set:
+				set {voidsov::home::%uuid of loop-entity%} to {_l}
+				set {voidsov::by::%uuid of loop-entity%} to {_by}
+
+
+# ---------------------------------------------------------------- 의식
+on right click on dragon egg:
+	sovIsEnd(world of player) is true
+	# 알이 순간이동하지 않게
+	cancel event
+	set {_egg} to location of event-block
+	if {-voidsov::ritual} is set:
+		send "&5의식이 이미 진행 중이다..." to player
+		stop
+	if sovAlive(world of player) > 0:
+		send "&5공허의 군주가 이미 깨어 있다!" to player
+		stop
+	if sovIsCore(tool of player) is false:
+		send "&7알 속에서 무언가가 꿈틀거린다... 깊은 공허가 응답을 기다린다." to player
+		send "&8(&5공허의 핵&8을 들고 우클릭하면 공허의 군주를 깨운다 · 엔더 레비아탄 전리품)" to player
+		play sound "block.note_block.bass" to player
+		stop
+	# 공허의 핵 하나 쓰기
+	if player's gamemode is not creative:
+		set {_t} to tool of player
+		if item amount of {_t} > 1:
+			set item amount of {_t} to (item amount of {_t}) - 1
+			set tool of player to {_t}
+		else:
+			set tool of player to air
+	set {-voidsov::ritual} to true
+	set {_by} to "%uuid of player%"
+	set {_s} to sovSpot({_egg}, player)
+	loop all players in radius 96 around {_egg}:
+		send title "&5☠" with subtitle "&f공허가 알의 부름에 응답한다" to loop-player for 3 seconds
+		execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:block.end_portal.spawn hostile @s ~ ~ ~ 0.8 0.5"
+		execute console command "effect give %uuid of loop-player% minecraft:darkness {@ritual_time} 0 true"
+	loop {@ritual_time} times:
+		sovParticle(player, {_egg} ~ vector(0.5, 0.5, 0.5), "minecraft:portal", "0.4 0.4 0.4 0.6 80")
+		sovParticle(player, {_s}, "minecraft:reverse_portal", "2 0.5 2 0.05 120")
+		sovParticle(player, {_s}, "minecraft:dragon_breath", "1.5 0.2 1.5 0.01 40")
+		loop all players in radius 96 around {_egg}:
+			execute console command "execute as %uuid of loop-player% at @s run playsound minecraft:entity.warden.heartbeat hostile @s ~ ~ ~ 1 0.6"
+		wait 1 second
+	sovSummon({_s}, {_by})
+	delete {-voidsov::ritual}
+
+# ---------------------------------------------------------------- 싸움 기록과 보상
+on damage:
+	scoreboard tags of victim contain "void_sovereign"
+	# 화살·삼지창은 Skript 가 쏜 사람을 attacker 로 준다
+	set {_a} to attacker
+	{_a} is a player
+	set {voidsov::hit::%uuid of victim%::%uuid of {_a}%} to name of {_a}
+
+on death:
+	scoreboard tags of victim contain "void_sovereign"
+	set {_u} to "%uuid of victim%"
+	add 1 to {voidsov::kills}
+	set {_names} to ""
+	loop {voidsov::hit::%{_u}%::*}:
+		set {_pu} to loop-index
+		if {money::%{_pu}%} is set:
+			add {@reward} to {money::%{_pu}%}
+		else:
+			set {money::%{_pu}%} to {@reward}
+		if {_names} is "":
+			set {_names} to loop-value
+		else:
+			set {_names} to "%{_names}%, %loop-value%"
+		loop all players:
+			if "%uuid of loop-player%" is {_pu}:
+				send "&5[공허의 군주] &f쓰러뜨린 보상 &6+{@reward}G" to loop-player
+				send title "&5&l공허의 군주 처치" with subtitle "&6+{@reward}G" to loop-player for 4 seconds
+	if {_names} is "":
+		set {_names} to "누군가"
+	broadcast "&5☠ &f%{_names}% 님이 &5&l공허의 군주&f를 쓰러뜨렸습니다! &7(%{voidsov::kills}%번째)"
+	delete {voidsov::hit::%{_u}%::*}
+	delete {voidsov::home::%{_u}%}
+	delete {voidsov::by::%{_u}%}
+
+# 공허로 떨어지면 처음 자리로 (공허 피해로 죽어 전리품만 챙기는 꼼수 막기)
+every 1 second:
+	loop all vindicators:
+		if scoreboard tags of loop-entity contain "void_sovereign":
+			if y-coordinate of loop-entity < 0:
+				set {_h} to {voidsov::home::%uuid of loop-entity%}
+				if {_h} is set:
+					teleport loop-entity to {_h}
+					execute console command "execute in minecraft:the_end run particle minecraft:reverse_portal %x-coordinate of {_h}% %y-coordinate of {_h} + 1% %z-coordinate of {_h}% 1 1.5 1 0.1 150 force"
+
+# 공허 피해로는 죽지 않는다
+on damage of vindicator:
+	scoreboard tags of victim contain "void_sovereign"
+	damage cause is void
+	cancel event
+
+
+# ---------------------------------------------------------------- 관리자
+command /공허군주 [<text>]:
+	permission: op
+	trigger:
+		if arg-1 is "소환":
+			if sender is not a player:
+				stop
+			sovSummon(location of player, "%uuid of player%")
+			send "&5공허의 군주를 불렀습니다." to sender
+		else if arg-1 is "핵":
+			if sender is not a player:
+				stop
+			execute console command "minecraft:give %name of player% minecraft:debug_stick[minecraft:item_model=""loot:void_core"",minecraft:custom_name={text:""공허의 핵"",color:""gold"",italic:false},minecraft:lore=[{text:""전설 등급 · 시험용"",color:""gold"",italic:false}]] 1"
+			send "&5공허의 핵을 받았습니다 (시험용)." to sender
+		else:
+			set {_n} to 0
+			loop all worlds:
+				if sovIsEnd(loop-world) is true:
+					add sovAlive(loop-world) to {_n}
+			send "&5공허의 군주: &f지금 엔드에 %{_n}%마리 · 지금까지 쓰러진 횟수 %{voidsov::kills} ? 0%" to sender
+			send "&7/공허군주 소환 · /공허군주 핵" to sender

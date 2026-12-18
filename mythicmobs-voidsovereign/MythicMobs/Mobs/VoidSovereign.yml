@@ -1,0 +1,120 @@
+# 공허의 군주 (MythicMobs 5 + BetterModel) - 엔드 최종 보스
+# 엔드 가장 깊은 곳에 잠들어 있던 군주. 이 서버에서 가장 강한 몹 (체력 1500).
+# 자연 스폰은 없고, 엔드에서 '공허의 핵'을 들고 드래곤 알을 우클릭하면 깨어난다 (skript/void_sovereign.sk).
+# 3단계로 싸운다:
+#   1단계 (체력 100~50%)  언월도 베기, 내리찍기, 하늘 찢기(표식 낙하), 순간이동 베기, 소용돌이(80% 아래), 공허의 그림자(66% 아래)
+#   2단계 (50% 아래, 각성)  빨라지고, 공허 광선이 더해진다
+#   3단계 (25% 아래, 종말)  더 세지고, 표식이 세 번 연달아 떨어지는 '종말'이 더해진다
+# 쓰러뜨리면: 엔드 몹 전리품 꾸러미 (Skills/VoidSovereignSkills.yml 의 VoidSovereign_Loot), 네더의 별, 네더라이트 주괴 등 (아래 Drops),
+#            때린 사람 모두에게 돈 (void_sovereign.sk, shop.sk 가 있으면)
+# 시험 소환: /mm mobs spawn VoidSovereign  또는 /공허군주 소환
+VoidSovereign:
+  Type: VINDICATOR            # 걸어서 쫓아오는 근접 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&5공허의 군주'
+  Health: 1500
+  Damage: 16
+  Armor: 16
+  BossBar:
+    Enabled: true
+    Title: '&5☠ 공허의 군주'
+    Range: 64
+    Color: PURPLE
+    Style: SEGMENTED_20
+  Options:
+    MovementSpeed: 0.27
+    KnockbackResistance: 1
+    FollowRange: 64
+    Silent: true              # 변명자 소리 끄기
+    PreventOtherDrops: true   # 변명자 아이템 안 떨어뜨리기
+    PreventItemPickup: true
+    PreventSunburn: true
+    Despawn: false
+  DamageModifiers:
+  - FALL 0
+  - FIRE 0
+  - FIRE_TICK 0
+  - LAVA 0
+  - SUFFOCATION 0
+  - DRAGON_BREATH 0
+  - WITHER 0
+  - POISON 0
+  - PROJECTILE 0.6            # 활만 쏘면 오래 걸린다 (화살 피해 60%)
+  - ENTITY_EXPLOSION 0.5
+  - BLOCK_EXPLOSION 0.5
+  AITargetSelectors:
+  - clear
+  - players
+  Equipment:
+  - AIR HAND                  # 도끼 안 들기
+  Skills:
+  # 모델 입히기 (idle=떠 있기, walk=다가오기, death 는 BetterModel 이 알아서 재생)
+  - model{mid=voidsovereign} @self ~onSpawn
+  - addtag{tag=void_sovereign} @self ~onSpawn      # void_sovereign.sk 가 이 표시로 알아본다
+  - setvariable{var=caster.vs_phase;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=VoidSovereign_Appear} @self ~onSpawn
+  # 베기 / 맞았을 때
+  - skill{s=VoidSovereign_Slash} @self ~onAttack
+  - state{mid=voidsovereign;s=hurt;li=0;lo=2} @self ~onDamaged
+  - sound{s=entity.wither.hurt;v=0.8;p=0.6} @self ~onDamaged
+  # 단계 바꾸기 (맞을 때마다 체력을 본다)
+  - skill{s=VoidSovereign_Awaken} @self ~onDamaged
+  - skill{s=VoidSovereign_Doom} @self ~onDamaged
+  # 특수 공격 (조건과 쿨타임은 Skills 쪽)
+  - skill{s=VoidSovereign_Slam} @self ~onTimer:80
+  - skill{s=VoidSovereign_Blink} @self ~onTimer:100
+  - skill{s=VoidSovereign_Rift} @self ~onTimer:140
+  - skill{s=VoidSovereign_Beam} @self ~onTimer:120
+  - skill{s=VoidSovereign_Vortex} @self ~onTimer:220
+  - skill{s=VoidSovereign_Shades} @self ~onTimer:300
+  - skill{s=VoidSovereign_Cataclysm} @self ~onTimer:360
+  # 아무도 없으면 천천히 회복 (도망쳤다 돌아오는 꼼수 막기)
+  - skill{s=VoidSovereign_Rest} @self ~onTimer:100
+  # 늘 몸에서 공허 가루가 피어오른다
+  - effect:particles{p=reverse_portal;a=6;hs=0.8;vs=1.4;y=2;s=0.02} @self ~onTimer:10
+  - skill{s=VoidSovereign_Death} @self ~onDeath
+  - skill{s=VoidSovereign_Loot} @self ~onDeath
+  Drops:
+  - exp 1500 1
+  - nether_star 1 1
+  - netherite_ingot 1to2 1
+  - enchanted_golden_apple 1to2 1
+  - diamond 8to16 1
+  - shulker_shell 4to8 1
+  - dragon_breath 4to8 1
+  - totem_of_undying 1 0.5
+  - elytra 1 0.25
+
+# 공허의 그림자: 군주가 66% 아래에서 부르는 졸개 (공허 추적자 모습, 전리품 없음, 40초 뒤 사라짐)
+SovereignShade:
+  Type: OCELOT
+  Display: '&5공허의 그림자'
+  Health: 50
+  Damage: 7
+  Armor: 4
+  Options:
+    MovementSpeed: 0.38
+    KnockbackResistance: 0.3
+    FollowRange: 48
+    Silent: true
+    PreventOtherDrops: true
+    Despawn: true
+  AITargetSelectors:
+  - clear
+  - players
+  AIGoalSelectors:
+  - clear
+  - float
+  - meleeattack
+  - randomstroll
+  - lookatplayers
+  Skills:
+  - model{mid=voidstalker} @self ~onSpawn
+  - effect:particles{p=reverse_portal;a=40;hs=0.5;vs=0.6;y=0.5;s=0.05} @self ~onSpawn
+  - cancelevent @self ~onInteract
+  - state{mid=voidstalker;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.fox.bite;v=1.2;p=0.5} @self ~onAttack
+  - state{mid=voidstalker;s=hurt;li=0;lo=2} @self ~onDamaged
+  - effect:particles{p=reverse_portal;a=2;hs=0.3;vs=0.3;y=0.5;s=0} @self ~onTimer:10
+  - effect:particles{p=reverse_portal;a=50;hs=0.5;vs=0.5;y=0.5;s=0.1} @self ~onDeath
+  - skill{s=SovereignShade_Fade} @self ~onSpawn
+  Drops: []

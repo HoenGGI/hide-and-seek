@@ -19,7 +19,7 @@
    plugins/MythicMobs/Mobs/         몹 설정
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
-   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈 (.sk)
+   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식 (.sk)
    plugins/WorldEdit/schematics/    스폰 마을 설계도 (spawn_village.schem, 직접 붙여 넣어야 생김)
    world/datapacks/                 이펙트·천국 차원·벚꽃 신사 데이터팩 (.zip 그대로 둠)
    ```
@@ -66,7 +66,7 @@
 | 천상 신전, 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음 | `dimension-heaven/README.md` |
 | 벚꽃 신사 (오버월드 벚나무 숲에서만) + 매화 검령 의식 | `벚꽃신사_데이터팩.zip`, `shrine_ritual.sk`, 매화 부적 그림은 통합 리소스팩에 | `structure-cherry-shrine/README.md` |
 
-### 커스텀 몹 (29종)
+### 커스텀 몹 (30종)
 
 | 몹 | 소환 명령어 | 비고 |
 |---|---|---|
@@ -97,6 +97,7 @@
 | 티라노사우루스 | `/mm mobs spawn TRex` |  |
 | 트로오돈 | `/mm mobs spawn Troodon` |  |
 | 공허 해파리 | `/mm mobs spawn VoidJelly` |  |
+| 공허의 군주 | `/mm mobs spawn VoidSovereign` | 엔드 최종 보스 (`void_sovereign.sk`와 함께, 드래곤 알 의식, 자연 스폰 없음) |
 | 공허 추적자 | `/mm mobs spawn VoidStalker` |  |
 | 화산 거북 | `/mm mobs spawn VolcanoTortoise` | 네더 보스 |
 
