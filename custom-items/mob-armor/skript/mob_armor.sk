@@ -257,13 +257,13 @@ function mobArmorCount(p: player, name: text) :: number:
 function mobArmorTake(p: player, name: text, n: number):
 	set {_left} to {_n}
 	loop items in {_p}'s inventory:
-		{_left} > 0
-		loop-item is a debug stick
-		uncolored name of loop-item is {_name}
-		set {_a} to min(item amount of loop-item, {_left})
-		set {_one} to 1 of loop-item
-		remove {_a} of {_one} from {_p}'s inventory
-		remove {_a} from {_left}
+		if {_left} > 0:
+			if loop-item is a debug stick:
+				if uncolored name of loop-item is {_name}:
+					set {_a} to min(item amount of loop-item, {_left})
+					set {_one} to 1 of loop-item
+					remove {_a} of {_one} from {_p}'s inventory
+					remove {_a} from {_left}
 
 # 갑옷 주기 (부위: 투구 흉갑 각반 부츠)
 function mobArmorGive(p: player, k: text, piece: text):
@@ -553,12 +553,12 @@ every 1 second:
 # 느린 낙하: 높이 떨어지기 시작하면 (웅크리면 끔)
 every 5 ticks:
 	loop all players:
-		mobArmorHas(loop-player, "glide") is true
-		loop-player is not sneaking
-		loop-player is not on ground
-		fall distance of loop-player > 3
-		apply potion effect of slow falling of tier 1 for 1 second to loop-player:
-			hide the effect's particles
+		if mobArmorHas(loop-player, "glide") is true:
+			if loop-player is not sneaking:
+				if loop-player is not on ground:
+					if fall distance of loop-player > 3:
+						apply potion effect of slow falling of tier 1 for 1 second to loop-player:
+							hide the effect's particles
 
 # 사냥꾼: 때린 적 중독
 on damage:

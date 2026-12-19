@@ -142,14 +142,136 @@ LEATHER_PAL = {
     "stitch": (108, 108, 116), "iron": (200, 202, 208), "iron_d": (132, 134, 142),
 }
 
+# ---------------------------------------------------------------- 백열 권갑
+# 색 이름: plate / plate_hi / plate_d / seam / trim / trim_hi / trim_d / wrap / wrap_hi / wrap_d
+def g_wrap(face, X, Y, Z, b):
+    """손을 감싼 판: 옆면은 흰 판(아래 가장자리 어둡게, 손등 판과 같은 자리에 이음매 한 줄),
+    손바닥(아래)은 검은 천에 팔 방향으로 감은 줄."""
+    x0, y0, z0, x1, y1, z1 = b
+    if face in ("north", "south"):
+        return "wrap_d"
+    if face == "down":
+        return "wrap_d" if ((Z - z0) % 1.5) < 0.5 else "wrap"
+    if face in ("east", "west"):
+        if Y < y0 + 0.6:
+            return "wrap"
+        if Y < y0 + 0.9:
+            return "plate_d"
+        if near(Z, 9.6, 0.22):
+            return "seam"
+        return "plate_hi" if Y > y1 - 0.8 else "plate"
+    return "plate_hi"
+
+
+def g_knuckle(face, X, Y, Z, b):
+    """너클 판: 앞면에 손가락 사이 세로 홈 세 줄, 위 가장자리는 밝게."""
+    if face == "north":
+        if any(near(X, x, 0.26) for x in (6.75, 8, 9.25)) and Y < 7.0:
+            return "seam"
+        if Y > 7.9:
+            return "plate_hi"
+        return "plate" if Y > 4.5 else "plate_d"
+    if face == "down":
+        return "plate_d"
+    if edge_dist(face, X, Y, Z, b) < 0.3:
+        return "plate_d"
+    return "plate_hi" if face == "up" else "plate"
+
+
+def g_bar(face, X, Y, Z, b):
+    """너클 위를 가로지르는 금 띠 (한 줄)."""
+    if face == "north":
+        return "trim_hi" if Y > (b[1] + b[4]) / 2 else "trim"
+    return "trim_hi" if face == "up" else "trim_d"
+
+
+def g_back(face, X, Y, Z, b):
+    """손등 판: 금 테두리, 손목 쪽으로 겹친 판 이음매 한 줄."""
+    if face == "up":
+        if edge_dist(face, X, Y, Z, b) < 0.35:
+            return "trim"
+        if near(Z, 9.6, 0.22):
+            return "seam"
+        return "plate_hi"
+    return "trim_d" if face != "down" else "plate_d"
+
+
+def g_crest(face, X, Y, Z, b):
+    """손등 가운데 솟은 등줄 (손가락 쪽 끝이 밝다)."""
+    if face == "north":
+        return "trim_hi"
+    if face == "up":
+        return "trim_hi" if Z < b[2] + 0.8 else "trim"
+    return "trim_d"
+
+
+def g_thumb(face, X, Y, Z, b):
+    if face == "up":
+        return "plate_hi"
+    return "plate_d" if face in ("down", "west", "south") else "plate"
+
+
+def g_cuff(face, X, Y, Z, b):
+    """손목 보호대: 장갑 쪽과 끝 쪽에 금 띠 두 줄, 사이는 흰 판."""
+    x0, y0, z0, x1, y1, z1 = b
+    if face in ("north", "south"):
+        return "plate_d"
+    if Z < z0 + 0.45:
+        return "trim"
+    if near(Z, z1 - 0.7, 0.2):
+        return "trim_d"
+    if face == "down":
+        return "plate_d"
+    lo, hi = ((x0, x1) if face in ("up", "down") else (y0, y1))
+    v = X if face in ("up", "down") else Y
+    if min(v - lo, hi - v) < 0.35:
+        return "plate_d"
+    return "plate_hi" if face == "up" else "plate"
+
+
+def g_rim(face, X, Y, Z, b):
+    """손목 끝 금테. 열린 쪽(south)은 검은 안감."""
+    x0, y0, z0, x1, y1, z1 = b
+    if face == "south":
+        if X < x0 + 0.6 or X > x1 - 0.6 or Y < y0 + 0.6 or Y > y1 - 0.6:
+            return "trim"
+        return "wrap_d"
+    return "trim_hi" if face == "up" else "trim"
+
+
+GAUNTLET_PARTS = [
+    ("wrap",    (5.6, 3.6, 7.25),   (10.4, 8.4, 12),      g_wrap),
+    ("knuckle", (5.5, 4.0, 6.5),    (10.5, 8.6, 7.25),    g_knuckle),
+    ("bar",     (5.7, 6.9, 6.0),    (10.3, 8.0, 6.5),     g_bar),
+    ("back",    (5.9, 8.4, 7.25),   (10.1, 8.9, 11.5),    g_back),
+    ("crest",   (7.6, 8.9, 7.75),   (8.4, 9.35, 11.0),    g_crest),
+    ("thumb",   (5.1, 4.2, 7.75),   (5.6, 6.1, 9.75),     g_thumb),
+    ("cuff",    (5.3, 3.3, 12),     (10.7, 8.7, 14.25),   g_cuff),
+    ("rim",     (5.1, 3.1, 14.25),  (10.9, 8.9, 14.8),    g_rim),
+]
+# 흰 강철 판에 옅은 금 띠, 밑에 검은 천
+GAUNTLET_PAL = {
+    "plate": (222, 225, 232), "plate_hi": (250, 250, 253), "plate_d": (172, 178, 192), "seam": (116, 122, 140),
+    "trim": (230, 194, 108), "trim_hi": (255, 234, 166), "trim_d": (172, 132, 62),
+    "wrap": (52, 50, 58), "wrap_hi": (74, 72, 82), "wrap_d": (32, 30, 36),
+}
+
 # need: [("v", Skript 아이템 이름, 보이는 이름, 개수) | ("l", 전리품 아이디, 개수)]
-# fx: fist.sk 가 읽는 값 (xpchance, strike, skillmul, cdmul, hits, heal). 평범한 장갑이라 없다
+# fx: 무술(fist.sk)이 읽는 값. gloves.sk 가 {-glove::fx::<장갑 이름>::<값>} 으로 정하고, fist.sk 는 손에 든 것의 이름으로 찾는다
+#   skillmul  무술 기술 피해 배수     cdmul  무술 기술 쿨타임 배수     strike  강타(3번째 주먹) 피해 더 (Skript 하트 단위)
 GLOVES = [
     dict(id="leather_glove", name="검은 가죽 장갑", tier="일반", pal=LEATHER_PAL, parts=LEATHER_PARTS, dmg=0,
          need=[("v", "leather", "가죽", 3), ("v", "string", "실", 1), ("v", "black dye", "검은색 염료", 1)],
          pair=2, alias=["가죽장갑", "검은장갑"],
          abil=[], fx={},
          desc="손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"),
+    dict(id="white_gauntlet", name="백열 권갑", tier="영웅", pal=GAUNTLET_PAL, parts=GAUNTLET_PARTS, dmg=4,
+         need=[("v", "iron block", "철 블록", 2), ("v", "gold ingot", "금 주괴", 4), ("l", "mammoth_tusk", 2),
+               ("l", "grizzly_claw", 2), ("l", "trex_heart", 1)],
+         pair=2, alias=["권갑", "백열", "주먹무기"],
+         abil=["무술 기술 피해 +25%", "무술 기술 쿨타임 -15%", "강타(3번째 주먹) 피해 +3"],
+         fx={"skillmul": 1.25, "cdmul": 0.85, "strike": 1.5},
+         desc="흰 강철 판에 금 띠를 두른 무술가의 권갑. 하얀 기를 실어 친다"),
 ]
 ATTR_TEXT = {"knockback_resistance": "밀쳐내기 저항 +{p}%", "burning_time": "불에 타는 시간 {p}%",
              "movement_speed": "이동 속도 +{p}%"}
@@ -335,8 +457,10 @@ def skript():
     a("# 넣을 곳: plugins/Skript/scripts/gloves.sk  ->  /sk reload gloves")
     a("# 모양은 장갑 리소스팩(gloves:*) 이 있어야 보인다.")
     a("#")
-    a("# 평범한 장갑이라 공격력이나 특수 능력은 없다. 주 손에 끼어도 맨손으로 보므로 무술(fist.sk) 기술이 그대로 나간다.")
+    a("# 장갑은 주 손에 끼어도 맨손으로 보므로 무술(fist.sk) 기술이 그대로 나간다.")
     a("# (fist.sk, race.sk 가 설명 첫 줄 '<등급> 등급 · 장갑' 으로 알아본다)")
+    a("# 무술에 붙는 능력은 {-glove::fx::<장갑 이름>::<값>} 으로 정하고 fist.sk 가 손에 든 장갑 이름으로 읽는다.")
+    a("#   skillmul 기술 피해 배수, cdmul 쿨타임 배수, strike 강타 피해 더 (하트 단위)")
     a("#")
     a("#   /장갑                       장갑 목록")
     a("#   /장갑 <이름>                재료 보기")
@@ -358,6 +482,10 @@ def skript():
             a(f'\tset {{-glove::key::{nm}}} to "{k}"')
         a(f'\tset {{-glove::needtext::{k}}} to "{sk_text(need_text(g))}"')
         a(f'\tset {{-glove::desc::{k}}} to "{sk_text(g["desc"])}"')
+        if stat_list(g) or g["abil"]:
+            a(f'\tset {{-glove::abiltext::{k}}} to "{sk_text(", ".join(stat_list(g) + g["abil"]))}"')
+        for fk, fv in g["fx"].items():
+            a(f'\tset {{-glove::fx::{g["name"]}::{fk}}} to {fv}')
     a("")
     a("# 입력한 이름(띄어쓰기 없어도 됨) -> 장갑 아이디, 없으면 \"\"")
     a("function gloveFind(t: text) :: text:")
@@ -368,11 +496,35 @@ def skript():
     a("\t\treturn {_t}")
     a('\treturn ""')
     a("")
+    a("# 몹 재료 세기 / 빼기: 바탕이 debug_stick 이고 이름이 같은 것 (몹 갑옷과 같은 방법)")
+    a("function gloveLootCount(p: player, name: text) :: number:")
+    a("\tset {_n} to 0")
+    a("\tloop items in {_p}'s inventory:")
+    a("\t\tif loop-item is a debug stick:")
+    a("\t\t\tif uncolored name of loop-item is {_name}:")
+    a("\t\t\t\tadd item amount of loop-item to {_n}")
+    a("\treturn {_n}")
+    a("")
+    a("function gloveLootTake(p: player, name: text, n: number):")
+    a("\tset {_left} to {_n}")
+    a("\tloop items in {_p}'s inventory:")
+    # 조건 줄만 쓰면 맞지 않는 첫 칸에서 함수 전체가 멈추므로 if 로 감싼다
+    a("\t\tif {_left} > 0:")
+    a("\t\t\tif loop-item is a debug stick:")
+    a("\t\t\t\tif uncolored name of loop-item is {_name}:")
+    a("\t\t\t\t\tset {_a} to min(item amount of loop-item, {_left})")
+    a("\t\t\t\t\tset {_one} to 1 of loop-item")
+    a("\t\t\t\t\tremove {_a} of {_one} from {_p}'s inventory")
+    a("\t\t\t\t\tremove {_a} from {_left}")
+    a("")
     a("function gloveCanMake(p: player, k: text) :: boolean:")
     for g in GLOVES:
         a(f'\tif {{_k}} is "{g["id"]}":')
         for n in g["need"]:
-            a(f"\t\tif {{_p}} does not have {n[3]} {n[1]}:")
+            if n[0] == "v":
+                a(f"\t\tif {{_p}} does not have {n[3]} {n[1]}:")
+            else:
+                a(f'\t\tif gloveLootCount({{_p}}, "{LOOT_NAME[n[1]]}") < {n[2]}:')
             a("\t\t\treturn false")
         a("\t\treturn true")
     a("\treturn false")
@@ -381,7 +533,10 @@ def skript():
     for g in GLOVES:
         a(f'\tif {{_k}} is "{g["id"]}":')
         for n in g["need"]:
-            a(f"\t\tremove {n[3]} {n[1]} from {{_p}}'s inventory")
+            if n[0] == "v":
+                a(f"\t\tremove {n[3]} {n[1]} from {{_p}}'s inventory")
+            else:
+                a(f'\t\tgloveLootTake({{_p}}, "{LOOT_NAME[n[1]]}", {n[2]})')
     a("")
     a("function gloveGive(p: player, k: text):")
     for g in GLOVES:
@@ -406,17 +561,25 @@ def skript():
     a('\t\t\t\tsend formatted "<cmd:/장갑 %{_k}%><tooltip:%{-glove::needtext::%{_k}%}%>%{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%<reset> &8- &7%{-glove::desc::%{_k}%}%" to sender')
     a("\t\t\tstop")
     a("\t\tset {_k} to gloveFind(arg-1)")
+    a("\t\tset {_act} to arg-2")
+    a("\t\t# '/장갑 백열 권갑' 처럼 이름을 띄어 쓴 경우: 두 낱말을 붙여 이름으로 본다")
+    a("\t\tif arg-2 is set:")
+    a('\t\t\tif gloveFind("%arg-1%%arg-2%") is not "":')
+    a('\t\t\t\tset {_k} to gloveFind("%arg-1%%arg-2%")')
+    a("\t\t\t\tdelete {_act}")
     a('\t\tif {_k} is "":')
     a('\t\t\tsend "&c[장갑] 그런 장갑이 없어요: %arg-1% &7(/장갑 으로 목록 보기)" to sender')
     a("\t\t\tstop")
-    a("\t\tif arg-2 is not set:")
+    a("\t\tif {_act} is not set:")
     a('\t\t\tsend "%{-glove::color::%{_k}%}%&l%{-glove::title::%{_k}%}% &7- %{-glove::desc::%{_k}%}%" to sender')
     a('\t\t\tsend "&7주 손에 끼어도 맨손과 같아요 (무술 기술도 그대로)." to sender')
+    a("\t\t\tif {-glove::abiltext::%{_k}%} is set:")
+    a('\t\t\t\tsend "&d능력: &f%{-glove::abiltext::%{_k}%}%" to sender')
     a('\t\t\tsend "&e재료: &f%{-glove::needtext::%{_k}%}% &7(작업대 근처에서)" to sender')
     a("\t\t\tif sender is a player:")
     a('\t\t\t\tsend formatted "<cmd:/장갑 %{_k}% 만들기><tooltip:작업대 근처에서 누르기><yellow><u>[만들기]</u>" to sender')
     a("\t\t\tstop")
-    a('\t\tif arg-2 is "줘" or "give" or "주기":')
+    a('\t\tif {_act} is "줘" or "give" or "주기":')
     a('\t\t\tif sender does not have permission "customitems.give":')
     a('\t\t\t\tsend "&c[장갑] 오피만 재료 없이 받을 수 있어요." to sender')
     a("\t\t\t\tstop")
@@ -430,6 +593,10 @@ def skript():
     a("\t\t\tgloveGive({_p}, {_k})")
     a('\t\t\tsend "&6[장갑] &f%{_p}%에게 %{-glove::title::%{_k}%}% 한 쌍을 줬어요." to sender')
     a("\t\t\tstop")
+    a('\t\tif {_act} is not "만들기":')
+    a('\t\t\tif {_act} is not "make":')
+    a('\t\t\t\tsend "&c[장갑] 할 수 있는 것: 만들기, 줘 &7(예: /장갑 %{_k}% 만들기)" to sender')
+    a("\t\t\t\tstop")
     a("\t\tif sender is not a player:")
     a('\t\t\tsend "&c[장갑] 만들기는 플레이어만 할 수 있어요." to sender')
     a("\t\t\tstop")
@@ -450,32 +617,41 @@ def skript():
 def readme():
     w = []
     a = w.append
-    a("# 검은 가죽 장갑")
+    a("# 장갑 (무술용 주먹 장비)")
     a("")
     a("![미리보기](preview.png)")
     a("")
-    a("손에 꼭 맞는 평범한 검은 가죽 장갑입니다. 공격력이나 특수 능력은 없습니다.")
+    a("장갑은 **주 손에 끼어도 맨손으로 봅니다.** 그래서 무술(`../fist/`) 기술이 그대로 나가고 수련치도 오릅니다.")
     a("한 번 만들면 **한 쌍(2개)**이 나와서, 하나는 주 손, 하나는 보조 손(왼손)에 끼면 양손에 다 보입니다.")
     a("왼손에 낄 때는 좌우를 뒤집은 모델을 써서 엄지가 몸 쪽에 옵니다 (아이템 정의의 `display_context`로 고름).")
-    a("주 손에 끼어도 맨손으로 보기 때문에 무술(`../fist/`) 기술이 그대로 나가고 수련치도 오릅니다.")
     a("")
-    a("모양: 손보다 살짝 큰 검은 가죽, 손등의 회색 박음질 세 줄, 주먹 쥔 손가락 사이 홈, 엄지, 손목의 어두운 띠와 작은 은색 버클.")
-    a("")
-    a("| 장갑 | 재료 |")
-    a("|---|---|")
+    a("| 장갑 | 등급 | 능력 | 재료 |")
+    a("|---|---|---|---|")
     for g in GLOVES:
-        a(f"| **{g['name']}** | {need_text(g)} |")
+        ab = ", ".join(stat_list(g) + g["abil"]) or "없음 (평범한 장갑)"
+        a(f"| **{g['name']}** | {g['tier']} | {ab} | {need_text(g)} |")
+    a("")
+    a("- **검은 가죽 장갑**: 손에 꼭 맞는 검은 가죽, 손등의 회색 박음질 세 줄, 손목의 어두운 띠와 작은 은색 버클.")
+    a("- **백열 권갑**: 무술가용 주먹 무기. 흰 강철 너클 판(손가락 사이 홈 세 줄) 위로 금 띠 한 줄, "
+      "금 테두리 손등 판과 가운데 솟은 등줄, 금 띠 두 줄 두른 손목 보호대. 밑에는 검은 천 장갑.")
+    a("  - 공격력 +4는 맨손 공격력(1)과 무술 수련 보너스(최대 +8)에 더해집니다.")
+    a("  - 무술 기술 피해 +25%는 돌진 정권, 어퍼컷, 진각, 백열권에 붙습니다 (극복의 힘 3배와도 곱해짐).")
+    a("  - 쿨타임 -15%는 경지(`realm/`)의 쿨타임 감소와 곱해집니다.")
+    a("  - 무술 능력은 `fist.sk`가 손에 든 장갑의 **이름**으로 찾습니다. 모루 등으로 이름을 바꾸면 능력이 사라집니다.")
     a("")
     a("## 만들기: `/장갑`")
     a("")
-    a("`skript/gloves.sk`를 `plugins/Skript/scripts/`에 넣고 `/sk reload gloves`.")
+    a("`skript/gloves.sk`를 `plugins/Skript/scripts/`에 넣고 `/sk reload gloves`. 무술 능력을 쓰려면 `fist.sk`도 새 것으로 바꿔야 합니다.")
     a("")
     a("| 명령어 | 하는 일 |")
     a("|---|---|")
     a("| `/장갑` | 장갑 목록 |")
-    a("| `/장갑 검은가죽장갑` | 재료 보기. 아래 [만들기]를 눌러도 됩니다 |")
-    a("| `/장갑 검은가죽장갑 만들기` | 작업대 5칸 안에서 한 쌍 만들기 (재료가 인벤토리에서 빠짐) |")
-    a("| `/장갑 검은가죽장갑 줘 [플레이어]` | 오피: 재료 없이 한 쌍 주기 (`/무기 검은가죽장갑`도 됨) |")
+    a("| `/장갑 백열권갑` | 재료와 능력 보기. 아래 [만들기]를 눌러도 됩니다 |")
+    a("| `/장갑 백열권갑 만들기` | 작업대 5칸 안에서 한 쌍 만들기 (재료가 인벤토리에서 빠짐) |")
+    a("| `/장갑 백열권갑 줘 [플레이어]` | 오피: 재료 없이 한 쌍 주기 (`/무기 백열 권갑`도 됨) |")
+    a("")
+    a("이름은 띄어쓰기 없이 써도 됩니다. 백열 권갑은 `/장갑 권갑`, 검은 가죽 장갑은 `/장갑 가죽장갑`으로도 찾습니다.")
+    a("몹 재료(매머드 엄니, 회색곰 발톱, 폭군의 심장)는 몹 전리품 아이템을 그대로 씁니다.")
     a("")
     a("## 아이템 받기 (바닐라 명령어)")
     a("")
@@ -491,11 +667,11 @@ def readme():
     a("| 파일 | 설명 |")
     a("|---|---|")
     a("| `장갑_리소스팩.zip` | 리소스팩 (`assets/gloves/...`). 통합 리소스팩에도 들어 있습니다 |")
-    a("| `skript/gloves.sk` | `/장갑` |")
+    a("| `skript/gloves.sk` | `/장갑`, 무술 능력 값 |")
     a("| `models/*.json`, `.png` | Blockbench로 열어 볼 수 있는 모델과 텍스처 |")
     a("| `preview.png` | 미리보기 (인벤토리, 3인칭, 1인칭, 가까이) |")
     a("")
-    a("모두 `../tools/gloves.py`가 만듭니다. 색이나 재료를 바꾸려면 그 파일의 `LEATHER_PAL`, `GLOVES`를 고치고 다시 실행하세요.")
+    a("모두 `../tools/gloves.py`가 만듭니다. 색, 능력, 재료를 바꾸려면 그 파일의 `GLOVES`와 팔레트를 고치고 다시 실행하세요.")
     a("")
     a("> 게임 안에서 직접 테스트하지 않았습니다. 미리보기는 모델 파일을 바닐라 방식대로 렌더링한 것입니다.")
     return "\n".join(w) + "\n"

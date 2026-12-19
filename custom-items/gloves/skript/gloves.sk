@@ -2,8 +2,10 @@
 # 넣을 곳: plugins/Skript/scripts/gloves.sk  ->  /sk reload gloves
 # 모양은 장갑 리소스팩(gloves:*) 이 있어야 보인다.
 #
-# 평범한 장갑이라 공격력이나 특수 능력은 없다. 주 손에 끼어도 맨손으로 보므로 무술(fist.sk) 기술이 그대로 나간다.
+# 장갑은 주 손에 끼어도 맨손으로 보므로 무술(fist.sk) 기술이 그대로 나간다.
 # (fist.sk, race.sk 가 설명 첫 줄 '<등급> 등급 · 장갑' 으로 알아본다)
+# 무술에 붙는 능력은 {-glove::fx::<장갑 이름>::<값>} 으로 정하고 fist.sk 가 손에 든 장갑 이름으로 읽는다.
+#   skillmul 기술 피해 배수, cdmul 쿨타임 배수, strike 강타 피해 더 (하트 단위)
 #
 #   /장갑                       장갑 목록
 #   /장갑 <이름>                재료 보기
@@ -24,6 +26,19 @@ on load:
 	set {-glove::key::검은장갑} to "leather_glove"
 	set {-glove::needtext::leather_glove} to "가죽 3, 실 1, 검은색 염료 1"
 	set {-glove::desc::leather_glove} to "손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"
+	add "white_gauntlet" to {-glove::list::*}
+	set {-glove::title::white_gauntlet} to "백열 권갑"
+	set {-glove::color::white_gauntlet} to "&d"
+	set {-glove::key::백열권갑} to "white_gauntlet"
+	set {-glove::key::권갑} to "white_gauntlet"
+	set {-glove::key::백열} to "white_gauntlet"
+	set {-glove::key::주먹무기} to "white_gauntlet"
+	set {-glove::needtext::white_gauntlet} to "철 블록 2, 금 주괴 4, 매머드 엄니 2, 회색곰 발톱 2, 폭군의 심장 1"
+	set {-glove::desc::white_gauntlet} to "흰 강철 판에 금 띠를 두른 무술가의 권갑. 하얀 기를 실어 친다"
+	set {-glove::abiltext::white_gauntlet} to "공격력 +4, 무술 기술 피해 +25%%, 무술 기술 쿨타임 -15%%, 강타(3번째 주먹) 피해 +3"
+	set {-glove::fx::백열 권갑::skillmul} to 1.25
+	set {-glove::fx::백열 권갑::cdmul} to 0.85
+	set {-glove::fx::백열 권갑::strike} to 1.5
 
 # 입력한 이름(띄어쓰기 없어도 됨) -> 장갑 아이디, 없으면 ""
 function gloveFind(t: text) :: text:
@@ -34,6 +49,26 @@ function gloveFind(t: text) :: text:
 		return {_t}
 	return ""
 
+# 몹 재료 세기 / 빼기: 바탕이 debug_stick 이고 이름이 같은 것 (몹 갑옷과 같은 방법)
+function gloveLootCount(p: player, name: text) :: number:
+	set {_n} to 0
+	loop items in {_p}'s inventory:
+		if loop-item is a debug stick:
+			if uncolored name of loop-item is {_name}:
+				add item amount of loop-item to {_n}
+	return {_n}
+
+function gloveLootTake(p: player, name: text, n: number):
+	set {_left} to {_n}
+	loop items in {_p}'s inventory:
+		if {_left} > 0:
+			if loop-item is a debug stick:
+				if uncolored name of loop-item is {_name}:
+					set {_a} to min(item amount of loop-item, {_left})
+					set {_one} to 1 of loop-item
+					remove {_a} of {_one} from {_p}'s inventory
+					remove {_a} from {_left}
+
 function gloveCanMake(p: player, k: text) :: boolean:
 	if {_k} is "leather_glove":
 		if {_p} does not have 3 leather:
@@ -43,6 +78,18 @@ function gloveCanMake(p: player, k: text) :: boolean:
 		if {_p} does not have 1 black dye:
 			return false
 		return true
+	if {_k} is "white_gauntlet":
+		if {_p} does not have 2 iron block:
+			return false
+		if {_p} does not have 4 gold ingot:
+			return false
+		if gloveLootCount({_p}, "매머드 엄니") < 2:
+			return false
+		if gloveLootCount({_p}, "회색곰 발톱") < 2:
+			return false
+		if gloveLootCount({_p}, "폭군의 심장") < 1:
+			return false
+		return true
 	return false
 
 function gloveTake(p: player, k: text):
@@ -50,10 +97,18 @@ function gloveTake(p: player, k: text):
 		remove 3 leather from {_p}'s inventory
 		remove 1 string from {_p}'s inventory
 		remove 1 black dye from {_p}'s inventory
+	if {_k} is "white_gauntlet":
+		remove 2 iron block from {_p}'s inventory
+		remove 4 gold ingot from {_p}'s inventory
+		gloveLootTake({_p}, "매머드 엄니", 2)
+		gloveLootTake({_p}, "회색곰 발톱", 2)
+		gloveLootTake({_p}, "폭군의 심장", 1)
 
 function gloveGive(p: player, k: text):
 	if {_k} is "leather_glove":
 		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:leather_glove"",minecraft:custom_name={text:""검은 가죽 장갑"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급 · 장갑"",color:""white"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:""leather_glove""}}] 2"
+	if {_k} is "white_gauntlet":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:white_gauntlet"",minecraft:custom_name={text:""백열 권갑"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급 · 장갑"",color:""light_purple"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""능력치"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""공격력 +4"",color:""white"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""고유 능력"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 기술 피해 +25%%"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 기술 쿨타임 -15%%"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""강타(3번째 주먹) 피해 +3"",color:""aqua"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""흰 강철 판에 금 띠를 두른 무술가의 권갑. 하얀 기를 실어 친다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:4.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]},minecraft:custom_data={glove:{id:""white_gauntlet""}}] 2"
 
 function gloveNearTable(p: player) :: boolean:
 	if {@table_radius} <= 0:
@@ -73,17 +128,25 @@ command /장갑 [<text>] [<text>] [<player>]:
 				send formatted "<cmd:/장갑 %{_k}%><tooltip:%{-glove::needtext::%{_k}%}%>%{-glove::color::%{_k}%}%%{-glove::title::%{_k}%}%<reset> &8- &7%{-glove::desc::%{_k}%}%" to sender
 			stop
 		set {_k} to gloveFind(arg-1)
+		set {_act} to arg-2
+		# '/장갑 백열 권갑' 처럼 이름을 띄어 쓴 경우: 두 낱말을 붙여 이름으로 본다
+		if arg-2 is set:
+			if gloveFind("%arg-1%%arg-2%") is not "":
+				set {_k} to gloveFind("%arg-1%%arg-2%")
+				delete {_act}
 		if {_k} is "":
 			send "&c[장갑] 그런 장갑이 없어요: %arg-1% &7(/장갑 으로 목록 보기)" to sender
 			stop
-		if arg-2 is not set:
+		if {_act} is not set:
 			send "%{-glove::color::%{_k}%}%&l%{-glove::title::%{_k}%}% &7- %{-glove::desc::%{_k}%}%" to sender
 			send "&7주 손에 끼어도 맨손과 같아요 (무술 기술도 그대로)." to sender
+			if {-glove::abiltext::%{_k}%} is set:
+				send "&d능력: &f%{-glove::abiltext::%{_k}%}%" to sender
 			send "&e재료: &f%{-glove::needtext::%{_k}%}% &7(작업대 근처에서)" to sender
 			if sender is a player:
 				send formatted "<cmd:/장갑 %{_k}% 만들기><tooltip:작업대 근처에서 누르기><yellow><u>[만들기]</u>" to sender
 			stop
-		if arg-2 is "줘" or "give" or "주기":
+		if {_act} is "줘" or "give" or "주기":
 			if sender does not have permission "customitems.give":
 				send "&c[장갑] 오피만 재료 없이 받을 수 있어요." to sender
 				stop
@@ -97,6 +160,10 @@ command /장갑 [<text>] [<text>] [<player>]:
 			gloveGive({_p}, {_k})
 			send "&6[장갑] &f%{_p}%에게 %{-glove::title::%{_k}%}% 한 쌍을 줬어요." to sender
 			stop
+		if {_act} is not "만들기":
+			if {_act} is not "make":
+				send "&c[장갑] 할 수 있는 것: 만들기, 줘 &7(예: /장갑 %{_k}% 만들기)" to sender
+				stop
 		if sender is not a player:
 			send "&c[장갑] 만들기는 플레이어만 할 수 있어요." to sender
 			stop

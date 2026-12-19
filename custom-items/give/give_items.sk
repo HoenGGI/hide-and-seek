@@ -47,6 +47,9 @@ function giveCustomItem(p: player, key: text) :: boolean:
 	if {_key} is "검은가죽장갑":
 		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:leather_glove"",minecraft:custom_name={text:""검은 가죽 장갑"",color:""white"",italic:false},minecraft:lore=[{text:""일반 등급 · 장갑"",color:""white"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""손에 꼭 맞는 검은 가죽 장갑. 양손에 하나씩 낀다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:custom_data={glove:{id:""leather_glove""}}] 2"
 		return true
+	if {_key} is "백열권갑":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""gloves:white_gauntlet"",minecraft:custom_name={text:""백열 권갑"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급 · 장갑"",color:""light_purple"",italic:false},{text:"""",color:""gray"",italic:false},{text:""주 손에 끼어도 맨손과 같다 (무술 기술도 그대로)"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""능력치"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""공격력 +4"",color:""white"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""고유 능력"",color:""gold"",italic:false,bold:true},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 기술 피해 +25%%"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""무술 기술 쿨타임 -15%%"",color:""aqua"",italic:false}]},{text:"""",italic:false,extra:[{text:""  · "",color:""dark_gray"",italic:false},{text:""강타(3번째 주먹) 피해 +3"",color:""aqua"",italic:false}]},{text:"""",color:""gray"",italic:false},{text:""흰 강철 판에 금 띠를 두른 무술가의 권갑. 하얀 기를 실어 친다"",color:""gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1,minecraft:attribute_modifiers=[{type:""minecraft:attack_damage"",amount:4.0,operation:""add_value"",slot:""mainhand"",id:""minecraft:base_attack_damage""}],minecraft:tooltip_display={hidden_components:[""minecraft:attribute_modifiers""]},minecraft:custom_data={glove:{id:""white_gauntlet""}}] 2"
+		return true
 	if {_key} is "천사의날개":
 		execute console command "give %{_p}% minecraft:elytra[minecraft:item_model=""heaven:angel_wings"",minecraft:equippable={slot:""chest"",asset_id:""heaven:angel_wings"",equip_sound:""minecraft:item.armor.equip_elytra"",damage_on_hurt:false},minecraft:item_name={text:""천사의 날개"",color:""gold"",italic:false},minecraft:lore=[{text:""천국의 빛을 머금은 흰 깃털 날개"",color:""gray"",italic:false}],minecraft:rarity=""epic""] 1"
 		return true
@@ -396,7 +399,7 @@ command /무기 [<text>] [<player>]:
 			send "&6&l[무기] &f받을 수 있는 아이템 &7(/무기 <이름> [플레이어])" to sender
 			send "&e검: &f매화도, 목도, 철 롱소드, 다이아 레이피어, 폭군 쌍검, 티렉스 이빨" to sender
 			send "&e지팡이: &f견습 지팡이, 화염 지팡이, 서리 지팡이, 뇌전 지팡이, 성좌 지팡이" to sender
-			send "&e장갑: &f검은 가죽 장갑" to sender
+			send "&e장갑: &f검은 가죽 장갑, 백열 권갑" to sender
 			send "&e장비: &f천사의 날개" to sender
 			send "&e재료: &f사슴 가죽, 사슴 뿔, 방울뱀 허물, 방울뱀 독니, 불도롱뇽 점액, 불꽃 분비샘, 트로오돈 깃털, 트로오돈 낫발톱, 독수리 칼깃, 독수리 발톱, 바다사자 가죽, 바다사자 수염, 눈표범 모피, 눈표범 송곳니, 하늘가오리 날개막, 구름 결정, 들소 털가죽, 들소 뿔, 상어 가죽, 상어 이빨, 악어 비늘, 악어 골판, 회색곰 털가죽, 회색곰 발톱, 말코손바닥사슴 가죽, 손바닥 뿔, 하늘사자 갈기, 금빛 사자 심장, 코끼리 가죽, 코끼리 상아, 범고래 가죽, 범고래 등지느러미, 매머드 털가죽, 매머드 엄니, 수호자의 깃털, 후광 조각, 티렉스 비늘가죽, 폭군의 심장, 레비아탄 비늘, 공허의 핵, 공허 추적자 가죽, 위상 송곳니, 퍼퍼 갑판, 코러스 심장, 공허 해파리 갓, 해파리 결정, 고래수염 판, 심해 진주, 화산 등껍질 조각, 분화구 핵" to sender
 			send "&e갑옷: &f사냥꾼 투구, 사냥꾼 흉갑, 사냥꾼 각반, 사냥꾼 부츠, 설원 모피 투구, 설원 모피 흉갑, 설원 모피 각반, 설원 모피 부츠, 심해 투구, 심해 흉갑, 심해 각반, 심해 부츠, 천상 투구, 천상 흉갑, 천상 각반, 천상 부츠, 용암 투구, 용암 흉갑, 용암 각반, 용암 부츠, 폭군 투구, 폭군 흉갑, 폭군 각반, 폭군 부츠, 공허 걸음 투구, 공허 걸음 흉갑, 공허 걸음 각반, 공허 걸음 부츠, 매화 무사 투구, 매화 무사 흉갑, 매화 무사 각반, 매화 무사 부츠" to sender
@@ -426,6 +429,7 @@ command /무기 [<text>] [<player>]:
 			set {_ok} to giveCustomItem({_p}, "뇌전지팡이")
 			set {_ok} to giveCustomItem({_p}, "성좌지팡이")
 			set {_ok} to giveCustomItem({_p}, "검은가죽장갑")
+			set {_ok} to giveCustomItem({_p}, "백열권갑")
 			set {_ok} to giveCustomItem({_p}, "천사의날개")
 			set {_ok} to giveCustomItem({_p}, "엔더양날도끼")
 			set {_ok} to giveCustomItem({_p}, "엔더마법책")
