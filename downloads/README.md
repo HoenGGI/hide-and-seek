@@ -30,7 +30,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 16개를 하나로 합친 팩입니다 (파일 1421개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 16개를 하나로 합친 팩입니다 (파일 1385개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -47,7 +47,7 @@
 | 무술 (주먹 기술) | O | O | `fist.sk` | `custom-items/fist/README.md` |
 | 검은 가죽 장갑, 백열 권갑 (한 쌍, 양손) | O | - | `gloves.sk` | `custom-items/gloves/README.md` |
 | 천사의 날개 (겉날개) | O | - | - | `custom-items/angel-wings/README.md` |
-| 몹 전리품 (갑옷 재료 50종, 몹 25종이 떨굼) | O | - | - | `custom-items/mob-loot/README.md` |
+| 몹 전리품 (갑옷 재료 38종, 몹 19종이 떨굼) | O | - | - | `custom-items/mob-loot/README.md` |
 | 몹 갑옷 세트 (7벌, 여러 몹 재료를 섞어 제작, 세트 효과) | O | - | `mob_armor.sk` | `custom-items/mob-armor/README.md` |
 | 매화 무사 갑옷 (매화 검령 전리품, 3D 투구와 금 햇살 후광, 고해상도 갑옷, 세트 효과) | O | - | `musha_armor.sk` | `custom-items/musha-armor/README.md` |
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴) | O | - | `cooking_food.sk` | `custom-items/custom-food/README.md` |
@@ -68,28 +68,22 @@
 | 벚꽃 신사 (오버월드 벚나무 숲에서만) + 매화 검령 의식 | `벚꽃신사_데이터팩.zip`, `shrine_ritual.sk`, 매화 부적 그림은 통합 리소스팩에 | `structure-cherry-shrine/README.md` |
 | 지옥 신전 (네더, 용암 바다 높이) + 문지기 석상 | `지옥신전_데이터팩.zip`, 석상 모델은 통합 리소스팩에 · 찾기 `/minecraft:locate structure hell:temple` | `structure-nether-temple/README.md` |
 
-### 커스텀 몹 (30종)
+### 커스텀 몹 (24종)
 
 | 몹 | 소환 명령어 | 비고 |
 |---|---|---|
-| 들소 | `/mm mobs spawn Bison` |  |
-| 대왕고래 | `/mm mobs spawn BlueWhale` |  |
 | 코러스 골렘 | `/mm mobs spawn ChorusGolem` |  |
 | 철판 화덕 | `/mm mobs spawn CookingGriddle` | 요리 기구 (`cooking_stations.sk`와 함께) |
 | 가마솥 | `/mm mobs spawn CookingPot` | 요리 기구 (`cooking_stations.sk`와 함께) |
 | 악어 | `/mm mobs spawn Crocodile` |  |
-| 사슴 | `/mm mobs spawn Deer` |  |
 | 독수리 | `/mm mobs spawn Eagle` |  |
-| 코끼리 | `/mm mobs spawn Elephant` |  |
 | 엔더 레비아탄 | `/mm mobs spawn EnderLeviathan` |  |
 | 회색곰 | `/mm mobs spawn Grizzly` |  |
 | 매머드 | `/mm mobs spawn Mammoth` |  |
-| 말코손바닥사슴(무스) | `/mm mobs spawn Moose` |  |
 | 범고래 | `/mm mobs spawn Orca` |  |
 | 매화 검령 | `/mm mobs spawn PlumWraith` | 벚꽃 신사 보스 (`shrine_ritual.sk`와 함께, 자연 스폰 없음) |
 | 방울뱀 | `/mm mobs spawn Rattlesnake` |  |
 | 불도롱뇽 | `/mm mobs spawn Salamander` |  |
-| 바다사자 | `/mm mobs spawn SeaLion` |  |
 | 천상의 수호자 | `/mm mobs spawn SeraphGuardian` | 천국 전용 |
 | 상어 | `/mm mobs spawn Shark` |  |
 | 하늘사자 | `/mm mobs spawn SkyLion` | 천국 전용 |

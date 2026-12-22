@@ -16,28 +16,6 @@ options:
 
 on load:
 	delete {-cms::rules::*}
-	# Bison: overworld surface, minecraft:plains, minecraft:sunflower_plains, minecraft:meadow
-	set {-cms::mob::bisonplains} to "Bison"
-	set {-cms::key::bisonplains} to "Bison"
-	set {-cms::pos::bisonplains} to "surface"
-	set {-cms::chance::bisonplains} to 0.15
-	set {-cms::cool::bisonplains} to 20
-	set {-cms::cap::bisonplains} to 6
-	set {-cms::radius::bisonplains} to 96
-	set {-cms::ymax::bisonplains} to 320
-	set {-cms::dark::bisonplains} to 15
-	add "bisonplains" to {-cms::rules::overworld::*}
-	# BlueWhale: overworld water, minecraft:deep_ocean, minecraft:deep_cold_ocean, minecraft:deep_lukewarm_ocean
-	set {-cms::mob::bluewhaledeepocean} to "BlueWhale"
-	set {-cms::key::bluewhaledeepocean} to "BlueWhale"
-	set {-cms::pos::bluewhaledeepocean} to "water"
-	set {-cms::chance::bluewhaledeepocean} to 0.012
-	set {-cms::cool::bluewhaledeepocean} to 300
-	set {-cms::cap::bluewhaledeepocean} to 1
-	set {-cms::radius::bluewhaledeepocean} to 256
-	set {-cms::ymax::bluewhaledeepocean} to 320
-	set {-cms::dark::bluewhaledeepocean} to 15
-	add "bluewhaledeepocean" to {-cms::rules::overworld::*}
 	# ChorusGolem: end surface, minecraft:end_highlands, minecraft:end_midlands
 	set {-cms::mob::chorusgolemouterend} to "ChorusGolem"
 	set {-cms::key::chorusgolemouterend} to "ChorusGolem"
@@ -71,17 +49,6 @@ on load:
 	set {-cms::ymax::crocodileriver} to 320
 	set {-cms::dark::crocodileriver} to 15
 	add "crocodileriver" to {-cms::rules::overworld::*}
-	# Deer: overworld surface, minecraft:cherry_grove, minecraft:birch_forest, minecraft:old_growth_birch_forest, minecraft:flower_forest, minecraft:forest, minecraft:meadow
-	set {-cms::mob::deerforest} to "Deer"
-	set {-cms::key::deerforest} to "Deer"
-	set {-cms::pos::deerforest} to "surface"
-	set {-cms::chance::deerforest} to 0.18
-	set {-cms::cool::deerforest} to 15
-	set {-cms::cap::deerforest} to 4
-	set {-cms::radius::deerforest} to 64
-	set {-cms::ymax::deerforest} to 320
-	set {-cms::dark::deerforest} to 15
-	add "deerforest" to {-cms::rules::overworld::*}
 	# Eagle: overworld surface, minecraft:windswept_hills, minecraft:windswept_gravelly_hills, minecraft:windswept_forest, minecraft:stony_peaks, minecraft:jagged_peaks, minecraft:meadow
 	set {-cms::mob::eaglemountain} to "Eagle"
 	set {-cms::key::eaglemountain} to "Eagle"
@@ -93,17 +60,6 @@ on load:
 	set {-cms::ymax::eaglemountain} to 320
 	set {-cms::dark::eaglemountain} to 15
 	add "eaglemountain" to {-cms::rules::overworld::*}
-	# Elephant: overworld surface, minecraft:savanna, minecraft:savanna_plateau, minecraft:windswept_savanna
-	set {-cms::mob::elephantsavanna} to "Elephant"
-	set {-cms::key::elephantsavanna} to "Elephant"
-	set {-cms::pos::elephantsavanna} to "surface"
-	set {-cms::chance::elephantsavanna} to 0.15
-	set {-cms::cool::elephantsavanna} to 20
-	set {-cms::cap::elephantsavanna} to 3
-	set {-cms::radius::elephantsavanna} to 96
-	set {-cms::ymax::elephantsavanna} to 320
-	set {-cms::dark::elephantsavanna} to 15
-	add "elephantsavanna" to {-cms::rules::overworld::*}
 	# EnderLeviathan: end surface, minecraft:end_highlands, minecraft:end_midlands, minecraft:small_end_islands, minecraft:end_barrens
 	set {-cms::mob::enderleviathanouterend} to "EnderLeviathan"
 	set {-cms::key::enderleviathanouterend} to "EnderLeviathan"
@@ -137,17 +93,6 @@ on load:
 	set {-cms::ymax::mammothsnow} to 320
 	set {-cms::dark::mammothsnow} to 15
 	add "mammothsnow" to {-cms::rules::overworld::*}
-	# Moose: overworld surface, minecraft:taiga, minecraft:old_growth_pine_taiga, minecraft:old_growth_spruce_taiga, minecraft:snowy_taiga
-	set {-cms::mob::moosetaiga} to "Moose"
-	set {-cms::key::moosetaiga} to "Moose"
-	set {-cms::pos::moosetaiga} to "surface"
-	set {-cms::chance::moosetaiga} to 0.12
-	set {-cms::cool::moosetaiga} to 25
-	set {-cms::cap::moosetaiga} to 2
-	set {-cms::radius::moosetaiga} to 96
-	set {-cms::ymax::moosetaiga} to 320
-	set {-cms::dark::moosetaiga} to 15
-	add "moosetaiga" to {-cms::rules::overworld::*}
 	# Orca: overworld water, minecraft:cold_ocean, minecraft:deep_cold_ocean, minecraft:frozen_ocean, minecraft:deep_frozen_ocean
 	set {-cms::mob::orcacoldocean} to "Orca"
 	set {-cms::key::orcacoldocean} to "Orca"
@@ -181,17 +126,6 @@ on load:
 	set {-cms::ymax::salamanderlushcave} to 320
 	set {-cms::dark::salamanderlushcave} to 15
 	add "salamanderlushcave" to {-cms::rules::overworld::*}
-	# SeaLion: overworld surface, minecraft:beach, minecraft:stony_shore, minecraft:snowy_beach
-	set {-cms::mob::sealionbeach} to "SeaLion"
-	set {-cms::key::sealionbeach} to "SeaLion"
-	set {-cms::pos::sealionbeach} to "surface"
-	set {-cms::chance::sealionbeach} to 0.15
-	set {-cms::cool::sealionbeach} to 20
-	set {-cms::cap::sealionbeach} to 4
-	set {-cms::radius::sealionbeach} to 64
-	set {-cms::ymax::sealionbeach} to 320
-	set {-cms::dark::sealionbeach} to 15
-	add "sealionbeach" to {-cms::rules::overworld::*}
 	# SeraphGuardian: heaven surface, heaven:meadow
 	set {-cms::mob::seraphguardianheaven} to "SeraphGuardian"
 	set {-cms::key::seraphguardianheaven} to "SeraphGuardian"

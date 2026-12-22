@@ -1,6 +1,6 @@
 """몹 갑옷 세트 정의 (mob_armor.py 와 mob_loot.py 가 같이 쓴다).
 
-세트 하나에 여러 몹의 전리품을 섞어 쓴다. 몹 25종의 재료 50개가 모두 어느 한 세트에 들어간다.
+세트 하나에 여러 몹의 전리품을 섞어 쓴다. 몹 19종의 재료 38개가 모두 어느 한 세트에 들어간다.
 recipe: 부위 -> [(재료 아이디, 개수)]. 재료 아이디는 mob_loot.MOBS 의 main/core 아이디.
 
 모양: pattern(무늬), base(바탕), trim(테두리 장식), accent(문장, 무늬색), deco(투구 장식)
@@ -9,8 +9,8 @@ recipe: 부위 -> [(재료 아이디, 개수)]. 재료 아이디는 mob_loot.MOB
 
 ARMOR_SETS = [
     dict(key="hunter", name="사냥꾼", tier=2,
-         recipe={"helmet": [("eagle_feather", 3), ("deer_hide", 2)],
-                 "chestplate": [("deer_hide", 5), ("snake_shed", 3), ("deer_antler", 1)],
+         recipe={"helmet": [("eagle_feather", 3), ("snake_shed", 2)],
+                 "chestplate": [("eagle_feather", 4), ("snake_shed", 3), ("troodon_claw", 1)],
                  "leggings": [("snake_shed", 4), ("troodon_feather", 3), ("snake_fang", 1)],
                  "boots": [("troodon_feather", 3), ("eagle_talon", 1), ("troodon_claw", 1)]},
          pattern="hide", base=(150, 104, 64), trim=(226, 206, 170), accent=(96, 66, 44), deco="antlers",
@@ -20,17 +20,17 @@ ARMOR_SETS = [
     dict(key="tundra", name="설원 모피", tier=3,
          recipe={"helmet": [("snowleopard_fur", 4), ("snowleopard_fang", 1)],
                  "chestplate": [("grizzly_fur", 4), ("mammoth_fur", 4), ("mammoth_tusk", 1)],
-                 "leggings": [("bison_hide", 4), ("moose_hide", 3), ("bison_horn", 1)],
-                 "boots": [("moose_hide", 3), ("grizzly_claw", 1), ("moose_antler", 1)]},
+                 "leggings": [("snowleopard_fur", 3), ("mammoth_fur", 3), ("grizzly_claw", 1)],
+                 "boots": [("grizzly_fur", 3), ("snowleopard_fang", 1)]},
          pattern="fur_silver", base=(176, 170, 160), trim=(92, 70, 52), accent=(236, 236, 240), deco="horns",
          attrs=[("knockback_resistance", 0.05, "add_value"), ("attack_damage", 0.25, "add_value")],
          bonus=["cold", "sprint_strength", "rage"],
          flavor="눈보라 속 맹수들의 털가죽을 겹겹이 댔다"),
     dict(key="abyss", name="심해", tier=4,
-         recipe={"helmet": [("sealion_hide", 3), ("shark_skin", 2), ("sealion_whisker", 1)],
-                 "chestplate": [("orca_hide", 4), ("baleen_plate", 3), ("abyss_pearl", 1)],
+         recipe={"helmet": [("shark_skin", 3), ("croc_scale", 2), ("shark_tooth", 1)],
+                 "chestplate": [("orca_hide", 5), ("croc_osteoderm", 1), ("orca_fin", 1)],
                  "leggings": [("croc_scale", 4), ("shark_skin", 3), ("croc_osteoderm", 1)],
-                 "boots": [("sealion_hide", 3), ("orca_fin", 1), ("shark_tooth", 1)]},
+                 "boots": [("orca_hide", 3), ("orca_fin", 1), ("shark_tooth", 1)]},
          pattern="shark", base=(56, 78, 108), trim=(220, 228, 236), accent=(120, 176, 214), deco="fin",
          attrs=[("water_movement_efficiency", 0.2, "add_value")], helm=[("oxygen_bonus", 2.0, "add_value")],
          bonus=["water_breath", "water_strength2", "water_resist2"],
@@ -54,10 +54,10 @@ ARMOR_SETS = [
          bonus=["fireres", "resist1"],
          flavor="용암 속에서도 식지 않는 껍질"),
     dict(key="tyrant", name="폭군", tier=5,
-         recipe={"helmet": [("trex_scale", 3), ("elephant_tusk", 1)],
+         recipe={"helmet": [("trex_scale", 3), ("leviathan_scale", 2)],
                  "chestplate": [("leviathan_scale", 4), ("trex_scale", 3), ("trex_heart", 1)],
-                 "leggings": [("elephant_hide", 4), ("leviathan_scale", 3)],
-                 "boots": [("elephant_hide", 3), ("void_core", 1)]},
+                 "leggings": [("trex_scale", 4), ("leviathan_scale", 3)],
+                 "boots": [("leviathan_scale", 3), ("void_core", 1)]},
          pattern="ridge", base=(74, 50, 92), trim=(232, 224, 198), accent=(220, 150, 255), deco="tusks",
          attrs=[("attack_damage", 0.75, "add_value"), ("max_health", 1.0, "add_value")],
          bonus=["strength1", "resist1", "rage"],

@@ -103,9 +103,9 @@ on load:
 	set {-smith::needcount::wooden_katana::3} to 4
 	set {-smith::needname::wooden_katana::3} to "실"
 	set {-smith::needkind::wooden_katana::4} to "custom"
-	set {-smith::needcustom::wooden_katana::4} to "사슴 가죽"
+	set {-smith::needcustom::wooden_katana::4} to "방울뱀 허물"
 	set {-smith::needcount::wooden_katana::4} to 2
-	set {-smith::needname::wooden_katana::4} to "사슴 가죽"
+	set {-smith::needname::wooden_katana::4} to "방울뱀 허물"
 	set {-smith::skind::iron_longsword} to "검"
 	set {-smith::slot::26} to "s:iron_longsword"
 	set {-smith::sname::iron_longsword} to "철 롱소드"
@@ -216,13 +216,13 @@ on load:
 	set {-smith::needcount::apprentice_staff::3} to 4
 	set {-smith::needname::apprentice_staff::3} to "실"
 	set {-smith::needkind::apprentice_staff::4} to "custom"
-	set {-smith::needcustom::apprentice_staff::4} to "사슴 뿔"
+	set {-smith::needcustom::apprentice_staff::4} to "트로오돈 깃털"
 	set {-smith::needcount::apprentice_staff::4} to 3
-	set {-smith::needname::apprentice_staff::4} to "사슴 뿔"
+	set {-smith::needname::apprentice_staff::4} to "트로오돈 깃털"
 	set {-smith::needkind::apprentice_staff::5} to "custom"
-	set {-smith::needcustom::apprentice_staff::5} to "사슴 가죽"
+	set {-smith::needcustom::apprentice_staff::5} to "방울뱀 허물"
 	set {-smith::needcount::apprentice_staff::5} to 2
-	set {-smith::needname::apprentice_staff::5} to "사슴 가죽"
+	set {-smith::needname::apprentice_staff::5} to "방울뱀 허물"
 	set {-smith::skind::fire_staff} to "지팡이"
 	set {-smith::selfonly::fire_staff} to true
 	set {-smith::slot::25} to "s:fire_staff"
@@ -268,9 +268,9 @@ on load:
 	set {-smith::needcount::frost_staff::2} to 4
 	set {-smith::needname::frost_staff::2} to "눈표범 송곳니"
 	set {-smith::needkind::frost_staff::3} to "custom"
-	set {-smith::needcustom::frost_staff::3} to "바다사자 수염"
-	set {-smith::needcount::frost_staff::3} to 6
-	set {-smith::needname::frost_staff::3} to "바다사자 수염"
+	set {-smith::needcustom::frost_staff::3} to "눈표범 모피"
+	set {-smith::needcount::frost_staff::3} to 4
+	set {-smith::needname::frost_staff::3} to "눈표범 모피"
 	set {-smith::needkind::frost_staff::4} to "vanilla"
 	set {-smith::needitem::frost_staff::4} to diamond
 	set {-smith::needcount::frost_staff::4} to 6

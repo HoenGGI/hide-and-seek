@@ -45,10 +45,6 @@ TIERS = {"일반": ("white", 1), "고급": ("green", 2), "희귀": ("aqua", 3), 
 # main / core: (아이디, 이름, 등급, 종류, 설명, 그림)
 # drops: 한 개씩 나올 확률 목록 (1 은 항상). 예) [1, 1, 0.5] = 2개 + 50% 로 1개 더
 MOBS = [
-    {"dir": "deer", "name": "사슴", "mobs": ["Deer", "DeerFollower"], "skill": "Deer",
-     "main": ("deer_hide", "사슴 가죽", "일반", "가죽", "얇고 부드러워 움직임을 막지 않는다", "hide_deer"),
-     "core": ("deer_antler", "사슴 뿔", "고급", "뿔", "해마다 새로 돋는 가지 뿔", "antler"),
-     "main_drops": [1, 0.5], "core_drops": [0.15]},
     {"dir": "rattlesnake", "name": "방울뱀", "mobs": ["Rattlesnake"], "skill": "Snake",
      "main": ("snake_shed", "방울뱀 허물", "일반", "비늘", "벗어 놓은 허물. 마름모 무늬가 그대로 남았다", "snake_shed"),
      "core": ("snake_fang", "방울뱀 독니", "고급", "이빨", "끝에 아직 독이 맺혀 있다", "venom_fang"),
@@ -65,10 +61,6 @@ MOBS = [
      "main": ("eagle_feather", "독수리 칼깃", "고급", "깃털", "바람을 가르는 날개 끝 깃털", "feather_eagle"),
      "core": ("eagle_talon", "독수리 발톱", "희귀", "발톱", "먹이를 놓치지 않는 갈고리 발톱", "talon"),
      "main_drops": [1, 0.6], "core_drops": [0.2]},
-    {"dir": "sealion", "name": "바다사자", "mobs": ["SeaLion", "SeaLionFollower"], "skill": "SeaLion",
-     "main": ("sealion_hide", "바다사자 가죽", "일반", "가죽", "물을 튕겨 내는 매끈한 가죽", "hide_sealion"),
-     "core": ("sealion_whisker", "바다사자 수염", "고급", "수염", "물속의 작은 떨림까지 느끼는 수염", "whiskers"),
-     "main_drops": [1, 0.5], "core_drops": [0.2]},
     {"dir": "snowleopard", "name": "눈표범", "mobs": ["SnowLeopard"], "skill": "SnowLeopard",
      "main": ("snowleopard_fur", "눈표범 모피", "고급", "모피", "눈보라 속에서도 체온을 지키는 두툼한 털", "fur_snowleopard"),
      "core": ("snowleopard_fang", "눈표범 송곳니", "희귀", "이빨", "설원의 사냥꾼이 남긴 송곳니", "fang_white"),
@@ -77,10 +69,6 @@ MOBS = [
      "main": ("skymanta_membrane", "하늘가오리 날개막", "희귀", "막", "구름 위를 헤엄치던 얇고 질긴 막", "membrane"),
      "core": ("cloud_crystal", "구름 결정", "영웅", "결정", "하늘가오리 몸속에서 굳은 구름", "cloud_crystal"),
      "main_drops": [1, 0.6], "core_drops": [0.15]},
-    {"dir": "bison", "name": "들소", "mobs": ["Bison", "BisonFollower"], "skill": "Bison",
-     "main": ("bison_hide", "들소 털가죽", "고급", "털가죽", "앞쪽은 덥수룩하고 뒤쪽은 짧은 묵직한 가죽", "fur_bison"),
-     "core": ("bison_horn", "들소 뿔", "희귀", "뿔", "들이받기를 견뎌 온 짧고 굵은 뿔", "bison_horn"),
-     "main_drops": [1, 1, 0.5], "core_drops": [0.2]},
     {"dir": "shark", "name": "상어", "mobs": ["Shark"], "skill": "Shark",
      "main": ("shark_skin", "상어 가죽", "고급", "비늘", "결 반대로 쓸면 줄처럼 거친 가죽", "shark_skin"),
      "core": ("shark_tooth", "상어 이빨", "희귀", "이빨", "톱날이 선 세모 이빨", "shark_tooth"),
@@ -93,18 +81,10 @@ MOBS = [
      "main": ("grizzly_fur", "회색곰 털가죽", "고급", "털가죽", "끝이 은빛으로 센 두꺼운 털", "fur_grizzly"),
      "core": ("grizzly_claw", "회색곰 발톱", "희귀", "발톱", "땅을 파헤치던 길고 곧은 발톱", "bear_claw"),
      "main_drops": [1, 1, 0.5], "core_drops": [0.3]},
-    {"dir": "moose", "name": "말코손바닥사슴", "mobs": ["Moose"], "skill": "Moose",
-     "main": ("moose_hide", "말코손바닥사슴 가죽", "고급", "가죽", "두껍고 질겨 화살도 잘 박히지 않는다", "hide_moose"),
-     "core": ("moose_antler", "손바닥 뿔", "희귀", "뿔", "손바닥처럼 넓게 펼쳐진 뿔", "palm_antler"),
-     "main_drops": [1, 1, 0.5], "core_drops": [0.25]},
     {"dir": "skylion", "name": "하늘사자", "mobs": ["SkyLion"], "skill": "SkyLion",
      "main": ("skylion_mane", "하늘사자 갈기", "희귀", "갈기", "햇빛을 머금은 금빛 갈기", "mane"),
      "core": ("skylion_heart", "금빛 사자 심장", "영웅", "심장", "아직도 천천히 고동친다", "heart_gold"),
      "main_drops": [1, 1, 0.5], "core_drops": [0.2]},
-    {"dir": "elephant", "name": "코끼리", "mobs": ["Elephant"], "skill": "Elephant",
-     "main": ("elephant_hide", "코끼리 가죽", "희귀", "가죽", "깊은 주름이 충격을 흩어 버리는 두꺼운 가죽", "hide_elephant"),
-     "core": ("elephant_tusk", "코끼리 상아", "영웅", "상아", "매끈하고 단단한 흰 상아", "tusk"),
-     "main_drops": [1, 1, 1, 0.5], "core_drops": [0.3]},
     {"dir": "orca", "name": "범고래", "mobs": ["Orca", "OrcaFollower"], "skill": "Orca",
      "main": ("orca_hide", "범고래 가죽", "희귀", "가죽", "검은 바탕에 흰 무늬가 선명한 가죽", "hide_orca"),
      "core": ("orca_fin", "범고래 등지느러미", "영웅", "지느러미", "바다의 지배자가 세우던 큰 지느러미", "fin"),
@@ -137,10 +117,6 @@ MOBS = [
      "main": ("jelly_membrane", "공허 해파리 갓", "고급", "막", "차갑고 말랑한 보랏빛 막", "membrane_void"),
      "core": ("jelly_crystal", "해파리 결정", "희귀", "결정", "갓 꼭대기에서 자라던 작은 결정", "jelly_crystal"),
      "main_drops": [1, 0.5], "core_drops": [0.2]},
-    {"dir": "bluewhale", "name": "대왕고래", "mobs": ["BlueWhale"], "skill": "Whale",
-     "main": ("baleen_plate", "고래수염 판", "영웅", "판", "휘어도 부러지지 않는 질긴 수염 판", "baleen"),
-     "core": ("abyss_pearl", "심해 진주", "전설", "진주", "깊은 바다의 압력이 빚은 진주", "pearl"),
-     "main_drops": [1, 1, 1, 1, 1, 0.5], "core_drops": [0.6]},
     {"dir": "volcanotortoise", "name": "화산 거북", "mobs": ["VolcanoTortoise"], "skill": "VolcanoTortoise",
      "main": ("volcano_shell", "화산 등껍질 조각", "전설", "판", "판 사이 틈으로 아직 용암이 흐른다", "volcano_shell"),
      "core": ("magma_core", "분화구 핵", "전설", "핵", "식지 않는 화산의 심장", "magma_core"),
@@ -375,7 +351,7 @@ def write_docs(items):
     w.append("1. 몹 폴더(`mythicmobs-*/MythicMobs/`)를 서버에 다시 넣습니다. 몹마다 `Skills/<몹>Loot.yml`이 새로 생겼고,")
     w.append("   `Mobs/*.yml`에 `- skill{s=<몹>_Loot} @self ~onDeath` 줄이 들어갔습니다. 그다음 `/mm reload`.")
     w.append("2. 플레이어는 `몹전리품_리소스팩.zip`(또는 `downloads/플레이어용_통합_리소스팩.zip`)을 켭니다.")
-    w.append("3. 오피는 `/무기 <재료 이름>`으로 바로 받을 수 있습니다 (예: `/무기 들소털가죽`).")
+    w.append("3. 오피는 `/무기 <재료 이름>`으로 바로 받을 수 있습니다 (예: `/무기 회색곰털가죽`).")
     w.append("")
     w.append("## 재료 목록")
     w.append("")

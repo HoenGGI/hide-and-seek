@@ -30,22 +30,16 @@ MythicMobs 의 자연 스폰(RandomSpawns)은 **바닐라 몹이 자연스럽게
 
 | 몹 | 월드 | 자리 | 바이옴 | 4초마다 확률 | 쿨타임 | 마릿수 제한 |
 |---|---|---|---|---|---|---|
-| Bison | overworld | surface | plains, sunflower_plains, meadow | 15% | 20초 | 96칸에 6마리 미만 |
-| BlueWhale | overworld | water | deep_ocean, deep_cold_ocean, deep_lukewarm_ocean | 1.2% | 300초 | 256칸에 1마리 미만 |
 | ChorusGolem | end | surface | end_highlands, end_midlands | 1.5% | 120초 | 128칸에 1마리 미만 |
 | Crocodile | overworld | surface | swamp, mangrove_swamp | 15% | 15초 | 64칸에 3마리 미만 |
 | Crocodile | overworld | water | river, swamp, mangrove_swamp | 8% | 20초 | 64칸에 3마리 미만 |
-| Deer | overworld | surface | cherry_grove, birch_forest, old_growth_birch_forest, flower_forest, forest, meadow | 18% | 15초 | 64칸에 4마리 미만 |
 | Eagle | overworld | surface | windswept_hills, windswept_gravelly_hills, windswept_forest, stony_peaks, jagged_peaks, meadow | 8% | 30초 | 128칸에 2마리 미만 |
-| Elephant | overworld | surface | savanna, savanna_plateau, windswept_savanna | 15% | 20초 | 96칸에 3마리 미만 |
 | EnderLeviathan | end | surface | end_highlands, end_midlands, small_end_islands, end_barrens | 0.8% | 300초 | 200칸에 1마리 미만 |
 | Grizzly | overworld | surface | forest, flower_forest, birch_forest, old_growth_birch_forest, dark_forest | 8% | 30초 | 128칸에 2마리 미만 |
 | Mammoth | overworld | surface | snowy_plains, snowy_taiga, ice_spikes, grove, snowy_slopes | 15% | 20초 | 96칸에 3마리 미만 |
-| Moose | overworld | surface | taiga, old_growth_pine_taiga, old_growth_spruce_taiga, snowy_taiga | 12% | 25초 | 96칸에 2마리 미만 |
 | Orca | overworld | water | cold_ocean, deep_cold_ocean, frozen_ocean, deep_frozen_ocean | 6% | 40초 | 96칸에 3마리 미만 |
 | Rattlesnake | overworld | surface | desert, badlands, eroded_badlands, wooded_badlands | 18% | 15초 | 48칸에 3마리 미만 |
 | Salamander | overworld | cave | lush_caves | 25% | 10초 | 32칸에 4마리 미만 |
-| SeaLion | overworld | surface | beach, stony_shore, snowy_beach | 15% | 20초 | 64칸에 4마리 미만 |
 | SeraphGuardian | heaven | surface | heaven:meadow | 2% | 120초 | 128칸에 1마리 미만 |
 | Shark | overworld | water | ocean, deep_ocean, warm_ocean, lukewarm_ocean, deep_lukewarm_ocean | 10% | 25초 | 64칸에 2마리 미만 |
 | SkyLion | heaven | surface | heaven:meadow | 8% | 30초 | 96칸에 2마리 미만 |

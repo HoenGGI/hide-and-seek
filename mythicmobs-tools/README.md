@@ -3,21 +3,15 @@
 Blockbench 모델(`.bbmodel`)을 코드로 만드는 스크립트입니다. Python 3과 Pillow가 필요합니다.
 
 ```bash
-python3 mythicmobs-tools/elephant.py   # -> mythicmobs-elephant/elephant.bbmodel, elephant.png
 python3 mythicmobs-tools/trex.py       # -> mythicmobs-trex/trex.bbmodel, trex.png
 python3 mythicmobs-tools/shark.py      # -> mythicmobs-shark/shark.bbmodel, shark.png
-python3 mythicmobs-tools/bluewhale.py  # -> mythicmobs-bluewhale/bluewhale.bbmodel, bluewhale.png
 python3 mythicmobs-tools/mammoth.py    # -> mythicmobs-mammoth/mammoth.bbmodel, mammoth.png
 python3 mythicmobs-tools/crocodile.py  # -> mythicmobs-crocodile/crocodile.bbmodel, crocodile.png
 python3 mythicmobs-tools/troodon.py    # -> mythicmobs-troodon/troodon.bbmodel, troodon.png
-python3 mythicmobs-tools/bison.py      # -> mythicmobs-bison/bison.bbmodel, bison.png
 python3 mythicmobs-tools/grizzly.py    # -> mythicmobs-grizzly/grizzly.bbmodel, grizzly.png
-python3 mythicmobs-tools/moose.py      # -> mythicmobs-moose/moose.bbmodel, moose.png
 python3 mythicmobs-tools/rattlesnake.py  # -> mythicmobs-rattlesnake/rattlesnake.bbmodel, rattlesnake.png
 python3 mythicmobs-tools/eagle.py        # -> mythicmobs-eagle/eagle.bbmodel, eagle.png
 python3 mythicmobs-tools/snowleopard.py  # -> mythicmobs-snowleopard/snowleopard.bbmodel, snowleopard.png
-python3 mythicmobs-tools/deer.py         # -> mythicmobs-deer/deer.bbmodel, deer.png
-python3 mythicmobs-tools/sealion.py      # -> mythicmobs-sealion/sealion.bbmodel, sealion.png
 python3 mythicmobs-tools/orca.py         # -> mythicmobs-orca/orca.bbmodel, orca.png
 python3 mythicmobs-tools/salamander.py   # -> mythicmobs-salamander/salamander.bbmodel, salamander.png
 python3 mythicmobs-tools/enderleviathan.py  # -> mythicmobs-enderleviathan/enderleviathan.bbmodel, enderleviathan.png

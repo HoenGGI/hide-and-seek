@@ -37,7 +37,7 @@ VAN = {
 
 # 검: README 의 이름, 재료 [(바닐라 아이디 또는 "@몹 재료 이름", 개수)], 만드는 시간(초)
 SWORDS = [
-    dict(name="목도", need=[("wooden_sword", 1), ("stick", 8), ("string", 4), ("@사슴 가죽", 2)], time=4),
+    dict(name="목도", need=[("wooden_sword", 1), ("stick", 8), ("string", 4), ("@방울뱀 허물", 2)], time=4),
     dict(name="철 롱소드", need=[("iron_sword", 1), ("iron_ingot", 16), ("leather", 6), ("redstone", 8),
                              ("@트로오돈 낫발톱", 2)], time=6),
     dict(name="다이아 레이피어", need=[("diamond_sword", 1), ("diamond", 10), ("gold_ingot", 10), ("amethyst", 12),
@@ -47,9 +47,9 @@ SWORDS = [
 ]
 # 지팡이 (엘프만 만들 수 있다): README 의 이름, 재료, 만드는 시간(초)
 STAFFS = [
-    dict(name="견습 지팡이", need=[("stick", 6), ("amethyst", 6), ("string", 4), ("@사슴 뿔", 3), ("@사슴 가죽", 2)], time=4),
+    dict(name="견습 지팡이", need=[("stick", 6), ("amethyst", 6), ("string", 4), ("@트로오돈 깃털", 3), ("@방울뱀 허물", 2)], time=4),
     dict(name="화염 지팡이", need=[("blaze_rod", 6), ("@불꽃 분비샘", 4), ("@불도롱뇽 점액", 8), ("iron_ingot", 8)], time=6),
-    dict(name="서리 지팡이", need=[("blue_ice", 12), ("@눈표범 송곳니", 4), ("@바다사자 수염", 6), ("diamond", 6)], time=8),
+    dict(name="서리 지팡이", need=[("blue_ice", 12), ("@눈표범 송곳니", 4), ("@눈표범 모피", 4), ("diamond", 6)], time=8),
     dict(name="뇌전 지팡이", need=[("lightning_rod", 6), ("gold_ingot", 16), ("@독수리 칼깃", 8), ("@독수리 발톱", 2),
                                ("@구름 결정", 3)], time=10),
     # 전설: 천국(수호자)과 엔드(공허 추적자, 코러스 골렘, 공허 해파리) 전리품
@@ -628,7 +628,7 @@ def write_docs(sets, gives):
         extra = f" (두 자루)" if count > 1 else ""
         w(f"| {sw['name']}{extra} | {tier} | {', '.join(need_label(i, n) for i, n in sw['need'])} | {sw['time']}초 |")
     w("")
-    w("- 티렉스 이빨·티렉스 비늘가죽은 티라노사우루스, 사슴 가죽은 사슴, 트로오돈 낫발톱은 트로오돈, 눈표범 송곳니는 눈표범이 떨굽니다.")
+    w("- 티렉스 이빨·티렉스 비늘가죽은 티라노사우루스, 방울뱀 허물은 방울뱀, 트로오돈 낫발톱은 트로오돈, 눈표범 송곳니는 눈표범이 떨굽니다.")
     w("")
     w("## 지팡이 (엘프만)")
     w("")
@@ -641,7 +641,7 @@ def write_docs(sets, gives):
         body, count, tier, *_rest = gives[st["name"]]
         w(f"| {st['name']} | {tier} | {', '.join(need_label(i, n) for i, n in st['need'])} | {st['time']}초 |")
     w("")
-    w("- 몹 재료: 사슴 뿔·사슴 가죽(사슴), 불꽃 분비샘·불도롱뇽 점액(불도롱뇽), 눈표범 송곳니(눈표범), 바다사자 수염(바다사자), "
+    w("- 몹 재료: 트로오돈 깃털(트로오돈), 방울뱀 허물(방울뱀), 불꽃 분비샘·불도롱뇽 점액(불도롱뇽), 눈표범 송곳니·눈표범 모피(눈표범), "
       "독수리 칼깃·독수리 발톱(독수리), 구름 결정(하늘가오리), 후광 조각·수호자의 깃털(천국의 천상의 수호자), "
       "위상 송곳니(엔드의 공허 추적자), 코러스 심장(엔드의 코러스 골렘), 해파리 결정(엔드의 공허 해파리)")
     w("- 성좌 지팡이는 천국과 엔드를 모두 다녀와야 만들 수 있습니다. 네더의 별은 위더를 잡아야 나옵니다.")
