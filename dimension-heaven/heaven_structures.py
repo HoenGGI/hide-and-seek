@@ -139,6 +139,7 @@ class Build:
         self.b = {}
         self.nbt = {}
         self.ents = []
+        self.keep = None              # 함수(x, y, z): 참이면 비어 있는 칸을 공기로 채우지 않고 원래 땅을 그대로 둔다
 
     def set(self, x, y, z, st, nbt=None):
         if 0 <= x < self.size[0] and 0 <= y < self.size[1] and 0 <= z < self.size[2]:
@@ -197,7 +198,8 @@ class Build:
         for x in range(sx):
             for y in range(sy):
                 for z in range(sz):
-                    self.b.setdefault((x, y, z), AIR)
+                    if (x, y, z) not in self.b and not (self.keep and self.keep(x, y, z)):
+                        self.b[(x, y, z)] = AIR
         palette, index = [], {}
         blocks = []
         for pos in sorted(self.b, key=lambda p: (p[1], p[2], p[0])):
@@ -348,9 +350,12 @@ def village():
     return t
 
 
+# 섬이 없는 허공 자리면 땅 높이가 세계 바닥으로 잡힌다. 바닥에서 이만큼 안쪽이 아니면 짓지 않게 한다
+PADDING = {"bottom": 10, "top": 4}
+
 STRUCTURES = {
     # 이름: (만드는 함수, 사이 간격(청크), 최소 간격(청크), salt, 땅 받침)
-    "temple": (temple, 40, 16, 731805117, "beard_thin"),
+    "temple": (temple, 30, 12, 731805117, "beard_thin"),     # 별의 천문대와 자리를 나눠 쓴다
     "village": (village, 30, 12, 284190563, "beard_thin"),
 }
 
@@ -358,12 +363,12 @@ STRUCTURES = {
 # ---------------------------------------------------------------- 상자 보물
 def hb_entry(bid, w, lo, hi):
     b = next(b for b in HB.BLOCKS if b[0] == bid)
-    return {"type": "minecraft:item", "name": "minecraft:note_block", "weight": w, "functions": [
-        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}},
-        {"function": "minecraft:set_components", "components": {"minecraft:item_model": f"{HB.NS}:{bid}"}},
-        {"function": "minecraft:set_name", "target": "custom_name",
+    return {"type": "minecraft:item", "name": "minecraft:note_block", "weight": w, "modifier": [
+        {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}},
+        {"type": "minecraft:set_components", "components": {"minecraft:item_model": f"{HB.NS}:{bid}"}},
+        {"type": "minecraft:set_name", "target": "custom_name",
          "name": {"text": b[1], "color": "white", "italic": False}},
-        {"function": "minecraft:set_lore", "mode": "replace_all", "lore": [
+        {"type": "minecraft:set_lore", "mode": "replace_all", "lore": [
             {"text": "천국 블록 · 건축", "color": "aqua", "italic": False},
             {"text": b[5], "color": "gray", "italic": False}]},
     ]}
@@ -373,11 +378,11 @@ def item(name, w, lo=1, hi=1, extra=None):
     e = {"type": "minecraft:item", "name": "minecraft:" + name, "weight": w}
     fns = []
     if hi > 1:
-        fns.append({"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}})
+        fns.append({"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}})
     if extra:
         fns += extra
     if fns:
-        e["functions"] = fns
+        e["modifier"] = fns
     return e
 
 
@@ -389,7 +394,7 @@ LOOT = {
     "temple": {"type": "minecraft:chest", "pools": [
         pool(3, 6, [item("gold_ingot", 10, 2, 6), item("diamond", 5, 1, 3), item("golden_apple", 6),
                     item("experience_bottle", 6, 3, 8), item("emerald", 6, 2, 6), item("amethyst_shard", 6, 3, 8),
-                    item("book", 4, extra=[{"function": "minecraft:enchant_randomly"}]),
+                    item("book", 4, extra=[{"type": "minecraft:enchant_randomly"}]),
                     item("enchanted_golden_apple", 1), item("totem_of_undying", 1)]),
         pool(1, 2, [hb_entry("marble_chiseled", 3, 4, 8), hb_entry("gilded_marble", 3, 8, 16),
                     hb_entry("starlight", 2, 4, 8), hb_entry("marble_pillar", 3, 4, 8)]),
@@ -426,13 +431,15 @@ def files():
             "start_height": {"absolute": 0},
             "project_start_to_heightmap": "WORLD_SURFACE_WG",
             "max_distance_from_center": 80,
+            "dimension_padding": PADDING,
             "use_expansion_hack": False,
         }
         placement = {"type": "minecraft:random_spread", "spacing": spacing, "separation": sep, "salt": salt}
         if name == "village":
             placement["exclusion_zone"] = {"other_set": f"{NS}:temple", "chunk_count": 6}
         out[f"data/{NS}/worldgen/structure_set/{name}.json"] = {
-            "structures": [{"structure": f"{NS}:{name}", "weight": 1}], "placement": placement}
+            "structures": [{"structure": f"{NS}:{name}", "weight": 1}]
+            + ([{"structure": f"{NS}:observatory", "weight": 1}] if name == "temple" else []), "placement": placement}
         out[f"data/{NS}/loot_table/chests/{name}.json"] = LOOT[name]
     return out
 

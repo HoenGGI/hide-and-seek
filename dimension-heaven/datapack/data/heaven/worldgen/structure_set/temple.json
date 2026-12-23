@@ -3,12 +3,16 @@
     {
       "structure": "heaven:temple",
       "weight": 1
+    },
+    {
+      "structure": "heaven:observatory",
+      "weight": 1
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 40,
-    "separation": 16,
+    "spacing": 30,
+    "separation": 12,
     "salt": 731805117
   }
 }

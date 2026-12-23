@@ -37,6 +37,7 @@ ITEMS = [
     ("custom-food", "커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴)", "커스텀음식_리소스팩.zip", None, "skript/cooking_food.sk"),
     ("heaven-blocks", "천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태 사용)", "천국블록_리소스팩.zip", None, "skript/heaven_blocks.sk"),
     ("ender-gear", "엔더 장비 (엔더 양날도끼 · 엔더 마법책, 3D 모델과 능력치)", "엔더장비_리소스팩.zip", None, None),
+    ("fragments", "차원의 조각 4종 (천상 · 대지 · 업화 · 공허, 유적 상자에서 하나씩, 나중에 합칠 재료)", "차원의조각_리소스팩.zip", None, None),
 ]
 
 
@@ -77,7 +78,7 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
@@ -120,6 +121,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "structure-cherry-shrine", "벚꽃신사_데이터팩.zip"), "world/datapacks/벚꽃신사_데이터팩.zip")
         add(os.path.join(ROOT, "structure-cherry-shrine", "skript", "shrine_ritual.sk"), "plugins/Skript/scripts/shrine_ritual.sk")
         add(os.path.join(ROOT, "structure-nether-temple", "지옥신전_데이터팩.zip"), "world/datapacks/지옥신전_데이터팩.zip")
+        add(os.path.join(ROOT, "structure-ruins", "차원유적_데이터팩.zip"), "world/datapacks/차원유적_데이터팩.zip")
         add(os.path.join(ROOT, "cooking", "skript", "cooking_stations.sk"), "plugins/Skript/scripts/cooking_stations.sk")
         add(os.path.join(ROOT, "smithing", "skript", "smith_anvil.sk"), "plugins/Skript/scripts/smith_anvil.sk")
         add(os.path.join(ROOT, "realm", "skript", "realm.sk"), "plugins/Skript/scripts/realm.sk")
@@ -141,6 +143,7 @@ def give_commands():
              "/무기 <이름> [플레이어]    아이템 주기 (이름은 띄어쓰기 없이, 예: /무기 폭군쌍검)",
              "/무기 전부 [플레이어]      무기·장비 전부 한 개씩 (재료 빼고)",
              "/무기 재료전부 [플레이어]  몹 전리품 재료 전부 한 개씩",
+             "/무기 조각전부 [플레이어]  차원의 조각 넷 다 한 개씩",
              "# 아래 /give 줄들은 Skript 없이 바닐라로 줄 때 씁니다. 256자보다 긴 줄은 채팅 말고 명령 블록에 넣으세요.", ""]
     for folder, name, _, _, _ in ITEMS:
         with open(os.path.join(ROOT, "custom-items", folder, "README.md"), encoding="utf-8") as f:
@@ -200,7 +203,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
     w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)")
     w("   plugins/WorldEdit/schematics/    스폰 마을 설계도 (spawn_village.schem, 직접 붙여 넣어야 생김)")
-    w("   world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)")
+    w("   world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·차원 유적·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)")
     w("   ```")
     w("   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.")
     w("3. 서버를 켭니다. (천국 차원은 서버를 켤 때 만들어지므로 꼭 껐다 켜야 합니다)")
@@ -209,7 +212,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 {len(ITEMS) + 4}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 {len(ITEMS) + 4}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")
@@ -236,6 +239,7 @@ def readme(mob_list, n_files):
     w("| 천상 신전 (+ 수호천사 석상), 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음, 석상 모델은 통합 리소스팩에 | `dimension-heaven/README.md` |")
     w("| 벚꽃 신사 (오버월드 벚나무 숲에서만) + 매화 검령 의식 | `벚꽃신사_데이터팩.zip`, `shrine_ritual.sk`, 매화 부적 그림은 통합 리소스팩에 | `structure-cherry-shrine/README.md` |")
     w("| 지옥 신전 (네더, 용암 바다 높이) + 문지기 석상 | `지옥신전_데이터팩.zip`, 석상 모델은 통합 리소스팩에 · 찾기 `/minecraft:locate structure hell:temple` | `structure-nether-temple/README.md` |")
+    w("| **차원의 조각이 나오는 유적 넷**: 거목 성소 (오버월드) · 업화의 용광로 (네더) · 별의 천문대 (천국) · 공허의 고리 (엔드) | `차원유적_데이터팩.zip` (거목 성소, 공허의 고리), `지옥신전_데이터팩.zip` (용광로), `천국_데이터팩.zip` (천문대) · 찾기 `/minecraft:locate structure relic:elder_tree` / `hell:furnace` / `heaven:observatory` / `relic:void_ring` | `structure-ruins/README.md` |")
     w("")
     w(f"### 커스텀 몹 ({len(mob_list)}종)")
     w("")

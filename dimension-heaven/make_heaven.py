@@ -206,6 +206,12 @@ FILES = {
 # 섬 위에 저절로 생기는 구조물 (천상 신전, 하늘 마을) - heaven_structures.py
 import heaven_structures  # noqa: E402
 FILES.update(heaven_structures.files())
+# 별의 천문대 (heaven:observatory) - structure-ruins/ruins.py. 천상 신전과 같은 structure_set 이라 한 자리에 둘 중 하나만 생긴다
+sys.path.insert(0, os.path.join(HERE, "..", "structure-ruins"))
+import ruins  # noqa: E402
+FILES.update(ruins.parts(NS, "observatory", ruins.observatory, {
+    "biomes": f"{NS}:meadow", "terrain_adaptation": "beard_thin", "start_height": {"absolute": 0},
+    "project_start_to_heightmap": "WORLD_SURFACE_WG", "dimension_padding": heaven_structures.PADDING}))
 
 
 def main():

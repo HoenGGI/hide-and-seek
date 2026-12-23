@@ -29,6 +29,8 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(ROOT, "dimension-heaven"))
 import heaven_structures as HS  # noqa: E402
 from heaven_structures import Build, mc, item, pool  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "structure-ruins"))
+import ruins  # noqa: E402   업화의 용광로 (hell:furnace) 도 이 데이터팩에 같이 넣는다
 
 PACK = os.path.join(HERE, "datapack")
 ZIP = os.path.join(HERE, "지옥신전_데이터팩.zip")
@@ -348,7 +350,7 @@ def temple():
 # ---------------------------------------------------------------- 상자 보물
 def potion(name, w, pid):
     return {"type": "minecraft:item", "name": "minecraft:potion", "weight": w,
-            "functions": [{"function": "minecraft:set_potion", "id": "minecraft:" + pid}]}
+            "modifier": [{"type": "minecraft:set_potion", "id": "minecraft:" + pid}]}
 
 
 LOOT = {
@@ -357,7 +359,7 @@ LOOT = {
                     item("netherite_scrap", 3, 1, 2), item("ancient_debris", 2), item("blaze_rod", 6, 2, 5),
                     item("ghast_tear", 4, 1, 2), item("magma_cream", 5, 2, 5), item("crying_obsidian", 4, 2, 6),
                     item("experience_bottle", 6, 3, 8), item("golden_apple", 5), potion("fire", 4, "long_fire_resistance"),
-                    item("book", 4, extra=[{"function": "minecraft:enchant_randomly"}]),
+                    item("book", 4, extra=[{"type": "minecraft:enchant_randomly"}]),
                     item("enchanted_golden_apple", 1), item("totem_of_undying", 1)]),
         pool(1, 1, [item("netherite_upgrade_smithing_template", 2), item("rib_armor_trim_smithing_template", 3),
                     item("snout_armor_trim_smithing_template", 3), item("music_disc_pigstep", 1),
@@ -396,7 +398,7 @@ STRUCT = {
 
 FILES = {
     "pack.mcmeta": {"pack": {
-        "description": "지옥 신전 - 네더에 저절로 생기는 신전 (hell:temple)",
+        "description": "지옥 신전과 업화의 용광로 - 네더에 저절로 생기는 구조물 (hell:temple, hell:furnace)",
         "pack_format": FORMAT, "supported_formats": {"min_inclusive": FORMAT, "max_inclusive": 999},
         "min_format": FORMAT, "max_format": 999}},
     f"data/{NS}/structure/{NAME}.nbt": None,                # main 에서 채움
@@ -407,8 +409,9 @@ FILES = {
                                                "processors": "minecraft:empty"}}]},
     f"data/{NS}/worldgen/structure/{NAME}.json": STRUCT,
     f"data/{NS}/worldgen/structure_set/{NAME}.json": {
-        "structures": [{"structure": f"{NS}:{NAME}", "weight": 1}],
-        "placement": {"type": "minecraft:random_spread", "spacing": 28, "separation": 10, "salt": 664813027,
+        # 한 자리에 신전 아니면 업화의 용광로 (둘이 겹쳐 생기지 않는다)
+        "structures": [{"structure": f"{NS}:{NAME}", "weight": 1}, {"structure": f"{NS}:furnace", "weight": 1}],
+        "placement": {"type": "minecraft:random_spread", "spacing": 20, "separation": 8, "salt": 664813027,
                       "exclusion_zone": {"other_set": "minecraft:nether_complexes", "chunk_count": 3}}},
     f"data/{NS}/loot_table/chests/{NAME}.json": LOOT[NAME],
     f"data/{NS}/loot_table/chests/temple_small.json": LOOT["temple_small"],
@@ -452,6 +455,10 @@ def zip_resourcepack():
 def main():
     t = temple()
     FILES[f"data/{NS}/structure/{NAME}.nbt"] = HS.nbt_bytes(t.to_nbt())
+    FILES.update(ruins.parts(NS, "furnace", ruins.furnace, {
+        "biomes": "#minecraft:is_nether", "terrain_adaptation": "beard_box", "start_height": {"absolute": 30},
+        "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": [
+            spawn("blaze", 1, 2, 10), spawn("magma_cube", 1, 3, 8), spawn("wither_skeleton", 1, 1, 4)]}}}))
     if os.path.isdir(PACK):
         shutil.rmtree(PACK)
     for rel, obj in FILES.items():

@@ -7,6 +7,7 @@
 #   /무기 전부 [플레이어]     무기·장비 전부 한 개씩 (재료 빼고)
 #   /무기 재료전부 [플레이어]  몹 전리품 재료 전부 한 개씩
 #   /무기 음식전부 [플레이어]  커스텀 음식 전부 한 개씩
+#   /무기 조각전부 [플레이어]  차원의 조각 넷 다 한 개씩
 # 오피(또는 customitems.give 권한)만 쓸 수 있다. 콘솔에서는 플레이어를 꼭 적는다.
 
 # 아이템 주기. 이름(띄어쓰기 뺀 것)을 모르면 false
@@ -353,6 +354,18 @@ function giveCustomItem(p: player, key: text) :: boolean:
 	if {_key} is "엔더마법책":
 		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""ender:ender_spellbook"",minecraft:custom_name={text:""엔더 마법책"",color:""light_purple"",italic:false},minecraft:lore=[{text:""영웅 등급"",color:""light_purple"",italic:false},{text:"""",color:""gray"",italic:false},{text:""펼친 책장 위에 엔드 수정이 떠 있다"",color:""gray"",italic:false},{text:""어느 손에 들어도 힘이 깃든다"",color:""gray"",italic:false}],minecraft:attribute_modifiers=[{type:""minecraft:max_health"",amount:4.0,operation:""add_value"",slot:""hand"",id:""ender:book_health""},{type:""minecraft:armor"",amount:2.0,operation:""add_value"",slot:""hand"",id:""ender:book_armor""},{type:""minecraft:entity_interaction_range"",amount:1.0,operation:""add_value"",slot:""hand"",id:""ender:book_reach""},{type:""minecraft:block_interaction_range"",amount:1.5,operation:""add_value"",slot:""hand"",id:""ender:book_block_reach""},{type:""minecraft:safe_fall_distance"",amount:3.0,operation:""add_value"",slot:""hand"",id:""ender:book_fall""}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=1] 1"
 		return true
+	if {_key} is "천상의조각":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""fragment:heaven"",minecraft:custom_name={text:""천상의 조각"",color:""yellow"",italic:false},minecraft:lore=[{text:""차원의 조각 · 천국"",color:""yellow"",italic:false},{text:"""",color:""gray"",italic:false},{text:""둥근 인장을 넷으로 쪼갠 조각 하나"",color:""gray"",italic:false},{text:""다른 세계의 조각과 맞물리는 자리가 있다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""구름 위 천문대에 떨어진 별의 한 귀퉁이"",color:""dark_gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64,minecraft:rarity=""epic"",minecraft:custom_data={fragment:{id:""heaven""}}] 1"
+		return true
+	if {_key} is "대지의조각":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""fragment:earth"",minecraft:custom_name={text:""대지의 조각"",color:""green"",italic:false},minecraft:lore=[{text:""차원의 조각 · 오버월드"",color:""green"",italic:false},{text:"""",color:""gray"",italic:false},{text:""둥근 인장을 넷으로 쪼갠 조각 하나"",color:""gray"",italic:false},{text:""다른 세계의 조각과 맞물리는 자리가 있다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""거목의 뿌리가 천 년 동안 끌어안은 돌"",color:""dark_gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64,minecraft:rarity=""epic"",minecraft:custom_data={fragment:{id:""earth""}}] 1"
+		return true
+	if {_key} is "업화의조각":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""fragment:nether"",minecraft:custom_name={text:""업화의 조각"",color:""red"",italic:false},minecraft:lore=[{text:""차원의 조각 · 네더"",color:""red"",italic:false},{text:"""",color:""gray"",italic:false},{text:""둥근 인장을 넷으로 쪼갠 조각 하나"",color:""gray"",italic:false},{text:""다른 세계의 조각과 맞물리는 자리가 있다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""꺼지지 않는 용광로에서 식지 않은 쇳조각"",color:""dark_gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64,minecraft:rarity=""epic"",minecraft:custom_data={fragment:{id:""nether""}}] 1"
+		return true
+	if {_key} is "공허의조각":
+		execute console command "give %{_p}% minecraft:debug_stick[minecraft:item_model=""fragment:end"",minecraft:custom_name={text:""공허의 조각"",color:""light_purple"",italic:false},minecraft:lore=[{text:""차원의 조각 · 엔드"",color:""light_purple"",italic:false},{text:"""",color:""gray"",italic:false},{text:""둥근 인장을 넷으로 쪼갠 조각 하나"",color:""gray"",italic:false},{text:""다른 세계의 조각과 맞물리는 자리가 있다"",color:""gray"",italic:false},{text:"""",color:""gray"",italic:false},{text:""부서진 고리가 놓지 못한 마지막 어둠"",color:""dark_gray"",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64,minecraft:rarity=""epic"",minecraft:custom_data={fragment:{id:""end""}}] 1"
+		return true
 	return false
 
 command /무기 [<text>] [<player>]:
@@ -369,7 +382,8 @@ command /무기 [<text>] [<player>]:
 			send "&e갑옷: &f사냥꾼 투구, 사냥꾼 흉갑, 사냥꾼 각반, 사냥꾼 부츠, 설원 모피 투구, 설원 모피 흉갑, 설원 모피 각반, 설원 모피 부츠, 심해 투구, 심해 흉갑, 심해 각반, 심해 부츠, 천상 투구, 천상 흉갑, 천상 각반, 천상 부츠, 용암 투구, 용암 흉갑, 용암 각반, 용암 부츠, 폭군 투구, 폭군 흉갑, 폭군 각반, 폭군 부츠, 공허 걸음 투구, 공허 걸음 흉갑, 공허 걸음 각반, 공허 걸음 부츠, 매화 무사 투구, 매화 무사 흉갑, 매화 무사 각반, 매화 무사 부츠" to sender
 			send "&e음식: &f감자 수프, 당근 수프, 단호박죽, 채소 스튜, 미역국, 비트 수프, 버섯 전골, 열매 잼, 핫초코, 발광 열매 차, 대구탕, 연어 크림수프, 생선 매운탕, 복어 맑은탕, 감자전, 감자튀김, 호박전, 채소 꼬치, 버섯 꼬치, 열매 팬케이크, 초코 크레페, 사과 파이, 켈프 부각, 호떡, 대구 구이, 연어 스테이크, 생선 꼬치, 생선까스" to sender
 			send "&e엔더: &f엔더 양날도끼, 엔더 마법책" to sender
-			send "&7무기·장비 전부: /무기 전부 [플레이어]  &7재료 전부: /무기 재료전부 [플레이어]  &7음식 전부: /무기 음식전부 [플레이어]" to sender
+			send "&e조각: &f천상의 조각, 대지의 조각, 업화의 조각, 공허의 조각" to sender
+			send "&7무기·장비 전부: /무기 전부 [플레이어]  &7재료 전부: /무기 재료전부 [플레이어]  &7음식 전부: /무기 음식전부 [플레이어]  &7조각 전부: /무기 조각전부 [플레이어]" to sender
 			stop
 		set {_p} to arg-2
 		if {_p} is not set:
@@ -470,6 +484,13 @@ command /무기 [<text>] [<player>]:
 			set {_ok} to giveCustomItem({_p}, "생선꼬치")
 			set {_ok} to giveCustomItem({_p}, "생선까스")
 			send "&6[무기] &f%{_p}%에게 음식을 전부 줬어요." to sender
+			stop
+		if {_key} is "조각전부":
+			set {_ok} to giveCustomItem({_p}, "천상의조각")
+			set {_ok} to giveCustomItem({_p}, "대지의조각")
+			set {_ok} to giveCustomItem({_p}, "업화의조각")
+			set {_ok} to giveCustomItem({_p}, "공허의조각")
+			send "&6[무기] &f%{_p}%에게 차원의 조각을 전부 줬어요." to sender
 			stop
 		if giveCustomItem({_p}, {_key}) is true:
 			send "&6[무기] &f%{_p}%에게 &e%arg-1%&f을(를) 줬어요." to sender

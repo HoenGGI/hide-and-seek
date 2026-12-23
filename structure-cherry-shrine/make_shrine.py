@@ -470,7 +470,7 @@ LOOT = {"type": "minecraft:chest", "pools": [
     pool(3, 6, [item("cherry_sapling", 8, 1, 3), item("pink_petals", 8, 2, 8), item("emerald", 8, 2, 6),
                 item("gold_ingot", 6, 1, 4), item("experience_bottle", 6, 2, 6), item("amethyst_shard", 5, 2, 6),
                 item("golden_apple", 4), item("honey_bottle", 4, 1, 2), item("white_candle", 4, 1, 3),
-                item("book", 3, extra=[{"function": "minecraft:enchant_randomly"}]),
+                item("book", 3, extra=[{"type": "minecraft:enchant_randomly"}]),
                 item("diamond", 2, 1, 2), item("totem_of_undying", 1)]),
 ]}
 
@@ -561,7 +561,7 @@ def charm_components():
 
 def charm_entry(weight):
     return {"type": "minecraft:item", "name": "minecraft:debug_stick", "weight": weight,
-            "functions": [{"function": "minecraft:set_components", "components": charm_components()}]}
+            "modifier": [{"type": "minecraft:set_components", "components": charm_components()}]}
 
 
 def snbt(v):
