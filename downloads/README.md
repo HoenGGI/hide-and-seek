@@ -20,7 +20,7 @@
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
    plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)
-   plugins/WorldEdit/schematics/    스폰 설계도: 큰 성 spawn_castle.schem, 작은 마을 spawn_village.schem (둘 중 하나를 골라 직접 붙여 넣어야 생김)
+   plugins/WorldEdit/schematics/    스폰 설계도: 큰 성 spawn_castle_1~4.schem (네 조각을 같은 자리에서 차례로) 또는 한 번에 spawn_castle.schem, 작은 마을 spawn_village.schem (둘 중 하나를 골라 직접 붙여 넣어야 생김)
    world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·차원 유적·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)
    ```
    기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.

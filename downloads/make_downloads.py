@@ -132,7 +132,8 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "korean-commands", "skript", "korean_args.sk"), "plugins/Skript/scripts/korean_args.sk")
         add(os.path.join(ROOT, "natural-spawns", "자연스폰_데이터팩.zip"), "world/datapacks/자연스폰_데이터팩.zip")
         add(os.path.join(ROOT, "spawn-village", "spawn_village.schem"), "plugins/WorldEdit/schematics/spawn_village.schem")
-        add(os.path.join(ROOT, "spawn-castle", "spawn_castle.schem"), "plugins/WorldEdit/schematics/spawn_castle.schem")
+        for n in ("", "_1", "_2", "_3", "_4"):
+            add(os.path.join(ROOT, "spawn-castle", f"spawn_castle{n}.schem"), f"plugins/WorldEdit/schematics/spawn_castle{n}.schem")
     return buf.getvalue()
 
 
@@ -203,7 +204,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
     w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)")
-    w("   plugins/WorldEdit/schematics/    스폰 설계도: 큰 성 spawn_castle.schem, 작은 마을 spawn_village.schem (둘 중 하나를 골라 직접 붙여 넣어야 생김)")
+    w("   plugins/WorldEdit/schematics/    스폰 설계도: 큰 성 spawn_castle_1~4.schem (네 조각을 같은 자리에서 차례로) 또는 한 번에 spawn_castle.schem, 작은 마을 spawn_village.schem (둘 중 하나를 골라 직접 붙여 넣어야 생김)")
     w("   world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·차원 유적·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)")
     w("   ```")
     w("   기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.")

@@ -2,11 +2,15 @@
 
 결과
   spawn-castle/spawn_castle.schem   월드에딧 설계도 (Sponge 3 형식)  ->  plugins/WorldEdit/schematics/
+  spawn-castle/spawn_castle_1~4.schem  같은 성을 남북 네 조각으로 나눈 것 (서버가 오래 멈추지 않게)
   spawn-castle/preview.png          비스듬히 본 그림 (남동쪽 위에서)
   spawn-castle/preview_hall.png     본성을 반으로 자른 속
+  spawn-castle/preview_town.png     남쪽 아랫마을만 가까이
   spawn-castle/map.png              위에서 본 지도
 
-119 x 78 x 151. 북쪽에 본성, 남쪽에 성문. 가게와 집은 spawn-village/make_village.py 의 것을 같이 쓴다.
+195 x 104 x 245. 두 겹 성: 남쪽은 마을이 있는 아랫성, 북쪽은 여섯 칸 높은 윗성(본성, 훈련장, 정원).
+가게와 집은 spawn-village/make_village.py 의 것을 같이 쓴다.
+본성과 성문은 작은 좌표(가운데 x=59)로 지은 뒤 paste 로 제자리에 옮겨 놓는다.
 땅 아래 5칸(해자 바닥)과 위의 공기까지 들어 있어서 붙여 넣으면 그 자리의 언덕과 나무를 걷어 낸다.
 """
 
@@ -21,12 +25,15 @@ import make_village as V  # noqa: E402
 from make_village import (AIR, GRASS, DIRT, STONE, LANTERN, HANG, WATER, HEDGE, HEDGE_F, Build, bed, cherry_tree,  # noqa: E402
                           connect, fence, log, mc, pane, paste_rot, shop, sign_nbt, slab, stair)
 
-SX, SY, SZ = 119, 78, 151
-C = 59                 # 남북으로 난 큰길 가운데 (x)
-PZ = 78                # 분수 광장 가운데 (z)
+SX, SY, SZ = 195, 104, 245
+C = 97                 # 남북으로 난 큰길 가운데 (x). 좌우 대칭: x <-> 194 - x
+PZ = 160               # 분수 광장 가운데 (z)
 G = 5                  # 땅 높이
-F = G + 3              # 본성 바닥 높이
-WT = G + 13            # 성벽 위 길 높이
+UP = 6                 # 윗성 땅은 이만큼 높다
+F = G + 3              # 본성 바닥 높이 (본성의 작은 좌표에서)
+WT = G + 16            # 성벽 위 길 높이
+IN = 22                # 바깥 성벽 안쪽이 시작하는 칸
+IZ = 104               # 안쪽 성벽(윗성과 아랫성 사이) 가운데 z
 V.G = G
 
 SB, DB, SS = mc("stone_bricks"), mc("deepslate_bricks"), mc("smooth_stone")
@@ -40,6 +47,11 @@ LAD = {f: mc("ladder", facing=f, waterlogged=False) for f in ("north", "south", 
 
 # 집 모양 두 가지 더 (지붕과 벽 색만 다르다)
 V.THEMES["house_b"] = dict(V.THEMES["house"], wall=mc("smooth_sandstone"), roof="mud_brick", frame="stripped_oak_log", door="oak")
+V.THEMES["house_t"] = dict(V.THEMES["house"], stories=2, roof="deepslate_tile", frame="stripped_dark_oak_log", door="dark_oak")
+V.THEMES["house_u"] = dict(V.THEMES["house"], stories=2, wall=mc("smooth_sandstone"), roof="brick", frame="stripped_oak_log", door="oak")
+V.THEMES["barn"] = dict(V.THEMES["house"], wall=mc("spruce_planks"), roof="mud_brick", frame="stripped_oak_log", door="spruce")
+V.THEMES["barracks"] = dict(V.THEMES["house"], stories=2, wall=SB, roof="deepslate_tile", frame="stripped_dark_oak_log", door="dark_oak")
+V.THEMES["stable"] = dict(V.THEMES["house"], wall=mc("spruce_planks"), roof="mud_brick", frame="stripped_oak_log", door="spruce")
 V.THEMES["house_c"] = dict(V.THEMES["house"], wall=mc("mushroom_stem"), roof="deepslate_tile", frame="stripped_dark_oak_log", door="dark_oak")
 
 
@@ -51,8 +63,9 @@ def flag(t, x, y, z, col="red"):
     t.set(x, y + 6, z, GOLD)
 
 
-def round_tower(t, cx, cz, r, h, roof_h, floors, slits=True):
-    """둥근 탑. h: 꼭대기 바닥 높이(땅에서). floors: 층 바닥 높이들(땅에서). 안에 사다리(북쪽 벽)."""
+def round_tower(t, cx, cz, r, h, roof_h, floors, doors=(), lad=-1):
+    """둥근 탑. h: 꼭대기 바닥 높이(땅에서). floors: 층 바닥 높이들(땅에서).
+    doors: (dx, dz, 높이) 문 방향과 문턱 바닥 높이. lad: 사다리가 달린 벽 (-1 북쪽, 1 남쪽)."""
     R = int(r + 3)
     top = G + h
     for x in range(cx - R, cx + R + 1):
@@ -66,7 +79,7 @@ def round_tower(t, cx, cz, r, h, roof_h, floors, slits=True):
                 for y in range(G + 1, top + 1):
                     k = y - G
                     if d > r - 1.7:
-                        t.set(x, y, z, DB if k <= 3 else SS if k in (13, h - 6) else SB)
+                        t.set(x, y, z, DB if k <= 3 else SS if k in (WT - G, h - 6) else SB)
                     else:
                         t.set(x, y, z, OAK if k in floors else AIR)
             if r < d <= r + 1.1:                            # 튀어나온 총안 둘레
@@ -78,7 +91,7 @@ def round_tower(t, cx, cz, r, h, roof_h, floors, slits=True):
                 t.set(x, top + 1, z, SB)
                 if int(ang / (360 / (4 * round(r / 1.6)))) % 2 == 0:
                     t.set(x, top + 2, z, SB)
-    if slits:
+    if True:
         for k in range(8):
             a = math.radians(45 * k + 22.5)
             for y0 in [f + 3 for f in floors] + [4]:
@@ -97,7 +110,7 @@ def round_tower(t, cx, cz, r, h, roof_h, floors, slits=True):
                     t.set(x, top + 1 + i, z, ROOF if d > rr - 1.6 else AIR)
     flag(t, cx, top + roof_h + 1, cz)
     # 사다리: 땅 -> 맨 위 층. 성벽 길로 나가는 문이 북쪽인 남쪽 탑은 남쪽 벽에 단다
-    s = 1 if cz > PZ else -1
+    s = lad
     lz = cz + s * int(r - 1.7)
     for y in range(G + 1, G + max(floors) + 1):
         t.set(cx, y, lz, LAD["north" if s > 0 else "south"])
@@ -105,6 +118,18 @@ def round_tower(t, cx, cz, r, h, roof_h, floors, slits=True):
     for f in [0] + list(floors):
         ceil = min([g for g in list(floors) + [h] if g > f])
         t.set(cx + 2, G + ceil - 1, cz + 1, HANG)
+    for dx, dz, lev in doors:
+        for k in range(int(r - 2), int(r + 3)):
+            for w in (-1, 0, 1):
+                if dx and dz:
+                    q = round(k * 0.72)
+                    cells = [(cx + dx * (q + a), cz + dz * (q + b)) for a, b in ((0, 0), (1, 0), (0, 1))]
+                else:
+                    cells = [(cx + dx * k + dz * w, cz + dz * k + dx * w)]
+                for x, z in cells:
+                    if math.hypot(x - cx, z - cz) > r - 2.2:
+                        t.fill(x, G + lev + 1, z, x, G + lev + 3, z, AIR)
+                        t.set(x, G + lev, z, PA)
 
 
 def square_tower(t, x0, z0, x1, z1, y0, y1, roof=True, step=2, floors=(), windows=True, col="red", w=None):
@@ -169,6 +194,42 @@ def ground(t):
     t.fill(0, 0, 0, SX - 1, 1, SZ - 1, STONE)
     t.fill(0, 2, 0, SX - 1, G - 1, SZ - 1, DIRT)
     t.fill(0, G, 0, SX - 1, G, SZ - 1, GRASS)
+    # 윗성: 여섯 칸 높은 터
+    t.fill(IN, G, IN, SX - 1 - IN, G + UP - 1, IZ - 3, DIRT)
+    t.fill(IN, G + UP, IN, SX - 1 - IN, G + UP, IZ - 3, GRASS)
+
+
+FACE = {"north": "south", "south": "north", "west": "east", "east": "west"}
+
+
+def wall_cell(t, x, z, d, along, side):
+    """성벽 단면 한 칸. d: 0 바깥으로 나온 총안 줄, 1~5 벽 몸통 (5 가 안쪽 면). side: 바깥쪽 방향."""
+    if d == 0:
+        t.fill(x, 1, z, x, G + 2, z, DB)
+        t.set(x, G + 3, z, stair("deepslate_brick", FACE[side]))
+        if along % 10 in (4, 5):                            # 버팀 기둥
+            t.fill(x, G + 3, z, x, WT - 1, z, DB)
+        else:
+            t.set(x, WT - 1, z, stair("stone_brick", FACE[side], "top"))
+        t.set(x, WT, z, SB)
+        t.set(x, WT + 1, z, SB)
+        if along % 4 < 2:
+            t.set(x, WT + 2, z, SB)
+        elif along % 20 == 2:
+            t.set(x, WT + 2, z, LANTERN)
+        return
+    t.fill(x, 1, z, x, WT, z, SB)
+    t.fill(x, G + 1, z, x, G + 2, z, DB)
+    t.set(x, G + 11, z, SS)
+    t.set(x, WT, z, PA if d in (2, 3, 4) else SB)
+    if d == 1 and along % 10 == 0:                          # 화살 구멍
+        t.fill(x, G + 6, z, x, G + 8, z, pane("iron_bars"))
+    if d == 5:
+        t.set(x, WT + 1, z, SWALL)
+        if along % 10 in (4, 5):                            # 안쪽 벽의 세로 기둥
+            t.fill(x, G + 1, z, x, WT, z, DB)
+        if along % 10 == 9:
+            t.set(x, WT + 2, z, LANTERN)
 
 
 def walls(t):
@@ -176,85 +237,60 @@ def walls(t):
         for z in range(SZ):
             off = min(x, SX - 1 - x, z, SZ - 1 - z)
             along = x if min(z, SZ - 1 - z) == off else z
-            if 4 <= off <= 11:                              # 해자
+            if 4 <= off <= 14:                              # 해자
                 t.fill(x, 1, z, x, 1, z, SB)
                 t.fill(x, 2, z, x, G - 1, z, WATER)
                 t.set(x, G, z, AIR)
-                if off in (4, 11):
-                    t.fill(x, 1, z, x, G, z, SB if off == 11 else mc("cobblestone"))
-            if off == 12:
-                t.set(x, G, z, GRASS)
-            if not 13 <= off <= 18:
-                continue
-            if off >= 14:
-                t.fill(x, 1, z, x, WT, z, SB)
-                for y in (G + 1, G + 2):
-                    t.set(x, y, z, DB)
-                t.set(x, G + 9, z, SS)
-                t.set(x, WT, z, PA if off in (15, 16, 17) else SB)
-            side = "north" if z == off else "south" if SZ - 1 - z == off else "west" if x == off else "east"
-            if off == 13:
-                t.fill(x, 1, z, x, G + 2, z, DB)
-                t.set(x, G + 3, z, stair("deepslate_brick", {"north": "south", "south": "north", "west": "east", "east": "west"}[side]))
-                if along % 10 in (4, 5):                    # 버팀 기둥
-                    t.fill(x, G + 3, z, x, WT - 1, z, DB)
-                else:
-                    t.set(x, WT - 1, z, stair("stone_brick", {"north": "south", "south": "north", "west": "east", "east": "west"}[side], "top"))
-                t.set(x, WT, z, SB)
-                t.set(x, WT + 1, z, SB)
-                if along % 4 < 2:
-                    t.set(x, WT + 2, z, SB)
-                elif along % 20 in (2, 3) and along % 2 == 0:
-                    t.set(x, WT + 2, z, LANTERN)
-            if off == 14 and along % 10 in (0,):          # 화살 구멍
-                t.fill(x, G + 5, z, x, G + 7, z, pane("iron_bars"))
-            if off == 18:
-                t.set(x, WT + 1, z, SWALL)
-                if along % 10 in (4, 5):                    # 안쪽 벽의 세로 기둥
-                    t.fill(x, G + 1, z, x, WT, z, DB)
-                if along % 10 == 9:
-                    t.set(x, WT + 2, z, LANTERN)
-    # 귀퉁이 둥근 탑 + 동서 가운데 탑
-    for cx in (16, SX - 17):
-        for cz in (16, SZ - 17):
-            round_tower(t, cx, cz, 8, 24, 15, (6, 13, 19))
-    for cx in (16, SX - 17):
-        round_tower(t, cx, PZ, 6.4, 21, 13, (6, 13))
-    # 탑으로 드나드는 문: 성벽 위 길에서, 마당에서
-    for cx, cz, r in ((16, 16, 8), (SX - 17, 16, 8), (16, SZ - 17, 8), (SX - 17, SZ - 17, 8)):
-        sx, sz = (1 if cx < C else -1), (1 if cz < PZ else -1)
-        for k in range(5, 11):
-            for w in (-1, 0, 1):
-                t.fill(cx + sx * k, WT + 1, cz + w, cx + sx * k, WT + 3, cz + w, AIR)
-                t.fill(cx + w, WT + 1, cz + sz * k, cx + w, WT + 3, cz + sz * k, AIR)
-        for a in range(3, 9):
-            for b in range(3, 9):
-                if abs(a - b) <= 1 and math.hypot(a, b) > 5.5:
-                    t.fill(cx + sx * a, G + 1, cz + sz * b, cx + sx * a, G + 3, cz + sz * b, AIR)
-                    t.set(cx + sx * a, G, cz + sz * b, PA)
-    for cx in (16, SX - 17):
-        s = 1 if cx < C else -1
-        for w in (-1, 0, 1):
-            for k in range(4, 8):
-                t.fill(cx + w, WT + 1, PZ + k, cx + w, WT + 3, PZ + k, AIR)
-                t.fill(cx + w, WT + 1, PZ - k, cx + w, WT + 3, PZ - k, AIR)
-                t.fill(cx + s * k, G + 1, PZ + w, cx + s * k, G + 3 + (w == 0), PZ + w, AIR)
+                if off in (4, 14):
+                    t.fill(x, 1, z, x, G, z, SB if off == 14 else mc("cobblestone"))
+            if 16 <= off <= 21:
+                side = "north" if z == off else "south" if SZ - 1 - z == off else "west" if x == off else "east"
+                wall_cell(t, x, z, off - 16, along, side)
+    for x in range(IN, SX - IN):                            # 안쪽 성벽 (바깥쪽이 남쪽 마을을 본다)
+        for d in range(6):
+            wall_cell(t, x, IZ + 3 - d, d, x, "south")
+    for x in (IN - 1, SX - IN):                             # 안쪽 성벽 위 길이 옆 성벽 길과 이어지는 자리
+        for y in (WT + 1, WT + 2):
+            t.fill(x, y, IZ - 1, x, y, IZ + 1, AIR)
+    w, e, n, s_, q = 19, SX - 20, 19, SZ - 20, WT - G
+    # 귀퉁이 큰 탑 넷 (북쪽 둘은 윗성 높이에 마당 문)
+    round_tower(t, w, n, 9.5, 31, 18, (UP, q, 24), ((1, 0, q), (0, 1, q), (1, 1, UP)))
+    round_tower(t, e, n, 9.5, 31, 18, (UP, q, 24), ((-1, 0, q), (0, 1, q), (-1, 1, UP)))
+    round_tower(t, w, s_, 9.5, 31, 18, (8, q, 24), ((1, 0, q), (0, -1, q), (1, -1, 0)), lad=1)
+    round_tower(t, e, s_, 9.5, 31, 18, (8, q, 24), ((-1, 0, q), (0, -1, q), (-1, -1, 0)), lad=1)
+    # 안쪽 성벽 끝 탑 둘, 가로 길 끝 탑 둘
+    for cx, a in ((w, 1), (e, -1)):
+        round_tower(t, cx, IZ, 8, 27, 15, (8, q), ((0, 1, q), (0, -1, q), (a, 0, q)))
+        round_tower(t, cx, PZ, 7.4, 25, 14, (8, q), ((0, 1, q), (0, -1, q), (a, 0, 0)))
+        # 사다리 벽(북쪽)이 문과 겹치므로 사다리는 문 반대 벽으로 옮긴다
+        for cz in (IZ, PZ):
+            r = 8 if cz == IZ else 7.4
+            lz = cz - int(r - 1.7)
+            for y in range(G + 1, G + q + 1):
+                t.set(cx, y, lz, OAK if y - G in (8, q) else AIR)
+                lx = cx - a * int(r - 1.7)
+                t.set(lx, y, cz, LAD["east" if a > 0 else "west"])
+                t.set(lx - a, y, cz, SB)
 
 
-def gatehouse(t):
+def gatehouse(wt, outer=True):
+    """성문 (작은 좌표: 가운데 x=59, 벽 몸통 z 132~136, 남쪽이 바깥). wt: 성벽 위 길 높이. outer: 도개교와 벽 계단까지"""
+    SX, SZ, C = 119, 154, 59
+    WT = wt
+    t = Build(SX, SY, SZ)
     z0, z1 = 129, 138
     for x in range(47, 72):                                 # 해자 둑과 겹치는 바닥
         t.fill(x, 0, z0, x, G, z1, SB)
     for x0 in (47, 63):
-        square_tower(t, x0, z0, x0 + 8, z1, G, G + 23, floors=(G + 6, WT), step=2)
+        square_tower(t, x0, z0, x0 + 8, z1, G, WT + 11, floors=(G + 8, WT) if outer else (WT,), step=2)
         t.fill(x0, G + 1, z1, x0 + 8, G + 2, z1, DB)
-        t.set(x0 + 5, G + 5, 133, HANG)
+        t.set(x0 + 5, G + (7 if outer else 9), 133, HANG)
         t.set(x0 + 5, WT - 1, 133, HANG)
-        t.set(x0 + 5, G + 22, 133, HANG)
-        for y in range(G + 1, G + 19):
+        t.set(x0 + 5, WT + 10, 133, HANG)
+        for y in range(G + 1, WT + 1):
             t.set(x0 + 4, y, z0 + 1, LAD["south"])
     # 가운데: 아치 통로 위 방
-    t.fill(56, G + 1, z0 + 1, 62, G + 17, z1 - 1, SB)
+    t.fill(56, G + 1, z0 + 1, 62, WT + 4, z1 - 1, SB)
     t.fill(56, G + 1, z0 + 1, 62, G + 7, z1 - 1, AIR)
     t.fill(56, WT + 1, z0 + 2, 62, WT + 3, z1 - 2, AIR)
     t.fill(56, WT, z0 + 2, 62, WT, z1 - 2, PA)
@@ -265,11 +301,11 @@ def gatehouse(t):
         t.set(62, G + 7, z, SB)
     for z in (z0 + 1, z1 - 1):
         t.fill(56, G + 9, z, 62, G + 9, z, SS)
-        t.fill(56, G + 17, z, 62, G + 17, z, SS)
+        t.fill(56, WT + 4, z, 62, WT + 4, z, SS)
         for x in range(56, 63):
-            t.set(x, G + 18, z, SB)
+            t.set(x, WT + 5, z, SB)
             if x % 2:
-                t.set(x, G + 19, z, SB)
+                t.set(x, WT + 6, z, SB)
     for x in range(57, 62):                                 # 올려 둔 쇠창살 문
         t.fill(x, G + 6, z1 - 2, x, G + 7, z1 - 2, pane("iron_bars"))
     # 통로 바닥과 등불, 성벽 위 길 연결
@@ -289,11 +325,13 @@ def gatehouse(t):
     # 깃발과 간판
     for x in (51, 67):
         for z, f in ((z1 + 1, "south"), (z0 - 1, "north")):
-            for y in (G + 11, G + 14):
+            for y in ((G + 11, G + 15) if outer else (G + 5, G + 13)):
                 t.set(x, y, z, mc("red_wall_banner", facing=f))
-    for z, f, l in ((z1, "south", ["", "스폰 성", "어서 오세요", ""]), (z0, "north", ["", "스폰 성", "안녕히 가세요", ""])):
+    for z, f, l in ((z1, "south", ["", "스폰 성" if outer else "본성", "어서 오세요", ""]), (z0, "north", ["", "스폰 성", "안녕히 가세요", ""])):
         for x in (58, 59, 60):
             t.set(x, G + 8, z, mc("dark_oak_wall_sign", facing=f, waterlogged=False), sign_nbt(l if x == 59 else ["", "- - - - -", "", ""], "yellow"))
+    if not outer:
+        return t
     # 도개교: 해자 위 나무 다리 + 사슬
     for z in range(z1 + 1, SZ):
         for x in range(55, 64):
@@ -314,16 +352,17 @@ def gatehouse(t):
     # 성벽 위로 오르는 돌계단 (성문 양옆)
     for m in (0, 1):
         X = lambda v: SX - 1 - v if m else v
-        for i in range(13):
+        for i in range(WT - G):
             for z in (130, 131):
-                t.fill(X(33 + i), G + 1, z, X(33 + i), G + i, z, SB) if i else None
-                t.set(X(33 + i), G + 1 + i, z, stair("stone_brick", "west" if m else "east"))
-                t.fill(X(33 + i), G + 2 + i, z, X(33 + i), G + 5 + i, z, AIR)
+                t.fill(X(46 - WT + G + i), G + 1, z, X(46 - WT + G + i), G + i, z, SB) if i else None
+                t.set(X(46 - WT + G + i), G + 1 + i, z, stair("stone_brick", "west" if m else "east"))
+                t.fill(X(46 - WT + G + i), G + 2 + i, z, X(46 - WT + G + i), G + 5 + i, z, AIR)
         for z in (130, 131):
             t.fill(X(46), G + 1, z, X(46), WT, z, SB)
         t.set(X(45), WT + 1, 132, AIR)
         t.set(X(46), WT + 1, 132, AIR)
         t.set(X(46), WT + 1, 130, SWALL)
+    return t
 
 
 # ---------------------------------------------------------------- 본성
@@ -334,7 +373,10 @@ def arch_window(t, cells, y0, y1, st):
         t.fill(x, y0, z, x, y1 - (1 if n > 1 and i in (0, n - 1) else 0), z, st)
 
 
-def keep(t):
+def keep():
+    """본성 가운데 몸체 (작은 좌표: 가운데 x=59)"""
+    C = 59
+    t = Build(119, SY - UP, 70)
     # ---- 기단
     t.fill(36, 1, 21, 82, F, 55, SB)
     t.ring(36, G + 1, 21, 82, 55, DB)
@@ -430,31 +472,37 @@ def keep(t):
         for y in (F, F + 15, F + 21):
             t.fill(ix, y + 1, z0 + 4, ix, y + 2, z0 + 4, AIR)
     # ---- 가운데 큰 탑 (지붕 위)
-    square_tower(t, 51, 27, 67, 43, T, T + 21, floors=(T + 10,), step=2, w=KW)
+    square_tower(t, 51, 27, 67, 43, T, T + 35, floors=(T + 10, T + 19), step=2, w=KW)
     t.fill(52, T + 1, 28, 66, T + 9, 42, AIR)
     t.fill(58, T + 1, 43, 60, T + 3, 43, AIR)               # 지붕 마당으로 나가는 문
     for x in (57, 61):
         t.fill(x, T + 1, 44, x, T + 3, 44, DB)
     t.fill(57, T + 4, 44, 61, T + 4, 44, SS)
-    for y in range(F + 16, T + 17):                         # 2층 -> 탑 꼭대기 방 사다리
+    for y in range(F + 16, T + 20):                         # 2층 -> 탑 꼭대기 방 사다리
         t.set(C, y, 28, LAD["south"])
         t.set(C, y, 27, KW)
     for x, z in ((55, 31), (63, 31), (55, 39), (63, 39)):
         t.set(x, T + 9, z, HANG)
-        t.set(x, T + 20, z, HANG)
-    for x in (51, 67):
-        for y in range(T + 13, T + 17):
+        t.set(x, T + 18, z, HANG)
+        t.set(x, T + 34, z, HANG)
+    for y in list(range(T + 13, T + 17)) + list(range(T + 22, T + 26)):
+        for x in (51, 67):
             for z in (32, 38):
                 t.set(x, y, z, pane())
-    for z in (27, 43):
-        for y in range(T + 13, T + 17):
+        for z in (27, 43):
             for x in (56, 62):
                 t.set(x, y, z, pane())
     hall(t)
+    # 양쪽 날개 건물로 가는 문 (홀 옆벽, 2층 계단 밑)
+    for x in (41, 42, 76, 77):
+        t.fill(x, F + 1, 38, x, F + 4, 39, AIR)
+        t.fill(x, F + 5, 38, x, F + 5, 39, SS)
+    return t
 
 
 def hall(t):
     """큰 홀 (x 43~75, z 28~50, 높이 14) 와 2층"""
+    C, SX = 59, 119
     # 바닥: 짙은 판 바탕에 밝은 테두리, 붉은 융단 길
     t.fill(43, F, 28, 75, F, 50, PA)
     for x0, z0, x1, z1 in ((46, 31, 72, 50),):
@@ -600,77 +648,517 @@ def plaza(t):
             V.lamp(t, C + dx, PZ + dz, G + 1)
 
 
+def wing(t, west):
+    """본성 옆 날개 건물. 서쪽은 연회장, 동쪽은 대도서관. 뾰족한 긴 지붕, 바깥쪽 끝에 탑 둘."""
+    X = lambda v: v if west else SX - 1 - v
+    g, f = G + UP, G + UP + 3
+    x0, x1, z0, z1 = 46, 78, 44, 64
+    fl = lambda a, y0, za, b, y1, zb, st: t.fill(X(a), y0, za, X(b), y1, zb, st)
+    fl(43, G, 40, 78, f, 68, SB)                             # 기단
+    for z in (40, 68):
+        fl(43, f, z, 78, f, z, SS)
+        fl(43, g + 1, z, 78, g + 1, z, DB)
+    fl(43, f, 40, 43, f, 68, SS)
+    fl(x0, f + 1, z0, x1, f + 14, z1, KW)
+    fl(x0 + 1, f + 1, z0 + 1, x1, f + 13, z1 - 1, AIR)
+    fl(x0 + 1, f, z0 + 1, x1, f, z1 - 1, PA)
+    for z in (z0, z1):
+        fl(x0, f + 1, z, x1, f + 2, z, DB)
+        fl(x0, f + 14, z, x1, f + 14, z, SS)
+        for x in range(53, 78, 5):                           # 버팀 기둥 사이 긴 색유리 창
+            o = z + (-1 if z == z0 else 1)
+            fl(x, f + 1, o, x, f + 12, o, DB)
+            t.set(X(x), f + 13, o, stair("deepslate_brick", "south" if z == z0 else "north"))
+            if x + 3 < 78:
+                col = ("red" if (x // 5) % 2 else "yellow") if west else ("blue" if (x // 5) % 2 else "light_blue")
+                fl(x + 2, f + 4, z, x + 3, f + 11, z, mc(col + "_stained_glass"))
+    # 긴 지붕 (용마루 동서), 속은 비움
+    for i in range(12):
+        a, b, y = z0 - 1 + i, z1 + 1 - i, f + 14 + i
+        if a > b:
+            break
+        fl(x0, y, a, x1, y, b, ROOF if i == 11 or a >= b - 1 else AIR)
+        fl(x0, y, a, x1, y, a, ROOF)
+        fl(x0, y, b, x1, y, b, ROOF)
+        fl(x0, y, a + 1 if a < b else a, x0, y, b - 1 if a < b else b, KW)
+    fl(x0, f + 26, 54, x1, f + 26, 54, SS)
+    fl(x0, f + 17, 52, x0, f + 20, 56, mc("light_blue_stained_glass"))
+    for x in range(53, 78, 5):                               # 지붕 들보와 매단 등불
+        fl(x, f + 14, z0 + 1, x, f + 14, z1 - 1, log("stripped_dark_oak_log", "z"))
+        for z in (49, 54, 59):
+            fl(x, f + 12, z, x, f + 13, z, CHAIN)
+            t.set(X(x), f + 11, z, HANG)
+    for tz in (40, 60):                                      # 바깥 끝 탑 둘
+        a, b = sorted((X(42), X(50)))
+        square_tower(t, a, tz, b, tz + 8, f, f + 24, floors=(f + 8, f + 16), step=2, col="blue", w=KW)
+        lx = X(46)
+        north = tz == 40
+        for y in range(f + 1, f + 17):
+            t.set(lx, y, tz + (1 if north else 7), LAD["south" if north else "north"])
+        for y in (f + 7, f + 15, f + 23):
+            t.set(X(44), y, tz + 4, HANG)
+        t.fill(X(49), f + 1, tz + (8 if north else 0), X(48), f + 3, tz + (8 if north else 0), AIR)
+    if west:                                                 # 연회장: 긴 식탁 셋
+        for z in (49, 54, 59):
+            fl(55, f + 1, z, 73, f + 1, z, slab("dark_oak", "top"))
+            fl(55, f + 2, z, 73, f + 2, z, mc("red_carpet"))
+            for x in range(56, 73, 4):
+                t.set(X(x), f + 2, z, mc("cake", bites=0) if x % 8 else mc("white_candle", candles=3, lit=True, waterlogged=False))
+            for x in range(55, 74):
+                if x % 2:
+                    t.set(X(x), f + 1, z - 1, stair("spruce", "north"))
+                    t.set(X(x), f + 1, z + 1, stair("spruce", "south"))
+        for z in range(50, 59):                              # 벽난로
+            fl(47, f + 1, z, 47, f + 5, z, mc("bricks"))
+        fl(47, f + 1, 52, 47, f + 3, 56, AIR)
+        for z in (53, 55):
+            t.set(X(47), f + 1, z, mc("campfire", facing="east", lit=True, signal_fire=False, waterlogged=False))
+        fl(47, f + 6, 50, 47, f + 6, 58, SS)
+    else:                                                    # 대도서관: 책장 골목
+        for x in range(53, 74, 5):
+            for a, b in ((46, 51), (57, 62)):
+                fl(x, f + 1, a, x, f + 5, b, mc("bookshelf"))
+                fl(x, f + 6, a, x, f + 6, b, slab("dark_oak"))
+        fl(52, f + 1, 54, 74, f + 1, 54, mc("blue_carpet"))
+        for x in range(55, 74, 5):
+            t.set(X(x), f + 1, 47, mc("lectern", facing="south", has_book=False, powered=False))
+            t.set(X(x), f + 1, 61, mc("lectern", facing="north", has_book=False, powered=False))
+        t.set(X(49), f + 1, 54, mc("enchanting_table"))
+        for z in (51, 57):
+            fl(47, f + 1, z - 1, 47, f + 3, z + 1, mc("bookshelf"))
+    fl(74, f, 53, 80, f, 54, PA)
+    fl(75, f + 1, 53, 80, f + 4, 54, AIR)
+
+
+def courtyard(t):
+    """본성 앞마당: 가운데 길, 양쪽 산울타리 정원과 둥근 못"""
+    g = G + UP
+    t.fill(C - 5, g, 74, C + 5, g, IZ - 6, PA)
+    for x in (C - 5, C + 5):
+        t.fill(x, g, 74, x, g, IZ - 6, DB)
+    t.fill(C, g, 74, C, g, IZ - 6, SS)
+    for m in (0, 1):
+        X = lambda v: SX - 1 - v if m else v
+        t.fill(X(28), g, 72, X(92), g, 75, PA)               # 가로 길
+        for x in range(56, 89):
+            for z in range(77, 97):
+                r = math.hypot(x - 72, z - 86.5)
+                if r <= 4.4:
+                    t.set(X(x), g - 1, z, SB)
+                    t.set(X(x), g, z, WATER)
+                elif r <= 5.6:
+                    t.set(X(x), g, z, SB)
+                    t.set(X(x), g + 1, z, slab("smooth_stone"))
+                elif x in (56, 88) or z in (77, 96):
+                    if not (68 <= x <= 76):
+                        t.set(X(x), g + 1, z, HEDGE_F if (x + z) % 6 == 0 else HEDGE)
+                elif r <= 8:
+                    t.set(X(x), g, z, mc("dirt_path"))
+        t.fill(X(72), g - 1, 86, X(72), g + 3, 87, CSB)
+        t.fill(X(72), g + 4, 86, X(72), g + 4, 87, slab("smooth_stone"))
+        for x in range(69, 76):                              # 울타리 사이로 들어가는 길
+            t.fill(X(x), g, 76, X(x), g, 80, mc("dirt_path"))
+        for x, z in ((60, 81), (84, 81), (60, 92), (84, 92)):
+            cherry_tree(t, X(x), z, g + 1, 5, seed=x)
+        for z in (78, 87, 96):
+            V.lamp(t, X(90), z, g + 1)
+        for x in (32, 50, 68):
+            V.lamp(t, X(x), 71 if x == 32 else 76, g + 1)
+
+
+def tree(t, cx, cz, y, seed=0, kind="oak"):
+    """둥근 과일나무"""
+    h = 4 + seed % 2
+    leaf = mc(kind + "_leaves", distance=1, persistent=True, waterlogged=False)
+    for x in range(-3, 4):
+        for z in range(-3, 4):
+            for k in range(-2, 4):
+                if x * x + z * z + (k * 1.25) ** 2 <= 9.5 and t.get(cx + x, y + h + k, cz + z) is None:
+                    t.set(cx + x, y + h + k, cz + z, leaf)
+    t.fill(cx, y, cz, cx, y + h, cz, log(kind + "_log"))
+
+
+def barracks():
+    """기사 숙소: 돌벽 이층, 1층 무기 걸이와 식탁, 2층 침대 줄"""
+    w, d = 17, 9
+    b = shop("barracks", w, d)
+    for x in (3, 7, 11, 15):                                 # 2층 침대 줄과 궤짝
+        bed(b, x, 6, 3, "north", "blue")
+        b.set(x + 1, 6, 2, mc("chest", facing="south", type="single", waterlogged=False))
+    for y in range(1, 6):
+        b.set(2, y, 6, LAD["east"])
+    for x in (5, 12):
+        b.set(x, 4, 5, HANG)
+        b.set(x, 9, 5, HANG)
+    b.fill(6, 1, 4, 11, 1, 4, slab("spruce", "top"))
+    b.fill(6, 1, 3, 11, 1, 3, stair("spruce", "north"))
+    b.fill(6, 1, 5, 11, 1, 5, stair("spruce", "south"))
+    b.set(16, 1, 2, mc("smithing_table"))
+    b.set(16, 1, 3, mc("grindstone", face="floor", facing="west"))
+    b.set(16, 1, 7, mc("fletching_table"))
+    b.set(16, 1, 6, mc("target", power=0))
+    return b
+
+
+def stable():
+    """마구간: 앞이 트인 칸 다섯"""
+    w, d = 17, 7
+    b = shop("stable", w, d)
+    b.fill(2, 1, d, w - 1, 3, d, AIR)
+    b.fill(2, 0, 2, w - 1, 0, d - 1, mc("coarse_dirt"))
+    for x in range(1, w + 1, 4):
+        b.fill(x, 1, 2, x, 1, d, fence("spruce") if 1 < x < w else log("stripped_oak_log"))
+        b.fill(x, 1, d, x, 4, d, log("stripped_oak_log"))
+    for x in range(2, w, 4):
+        b.set(x, 1, d, fence("spruce"))
+        b.set(x + 2, 1, d, fence("spruce"))
+        b.set(x + 1, 1, d, mc("spruce_fence_gate", facing="south", in_wall=False, open=False, powered=False))
+        b.set(x, 1, 2, mc("hay_block", axis="y"))
+        b.set(x + 2, 1, 2, mc("water_cauldron", level=3))
+        b.set(x + 1, 4, 4, HANG)
+    return b
+
+
+def upper_ward(t):
+    """윗성 빈터: 서쪽 기사 숙소와 마구간, 동쪽 온실과 과수원, 본성 뒤 산책길"""
+    g = G + UP
+    paste_rot(t, barracks(), 3, 27, g, 77)
+    paste_rot(t, stable(), 1, 45, g, 77)
+    t.fill(39, g, 76, 44, g, 96, mc("coarse_dirt"))
+    for z in (80, 92):
+        V.lamp(t, 41, z, g + 1)
+    # 온실: 유리벽과 유리 지붕
+    x0, x1, z0, z1 = 141, 152, 78, 95
+    t.fill(x0, g, z0, x1, g + 1, z1, SB)
+    t.fill(x0 + 1, g, z0 + 1, x1 - 1, g, z1 - 1, PA)
+    t.fill(x0 + 1, g + 1, z0 + 1, x1 - 1, g + 1, z1 - 1, AIR)
+    for i in range(6):
+        t.fill(x0 + i, g + 5 + i, z0, x1 - i, g + 5 + i, z1, AIR)
+        for x in (x0 + i, x1 - i):
+            t.fill(x, g + 5 + i, z0, x, g + 5 + i, z1, mc("glass"))
+        for z in (z0, z1):
+            t.fill(x0 + i, g + 5 + i, z, x1 - i, g + 5 + i, z, mc("glass"))
+    t.ring(x0, g + 2, z0, x1, z1, mc("glass"))
+    t.ring(x0, g + 3, z0, x1, z1, mc("glass"))
+    t.ring(x0, g + 4, z0, x1, z1, log("stripped_oak_log", "x"))
+    for z in (z0, 84, 89, z1):
+        for x in (x0, x1):
+            t.fill(x, g + 1, z, x, g + 4, z, log("stripped_oak_log"))
+        for i in range(6):
+            for x in (x0 + i, x1 - i):
+                t.set(x, g + 5 + i, z, log("stripped_oak_log", "x"))
+    t.fill(146, g + 1, z0, 147, g + 3, z0, AIR)
+    for z in range(z0 + 2, z1 - 1):                          # 꽃 모판 두 줄
+        for x in (142, 143, 144, 149, 150, 151):
+            t.set(x, g + 1, z, mc("moss_block"))
+            t.set(x, g + 2, z, mc(["flowering_azalea", "fern", "red_tulip", "allium", "azalea", "pink_tulip", "orange_tulip"][(x * 3 + z) % 7]))
+    for z in (84, 89):
+        t.set(146, g + 9, z, log("stripped_oak_log", "x"))
+        t.set(147, g + 9, z, log("stripped_oak_log", "x"))
+        for x in (145, 148):
+            t.set(x, g + 9, z, log("stripped_oak_log", "x"))
+        t.fill(146, g + 6, z, 146, g + 8, z, CHAIN)
+        t.set(146, g + 5, z, HANG)
+    # 과수원
+    n = 0
+    for x in (157, 163):
+        for z in (80, 87, 94):
+            tree(t, x, z, g + 1, seed=n, kind="oak" if n % 2 else "birch")
+            n += 1
+    for z in (83, 91):
+        V.lamp(t, 160, z, g + 1)
+    # 본성 뒤 산책길: 가로수와 긴 의자
+    t.fill(24, g, 32, 25, g, 74, PA)
+    t.fill(SX - 26, g, 32, SX - 25, g, 74, PA)
+    t.fill(24, g, 28, SX - 25, g, 31, PA)
+    for i, x in enumerate(range(36, 160, 10)):
+        cherry_tree(t, x, 25, g + 1, 5, seed=i) if i % 2 else tree(t, x, 25, g + 1, seed=i)
+    for i, x in enumerate((44, 54, 64, 130, 140, 150)):
+        tree(t, x, 35, g + 1, seed=i + 1, kind="birch" if i % 2 else "oak")
+    for x in range(41, 156, 10):
+        V.lamp(t, x, 27, g + 1)
+        t.fill(x + 1, g + 1, 27, x + 3, g + 1, 27, stair("spruce", "north"))
+
+
+def cathedral(t):
+    """대성당 (동쪽 마을, 정문은 남쪽 가로 길을 본다)"""
+    x0, x1, z0, z1, cx = 143, 159, 113, 146, 151
+    f = G + 1
+    DT = mc("deepslate_tiles")
+    t.fill(x0 - 1, G, z0 - 1, x1 + 1, f, z1 + 1, SB)
+    t.ring(x0 - 1, f, z0 - 1, x1 + 1, z1 + 1, SS)
+    t.fill(x0, f + 1, z0, x1, f + 13, z1, KW)
+    t.fill(x0 + 1, f + 1, z0 + 1, x1 - 1, f + 13, z1 - 1, AIR)
+    t.ring(x0, f + 13, z0, x1, z1, SS)
+    for y in (f + 1, f + 2):
+        t.ring(x0, y, z0, x1, z1, DB)
+    for i in range(10):                                      # 뾰족 지붕 (용마루 남북)
+        a, b, y = x0 - 1 + i, x1 + 1 - i, f + 13 + i * 2 - (i > 0) * i // 2
+        for yy in range(y, y + 2):
+            if a > b:
+                break
+            t.fill(a, yy, z0, b, yy, z1, AIR)
+            t.fill(a, yy, z0, a, yy, z1, DT)
+            t.fill(b, yy, z0, b, yy, z1, DT)
+            for z in (z0, z1):
+                t.fill(a + 1 if a < b else a, yy, z, b - 1 if a < b else b, yy, z, KW)
+    for z in range(z0 + 3, z1 - 7, 5):                       # 버팀 기둥, 색유리 긴 창
+        for x, fc in ((x0 - 1, "east"), (x1 + 1, "west")):
+            t.fill(x, f + 1, z, x, f + 11, z, DB)
+            t.set(x, f + 12, z, stair("deepslate_brick", fc))
+        for x in (x0, x1):
+            for k, col in ((2, "red"), (3, "yellow")):
+                t.fill(x, f + 4, z + k, x, f + 10, z + k, mc(col + "_stained_glass"))
+        for x in (x0 + 4, x1 - 4):                           # 안 기둥
+            t.fill(x, f + 1, z, x, f + 13, z, PD)
+            t.set(x, f + 1, z, CSB)
+        t.fill(x0 + 1, f + 13, z, x1 - 1, f + 13, z, log("stripped_dark_oak_log", "x"))
+        t.fill(cx, f + 10, z, cx, f + 12, z, CHAIN)
+        t.set(cx, f + 9, z, HANG)
+    for x in range(-3, 4):                                   # 뒷벽 둥근 창
+        for y in range(-3, 4):
+            r = math.hypot(x, y)
+            if r <= 3.3:
+                t.set(cx + x, f + 9 + y, z0, mc(("yellow" if r < 1.2 else "red" if r < 2.3 else "blue") + "_stained_glass"))
+    t.fill(x0 + 1, f, z0 + 1, x1 - 1, f, z1 - 1, PA)
+    t.fill(cx - 1, f + 1, z0 + 6, cx + 1, f + 1, z1 + 5, mc("red_carpet"))
+    t.fill(x0 + 5, f + 1, z0 + 1, x1 - 5, f + 1, z0 + 4, SS)  # 제단
+    t.fill(x0 + 5, f + 1, z0 + 5, x1 - 5, f + 1, z0 + 5, stair("smooth_quartz", "north"))
+    t.fill(cx - 1, f + 2, z0 + 2, cx + 1, f + 2, z0 + 2, mc("quartz_block"))
+    t.set(cx, f + 3, z0 + 2, GOLD)
+    for x in (cx - 1, cx + 1):
+        t.set(x, f + 3, z0 + 2, mc("white_candle", candles=4, lit=True, waterlogged=False))
+    for z in range(z0 + 9, z1 - 7, 2):                       # 긴 의자
+        for a, b in ((x0 + 5, cx - 2), (cx + 2, x1 - 5)):
+            t.fill(a, f + 1, z, b, f + 1, z, stair("dark_oak", "south"))
+    # 앞 종탑
+    square_tower(t, cx - 5, z1 - 5, cx + 5, z1 + 5, f, f + 31, floors=(f + 13, f + 22), step=3, w=KW)
+    t.fill(cx - 1, f + 1, z1 - 5, cx + 1, f + 6, z1 - 5, AIR)
+    t.fill(cx - 1, f + 1, z1 + 5, cx + 1, f + 6, z1 + 5, AIR)
+    for x in (cx - 2, cx + 2):
+        t.fill(x, f + 1, z1 + 6, x, f + 6, z1 + 6, DB)
+    t.fill(cx - 2, f + 7, z1 + 6, cx + 2, f + 7, z1 + 6, SS)
+    for y in range(f + 1, f + 23):
+        t.set(cx + 4, y, z1, LAD["west"])
+    for y in (f + 12, f + 21):
+        t.set(cx - 2, y, z1, HANG)
+    for w in (-2, -1, 0, 1, 2):                              # 종루는 네 면이 트여 있다
+        for z in (z1 - 5, z1 + 5):
+            t.fill(cx + w, f + 24, z, cx + w, f + 28, z, AIR)
+        for x in (cx - 5, cx + 5):
+            t.fill(x, f + 24, z1 + w, x, f + 28, z1 + w, AIR)
+    t.fill(cx, f + 28, z1, cx, f + 30, z1, CHAIN)
+    t.set(cx, f + 27, z1, mc("bell", attachment="ceiling", facing="north", powered=False))
+    t.fill(cx - 3, G + 1, z1 + 6, cx + 3, G + 1, z1 + 6, AIR)
+    t.fill(cx - 2, G + 1, z1 + 6, cx - 2, G + 7, z1 + 6, DB)
+    t.fill(cx + 2, G + 1, z1 + 6, cx + 2, G + 7, z1 + 6, DB)
+    t.fill(cx - 1, G + 1, z1 + 6, cx + 1, G + 1, z1 + 6, stair("stone_brick", "north"))
+    t.fill(cx - 3, G, z1 + 6, cx + 3, G, PZ - 4, PA)
+
+
+def windmill(t, cx, cz):
+    """풍차: 둥근 돌탑 + 남쪽 날개 네 장"""
+    top = 17
+    for y in range(G + 1, G + top + 1):
+        r = 5.6 - (y - G) * 0.11
+        for x in range(cx - 6, cx + 7):
+            for z in range(cz - 6, cz + 7):
+                d = math.hypot(x - cx, z - cz)
+                if d <= r:
+                    k = y - G
+                    t.set(x, y, z, (mc("cobblestone") if k <= 3 else log("stripped_spruce_log") if k in (8, 14) else mc("white_terracotta"))
+                          if d > r - 1.3 else (mc("spruce_planks") if k in (8, 14) else AIR))
+    for i in range(8):
+        rr = 5.2 * (1 - i / 8) + 0.4
+        disc = [(x, z, math.hypot(x - cx, z - cz)) for x in range(cx - 6, cx + 7) for z in range(cz - 6, cz + 7)]
+        for x, z, d in disc:
+            if d <= rr:
+                t.set(x, G + top + 1 + i, z, mc("spruce_planks") if d > rr - 1.5 else AIR)
+    hy, hz = G + 14, cz + 7
+    for z in range(cz + 4, hz + 1):
+        t.set(cx, hy, z, log("stripped_dark_oak_log", "z"))
+    for dx, dy, sx, sy in ((1, 0, 0, 1), (-1, 0, 0, -1), (0, 1, -1, 0), (0, -1, 1, 0)):
+        for k in range(1, 11):
+            t.set(cx + dx * k, hy + dy * k, hz, OAK)
+            if k >= 3:
+                for w in (1, 2):
+                    t.set(cx + dx * k + sx * w, hy + dy * k + sy * w, hz, mc("white_wool"))
+    for w in (0,):
+        t.fill(cx + 4, G + 1, cz + w, cx + 6, G + 2, cz + w, AIR)
+    t.set(cx + 5, G + 3, cz, OAK)
+    for y in range(G + 1, G + 15):
+        t.set(cx - 2, y, cz, LAD["east"])
+        t.fill(cx - 4, y, cz, cx - 3, y, cz, mc("spruce_planks") if y > G + 3 else mc("cobblestone"))
+    for y in (G + 7, G + 13):
+        t.set(cx, y, cz - 1, HANG)
+    for x, z in ((cx, cz - 3), (cx + 1, cz - 3), (cx, cz + 3)):
+        t.set(x, G + 1, z, mc("hay_block", axis="y"))
+
+
+def field(t, x0, z0, x1, z1, crop):
+    """울타리 친 밭. 가운데 물길"""
+    t.ring(x0, G + 1, z0, x1, z1, fence("spruce"))
+    mx = (x0 + x1) // 2
+    for x in range(x0 + 1, x1):
+        for z in range(z0 + 1, z1):
+            if x == mx:
+                t.set(x, G, z, WATER)
+            else:
+                t.set(x, G, z, mc("farmland", moisture=7))
+                t.set(x, G + 1, z, mc(crop, age=3 if crop == "beetroots" else 7))
+    t.set(x1, G + 1, z0 + 2, mc("spruce_fence_gate", facing="east", in_wall=False, open=False, powered=False))
+
+
+def house(kind, w=7, d=7):
+    h = shop(kind, w, d)
+    if kind != "house":
+        V.interior(h, "house", 1, w, 1, d)
+    if V.THEMES[kind].get("stories", 1) == 2:                # 2층: 사다리, 침대, 등불
+        for y in range(1, 6):
+            h.set(2, y, 6, LAD["east"])
+        bed(h, 5, 6, 3, "north", "green")
+        h.set(2, 6, 2, mc("chest", facing="south", type="single", waterlogged=False))
+        h.set(4, 9, 4, HANG)
+    return h
+
+
+KINDS = ["house_t", "house_b", "house", "house_u", "house_c"]
+
+
+def put_house(t, n, k, x, z):
+    paste_rot(t, house(KINDS[n % len(KINDS)]), k, x, G, z)
+
+
 SHOPS = [  # (가게, 폭, 깊이, 회전, x, z)   회전: 0 남쪽을 봄, 1 서쪽, 2 북쪽, 3 동쪽
-    ("weapon", 13, 11, 1, 63, 92), ("armor", 13, 11, 1, 63, 107),           # 큰길 동쪽
-    ("inn", 13, 11, 3, 42, 92), ("general", 13, 11, 3, 42, 107),            # 큰길 서쪽
-    ("magic", 13, 11, 0, 76, 61), ("smith", 13, 11, 2, 78, 82),             # 동쪽 길
-    ("flower", 13, 11, 0, 28, 61), ("food", 13, 11, 2, 26, 82),             # 서쪽 길
+    ("weapon", 13, 11, 1, 101, 174), ("armor", 13, 11, 1, 101, 189),        # 큰길 동쪽
+    ("inn", 13, 11, 3, 80, 174), ("general", 13, 11, 3, 80, 189),           # 큰길 서쪽
+    ("magic", 13, 11, 0, 114, 143), ("smith", 13, 11, 2, 116, 164),         # 동쪽 길
+    ("flower", 13, 11, 0, 66, 143), ("food", 13, 11, 2, 64, 164),           # 서쪽 길
 ]
-HOUSES = [("house", 97), ("house_b", 106), ("house_c", 115)]
 
 
 def town(t):
-    street(t, C - 3, 56 + 3, C + 3, 131)                     # 큰길 (본성 계단 -> 성문)
-    street(t, 23, PZ - 3, SX - 24, PZ + 3)                   # 가로 길 (동서 탑 사이)
+    street(t, C - 3, 114, C + 3, SZ - 25)                    # 큰길 (윗성 계단 -> 성문)
+    street(t, 26, PZ - 3, SX - 27, PZ + 3)                   # 가로 길 (동서 탑 사이)
     for m in (0, 1):
         X = lambda a, b: (SX - 1 - b, SX - 1 - a) if m else (a, b)
-        a, b = X(20, 23)
-        street(t, a, PZ + 4, b, 127)                         # 성벽 밑 골목
-        a, b = X(24, 55)
-        street(t, a, 124, b, 127)                            # 성문 앞 가로 골목
-        a, b = X(20, 23)
-        street(t, a, 56, b, PZ - 4)
-        a, b = X(24, 55)
-        street(t, a, 57, b, 59)                              # 본성 앞 가로 골목
+        for x0, x1, za, zb in ((26, 29, 114, PZ - 4), (26, 29, PZ + 4, 215), (58, 61, 114, PZ - 4), (58, 61, PZ + 4, 209)):
+            a, b = X(x0, x1)
+            street(t, a, za, b, zb)
+        for x0, x1, za, zb in ((62, 93, 114, 117), (30, 93, 206, 209), (30, 93, 139, 141)):
+            if x0 == 30 and za == 139:
+                x0 = 62
+            a, b = X(x0, x1)
+            street(t, a, za, b, zb)
     plaza(t)
     for th, w, d, k, x, z in SHOPS:
         paste_rot(t, shop(th, w, d), k, x, G, z)
+    n = 0
+    M = lambda x, wd: SX - x - wd                            # 동쪽 거울 자리
+    for m in (0, 1):                                         # 가게 뒤 골목의 집 (62..71)
+        for z in (179, 188, 197):
+            put_house(t, n, 3 if m else 1, M(62, 10) if m else 62, z)
+            n += 1
+    for z in (111, 121, 131, 141):                           # 북서 집 마을
+        put_house(t, n, 1, 30, z)
+        put_house(t, n + 1, 3, 48, z)
+        n += 2
+    for z in (165, 175, 185, 195):                           # 남동 집 마을
+        put_house(t, n, 3, M(30, 10), z)
+        put_house(t, n + 1, 1, M(48, 10), z)
+        n += 2
+    for x in (63, 73, 83):                                   # 윗성 앞 집 두 줄
+        put_house(t, n, 0, x, 128)
+        put_house(t, n + 1, 2, x, 118)
+        n += 2
+    # 집 사이 마당: 나무와 텃밭
+    for i, z in enumerate((116, 136, 151)):
+        cherry_tree(t, 43, z, G + 1, 5, seed=i)
+    for z in (124, 143):
+        field(t, 41, z, 46, z + 6, "carrots")
+    for i, z in enumerate((170, 190)):
+        cherry_tree(t, SX - 1 - 43, z, G + 1, 5, seed=i + 3)
+    for z in (178, 197):
+        field(t, SX - 1 - 46, z, SX - 1 - 41, z + 6, "potatoes")
     for m in (0, 1):
-        for i, (th, z) in enumerate(HOUSES):
-            h = shop(th if not m else HOUSES[(i + 1) % 3][0], 7, 7)
-            if th != "house" or m:
-                V.interior(h, "house", 1, 7, 1, 7)
-            if m:
-                paste_rot(t, h, 3, 85, G, z)                 # 동쪽 골목을 본다
-            else:
-                paste_rot(t, h, 1, 24, G, z)
-            # 집 뒤 텃밭
-            xs = range(79, 84) if m else range(35, 40)
-            for x in xs:
-                for zz in range(z + 2, z + 7):
-                    edge_ = x in (xs[0], xs[-1]) or zz in (z + 2, z + 6)
-                    if edge_:
-                        t.set(x, G + 1, zz, fence("spruce"))
-                    elif zz == z + 4:
-                        t.set(x, G, zz, WATER)
-                    else:
-                        t.set(x, G, zz, mc("farmland", moisture=7))
-                        t.set(x, G + 1, zz, mc(["wheat", "carrots", "potatoes"][i], age=7))
-            t.set(xs[-1] if m else xs[0], G + 1, z + 3, mc("spruce_fence_gate", facing="east", in_wall=False, open=False, powered=False))
-    # 노점 넷, 벚나무 넷
+        for z in (181, 190, 199):
+            a = 73
+            for x in range(a, a + 5):
+                t.set(SX - 1 - x if m else x, G + 1, z + 4, HEDGE_F if x % 2 else HEDGE)
+    # 남서: 풍차와 밭, 헛간
+    windmill(t, 38, 173)
+    field(t, 47, 166, 56, 183, "wheat")
+    field(t, 31, 185, 42, 203, "wheat")
+    field(t, 45, 186, 56, 195, "beetroots")
+    paste_rot(t, shop("barn", 9, 7), 3, 47, G, 196)
+    for x, z in ((44, 200), (44, 201), (45, 184), (46, 184)):
+        t.set(x, G + 1, z, mc("hay_block", axis="y"))
+    cathedral(t)
+    # 동쪽 장터: 돌바닥에 노점 여섯
+    t.fill(104, G, 119, 132, G, 137, PA)
+    t.ring(104, G, 119, 132, 137, DB)
+    t.ring(113, G, 125, 123, 131, SS)
     goods = [["melon", "hay_block", "pumpkin"], ["melon", "iron_block", "pumpkin"], ["cake", "hay_block", "melon"],
-             ["flowering_azalea", "moss_block", "azalea"]]
-    for i, (x, z, k) in enumerate(((66, 63, 0), (50, 63, 0), (66, 87, 2), (50, 87, 2))):
+             ["flowering_azalea", "moss_block", "azalea"], ["pumpkin", "gold_block", "melon"], ["hay_block", "cake", "hay_block"]]
+    spots = [(107, 121, 0), (117, 121, 0), (127, 121, 0), (107, 133, 2), (117, 133, 2), (127, 133, 2)]
+    spots += [(104, 145, 0), (88, 145, 0), (104, 169, 2), (88, 169, 2)]
+    cols = ["red", "orange", "yellow", "lime", "blue", "purple"]
+    for i, (x, z, k) in enumerate(spots):
         s = Build(3, G + 6, 3)
-        V.stall(s, 0, 0, ["red", "orange", "yellow", "lime"][i], goods[i])
+        V.stall(s, 0, 0, cols[i % 6], goods[i % 6])
         paste_rot(t, s, k, x, 0, z)
-    for i, (x, z) in enumerate(((71, 65), (47, 65), (74, 87), (44, 87))):
-        cherry_tree(t, x, z, G + 1, 5, seed=i)
+    for i, (x, z) in enumerate(((109, 147), (85, 147), (112, 169), (82, 169), (118, 128))):
+        if i < 4:
+            cherry_tree(t, x, z, G + 1, 5, seed=i)
+        else:                                                # 장터 우물
+            t.fill(x - 1, G, z - 1, x + 1, G + 1, z + 1, SB)
+            t.fill(x, G - 1, z, x, G + 1, z, WATER)
+            t.set(x, G - 2, z, SB)
+            for a in (-1, 1):
+                t.fill(x + a, G + 2, z, x + a, G + 3, z, fence("spruce"))
+            t.fill(x - 1, G + 4, z - 1, x + 1, G + 4, z + 1, slab("dark_oak"))
+    # 윗성으로 오르는 큰 계단
+    for i in range(UP):
+        z = 114 - i
+        t.fill(C - 6, G + 1, z, C + 6, G + i, z, SB) if i else None
+        t.fill(C - 6, G + 1 + i, z, C + 6, G + 1 + i, z, stair("stone_brick", "north"))
+        for x in (C - 7, C + 7):
+            t.fill(x, G + 1, z, x, G + 2 + i, z, SB)
+            t.set(x, G + 3 + i, z, slab("stone_brick"))
+    for x in (C - 7, C + 7):
+        t.fill(x, G + 1, 115, x, G + 3, 115, CSB)
+        t.set(x, G + 4, 115, LANTERN)
     # 길가 등불
-    for z in (62, 91, 122):
+    free = lambda x, z: t.get(x, G + 1, z) is None and t.get(x, G, z)[0].split(":")[1] in ("grass_block", "stone_bricks")
+    for z in list(range(118, 146, 9)) + list(range(174, SZ - 26, 10)):
         for x in (C - 4, C + 4):
-            V.lamp(t, x, z, G + 1) if t.get(x, G + 1, z) is None else None
-    for x in (25, 93):
-        for z in (PZ - 4, PZ + 4):
-            V.lamp(t, x, z, G + 1) if t.get(x, G + 1, z) is None else None
-    for m in (0, 1):
-        for x, z in ((40, 122), (24, 128), (24, 60), (40, 60), (34, 100), (34, 113), (52, 128)):
-            x = SX - 1 - x if m else x
-            if t.get(x, G + 1, z) is None:
+            if free(x, z):
                 V.lamp(t, x, z, G + 1)
+    for m in (0, 1):
+        for x in range(32, 80, 12):
+            for z in (PZ - 4, PZ + 4, 205, 210):
+                q = SX - 1 - x if m else x
+                if free(q, z):
+                    V.lamp(t, q, z, G + 1)
+        for x in (25, 57, 62):
+            for z in list(range(119, 155, 10)) + list(range(168, 214, 10)):
+                q = SX - 1 - x if m else x
+                if free(q, z):
+                    V.lamp(t, q, z, G + 1)
+    # 성문 안쪽 빈터: 산울타리 화단과 나무
+    for m in (0, 1):
+        X = lambda v: SX - 1 - v if m else v
+        for x in range(38, 78):
+            for z in (212, 218):
+                if x % 13:
+                    t.set(X(x), G + 1, z, HEDGE_F if x % 6 == 0 else HEDGE)
+        for i, x in enumerate((44, 57, 70)):
+            cherry_tree(t, X(x), 215, G + 1, 5, seed=i)
 
 
-def yards(t):
+def yards():
+    """훈련장과 정원 (작은 좌표)"""
+    t = Build(119, 30, 70)
     # ---- 서쪽: 기사 훈련장
     t.fill(20, G, 26, 34, G, 53, mc("coarse_dirt"))
     t.ring(20, G, 26, 34, 53, SB)
@@ -712,16 +1200,18 @@ def yards(t):
         V.lamp(t, x, z, G + 1)
     for z in (36, 44):
         for x in range(86, 97):
-            if t.get(x, G + 1, z) is None and t.get(x, G, z) == GRASS:
+            if t.get(x, G + 1, z) is None and t.get(x, G, z) is None:
                 t.set(x, G + 1, z, mc(["red_tulip", "allium", "white_tulip", "cornflower"][(x // 2) % 4]))
+    return t
 
 
 def flowers(t):
     kinds = ["poppy", "dandelion", "cornflower", "oxeye_daisy", "azure_bluet", "short_grass", "short_grass"]
-    for x in range(19, SX - 19):
-        for z in range(19, 132):
-            if t.get(x, G, z) == GRASS and t.get(x, G + 1, z) is None and (x * 73 + z * 151) % 23 < 2:
-                t.set(x, G + 1, z, mc(kinds[(x + z) % len(kinds)]))
+    for x in range(IN, SX - IN):
+        for z in range(IN, SZ - IN):
+            g = G + UP if z < IZ - 2 else G
+            if t.get(x, g, z) == GRASS and t.get(x, g + 1, z) is None and (x * 73 + z * 151) % 23 < 2:
+                t.set(x, g + 1, z, mc(kinds[(x + z) % len(kinds)]))
 
 
 # ---------------------------------------------------------------- 어두운 자리 밝히기 (몹이 생기지 않게)
@@ -777,13 +1267,22 @@ def castle():
     ground(t)
     walls(t)
     town(t)
-    yards(t)
-    keep(t)
-    gatehouse(t)
+    y = yards()
+    for (x, yy, z), st in y.b.items():                       # 훈련장은 서쪽 끝, 정원은 동쪽 끝으로
+        t.set(x + (6 if x < 59 else 70), yy + UP, z + 16, st)
+    courtyard(t)
+    upper_ward(t)
+    wing(t, True)
+    wing(t, False)
+    paste_rot(t, keep(), 0, 38, UP, 15)
+    paste_rot(t, gatehouse(WT), 0, 38, 0, 91)
+    t.fill(C - 12, G - 1, IZ - 5, C + 12, G + UP, IZ + 4, SB)
+    paste_rot(t, gatehouse(WT - UP, outer=False), 0, 38, UP, IZ - 134)
     flowers(t)
     connect(t)
     light_up(t)
     return t
+
 
 
 # ---------------------------------------------------------------- 미리보기
@@ -793,23 +1292,23 @@ V.COL.update({
     "coarse_dirt": (122, 88, 60), "target": (226, 180, 170), "carved_pumpkin": (210, 130, 30), "mushroom_stem": (206, 198, 186),
     "smooth_quartz": (236, 232, 226), "blue_stained_glass": (60, 90, 190), "red_stained_glass": (190, 50, 50),
     "yellow_stained_glass": (240, 210, 80), "light_blue_stained_glass": (130, 190, 230), "iron_chain": (70, 76, 90),
-    "calcite": (222, 222, 216), "ladder": (150, 116, 70), "red_wall_banner": (180, 40, 36), "lily_pad": (50, 120, 40), "target": (226, 180, 170),
+    "oak_leaves": (78, 128, 48), "birch_leaves": (120, 150, 72), "glass": (206, 232, 238), "cake": (236, 220, 210), "blue_carpet": (54, 60, 160), "quartz_block": (236, 232, 226), "bell": (240, 200, 60),
+    "enchanting_table": (90, 40, 60), "calcite": (222, 222, 216), "ladder": (150, 116, 70), "red_wall_banner": (180, 40, 36), "lily_pad": (50, 120, 40), "target": (226, 180, 170),
 })
 V.SMALL = V.SMALL + ("iron_chain", "ladder", "lily_pad")
 
 
-def map_preview(t, path, s=8):
+def map_preview(t, path, s=6):
     from PIL import Image, ImageDraw, ImageFont
     img = Image.new("RGB", (SX * s, SZ * s + 40), (40, 44, 52))
     d = ImageDraw.Draw(img)
-    for x in range(SX):
-        for z in range(SZ):
-            for y in range(SY - 1, -1, -1):
-                st = t.b.get((x, y, z))
-                if st and st != AIR:
-                    f = 0.62 + 0.38 * min(1, y / 45)
-                    d.rectangle([x * s, z * s, x * s + s - 1, z * s + s - 1], fill=tuple(min(255, int(v * f)) for v in V.color_of(st)))
-                    break
+    top = {}
+    for (x, y, z), st in t.b.items():
+        if st != AIR and y > top.get((x, z), (-1, None))[0]:
+            top[(x, z)] = (y, st)
+    for (x, z), (y, st) in top.items():
+        f = 0.62 + 0.38 * min(1, y / 45)
+        d.rectangle([x * s, z * s, x * s + s - 1, z * s + s - 1], fill=tuple(min(255, int(v * f)) for v in V.color_of(st)))
     font = ImageFont.truetype("/usr/share/fonts/opentype/unifont/unifont.otf", 32)
     small = ImageFont.truetype("/usr/share/fonts/opentype/unifont/unifont.otf", 16)
 
@@ -818,40 +1317,62 @@ def map_preview(t, path, s=8):
         cx, cz = x * s, z * s
         d.rectangle([cx - tw / 2 - 5, cz - h - 2, cx + tw / 2 + 5, cz + h], fill=(20, 20, 24))
         d.text((cx - tw / 2, cz - h), text, font=ft, fill=(255, 236, 150))
+    tiny = ("기사 숙소", "마구간", "온실", "과수원")
     for th, w, dp, k, x, z in SHOPS:
         fw, fd = (w + 2, dp + 3) if k % 2 == 0 else (dp + 3, w + 2)
-        label(x + fw / 2, z + fd / 2, V.THEMES[th]["name"])
-    for x, z, n in ((C + .5, 38, "본성"), (C + .5, PZ + .5, "분수 광장"), (C + .5, 134, "성문"), (27.5, 40, "훈련장"), (91.5, 40, "정원")):
-        label(x, z, n)
-    for x in (29, 90):
-        for _, z in HOUSES:
-            label(x, z + 4.5, "집", small, 8)
+        label(x + fw / 2, z + fd / 2, V.THEMES[th]["name"], small, 9)
+    for x, z, n in ((97.5, 55, "본성"), (61, 55, "연회장"), (134, 55, "도서관"), (97.5, 160.5, "분수 광장"), (97.5, 226, "성문"),
+                    (97.5, 104, "윗성 문"), (33.5, 56, "훈련장"), (161.5, 56, "정원"), (33, 86, "기사 숙소"), (50, 91, "마구간"), (147, 86, "온실"), (161, 91, "과수원"), (151.5, 131, "대성당"), (118.5, 128, "장터"),
+                    (38.5, 173, "풍차"), (43.5, 132, "집 마을"), (151, 186, "집 마을")):
+        label(x, z, n, small, 9) if n in tiny else label(x, z, n)
     d.text((10, SZ * s + 10), "북쪽 ↑   (붙여 넣을 때 서 있는 자리 = 분수 한가운데)", font=small, fill=(220, 220, 220))
     img.save(path)
 
 
-def cut_preview(t, path):
-    """본성을 동쪽에서 자른 속"""
-    c = Build(SX, SY, SZ)
-    c.b = {p: st for p, st in t.b.items() if 35 <= p[0] <= C and 20 <= p[2] <= 60 and p[1] >= G}
-    c.b = {(x - 35, y - G, z - 20): st for (x, y, z), st in c.b.items()}
-    c.size = (C - 34, SY - G, 41)
-    V.iso_preview(c, path, a=12)
+def crop_preview(t, path, x0, x1, y0, z0, z1, a):
+    c = Build(x1 - x0 + 1, SY - y0, z1 - z0 + 1)
+    c.b = {(x - x0, y - y0, z - z0): st for (x, y, z), st in t.b.items() if x0 <= x <= x1 and z0 <= z <= z1 and y >= y0}
+    c.size = (x1 - x0 + 1, max(y for _, y, _ in c.b) + 2, z1 - z0 + 1)
+    V.iso_preview(c, path, a=a)
+
+
+def split(t, n=4):
+    """남북으로 n 조각. 사다리·침대·문·벽 간판이 걸치지 않는 줄에서 자른다. 붙이는 자리는 모두 같다(분수 한가운데)."""
+    held = set()
+    for (x, y, z), (b, pr) in t.b.items():
+        if any(k in b for k in ("ladder", "_bed", "wall_sign", "_door", "wall_banner", "wall_torch", "bell")):
+            held |= {z - 1, z, z + 1}
+    cuts = [0]
+    for i in range(1, n):
+        c = SZ * i // n
+        cuts.append(min((z for z in range(c - 25, c + 26) if z not in held and z - 1 not in held), key=lambda z: abs(z - c)))
+    cuts.append(SZ)
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:]), 1):
+        s = Build(SX, SY, b - a)
+        s.b = {(x, y, z - a): st for (x, y, z), st in t.b.items() if a <= z < b}
+        s.nbt = {(x, y, z - a): v for (x, y, z), v in t.nbt.items() if a <= z < b}
+        data, _ = V.schem_bytes(s, (C, G + 1, PZ - a), f"spawn_castle_{i}")
+        with open(os.path.join(HERE, f"spawn_castle_{i}.schem"), "wb") as f:
+            f.write(data)
+    print("조각", cuts)
 
 
 def main():
     t = castle()
+    split(t)
     vis = Build(SX, SY, SZ)
     vis.b = {p: st for p, st in t.b.items() if st[0] != "minecraft:light"}
     data, npal = V.schem_bytes(t, (C, G + 1, PZ), "spawn_castle")
-    data_name = os.path.join(HERE, "spawn_castle.schem")
-    with open(data_name, "wb") as f:
+    with open(os.path.join(HERE, "spawn_castle.schem"), "wb") as f:
         f.write(data)
-    V.iso_preview(vis, os.path.join(HERE, "preview.png"), a=7)
-    cut_preview(vis, os.path.join(HERE, "preview_hall.png"))
-    map_preview(vis, os.path.join(HERE, "map.png"))
+    out = lambda n: os.path.join(HERE, n)
+    V.iso_preview(vis, out("preview.png"), a=5)
+    crop_preview(vis, out("preview_hall.png"), 40, C, G + UP - 1, 34, 78, 9)      # 본성과 연회장을 동쪽에서 자른 속
+    crop_preview(vis, out("preview_town.png"), 31, SX - 32, G - 1, IZ + 8, 214, 8)
+    map_preview(vis, out("map.png"))
     n = sum(1 for st in t.b.values() if st != AIR)
     print(f"spawn_castle.schem {len(data)} bytes, palette {npal}, blocks {n}, signs {len(t.nbt)}, top {max(y for (_, y, _), s in t.b.items() if s != AIR)}")
+
 
 
 if __name__ == "__main__":
