@@ -797,7 +797,7 @@ def state_str(st):
 BE_ID = {"sign": "minecraft:sign", "hanging_sign": "minecraft:hanging_sign"}
 
 
-def schem_bytes(t, origin):
+def schem_bytes(t, origin, title="spawn_village"):
     sx, sy, sz = t.size
     palette, data = {}, bytearray()
     for y in range(sy):
@@ -816,7 +816,7 @@ def schem_bytes(t, origin):
     root = {"Schematic": {
         "Version": Int(3),
         "DataVersion": Int(-1),               # 버전 변환 없이 그대로 읽게 (블록 이름은 26.x 기준)
-        "Metadata": {"Name": "spawn_village", "Author": "hide-and-seek",
+        "Metadata": {"Name": title, "Author": "hide-and-seek",
                      "WorldEdit": {"Origin": IntArray([0, 0, 0])}},
         "Width": Short(sx), "Height": Short(sy), "Length": Short(sz),
         "Offset": IntArray([-ox, -oy, -oz]),  # 붙여 넣을 때 서 있는 자리 = 설계도의 (ox, oy, oz)

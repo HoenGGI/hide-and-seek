@@ -20,7 +20,7 @@
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
    plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)
-   plugins/WorldEdit/schematics/    스폰 마을 설계도 (spawn_village.schem, 직접 붙여 넣어야 생김)
+   plugins/WorldEdit/schematics/    스폰 설계도: 큰 성 spawn_castle.schem, 작은 마을 spawn_village.schem (둘 중 하나를 골라 직접 붙여 넣어야 생김)
    world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·차원 유적·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)
    ```
    기본 월드 폴더 이름이 `world`가 아니면 `world/datapacks/` 안의 파일을 그 월드 폴더의 `datapacks`로 옮기세요.
@@ -167,7 +167,7 @@ Skript 없이 주려면 `아이템_지급_명령어.txt`의 `/give` 명령어를
 
 ## 11. 상점 · 판매 · 돈
 
-돈 단위는 G, 처음 들어오면 100G (`shop.sk`). `/돈`, `/송금 <플레이어> <금액>`, `/돈순위`. 스폰 마을 가게마다 오피가 `/상점 npc <가게 이름>`으로 상인을 세우면, 상인을 우클릭해 삽니다 (좌클릭 1번, 쉬프트+좌클릭 5번). `/판매`로 판매함을 열어 광물·몹 전리품·농작물·커스텀 몹 전리품·커스텀 음식을 팝니다. 가격표는 `shop/README.md`.
+돈 단위는 G, 처음 들어오면 100G (`shop.sk`). `/돈`, `/송금 <플레이어> <금액>`, `/돈순위`. 스폰 성(또는 스폰 마을) 가게마다 오피가 `/상점 npc <가게 이름>`으로 상인을 세우면, 상인을 우클릭해 삽니다 (좌클릭 1번, 쉬프트+좌클릭 5번). `/판매`로 판매함을 열어 광물·몹 전리품·농작물·커스텀 몹 전리품·커스텀 음식을 팝니다. 가격표는 `shop/README.md`.
 
 ## 다시 만들기
 
