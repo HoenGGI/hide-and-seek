@@ -6,6 +6,8 @@ scoreboard players operation #gap relic.click -= @s relic.click
 scoreboard players operation @s relic.click = #now relic.click
 execute if score #gap relic.click matches 0..6 run return 0
 execute if entity @s[tag=relic.fusing] run return 0
+execute if entity @s[tag=relic.storm] run return 0
+execute if items entity @a[tag=relic.user,limit=1] weapon.mainhand #minecraft:lightning_rods run return run function relic:galaxy/put_rod
 execute if items entity @a[tag=relic.user,limit=1] weapon.mainhand minecraft:debug_stick[minecraft:custom_data~{fragment:{id:"heaven"}}] run return run function relic:galaxy/put_heaven
 execute if items entity @a[tag=relic.user,limit=1] weapon.mainhand minecraft:debug_stick[minecraft:custom_data~{fragment:{id:"earth"}}] run return run function relic:galaxy/put_earth
 execute if items entity @a[tag=relic.user,limit=1] weapon.mainhand minecraft:debug_stick[minecraft:custom_data~{fragment:{id:"nether"}}] run return run function relic:galaxy/put_nether

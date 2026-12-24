@@ -19,7 +19,7 @@
    plugins/MythicMobs/Mobs/         몹 설정
    plugins/MythicMobs/Skills/       몹 스킬
    plugins/MythicMobs/RandomSpawns/ 자연 스폰
-   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)
+   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 제우스 소환, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)
    plugins/WorldEdit/schematics/    스폰 설계도: 큰 성 spawn_castle_1~4.schem (네 조각을 같은 자리에서 차례로) 또는 한 번에 spawn_castle.schem, 작은 마을 spawn_village.schem (둘 중 하나를 골라 직접 붙여 넣어야 생김)
    world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·차원 유적·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)
    ```
@@ -71,7 +71,7 @@
 | **태양 대신전 + 신전 마을**, 조각 넷을 합치고 은하의 조각을 꽂는 은하 제단 (오버월드 평원·해바라기 평원·사바나·사막·목초지·눈 평원) | `차원유적_데이터팩.zip` 에 들어 있음 · 찾기 `/minecraft:locate structure relic:sun_temple` | `structure-sun-temple/README.md` |
 | **차원의 조각이 나오는 유적 넷**: 거목 성소 (오버월드) · 업화의 용광로 (네더) · 별의 천문대 (천국) · 공허의 고리 (엔드) | `차원유적_데이터팩.zip` (거목 성소, 공허의 고리), `지옥신전_데이터팩.zip` (용광로), `천국_데이터팩.zip` (천문대) · 찾기 `/minecraft:locate structure relic:elder_tree` / `hell:furnace` / `heaven:observatory` / `relic:void_ring` | `structure-ruins/README.md` |
 
-### 커스텀 몹 (24종)
+### 커스텀 몹 (25종)
 
 | 몹 | 소환 명령어 | 비고 |
 |---|---|---|
@@ -99,6 +99,7 @@
 | 공허의 군주 | `/mm mobs spawn VoidSovereign` | 엔드 최종 보스 (`void_sovereign.sk`와 함께, 드래곤 알 의식, 자연 스폰 없음) |
 | 공허 추적자 | `/mm mobs spawn VoidStalker` |  |
 | 화산 거북 | `/mm mobs spawn VolcanoTortoise` | 네더 보스 |
+| 신들의 왕: 제우스 | `/mm mobs spawn Zeus` | 하늘의 최종 보스 (`zeus.sk`와 함께, 태양 대신전 은하 제단 의식, 자연 스폰 없음) |
 
 몹마다 자세한 설명은 `mythicmobs-<이름>/README.md`에 있습니다.
 

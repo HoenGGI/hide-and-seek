@@ -1,0 +1,111 @@
+# 신들의 왕: 제우스 소환 다리와 보상 (Skript 2.17 이상, Paper 26.3, MythicMobs 의 Zeus 필요)
+# 넣을 곳: plugins/Skript/scripts/zeus.sk  ->  /sk reload zeus
+#
+# 부르기: 태양 대신전 한가운데 은하 제단에 '은하의 조각'을 꽂고, 피뢰침을 들고 고리를 우클릭한다.
+#         6초 동안 하늘이 울고 신전 앞마당에 빛 고리가 좁아진 뒤, 제우스가 하늘에서 내려온다.
+#         의식은 차원유적 데이터팩(relic:galaxy/storm)이 맡고, 데이터팩은 플러그인 명령어를 쓸 수 없으므로
+#         내려올 자리에 표식(갑옷 거치대, 꼬리표 relic_zeus)을 잠깐 세운다. 이 스크립트가 그것을 알아보고 제우스를 부른다.
+#         제우스가 나타나면 은하의 조각은 사라진다. 안 나타나면 조각은 그대로 남는다.
+# 보상:   제우스를 한 번이라도 때린 사람 모두에게 {@reward}G (shop.sk 의 돈. shop.sk 가 없으면 변수만 쌓인다)
+#         + MythicMobs 전리품 (Mobs/Zeus.yml 의 Drops)
+# 꼼수 막기: 내려온 자리에서 {@leash}칸 넘게 벗어나거나 20칸 넘게 떨어지면 그 자리로 돌아온다. 철 골렘은 제우스를 다치게 하지 못한다.
+#
+# 명령어 (오피)
+#   /제우스          지금 제우스가 있는지, 지금까지 쓰러진 횟수
+#   /제우스 소환     내 자리에 제우스를 부른다 (시험용, 보상은 그대로 나온다)
+
+options:
+	boss: Zeus
+	reward: 5000
+	leash: 60
+
+
+# ---------------------------------------------------------------- 부르기
+function zeusSummon(l: location):
+	set {_w} to world of {_l}
+	execute console command "mm mobs spawn {@boss} 1 %{_w}%,%x-coordinate of {_l}%,%y-coordinate of {_l}%,%z-coordinate of {_l}%"
+	wait 5 ticks
+	loop all vindicators in radius 8 around {_l}:
+		if scoreboard tags of loop-entity contain "zeus_boss":
+			if {zeus::home::%uuid of loop-entity%} is not set:
+				set {zeus::home::%uuid of loop-entity%} to {_l}
+
+# 은하 제단이 세운 표식
+on spawn of armor stand:
+	scoreboard tags of event-entity contain "relic_zeus"
+	set {_l} to location of event-entity
+	wait 1 tick
+	zeusSummon({_l})
+
+
+# ---------------------------------------------------------------- 싸움 기록과 보상
+on damage of vindicator:
+	scoreboard tags of victim contain "zeus_boss"
+	# 화살·삼지창은 Skript 가 쏜 사람을 attacker 로 준다
+	set {_a} to attacker
+	if {_a} is an iron golem:
+		cancel event
+		stop
+	if {_a} is a player:
+		set {zeus::hit::%uuid of victim%::%uuid of {_a}%} to name of {_a}
+
+on death of vindicator:
+	scoreboard tags of victim contain "zeus_boss"
+	set {_u} to "%uuid of victim%"
+	add 1 to {zeus::kills}
+	set {_names} to ""
+	loop {zeus::hit::%{_u}%::*}:
+		set {_pu} to loop-index
+		if {money::%{_pu}%} is set:
+			add {@reward} to {money::%{_pu}%}
+		else:
+			set {money::%{_pu}%} to {@reward}
+		if {_names} is "":
+			set {_names} to loop-value
+		else:
+			set {_names} to "%{_names}%, %loop-value%"
+		loop all players:
+			if "%uuid of loop-player%" is {_pu}:
+				send "&e[제우스] &f쓰러뜨린 보상 &6+{@reward}G" to loop-player
+				send title "&e&l신들의 왕 처치" with subtitle "&6+{@reward}G" to loop-player for 4 seconds
+	if {_names} is "":
+		set {_names} to "누군가"
+	broadcast "&e⚡ &f%{_names}% 님이 &e&l신들의 왕: 제우스&f를 쓰러뜨렸습니다! &7(%{zeus::kills}%번째)"
+	delete {zeus::hit::%{_u}%::*}
+	delete {zeus::home::%{_u}%}
+	execute console command "minecraft:weather clear"
+
+# 너무 멀리 벗어나거나 깊이 떨어지면 내려온 자리로
+every 2 seconds:
+	loop all vindicators:
+		if scoreboard tags of loop-entity contain "zeus_boss":
+			set {_h} to {zeus::home::%uuid of loop-entity%}
+			if {_h} is set:
+				if world of {_h} is world of loop-entity:
+					set {_back} to false
+					set {_d} to distance between {_h} and location of loop-entity
+					set {_drop} to (y-coordinate of {_h}) - (y-coordinate of loop-entity)
+					if {_d} > {@leash}:
+						set {_back} to true
+					if {_drop} > 20:
+						set {_back} to true
+					if {_back} is true:
+						teleport loop-entity to {_h}
+
+
+# ---------------------------------------------------------------- 관리자
+command /제우스 [<text>]:
+	permission: op
+	trigger:
+		if arg-1 is "소환":
+			if sender is not a player:
+				stop
+			zeusSummon(location of player)
+			send "&e제우스를 불렀습니다." to sender
+		else:
+			set {_n} to 0
+			loop all vindicators:
+				if scoreboard tags of loop-entity contain "zeus_boss":
+					add 1 to {_n}
+			send "&e제우스: &f지금 %{_n}%마리 · 지금까지 쓰러진 횟수 %{zeus::kills} ? 0%" to sender
+			send "&7/제우스 소환 &8- 내 자리에 부르기 (시험용)" to sender

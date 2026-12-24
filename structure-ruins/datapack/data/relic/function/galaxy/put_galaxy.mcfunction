@@ -8,4 +8,5 @@ function relic:galaxy/show_whole
 playsound minecraft:block.end_portal_frame.fill block @a[distance=..48] ~ ~2.2 ~ 1 0.7
 playsound minecraft:block.beacon.activate block @a[distance=..48] ~ ~2.2 ~ 1 1.3
 particle minecraft:end_rod ~ ~2.2 ~ 0.8 0.8 0.8 0.08 50
-tellraw @a[distance=..48] [{"text": "은하의 조각", "color": "aqua"}, {"text": "이 고리에 꽂혔다. 고리 안에서 은하가 돌기 시작한다.", "color": "gray"}]
+tellraw @a[distance=..48] [{"text": "은하의 조각", "color": "aqua"}, {"text": "이 고리에 꽂혔다. 고리 안에서 은하가 돌고, 하늘이 낮게 운다.", "color": "gray"}]
+tellraw @a[distance=..48] [{"text": "  피뢰침을 들고 우클릭하면 신들의 왕을 부른다.", "color": "yellow"}]

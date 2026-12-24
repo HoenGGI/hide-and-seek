@@ -12,7 +12,7 @@ PlumWraith_Appear:
   - sound{s=item.trident.return;v=2;p=0.6} @self
   - delay 10
   - effect:particlering{p=cherry_leaves;r=4;points=40;a=2;y=0.3} @self
-  - message{m="&d❀ 매화 검령&f: ...거울을 깨운 것이 산 자가 아니로구나. 칼로 답하마."} @PlayersInRadius{r=40}
+  - message{m="&d❀ 매화 검령&7 »&f ...거울을 깨운 것이 산 자가 아니로구나. 칼로 답하마."} @PlayersInRadius{r=40}
 
 # ---------------------------------------------------------------- 공격
 # 베기: 오른쪽 위에서 왼쪽 아래로 비스듬히 (attack 0.7초, 0.35초 = 7틱에 벰)
@@ -103,7 +103,7 @@ PlumWraith_Enrage:
   - potion{type=SPEED;duration=99999;level=1} @self
   - potion{type=STRENGTH;duration=99999;level=0} @self
   - sound{s=entity.wither.spawn;v=1;p=1.6} @self
-  - message{m="&d❀ 매화 검령&f: ...꽃은 지기 직전에 가장 붉다."} @PlayersInRadius{r=40}
+  - message{m="&d❀ 매화 검령&7 »&f ...꽃은 지기 직전에 가장 붉다."} @PlayersInRadius{r=40}
   - effect:particles{p=cherry_leaves;a=200;hs=3;vs=2;y=1;s=0.2} @self
 
 # 쓰러짐: 종소리와 함께 꽃잎으로 흩어지고, 남은 그림자도 사라진다

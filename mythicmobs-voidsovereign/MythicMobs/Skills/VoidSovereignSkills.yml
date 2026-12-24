@@ -25,7 +25,7 @@ VoidSovereign_Appear:
   - effect:particles{p=explosion_emitter;a=1;y=2} @self
   - delay 4
   - effect:particlering{p=dust;color=#B040F0;size=1.5;r=10;points=80;a=1;y=0.3} @self
-  - message{m="&5☠ 공허의 군주&f: ...알을 깨운 것이 너희냐. 끝의 끝을 보여 주마."} @PlayersInRadius{r=96}
+  - message{m="&5☠ 공허의 군주&7 »&f ...알을 깨운 것이 너희냐. 끝의 끝을 보여 주마."} @PlayersInRadius{r=96}
 
 # ---------------------------------------------------------------- 기본 공격
 # 낫 베기 (attack 0.8초, 0.4초 = 8틱에 벰). 맞으면 2초 나약함
@@ -180,7 +180,7 @@ VoidSovereign_Vortex:
   - playerwithin{d=16} true
   Skills:
   - state{mid=voidsovereign;s=vortex;li=0;lo=3} @self
-  - message{m="&5☠ 공허의 군주&f: 이리 오너라."} @PlayersInRadius{r=32}
+  - message{m="&5☠ 공허의 군주&7 »&f 이리 오너라."} @PlayersInRadius{r=32}
   - sound{s=block.portal.trigger;v=2;p=0.5} @PlayersInRadius{r=24}
   - effect:particlering{p=portal;r=8;points=60;a=4;y=1} @self
   - pull{velocity=2} @PlayersInRadius{r=16}
@@ -232,7 +232,7 @@ VoidSovereign_Awaken:
   - state{mid=voidsovereign;s=awaken;li=0;lo=4} @self
   - potion{type=RESISTANCE;duration=60;level=4} @self
   - potion{type=SPEED;duration=999999;level=0} @self
-  - message{m="&5☠ 공허의 군주&f: ...이제야 눈을 뜨는구나. &d각성&f."} @PlayersInRadius{r=96}
+  - message{m="&5☠ 공허의 군주&7 »&f ...이제야 눈을 뜨는구나. &d각성&f."} @PlayersInRadius{r=96}
   - sound{s=entity.wither.spawn;v=2;p=0.7} @PlayersInRadius{r=96}
   - effect:particles{p=reverse_portal;a=400;hs=4;vs=4;y=2;s=0.2} @self
   - effect:particles{p=end_rod;a=60;hs=0.3;vs=6;y=6;s=0.03} @self
@@ -264,7 +264,7 @@ VoidSovereign_Doom:
   - potion{type=STRENGTH;duration=999999;level=1} @self
   - potion{type=SPEED;duration=999999;level=1} @self
   - potion{type=DARKNESS;duration=100;level=0} @PlayersInRadius{r=64}
-  - message{m="&5☠ 공허의 군주&f: 모든 것은 결국 공허로 돌아간다. &5종말&f."} @PlayersInRadius{r=96}
+  - message{m="&5☠ 공허의 군주&7 »&f 모든 것은 결국 공허로 돌아간다. &5종말&f."} @PlayersInRadius{r=96}
   - sound{s=entity.ender_dragon.growl;v=2;p=0.5} @PlayersInRadius{r=96}
   - effect:particles{p=dust;color=#B040F0;size=1.5;a=400;hs=5;vs=3;y=2;s=0.05} @self
   - effect:particles{p=end_rod;a=80;hs=0.4;vs=10;y=10;s=0.03} @self
@@ -331,7 +331,7 @@ VoidSovereign_Ambient-Doom:
 # 쓰러짐: 고리가 멈추고 공허 속으로 가라앉는다. 남은 그림자도 사라진다
 VoidSovereign_Death:
   Skills:
-  - message{m="&5☠ 공허의 군주&f: ...끝에도... 끝이 있었던가..."} @PlayersInRadius{r=96}
+  - message{m="&5☠ 공허의 군주&7 »&f ...끝에도... 끝이 있었던가..."} @PlayersInRadius{r=96}
   - sound{s=entity.ender_dragon.death;v=1.5;p=0.8} @PlayersInRadius{r=96}
   - sound{s=block.beacon.deactivate;v=2;p=0.5} @self
   - remove @MobsInRadius{r=64;types=SovereignShade}

@@ -1,0 +1,119 @@
+# 신들의 왕: 제우스 (MythicMobs 5 + BetterModel) - 하늘의 최종 보스
+# 네 세계의 조각을 합친 은하의 조각에 이끌려 내려온 하늘의 왕. 이 서버에서 가장 강한 몹 (체력 2000).
+# 자연 스폰은 없고, 태양 대신전의 은하 제단에 은하의 조각을 꽂고 피뢰침을 쓰면 앞마당으로 내려온다 (skript/zeus.sk).
+# 3단계로 싸운다:
+#   1단계 (체력 100~60%)  번개 창, 번개 던지기, 천벌, 천둥 고리, 천둥 강림, 독수리(80% 아래)
+#   2단계 (60% 아래, 폭풍)  빨라지고, 이지스와 떨어지는 벼락이 더해진다
+#   3단계 (30% 아래, 분노)  더 세지고, 제우스 곁만 안전한 '최후의 심판'이 더해진다
+# 큰 기술은 한 번에 하나씩만 쓴다 (caster.zs_busy).
+# 쓰러뜨리면: 아래 Drops + 때린 사람 모두에게 돈 (zeus.sk, shop.sk 가 있으면)
+# 시험 소환: /mm mobs spawn Zeus  또는 /제우스 소환
+Zeus:
+  Type: VINDICATOR            # 걸어서 쫓아오는 근접 바탕 몹. 모델이 덮어써서 안 보임
+  Display: '&e&l신들의 왕: 제우스'
+  Health: 2000
+  Damage: 18
+  Armor: 18
+  BossBar:
+    Enabled: true
+    Title: '&e⚡ &l신들의 왕: 제우스'
+    Range: 64
+    Color: YELLOW
+    Style: SEGMENTED_20
+  Options:
+    MovementSpeed: 0.27
+    KnockbackResistance: 1
+    FollowRange: 64
+    Silent: true              # 변명자 소리 끄기
+    PreventOtherDrops: true   # 변명자 아이템 안 떨어뜨리기
+    PreventItemPickup: true
+    PreventSunburn: true
+    Despawn: false
+  DamageModifiers:
+  - FALL 0
+  - FIRE 0
+  - FIRE_TICK 0
+  - LAVA 0
+  - SUFFOCATION 0
+  - DROWNING 0
+  - LIGHTNING 0               # 번개의 주인에게 번개는 통하지 않는다
+  - WITHER 0
+  - POISON 0
+  - PROJECTILE 0.6            # 활만 쏘면 오래 걸린다 (화살 피해 60%)
+  - ENTITY_EXPLOSION 0.5
+  - BLOCK_EXPLOSION 0.5
+  AITargetSelectors:
+  - clear
+  - players
+  Equipment:
+  - AIR HAND                  # 도끼 안 들기
+  Skills:
+  # 모델 입히기 (idle=서 있기, walk=걷기, death 는 BetterModel 이 알아서 재생)
+  - model{mid=zeus} @self ~onSpawn
+  - addtag{tag=zeus_boss} @self ~onSpawn           # zeus.sk 와 은하 제단이 이 표시로 알아본다
+  - setvariable{var=caster.zs_phase;value=0;type=INTEGER} @self ~onSpawn
+  - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self ~onSpawn
+  - setvariable{var=caster.zs_aegis;value=0;type=INTEGER} @self ~onSpawn
+  - skill{s=Zeus_Appear} @self ~onSpawn
+  # 창 찌르기 / 맞았을 때
+  - skill{s=Zeus_Strike} @self ~onAttack
+  - skill{s=Zeus_Hurt} @self ~onDamaged
+  - skill{s=Zeus_Aegis-Spark} @self ~onDamaged
+  # 단계 바꾸기 (맞을 때마다 체력을 본다)
+  - skill{s=Zeus_Storm} @self ~onDamaged
+  - skill{s=Zeus_Wrath} @self ~onDamaged
+  # 특수 공격 (조건과 쿨타임은 Skills 쪽)
+  - skill{s=Zeus_Verdict} @self ~onTimer:40
+  - skill{s=Zeus_Nova} @self ~onTimer:90
+  - skill{s=Zeus_Throw} @self ~onTimer:50
+  - skill{s=Zeus_Judgment} @self ~onTimer:130
+  - skill{s=Zeus_Descend} @self ~onTimer:170
+  - skill{s=Zeus_Aegis} @self ~onTimer:210
+  - skill{s=Zeus_Eagles} @self ~onTimer:250
+  - skill{s=Zeus_Thunderfall} @self ~onTimer:70
+  # 아무도 없으면 천천히 회복 (도망쳤다 돌아오는 꼼수 막기)
+  - skill{s=Zeus_Rest} @self ~onTimer:100
+  # 늘 몸에서 번개가 튄다 (단계마다 짙어짐)
+  - skill{s=Zeus_Ambient} @self ~onTimer:10
+  - skill{s=Zeus_Death} @self ~onDeath
+  Drops:
+  - exp 2500 1
+  - nether_star 2 1
+  - netherite_ingot 2to4 1
+  - enchanted_golden_apple 2to3 1
+  - diamond 16to24 1
+  - gold_block 6to12 1
+  - totem_of_undying 1 1
+  - heavy_core 1 0.5
+  - trident 1 0.5
+
+# 제우스의 독수리: 80% 아래에서 부르는 졸개 (독수리 모습, 전리품 없음, 40초 뒤 사라짐)
+ZeusEagle:
+  Type: PHANTOM
+  Display: '&e제우스의 독수리'
+  Health: 40
+  Damage: 7
+  Armor: 2
+  Options:
+    MovementSpeed: 0.35
+    KnockbackResistance: 0.2
+    FollowRange: 48
+    Silent: true
+    PreventOtherDrops: true
+    PreventSunburn: true
+    Despawn: true
+  AITargetSelectors:
+  - clear
+  - players
+  Skills:
+  - model{mid=eagle} @self ~onSpawn
+  - state{mid=eagle;s=appear;li=0;lo=3} @self ~onSpawn
+  - state{mid=eagle;s=attack;li=0;lo=1} @self ~onAttack
+  - sound{s=entity.parrot.hurt;v=1;p=0.6} @self ~onAttack
+  - effect:particles{p=electric_spark;a=12;hs=0.4;vs=0.4;y=1;s=0.2} @target ~onAttack
+  - state{mid=eagle;s=hurt;li=0;lo=2} @self ~onDamaged
+  - skill{s=ZeusEagle_Dive} @self ~onTimer:60
+  - effect:particles{p=electric_spark;a=2;hs=0.5;vs=0.3;y=0.4;s=0.05} @self ~onTimer:10
+  - sound{s=entity.parrot.death;v=1.5;p=0.6} @self ~onDeath
+  - skill{s=ZeusEagle_Fade} @self ~onSpawn
+  Drops: []

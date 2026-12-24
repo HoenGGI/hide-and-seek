@@ -12,7 +12,7 @@
 
 on load:
 	delete {-karg::cmds::*}
-	loop "무기", "weapon", "커스텀아이템", "갑옷", "mobarmor", "갑옷제작", "경지", "realm", "공허군주", "마법", "매화도", "벚꽃검", "sakurasword", "매화신사", "무술", "상점", "shop", "자연스폰", "장갑", "gloves", "조리기구", "종족", "race", "천국문", "천국블록", "heavenblocks", "천국건축", "판매", "sell", "돈관리" and "대장간":
+	loop "무기", "weapon", "커스텀아이템", "갑옷", "mobarmor", "갑옷제작", "경지", "realm", "공허군주", "제우스", "마법", "매화도", "벚꽃검", "sakurasword", "매화신사", "무술", "상점", "shop", "자연스폰", "장갑", "gloves", "조리기구", "종족", "race", "천국문", "천국블록", "heavenblocks", "천국건축", "판매", "sell", "돈관리" and "대장간":
 		add loop-value to {-karg::cmds::*}
 
 # 낱말에 영어·숫자가 아닌 글자(한글 등)가 있나

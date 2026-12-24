@@ -73,7 +73,7 @@ def tiles():
     ax, ay, az = S.ALTAR                                  # 은하 제단의 엔티티는 고리가 있는 조각에
     for key, (x0, y0, z0) in box.items():
         if x0 <= ax < x0 + out[key].size[0] and z0 <= az < z0 + out[key].size[2]:
-            out[key].ents = GA.entities(ax - x0, ay - y0, az - z0)
+            out[key].ents = GA.entities(ax - x0, ay - y0, az - z0, True)
     # 조각끼리 잇기: 시작 조각에서 바깥으로 (땅 층, 경계 한가운데)
     done, todo = {START}, [START]
     while todo:

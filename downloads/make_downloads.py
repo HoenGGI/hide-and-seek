@@ -65,7 +65,7 @@ def mobs():
         note = "천국 전용" if heaven else ("요리 기구 (`cooking_stations.sk`와 함께)" if "요리 기구" in title
                                           else ("대장간 기구 (`smith_anvil.sk`와 함께)" if "대장간 기구" in title
                                                 else ("벚꽃 신사 보스 (`shrine_ritual.sk`와 함께, 자연 스폰 없음)" if "신사 보스" in title
-                                                      else ("엔드 최종 보스 (`void_sovereign.sk`와 함께, 드래곤 알 의식, 자연 스폰 없음)" if "엔드 최종 보스" in title
+                                                      else ("하늘의 최종 보스 (`zeus.sk`와 함께, 태양 대신전 은하 제단 의식, 자연 스폰 없음)" if "하늘의 최종 보스" in title else "엔드 최종 보스 (`void_sovereign.sk`와 함께, 드래곤 알 의식, 자연 스폰 없음)" if "최종 보스" in title
                                                             else ("네더 보스" if "world_nether" in spawns else "")))))
         out.append({"dir": os.path.basename(d), "name": name, "heaven": heaven, "note": note,
                     "id": internal, "bbmodel": bb, "ymls": ymls})
@@ -128,6 +128,7 @@ def server_bundle(mob_list):
         add(os.path.join(ROOT, "race", "skript", "race.sk"), "plugins/Skript/scripts/race.sk")
         add(os.path.join(ROOT, "shop", "skript", "shop.sk"), "plugins/Skript/scripts/shop.sk")
         add(os.path.join(ROOT, "mythicmobs-voidsovereign", "skript", "void_sovereign.sk"), "plugins/Skript/scripts/void_sovereign.sk")
+        add(os.path.join(ROOT, "mythicmobs-zeus", "skript", "zeus.sk"), "plugins/Skript/scripts/zeus.sk")
         add(os.path.join(ROOT, "natural-spawns", "skript", "natural_spawns.sk"), "plugins/Skript/scripts/natural_spawns.sk")
         add(os.path.join(ROOT, "korean-commands", "skript", "korean_args.sk"), "plugins/Skript/scripts/korean_args.sk")
         add(os.path.join(ROOT, "natural-spawns", "자연스폰_데이터팩.zip"), "world/datapacks/자연스폰_데이터팩.zip")
@@ -203,7 +204,7 @@ def readme(mob_list, n_files):
     w("   plugins/MythicMobs/Mobs/         몹 설정")
     w("   plugins/MythicMobs/Skills/       몹 스킬")
     w("   plugins/MythicMobs/RandomSpawns/ 자연 스폰")
-    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)")
+    w("   plugins/Skript/scripts/          아이템 스킬, 무술, 장갑, 천국문, 천국 블록, 조리 기구, 대장간, 경지, 종족, 신사 의식, 상점·판매·돈, 공허의 군주 의식, 제우스 소환, 커스텀 몹 자연 스폰, 한국어 명령어 따옴표 (.sk)")
     w("   plugins/WorldEdit/schematics/    스폰 설계도: 큰 성 spawn_castle_1~4.schem (네 조각을 같은 자리에서 차례로) 또는 한 번에 spawn_castle.schem, 작은 마을 spawn_village.schem (둘 중 하나를 골라 직접 붙여 넣어야 생김)")
     w("   world/datapacks/                 이펙트·천국 차원·벚꽃 신사·지옥 신전·차원 유적·자연 스폰 바이옴 태그 데이터팩 (.zip 그대로 둠)")
     w("   ```")
