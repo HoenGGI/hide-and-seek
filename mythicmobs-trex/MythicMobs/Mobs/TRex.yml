@@ -7,6 +7,12 @@ TRex:
   Health: 300
   Damage: 16
   Armor: 8
+  BossBar:                      # 체력바 (티라노사우루스). 틀과 이름은 통합 리소스팩의 그림 글자 (custom-items/boss-bars)
+    Enabled: true
+    Title: "&f\uE919\uE910\uE91A"
+    Range: 48
+    Color: GREEN
+    Style: SOLID
   Options:
     MovementSpeed: 0.26
     KnockbackResistance: 1

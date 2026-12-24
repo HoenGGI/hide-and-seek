@@ -9,6 +9,12 @@ EnderLeviathan:
   Health: 500
   Damage: 14
   Armor: 10
+  BossBar:                      # 체력바 (엔더 레비아탄). 틀과 이름은 통합 리소스팩의 그림 글자 (custom-items/boss-bars)
+    Enabled: true
+    Title: "&f\uE91B\uE910\uE91C"
+    Range: 48
+    Color: BLUE
+    Style: SOLID
   Options:
     MovementSpeed: 0.3
     KnockbackResistance: 1

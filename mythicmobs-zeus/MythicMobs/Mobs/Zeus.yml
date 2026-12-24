@@ -14,12 +14,12 @@ Zeus:
   Health: 2000
   Damage: 18
   Armor: 18
-  BossBar:
+  BossBar:                      # 체력바 (신들의 왕: 제우스). 틀과 이름은 통합 리소스팩의 그림 글자 (custom-items/boss-bars)
     Enabled: true
-    Title: '&e⚡ &l신들의 왕: 제우스'
+    Title: "&f\uE911\uE910\uE912"
     Range: 64
     Color: YELLOW
-    Style: SEGMENTED_20
+    Style: SOLID
   Options:
     MovementSpeed: 0.27
     KnockbackResistance: 1

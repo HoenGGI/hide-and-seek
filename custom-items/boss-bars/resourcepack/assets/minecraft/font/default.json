@@ -1,0 +1,118 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue910": -1
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/zeus_l.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue911"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/zeus_r.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue912"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/void_l.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue913"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/void_r.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue914"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/plum_l.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue915"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/plum_r.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue916"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/lava_l.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue917"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/lava_r.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue918"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/trex_l.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue919"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/trex_r.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue91a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/levi_l.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue91b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bossbar:font/levi_r.png",
+      "height": 35,
+      "ascent": 10,
+      "chars": [
+        "\ue91c"
+      ]
+    }
+  ]
+}

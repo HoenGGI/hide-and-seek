@@ -89,3 +89,5 @@
 ## 스킬 이펙트
 
 기술마다 그림 이펙트가 나옵니다. `보스이펙트_데이터팩.zip`과 통합 리소스팩이 함께 있어야 보입니다 (없어도 기술은 그대로 돌아감). 자세한 내용은 `custom-items/boss-fx/README.md`.
+
+체력바 틀은 `custom-items/boss-bars/README.md` (통합 리소스팩에 들어 있음).

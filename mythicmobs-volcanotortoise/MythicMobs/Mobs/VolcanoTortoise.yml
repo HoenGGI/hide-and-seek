@@ -9,12 +9,12 @@ VolcanoTortoise:
   Health: 600
   Damage: 14
   Armor: 12
-  BossBar:
+  BossBar:                      # 체력바 (화산 거북). 틀과 이름은 통합 리소스팩의 그림 글자 (custom-items/boss-bars)
     Enabled: true
-    Title: '&c화산 거북'
+    Title: "&f\uE917\uE910\uE918"
     Range: 48
     Color: RED
-    Style: SEGMENTED_10
+    Style: SOLID
   Options:
     MovementSpeed: 0.22
     KnockbackResistance: 1

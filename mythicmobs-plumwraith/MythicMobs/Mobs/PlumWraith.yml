@@ -9,12 +9,12 @@ PlumWraith:
   Health: 450
   Damage: 12
   Armor: 10
-  BossBar:
+  BossBar:                      # 체력바 (매화 검령). 틀과 이름은 통합 리소스팩의 그림 글자 (custom-items/boss-bars)
     Enabled: true
-    Title: '&d❀ 매화 검령'
+    Title: "&f\uE915\uE910\uE916"
     Range: 48
     Color: PINK
-    Style: SEGMENTED_10
+    Style: SOLID
   Options:
     MovementSpeed: 0.3
     KnockbackResistance: 0.9

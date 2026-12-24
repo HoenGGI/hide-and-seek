@@ -39,6 +39,7 @@ ITEMS = [
     ("ender-gear", "엔더 장비 (엔더 양날도끼 · 엔더 마법책, 3D 모델과 능력치)", "엔더장비_리소스팩.zip", None, None),
     ("fragments", "차원의 조각 4종 (천상 · 대지 · 업화 · 공허, 유적 상자에서 하나씩) 과 넷을 합친 은하의 조각", "차원의조각_리소스팩.zip", None, None),
     ("boss-fx", "보스 스킬 이펙트 (제우스 · 공허의 군주 · 매화 검령 · 화산 거북 · 티라노사우루스 · 엔더 레비아탄)", "보스이펙트_리소스팩.zip", "보스이펙트_데이터팩.zip", None),
+    ("boss-bars", "보스 체력바 (보스 여섯마다 다른 틀)", "보스체력바_리소스팩.zip", None, None),
 ]
 
 
@@ -74,12 +75,13 @@ def mobs():
 
 
 def merged_pack():
-    """아이템 리소스팩을 하나로. 네임스페이스가 모두 달라서 겹치는 파일은 pack.mcmeta 뿐이다."""
+    """아이템 리소스팩을 하나로. 네임스페이스가 모두 달라서 겹치는 파일은 pack.mcmeta 와 기본 글꼴 목록뿐이다 (글꼴은 이어 붙인다)."""
+    font, fonts = "assets/minecraft/font/default.json", []
     buf = io.BytesIO()
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 보스 스킬 이펙트, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 보스 스킬 이펙트, 보스 체력바, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
@@ -92,10 +94,18 @@ def merged_pack():
                 for n in sorted(z.namelist()):
                     if n.endswith("/") or n == "pack.mcmeta":
                         continue
+                    if n == font:
+                        fonts += json.loads(z.read(n))["providers"]
+                        continue
                     if n in seen:
                         raise SystemExit(f"겹치는 파일: {n} ({seen[n]}, {folder})")
                     seen[n] = folder
                     out.writestr(zinfo(n), z.read(n))
+        chars = [c for p in fonts for c in ("".join(p["chars"]) if "chars" in p else p["advances"])]
+        if len(chars) != len(set(chars)):
+            raise SystemExit("기본 글꼴의 그림 글자가 겹친다")
+        out.writestr(zinfo(font), json.dumps({"providers": fonts}, indent=2) + "\n")
+        seen[font] = "글꼴"
     return buf.getvalue(), len(seen)
 
 
@@ -219,7 +229,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 보스 스킬 이펙트, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 {len(ITEMS) + 4}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 보스 스킬 이펙트, 보스 체력바, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 {len(ITEMS) + 4}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")

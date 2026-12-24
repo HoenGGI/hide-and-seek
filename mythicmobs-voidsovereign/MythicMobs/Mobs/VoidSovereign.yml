@@ -14,12 +14,12 @@ VoidSovereign:
   Health: 1500
   Damage: 16
   Armor: 16
-  BossBar:
+  BossBar:                      # 체력바 (공허의 군주). 틀과 이름은 통합 리소스팩의 그림 글자 (custom-items/boss-bars)
     Enabled: true
-    Title: '&5☠ 공허의 군주'
+    Title: "&f\uE913\uE910\uE914"
     Range: 64
     Color: PURPLE
-    Style: SEGMENTED_20
+    Style: SOLID
   Options:
     MovementSpeed: 0.27
     KnockbackResistance: 1
