@@ -1,4 +1,4 @@
-# 차원의 조각 (네 세계의 조각 아이템)
+# 차원의 조각과 은하의 조각
 
 ![미리보기](preview.png)
 
@@ -13,13 +13,18 @@
 | 공허의 조각 | 엔드 | 공허의 고리 (엔드) | `end` |
 
 - 능력치는 없는 재료 아이템이고, 64개까지 겹쳐집니다.
-- 구분 표시: `custom_data = {fragment:{id:"heaven"}}` (id 는 위 표). 나중에 합치기를 만들 때 이것으로 알아봅니다.
-- **합치기는 아직 없습니다.** 지금은 모으기만 됩니다.
+- 구분 표시: `custom_data = {fragment:{id:"heaven"}}` (id 는 위 표). 은하의 조각은 `galaxy`. 제단이 이것으로 알아봅니다.
 - 유적 설명: `structure-ruins/README.md`
+
+## 은하의 조각
+
+네 조각을 **태양 대신전 한가운데의 은하 제단**에 하나씩 꽂으면 하나로 합쳐집니다. 조합대에서는 만들 수 없습니다.
+합쳐진 조각은 제단에 꽂힌 채로 돌고, 빈손으로 우클릭하면 빼서 가질 수 있습니다. 다시 꽂을 수도 있습니다.
+제단 설명: `structure-sun-temple/README.md`
 
 ## 주는 방법 (오피)
 
-`/무기 대지의조각`, `/무기 업화의조각`, `/무기 천상의조각`, `/무기 공허의조각` (한 번에 넷 다: `/무기 조각전부`)
+`/무기 대지의조각`, `/무기 업화의조각`, `/무기 천상의조각`, `/무기 공허의조각` (한 번에 넷 다: `/무기 조각전부`), `/무기 은하의조각`
 
 Skript 없이 (256자가 넘어서 명령 블록에):
 
@@ -41,6 +46,11 @@ Skript 없이 (256자가 넘어서 명령 블록에):
 공허의 조각
 ```
 /give @s minecraft:debug_stick[minecraft:item_model="fragment:end",minecraft:custom_name={text:"공허의 조각",color:"light_purple",italic:false},minecraft:lore=[{text:"차원의 조각 · 엔드",color:"light_purple",italic:false},{text:"",color:"gray",italic:false},{text:"둥근 인장을 넷으로 쪼갠 조각 하나",color:"gray",italic:false},{text:"다른 세계의 조각과 맞물리는 자리가 있다",color:"gray",italic:false},{text:"",color:"gray",italic:false},{text:"부서진 고리가 놓지 못한 마지막 어둠",color:"dark_gray",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64,minecraft:rarity="epic",minecraft:custom_data={fragment:{id:"end"}}]
+```
+
+은하의 조각
+```
+/give @s minecraft:debug_stick[minecraft:item_model="fragment:galaxy",minecraft:custom_name={text:"은하의 조각",color:"aqua",italic:false},minecraft:lore=[{text:"차원의 조각 · 네 세계",color:"aqua",italic:false},{text:"",color:"gray",italic:false},{text:"네 조각이 다시 하나가 된 둥근 인장",color:"gray",italic:false},{text:"태양 대신전의 은하 제단에 꽂을 수 있다",color:"gray",italic:false},{text:"",color:"gray",italic:false},{text:"흩어진 네 세계가 다시 한 하늘 아래 돈다",color:"dark_gray",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64,minecraft:rarity="epic",minecraft:custom_data={fragment:{id:"galaxy"}}]
 ```
 
 ## 다시 만들기

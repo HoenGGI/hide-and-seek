@@ -1,9 +1,11 @@
-"""차원의 조각 4종 (대지, 업화, 천상, 공허): python3 custom-items/tools/fragments.py
+"""차원의 조각 4종 (대지, 업화, 천상, 공허) 과 넷을 합친 은하의 조각: python3 custom-items/tools/fragments.py
 
 네 조각은 둥근 인장 하나를 넷으로 쪼갠 모양이다. 2 x 2 로 놓으면 원이 맞춰진다.
     천상 | 대지
     업화 | 공허
 그림은 조각마다 32 x 32, 모델은 바탕판 / 테두리 / 문양 세 두께로 도드라진 3D 판.
+은하의 조각은 네 조각이 합쳐진 온전한 인장(64 x 64). 태양 대신전의 은하 제단에서만 합쳐진다
+(structure-sun-temple/galaxy_altar.py).
 
 결과: custom-items/fragments/ (README.md 는 손으로 쓴 앞부분 + /give 줄, 리소스팩, preview.png, give_commands.txt)
 구조물 상자(dimension-heaven, structure-nether-temple, structure-ruins)가 여기 loot_entry() 를 불러 쓴다.
@@ -39,6 +41,8 @@ ITEMS = [
      "rim": (176, 128, 190), "field": (38, 26, 58), "mark": (214, 140, 252), "gem": (170, 70, 240),
      "realm": "엔드", "desc": "부서진 고리가 놓지 못한 마지막 어둠", "place": "공허의 고리 (엔드)"},
 ]
+GALAXY = {"id": "galaxy", "name": "은하의 조각", "color": "aqua", "realm": "네 세계",
+          "desc": "흩어진 네 세계가 다시 한 하늘 아래 돈다", "place": "태양 대신전의 은하 제단 (오버월드)"}
 
 
 # ---------------------------------------------------------------- 그림
@@ -194,10 +198,64 @@ def art(it):
     return out, level
 
 
+def ramp(stops, t):
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if t <= b:
+            return mix(ca, cb, max(0, (t - a) / (b - a)))
+    return stops[-1][1]
+
+
+def galaxy_art():
+    """온전한 인장: 테두리는 네 조각의 색이 이어지고, 안쪽에는 두 갈래 나선 은하가 돈다"""
+    out, level = {}, {}
+    corner = {(-1, -1): ITEMS[0], (1, -1): ITEMS[1], (-1, 1): ITEMS[2], (1, 1): ITEMS[3]}
+    sky = [(0, (30, 24, 74)), (0.55, (24, 16, 58)), (1, (14, 10, 38))]
+    arm = [(0, (255, 250, 226)), (0.22, (255, 214, 190)), (0.45, (240, 140, 222)), (0.72, (142, 118, 250)), (1, (70, 168, 246))]
+    for py in range(2 * P):
+        for px in range(2 * P):
+            dx, dy = px - C, py - C
+            d = math.hypot(dx, dy)
+            if d > 31.4:
+                continue
+            light = -(dx + dy) / (d * 1.414 + 0.01)
+            it = corner[(1 if dx > 0 else -1, 1 if dy > 0 else -1)]
+            if d > 25.2:
+                ang = math.degrees(math.atan2(abs(dy), abs(dx)))
+                gem = abs(ang - 45) < 7 and 25.6 <= d
+                plate = min(abs(ang - 22.5), abs(ang - 67.5), ang, 90 - ang) < 3.4
+                rim = mix((206, 196, 226), it["rim"], 0.85)
+                if gem:                                   # 귀퉁이마다 그 세계의 보석
+                    s = -0.5 if abs(ang - 45) > 5.4 or d > 30.3 or d < 26.4 else 0.15 + 0.35 * light + (0.3 if d > 28.4 else 0)
+                    out[(px, py)], level[(px, py)] = shade(it["gem"], s), 3
+                    continue
+                s = -0.55 if d > 30.3 or d < 26.2 else 0.5 + 0.2 * light if plate else \
+                    0.18 + 0.22 * light if d > 28.7 else -0.3 if d > 27.7 else 0.05 + 0.2 * light
+                out[(px, py)], level[(px, py)] = shade(rim, s), 3 if plate and 26.2 <= d <= 30.3 else 2
+                continue
+            t = d / 25.2
+            c, h = ramp(sky, t), 1
+            # 로그 나선 두 갈래: 바깥으로 갈수록 가늘고 푸르게
+            turn = (math.degrees(math.atan2(dy, dx)) - 150 * math.log(max(d, 1.2))) % 180
+            off = min(turn, 180 - turn) * math.pi / 180 * d * 0.5       # 갈래 가운데 줄까지 거리(칸)
+            wide = 4.6 - 2.4 * t
+            if d < 23.4 and off < wide:
+                k = 1 - off / wide
+                c, h = mix(c, ramp(arm, t), 0.45 + 0.55 * min(1, k * 1.5)), 3 if k > 0.35 else 2
+            elif d < 23.4 and off < wide + 1.8:                          # 갈래 둘레의 옅은 빛
+                c = mix(c, ramp(arm, min(1, t + 0.15)), 0.22)
+            if d < 7.6:                                                  # 한가운데 빛 덩어리
+                c, h = mix((255, 252, 236), (255, 196, 150), max(0, (d - 2.5) / 5.1)), 3
+            if d > 23.8:
+                c, h = shade(c, -0.45), 1
+            out[(px, py)], level[(px, py)] = c, h
+    return out, level
+
+
 def image(it):
     from PIL import Image
-    im = Image.new("RGBA", (P, P), (0, 0, 0, 0))
-    for p, c in art(it)[0].items():
+    n = 2 * P if it is GALAXY else P
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    for p, c in (galaxy_art() if it is GALAXY else art(it))[0].items():
         im.putpixel(p, tuple(c) + (255,))
     return im
 
@@ -207,12 +265,16 @@ HALF = {1: 0.75, 2: 1.15, 3: 1.5}     # 높이별 판 두께의 절반
 
 
 def model(it):
-    _, level = art(it)
+    big = it is GALAXY
+    _, level = galaxy_art() if big else art(it)
+    n0 = 2 * P if big else P                              # 그림 크기, 한 칸은 16/n0
+    k0 = 16 / n0
+    half = {k: v / 2 for k, v in HALF.items()} if big else HALF      # 제단에서 두 배로 보이므로 두께는 같아진다
     left = dict(level)
     els = []
     r = lambda v: round(v, 3)
-    for y in range(P):
-        for x in range(P):
+    for y in range(n0):
+        for x in range(n0):
             if (x, y) not in left:
                 continue
             h = left[(x, y)]
@@ -225,14 +287,14 @@ def model(it):
             for i in range(w):
                 for j in range(n):
                     del left[(x + i, y + j)]
-            u0, v0, u1, v1 = x / 2, y / 2, (x + w) / 2, (y + n) / 2
+            u0, v0, u1, v1 = x * k0, y * k0, (x + w) * k0, (y + n) * k0
             e = 0.02
             f = lambda *uv: {"uv": [r(a) for a in uv], "texture": "#0"}
-            els.append({"from": [r(u0), r(16 - v1), r(8 - HALF[h])], "to": [r(u1), r(16 - v0), r(8 + HALF[h])], "faces": {
+            els.append({"from": [r(u0), r(16 - v1), r(8 - half[h])], "to": [r(u1), r(16 - v0), r(8 + half[h])], "faces": {
                 "south": f(u0, v0, u1, v1), "north": f(u1, v0, u0, v1),
-                "west": f(u0, v0, u0 + 0.5 - e, v1), "east": f(u1 - 0.5 + e, v0, u1, v1),
-                "up": f(u0, v0, u1, v0 + 0.5 - e), "down": f(u0, v1 - 0.5 + e, u1, v1)}})
-    return {"credit": "HoenGGI", "gui_light": "front", "texture_size": [P, P],
+                "west": f(u0, v0, u0 + k0 - e, v1), "east": f(u1 - k0 + e, v0, u1, v1),
+                "up": f(u0, v0, u1, v0 + k0 - e), "down": f(u0, v1 - k0 + e, u1, v1)}})
+    return {"credit": "HoenGGI", "gui_light": "front", "texture_size": [n0, n0],
             "textures": {"0": f"{NS}:item/{it['id']}", "particle": f"{NS}:item/{it['id']}"},
             "elements": els,
             "display": {
@@ -249,13 +311,17 @@ def model(it):
 # ---------------------------------------------------------------- 아이템
 def components(it):
     g = lambda t, c="gray", i=False: {"text": t, "color": c, "italic": i}
+    lore = [g("둥근 인장을 넷으로 쪼갠 조각 하나"),
+            g("다른 세계의 조각과 맞물리는 자리가 있다")]
+    if it is GALAXY:
+        lore = [g("네 조각이 다시 하나가 된 둥근 인장"),
+                g("태양 대신전의 은하 제단에 꽂을 수 있다")]
     return {
         "minecraft:item_model": f"{NS}:{it['id']}",
         "minecraft:custom_name": {"text": it["name"], "color": it["color"], "italic": False},
         "minecraft:lore": [
             g(f"차원의 조각 · {it['realm']}", it["color"]), g(""),
-            g("둥근 인장을 넷으로 쪼갠 조각 하나"),
-            g("다른 세계의 조각과 맞물리는 자리가 있다"), g(""),
+            *lore, g(""),
             g(it["desc"], "dark_gray", True)],
         "minecraft:enchantment_glint_override": False,
         "minecraft:max_stack_size": 64,
@@ -265,7 +331,7 @@ def components(it):
 
 
 def get(iid):
-    return next(i for i in ITEMS if i["id"] == iid)
+    return next(i for i in ITEMS + [GALAXY] if i["id"] == iid)
 
 
 def loot_entry(iid, weight=1):
@@ -279,9 +345,14 @@ def loot_pool(iid):
     return {"rolls": 1, "entries": [loot_entry(iid)]}
 
 
-def give_command(it):
+def item_text(it):
+    """명령어에 쓰는 아이템: minecraft:debug_stick[...]"""
     import mob_loot as ml
-    return "/give @s minecraft:debug_stick[" + ",".join(f"{k}={ml.snbt(v)}" for k, v in components(it).items()) + "]"
+    return "minecraft:debug_stick[" + ",".join(f"{k}={ml.snbt(v)}" for k, v in components(it).items()) + "]"
+
+
+def give_command(it):
+    return "/give @s " + item_text(it)
 
 
 # ---------------------------------------------------------------- 파일
@@ -295,7 +366,7 @@ def preview(path):
     from PIL import Image, ImageDraw, ImageFont
     font = ImageFont.truetype("/usr/share/fonts/opentype/unifont/unifont.otf", 32)
     rgb = {"yellow": (255, 255, 85), "green": (85, 255, 85), "red": (255, 85, 85), "light_purple": (255, 85, 255)}
-    img = Image.new("RGB", (1500, 640), (34, 32, 40))
+    img = Image.new("RGB", (1990, 640), (34, 32, 40))
     d = ImageDraw.Draw(img)
     for i, it in enumerate(ITEMS):
         c, r = i % 2, i // 2
@@ -304,10 +375,13 @@ def preview(path):
         ic = image(it).resize((192, 192), Image.NEAREST)
         img.paste(ic, (x + 14, y + 14), ic)
         d.text((x, y + 230), it["name"], font=font, fill=rgb[it["color"]])
-    for it in ITEMS:                                      # 오른쪽: 네 조각을 맞춘 모습
+    for it in ITEMS:                                      # 가운데: 네 조각을 맞춘 모습
         c, r = it["pos"]
         ic = image(it).resize((256, 256), Image.NEAREST)
-        img.paste(ic, (900 + c * 262, 60 + r * 262), ic)
+        img.paste(ic, (860 + c * 262, 40 + r * 262), ic)
+    ic = image(GALAXY).resize((512, 512), Image.NEAREST)  # 오른쪽: 합쳐진 은하의 조각
+    img.paste(ic, (1440, 43), ic)
+    d.text((1580, 580), GALAXY["name"], font=font, fill=(85, 255, 255))
     img.save(path)
 
 
@@ -319,7 +393,7 @@ def main():
         "description": "차원의 조각 (fragment:*)", "pack_format": 46,
         "supported_formats": {"min_inclusive": 46, "max_inclusive": 999}, "min_format": 46, "max_format": 999}},
         ensure_ascii=False, indent=2))
-    for it in ITEMS:
+    for it in ITEMS + [GALAXY]:
         m = model(it)
         write(os.path.join(rp, f"assets/{NS}/items/{it['id']}.json"),
               json.dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/{it['id']}"}}, indent=2))
@@ -337,10 +411,10 @@ def main():
                 with open(full, "rb") as f:
                     z.writestr(zi, f.read())
     preview(os.path.join(OUT, "preview.png"))
-    write(os.path.join(OUT, "give_commands.txt"), "\n".join(give_command(it) for it in ITEMS))
+    write(os.path.join(OUT, "give_commands.txt"), "\n".join(give_command(it) for it in ITEMS + [GALAXY]))
     rows = "\n".join(f"| {it['name']} | {it['realm']} | {it['place']} | `{it['id']}` |" for it in ITEMS)
-    gives = "\n\n".join(f"{it['name']}\n```\n{give_command(it)}\n```" for it in ITEMS)
-    write(os.path.join(OUT, "README.md"), f"""# 차원의 조각 (네 세계의 조각 아이템)
+    gives = "\n\n".join(f"{it['name']}\n```\n{give_command(it)}\n```" for it in ITEMS + [GALAXY])
+    write(os.path.join(OUT, "README.md"), f"""# 차원의 조각과 은하의 조각
 
 ![미리보기](preview.png)
 
@@ -352,13 +426,18 @@ def main():
 {rows}
 
 - 능력치는 없는 재료 아이템이고, 64개까지 겹쳐집니다.
-- 구분 표시: `custom_data = {{fragment:{{id:"heaven"}}}}` (id 는 위 표). 나중에 합치기를 만들 때 이것으로 알아봅니다.
-- **합치기는 아직 없습니다.** 지금은 모으기만 됩니다.
+- 구분 표시: `custom_data = {{fragment:{{id:"heaven"}}}}` (id 는 위 표). 은하의 조각은 `galaxy`. 제단이 이것으로 알아봅니다.
 - 유적 설명: `structure-ruins/README.md`
+
+## 은하의 조각
+
+네 조각을 **태양 대신전 한가운데의 은하 제단**에 하나씩 꽂으면 하나로 합쳐집니다. 조합대에서는 만들 수 없습니다.
+합쳐진 조각은 제단에 꽂힌 채로 돌고, 빈손으로 우클릭하면 빼서 가질 수 있습니다. 다시 꽂을 수도 있습니다.
+제단 설명: `structure-sun-temple/README.md`
 
 ## 주는 방법 (오피)
 
-`/무기 대지의조각`, `/무기 업화의조각`, `/무기 천상의조각`, `/무기 공허의조각` (한 번에 넷 다: `/무기 조각전부`)
+`/무기 대지의조각`, `/무기 업화의조각`, `/무기 천상의조각`, `/무기 공허의조각` (한 번에 넷 다: `/무기 조각전부`), `/무기 은하의조각`
 
 Skript 없이 (256자가 넘어서 명령 블록에):
 

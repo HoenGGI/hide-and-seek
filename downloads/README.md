@@ -30,7 +30,7 @@
 
 ## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)
 
-검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 17개를 하나로 합친 팩입니다 (파일 1397개).
+검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 17개를 하나로 합친 팩입니다 (파일 1400개).
 
 - 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.
 - 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.
@@ -53,7 +53,7 @@
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 요리 메뉴) | O | - | `cooking_food.sk` | `custom-items/custom-food/README.md` |
 | 천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태 사용) | O | - | `heaven_blocks.sk` | `custom-items/heaven-blocks/README.md` |
 | 엔더 장비 (엔더 양날도끼 · 엔더 마법책, 3D 모델과 능력치) | O | - | - | `custom-items/ender-gear/README.md` |
-| 차원의 조각 4종 (천상 · 대지 · 업화 · 공허, 유적 상자에서 하나씩, 나중에 합칠 재료) | O | - | - | `custom-items/fragments/README.md` |
+| 차원의 조각 4종 (천상 · 대지 · 업화 · 공허, 유적 상자에서 하나씩) 과 넷을 합친 은하의 조각 | O | - | - | `custom-items/fragments/README.md` |
 
 ### 천국 차원
 
@@ -68,7 +68,7 @@
 | 천상 신전 (+ 수호천사 석상), 하늘 마을 (천국 섬) | `천국_데이터팩.zip`에 들어 있음, 석상 모델은 통합 리소스팩에 | `dimension-heaven/README.md` |
 | 벚꽃 신사 (오버월드 벚나무 숲에서만) + 매화 검령 의식 | `벚꽃신사_데이터팩.zip`, `shrine_ritual.sk`, 매화 부적 그림은 통합 리소스팩에 | `structure-cherry-shrine/README.md` |
 | 지옥 신전 (네더, 용암 바다 높이) + 문지기 석상 | `지옥신전_데이터팩.zip`, 석상 모델은 통합 리소스팩에 · 찾기 `/minecraft:locate structure hell:temple` | `structure-nether-temple/README.md` |
-| **태양 대신전 + 신전 마을** (오버월드 평원·해바라기 평원·사바나·사막·목초지·눈 평원) | `차원유적_데이터팩.zip` 에 들어 있음 · 찾기 `/minecraft:locate structure relic:sun_temple` | `structure-sun-temple/README.md` |
+| **태양 대신전 + 신전 마을**, 조각 넷을 합치고 은하의 조각을 꽂는 은하 제단 (오버월드 평원·해바라기 평원·사바나·사막·목초지·눈 평원) | `차원유적_데이터팩.zip` 에 들어 있음 · 찾기 `/minecraft:locate structure relic:sun_temple` | `structure-sun-temple/README.md` |
 | **차원의 조각이 나오는 유적 넷**: 거목 성소 (오버월드) · 업화의 용광로 (네더) · 별의 천문대 (천국) · 공허의 고리 (엔드) | `차원유적_데이터팩.zip` (거목 성소, 공허의 고리), `지옥신전_데이터팩.zip` (용광로), `천국_데이터팩.zip` (천문대) · 찾기 `/minecraft:locate structure relic:elder_tree` / `hell:furnace` / `heaven:observatory` / `relic:void_ring` | `structure-ruins/README.md` |
 
 ### 커스텀 몹 (24종)

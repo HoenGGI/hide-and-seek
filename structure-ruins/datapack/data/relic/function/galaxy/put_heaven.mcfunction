@@ -1,0 +1,11 @@
+execute if entity @s[tag=relic.full] run return run tellraw @a[tag=relic.user,limit=1] [{"text": "이미 ", "color": "gray"}, {"text": "은하의 조각", "color": "aqua"}, {"text": "이 꽂혀 있다. (빈손으로 우클릭하면 뺀다)", "color": "gray"}]
+execute if items entity @n[type=minecraft:item_display,tag=relic.heaven,distance=..4] contents * run return run tellraw @a[tag=relic.user,limit=1] [{"text": "천상의 조각", "color": "yellow"}, {"text": "은 이미 꽂혀 있다.", "color": "gray"}]
+clear @a[tag=relic.user,limit=1] minecraft:debug_stick[minecraft:custom_data~{fragment:{id:"heaven"}}] 1
+item replace entity @n[type=minecraft:item_display,tag=relic.heaven,distance=..4] contents with minecraft:debug_stick[minecraft:item_model="fragment:heaven",minecraft:custom_name={text:"천상의 조각",color:"yellow",italic:false},minecraft:lore=[{text:"차원의 조각 · 천국",color:"yellow",italic:false},{text:"",color:"gray",italic:false},{text:"둥근 인장을 넷으로 쪼갠 조각 하나",color:"gray",italic:false},{text:"다른 세계의 조각과 맞물리는 자리가 있다",color:"gray",italic:false},{text:"",color:"gray",italic:false},{text:"구름 위 천문대에 떨어진 별의 한 귀퉁이",color:"dark_gray",italic:true}],minecraft:enchantment_glint_override=false,minecraft:max_stack_size=64,minecraft:rarity="epic",minecraft:custom_data={fragment:{id:"heaven"}}]
+data merge entity @n[type=minecraft:item_display,tag=relic.heaven,distance=..4] {start_interpolation:0,interpolation_duration:8,transformation:{translation:[-1.08f,1.08f,0f],left_rotation:[0f,0f,0.0f,1.0f],scale:[2.0f,2.0f,2.0f],right_rotation:[0f,0f,0f,1f]}}
+playsound minecraft:block.end_portal_frame.fill block @a[distance=..48] ~ ~2.2 ~ 1 0.9
+playsound minecraft:block.amethyst_block.chime block @a[distance=..48] ~ ~2.2 ~ 1 1.2
+particle minecraft:end_rod ~ ~2.2 ~ 0.8 0.8 0.8 0.03 12
+tellraw @a[tag=relic.user,limit=1] [{"text": "천상의 조각", "color": "yellow"}, {"text": "이 고리에 맞물렸다.", "color": "gray"}]
+execute if items entity @n[type=minecraft:item_display,tag=relic.heaven,distance=..4] contents * if items entity @n[type=minecraft:item_display,tag=relic.earth,distance=..4] contents * if items entity @n[type=minecraft:item_display,tag=relic.nether,distance=..4] contents * if items entity @n[type=minecraft:item_display,tag=relic.end,distance=..4] contents * run return run function relic:galaxy/fuse
+function relic:galaxy/missing

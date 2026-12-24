@@ -19,6 +19,7 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 for p in ("spawn-village", "spawn-castle"):
     sys.path.insert(0, os.path.join(ROOT, p))
 import detail as D  # noqa: E402
+import galaxy_altar as GA  # noqa: E402
 import make_village as V  # noqa: E402
 from detail import OPP, VEC, put  # noqa: E402
 from make_village import AIR, GRASS, HANG, LANTERN, WATER, Build, fence, log, mc, pane, slab, stair  # noqa: E402
@@ -27,6 +28,7 @@ G = 10                                                   # 땅 높이 (이 아�
 W, L, H = 65, 89, G + 72
 CX, DZ = 32, 30                                          # 남북 가운데 줄, 돔 한가운데 z
 T1, T2 = G + 4, G + 8                                    # 첫째 단, 둘째 단 바닥
+ALTAR = (CX, T2 + 4, DZ)                                 # 은하 제단 고리의 맨 아래 칸
 GATES = {"north": [CX], "south": [CX], "west": [22, 64], "east": [22, 64]}   # 마을 길이 이어지는 곳
 
 SS, CS, QZ, QP = mc("smooth_sandstone"), mc("cut_sandstone"), mc("smooth_quartz"), log("quartz_pillar")
@@ -523,7 +525,7 @@ def temple():
 
 
 def inside(t, y0, y1, d0):
-    """본당 안: 태양 무늬 바닥, 안기둥, 제단, 격자 천장"""
+    """본당 안: 태양 무늬 바닥, 안기둥, 은하 제단, 격자 천장"""
     c0, c1, w0, w1 = 22, 42, 19, 49
     for x in range(c0, c1 + 1):
         for z in range(w0, w1 + 1):
@@ -564,23 +566,20 @@ def inside(t, y0, y1, d0):
             t.set(x, y0 + i, DZ + 7 - i, stair(QS, "north"))
             t.fill(x, y0 + i + 1, DZ + 7 - i, x, y0 + 5, DZ + 7 - i, AIR)
     ay = y0 + 3
-    t.fill(CX - 1, ay, DZ, CX + 1, ay, DZ, CHQ)
-    t.set(CX - 2, ay, DZ, stair(CUS, "east"))
-    t.set(CX + 2, ay, DZ, stair(CUS, "west"))
-    for x in (CX - 1, CX + 1):
-        t.set(x, ay + 1, DZ, mc("yellow_candle", candles=3, lit=True, waterlogged=False))
-    t.set(CX, ay + 1, DZ, GOLD)
+    GA.altar(t, CX, ay, DZ, sys.modules[__name__])                           # 은하 제단 (조각을 꽂는 고리)
+    for x in (CX - 3, CX + 3):
+        t.set(x, ay, DZ + 1, mc("yellow_candle", candles=3, lit=True, waterlogged=False))
     for dx, dz in ((-3, -2), (3, -2), (-3, 2), (3, 2)):
         t.set(CX + dx, ay, DZ + dz, QZ)
         t.set(CX + dx, ay + 1, DZ + dz, LANTERN)
     for x in range(CX - 2, CX + 3):                                          # 사슬에 매달린 태양 구슬
-        for y in range(y1, y1 + 5):
+        for y in range(y1 + 3, y1 + 8):
             for z in range(DZ - 2, DZ + 3):
-                if math.dist((x, y, z), (CX, y1 + 2, DZ)) <= 2.3:
+                if math.dist((x, y, z), (CX, y1 + 5, DZ)) <= 2.3:
                     t.set(x, y, z, SUN)
     for f, (dx, dz) in VEC.items():
-        t.set(CX + 3 * dx, y1 + 2, DZ + 3 * dz, GOLD)
-    t.fill(CX, y1 + 5, DZ, CX, y1 + 26, DZ, CHAIN)
+        t.set(CX + 3 * dx, y1 + 5, DZ + 3 * dz, GOLD)
+    t.fill(CX, y1 + 8, DZ, CX, y1 + 26, DZ, CHAIN)
     # 신도 자리
     for z in range(42, 48, 2):
         for a, b in ((27, 29), (35, 37)):
@@ -598,9 +597,15 @@ def inside(t, y0, y1, d0):
     chest(t, c1, y0, 34, "west", "relic:chests/sun_temple_small")
     for x, f in ((c0, "east"), (c1, "west")):
         t.set(x, y0, 40, mc("lectern", facing=f, has_book=False, powered=False))
-    # 뒷벽: 큰 태양
-    sun_face(t, CX, y0 + 8, w0 - 1, 4)
-    for x in (CX - 7, CX + 7):
+    # 뒷벽: 은하 제단 뒤로 퍼지는 후광 (가운데는 비워 제단이 또렷하게)
+    for x in range(c0, c1 + 1):
+        for y in range(y0, y0 + 17):
+            d = math.hypot(x - CX, y - (y0 + 6))
+            a = math.degrees(math.atan2(y - (y0 + 6), x - CX)) % 45
+            st = YEL if 5.4 <= d < 6.4 else CUB if 6.4 <= d < 7.3 else CU if 7.3 <= d < 10 and min(a, 45 - a) * d * 0.01745 < 0.55 else None
+            if st and t.get(x, y, w0 - 1) not in (None, AIR):
+                t.set(x, y, w0 - 1, st)
+    for x in (CX - 9, CX + 9):
         t.fill(x - 1, y0 + 4, w0, x + 1, y0 + 10, w0, mc("orange_wool"))
         t.fill(x, y0 + 3, w0, x, y0 + 10, w0, mc("yellow_wool"))
         t.fill(x - 1, y0 + 11, w0, x + 1, y0 + 11, w0, log("stripped_acacia_log", "x"))

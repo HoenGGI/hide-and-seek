@@ -15,7 +15,7 @@
 | 커스텀 음식 (작물·생선 요리 28가지, 조리 기구 우클릭 → 요리 메뉴) | `custom-food/` | `food:potato_soup` 등 |
 | 천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태) | `heaven-blocks/` | `heavenblocks:marble` 등 |
 | 엔더 장비 (엔더 양날도끼 · 엔더 마법책, 3D 모델 + 능력치만) | `ender-gear/` | `ender:ender_double_axe`, `ender:ender_spellbook` |
-| 차원의 조각 4종 (유적 상자에서 하나씩, 나중에 합칠 재료) | `fragments/` | `fragment:heaven`, `fragment:earth`, `fragment:nether`, `fragment:end` |
+| 차원의 조각 4종 (유적 상자에서 하나씩), 넷을 합친 은하의 조각 | `fragments/` | `fragment:heaven`, `fragment:earth`, `fragment:nether`, `fragment:end`, `fragment:galaxy` |
 
 
 ## 아이템 받기: `/무기` (Skript)

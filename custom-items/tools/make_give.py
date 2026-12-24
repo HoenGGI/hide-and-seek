@@ -32,7 +32,7 @@ SOURCES = [
     ("fragments", "조각"),
 ]
 # /무기 전부 에서 빼는 분류 (재료는 /무기 재료전부 로 따로, 갑옷은 /갑옷 <세트> 전부 로)
-BULK_SKIP = {"재료", "갑옷", "음식", "조각"}
+BULK_SKIP = {"재료", "갑옷", "음식", "조각", "은하"}
 # 예전 이름 등 더 받아 줄 이름 (띄어쓰기 뺀 이름 -> 더 받을 이름들)
 EXTRA_NAMES = {"매화도": ["벚꽃검"]}
 
@@ -54,6 +54,8 @@ def read_gives():
                 if cm:
                     count = int(cm.group(1))
                     body = body[:cm.start() + 1]
+                if m.group(1) == "은하의 조각":            # /무기 조각전부 는 넷만
+                    group = "은하"
                 items.append((m.group(1), group, body, count))
     return items
 

@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 for p in (HERE, os.path.join(ROOT, "structure-ruins"), os.path.join(ROOT, "spawn-castle")):
     sys.path.insert(0, p)
+import galaxy_altar as GA  # noqa: E402
 import make_castle as C  # noqa: E402
 import ruins as R  # noqa: E402
 import sun_temple as S  # noqa: E402
@@ -69,6 +70,10 @@ def tiles():
                 if x0 <= x < x1 and z0 <= z < z1 and y >= y0:
                     q.set(x - x0, y - y0, z - z0, st, t.nbt.get((x, y, z)))
             out[(i, j)], box[(i, j)] = q, (x0, y0, z0)
+    ax, ay, az = S.ALTAR                                  # 은하 제단의 엔티티는 고리가 있는 조각에
+    for key, (x0, y0, z0) in box.items():
+        if x0 <= ax < x0 + out[key].size[0] and z0 <= az < z0 + out[key].size[2]:
+            out[key].ents = GA.entities(ax - x0, ay - y0, az - z0)
     # 조각끼리 잇기: 시작 조각에서 바깥으로 (땅 층, 경계 한가운데)
     done, todo = {START}, [START]
     while todo:
@@ -150,6 +155,7 @@ def nbt(t):
     b.keep = lambda x, y, z: True
     b.b = dict(t.b)
     b.nbt = {p: conv(n) for p, n in t.nbt.items() if p in t.b}
+    b.ents = getattr(t, "ents", [])
     for p, n in b.nbt.items():
         if t.b[p][0].endswith("_sign"):
             n["id"] = "minecraft:sign"
@@ -167,6 +173,11 @@ def element(name, w, proj):
 def files():
     P = all_pieces()
     out = {f"data/relic/structure/sun_village/{n}.nbt": nbt(t) for n, t in P.items()}
+    out.update(GA.files())
+    a = S.Build(7, 8, 1)                                  # 제단만 따로: /place template relic:galaxy_altar
+    GA.altar(a, 3, 0, 0, S)
+    a.ents = GA.entities(3, 0, 0)
+    out["data/relic/structure/galaxy_altar.nbt"] = nbt(a)
     base = "data/relic/worldgen/"
     for n, (els, fb, proj) in pools().items():
         out[f"{base}template_pool/sun_village/{n}.json"] = {
@@ -309,6 +320,36 @@ def scene(seed, pad=6):
     return t, (-x0 - XC[START[0]], base, -z0 - ZC[START[1]]), pl
 
 
+def show_galaxy(t, o, render, state="whole"):
+    """그림용: 게임에서는 엔티티로 보이는 조각을 얇은 상자 블록으로 그려 넣는다 (한 칸 = 그림 16칸)"""
+    from PIL import Image
+    FR = GA.FR
+    im = Image.new("RGBA", (80, 80), (0, 0, 0, 0))        # 5 x 5칸, 원은 지름 4칸
+    if state == "whole":
+        im.paste(FR.image(FR.GALAXY), (8, 8))
+    else:
+        for it in FR.ITEMS:
+            if it["id"] in state:
+                im.paste(FR.image(it), (7 + it["pos"][0] * 34, 7 + it["pos"][1] * 34))
+    a = render.np.asarray(im, dtype=render.np.float32) / 255
+    orig = render.model
+    def model(T, st):
+        if not st[0].startswith("minecraft:galaxy_"):
+            return orig(T, st)
+        i, j = map(int, st[0].split("_")[1:])
+        k = len(T.data)
+        p = a[j * 16:j * 16 + 16, i * 16:i * 16 + 16].copy()
+        p[..., :3] = p[..., :3] ** 2.2
+        T.data.append(p)
+        return 2, [((0, 0, 7, 16, 16, 9), [k] * 6, 0)], 0
+    render.model = model
+    x, y, z = S.ALTAR
+    for i in range(5):
+        for j in range(5):
+            if t.get(x + o[0] + i - 2, y + 5 - j + o[1] - G, z + o[2]) in (None, S.AIR) and a[j * 16:j * 16 + 16, i * 16:i * 16 + 16, 3].any():
+                t.set(x + o[0] + i - 2, y + 5 - j + o[1] - G, z + o[2], (f"minecraft:galaxy_{i}_{j}", {}))
+
+
 def report(seeds=range(60)):
     rows = []
     for s in seeds:
@@ -326,6 +367,7 @@ VIEWS = {   # 이름: 신전 좌표 기준 (카메라, 바라보는 곳, 화각)
     "preview_temple": ((112, 46, 122), (32, 22, 42), 46),
     "preview_inside": ((32, 13, 48), (32, 19, 22), 85),
     "preview_village": ((66, 26, 158), (18, 4, 108), 62),
+    "preview_altar": ((32, 15, 40), (32, 15.6, 30), 62),
     "preview_vault": ((32, 4, 25), (32, 4, 36), 85),
 }
 
@@ -338,6 +380,7 @@ def main():
     import render
     seed = int(os.environ.get("SEED", "3"))
     t, (ox, oy, oz), _ = scene(seed)
+    show_galaxy(t, (ox, oy, oz), render, os.environ.get("GALAXY", "whole"))
     s = render.Scene(sys.argv[1], t)
     out, spp = os.environ.get("OUT", HERE), int(os.environ.get("SPP", "20"))
     for n in sys.argv[2:] or VIEWS:
