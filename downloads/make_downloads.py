@@ -38,6 +38,7 @@ ITEMS = [
     ("heaven-blocks", "천국 블록 (천국 섬 건축 블록 12종, 소리 블록 상태 사용)", "천국블록_리소스팩.zip", None, "skript/heaven_blocks.sk"),
     ("ender-gear", "엔더 장비 (엔더 양날도끼 · 엔더 마법책, 3D 모델과 능력치)", "엔더장비_리소스팩.zip", None, None),
     ("fragments", "차원의 조각 4종 (천상 · 대지 · 업화 · 공허, 유적 상자에서 하나씩) 과 넷을 합친 은하의 조각", "차원의조각_리소스팩.zip", None, None),
+    ("boss-fx", "보스 스킬 이펙트 (제우스 · 공허의 군주 · 매화 검령 · 화산 거북 · 티라노사우루스 · 엔더 레비아탄)", "보스이펙트_리소스팩.zip", "보스이펙트_데이터팩.zip", None),
 ]
 
 
@@ -78,7 +79,7 @@ def merged_pack():
     seen = {}
     with zipfile.ZipFile(buf, "w") as out:
         out.writestr(zinfo("pack.mcmeta"), json.dumps({"pack": {
-            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면)",
+            "description": "커스텀 아이템 통합 팩 (검, 지팡이, 무술, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 매화 무사 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 보스 스킬 이펙트, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면)",
             "pack_format": 46, "supported_formats": {"min_inclusive": 46, "max_inclusive": 999},
             "min_format": 46, "max_format": 999}}, ensure_ascii=False, indent=2) + "\n")
         packs = [(f, os.path.join(ROOT, "custom-items", f, rp)) for f, _, rp, _, _ in ITEMS]
@@ -168,6 +169,9 @@ def give_commands():
                      "/무술                  내 수련치와 익힌 기술 보기",
                      "/무술 전수 <플레이어>   (오피) 모든 기술 익히게 하기",
                      "/무술 초기화 <플레이어> (오피) 수련치 0으로"]
+        if folder == "boss-fx":
+            extra = ["# 아이템이 아니라 보스 기술에 저절로 나오는 이펙트입니다. 이펙트만 보려면 (피해 없음):",
+                     "/minecraft:function bossfx:zeus/verdict", "/minecraft:function bossfx:clear    (남은 이펙트 지우기)"]
         if folder == "heaven-blocks":
             extra = ["# 천국 블록은 Skript 로만 줍니다 (/give 로 준 것과는 겹쳐 쌓이지 않음).",
                      "/천국블록                              제작 메뉴 (작업대 근처)",
@@ -215,7 +219,7 @@ def readme(mob_list, n_files):
     w("")
     w("## 2. 플레이어 (`플레이어용_통합_리소스팩.zip`)")
     w("")
-    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 {len(ITEMS) + 4}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
+    w(f"검 세트, 매화도, 지팡이 세트, 무술 이펙트, 장갑, 천사의 날개, 몹 전리품, 몹 갑옷, 커스텀 음식, 천국 블록, 엔더 장비, 차원의 조각, 보스 스킬 이펙트, 천국문, 신전 석상, 매화 부적, 종족 고르는 화면 리소스팩 {len(ITEMS) + 4}개를 하나로 합친 팩입니다 (파일 {n_files}개).")
     w("")
     w("- 몹 모양은 BetterModel 팩(`build.zip`)에 들어 있으니 **두 팩을 함께** 켜야 합니다. 겹치는 파일이 없어서 순서는 상관없습니다.")
     w("- 각 아이템 폴더의 리소스팩을 따로 켜던 사람은 그것들을 끄고 이 팩 하나만 켜면 됩니다.")

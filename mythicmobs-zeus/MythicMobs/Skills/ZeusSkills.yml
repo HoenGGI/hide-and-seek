@@ -10,6 +10,8 @@
 # 구름을 딛고 하늘에서 내려와 땅을 밟는다 (appear 4초). 내려오는 동안은 피해를 받지 않는다
 Zeus_Appear:
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/appear"} @self   # 이펙트
   - state{mid=zeus;s=appear;li=0;lo=3} @self
   - potion{type=SLOWNESS;duration=80;level=9} @self
   - potion{type=WEAKNESS;duration=80;level=9} @self
@@ -19,6 +21,8 @@ Zeus_Appear:
   - effect:particles{p=end_rod;a=150;hs=0.4;vs=10;y=10;s=0.02} @self
   - effect:particlering{p=dust;color=#FFE070;size=1.6;r=6;points=42;a=2;y=0.2} @self
   - delay 20
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/thunder"} @self   # 이펙트
   - effect:lightning @self
   - sound{s=entity.lightning_bolt.thunder;v=2;p=0.7} @PlayersInRadius{r=96}
   - effect:particles{p=cloud;a=60;hs=1.5;vs=0.4;y=3;s=0.05} @self
@@ -27,6 +31,8 @@ Zeus_Appear:
   - effect:particlering{p=dust;color=#FFE070;size=1.6;r=3;points=21;a=2;y=0.2} @self
   - sound{s=block.beacon.power_select;v=2;p=0.6} @PlayersInRadius{r=96}
   - delay 20
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/land"} @self   # 이펙트
   - effect:lightning @self
   - effect:particles{p=end_rod;a=50;hs=0.15;vs=7;y=7;s=0.01} @self
   - effect:particles{p=electric_spark;a=40;hs=0.9;vs=0.4;y=0.4;s=0.4} @self
@@ -51,6 +57,8 @@ Zeus_Strike:
   - state{mid=zeus;s=attack;li=0;lo=1} @self
   - sound{s=item.trident.throw;v=1.5;p=0.6} @self
   - delay 8
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/strike"} @self   # 이펙트
   - sound{s=entity.lightning_bolt.impact;v=0.8;p=1.6} @self
   - effect:particles{p=electric_spark;a=20;hs=0.5;vs=0.6;y=1.2;s=0.3} @target
   - effect:particles{p=dust;color=#FFE070;size=1.6;a=8;hs=0.4;vs=0.5;y=1.2;s=0.02} @target
@@ -74,6 +82,8 @@ Zeus_Throw:
   - targetwithin{d=32} true
   - targetwithin{d=5} false
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/aim"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=24;level=9} @self
   - potion{type=WEAKNESS;duration=24;level=9} @self
@@ -82,6 +92,9 @@ Zeus_Throw:
   - effect:particlering{p=dust;color=#FFE070;size=1.6;r=1.2;points=12;a=1;y=0.1} @target
   - effect:particles{p=electric_spark;a=30;hs=0.6;vs=0.4;y=5;s=0.2} @self
   - delay 13
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/throw"} @self   # 이펙트
   - sound{s=item.trident.thunder;v=1.5;p=1.2} @self
   - projectile{onTick=Zeus_Throw-Tick;onHit=Zeus_Throw-Hit;onEnd=Zeus_Throw-End;v=26;i=1;hR=1;vR=1.2;md=36;syo=3.6;sE=false;g=0} @target
   - delay 12
@@ -122,6 +135,8 @@ Zeus_Judgment:
   - sound{s=entity.lightning_bolt.thunder;v=1;p=0.6} @PlayersInRadius{r=32}
   - effect:particles{p=end_rod;a=40;hs=0.2;vs=4;y=9;s=0.02} @self
   - delay 8
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/judgment"} @self   # 이펙트
   - totem{md=28;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=Zeus_Bolt-Mark;oE=Zeus_Bolt-Strike} @PlayersInRadius{r=28}
   - delay 22
   - skill{s=Zeus_Judgment-Again} @self
@@ -132,6 +147,8 @@ Zeus_Judgment-Again:
   Conditions:
   - variableequals{var=caster.zs_phase;value=0} false
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/judgment2"} @self   # 이펙트
   - totem{md=24;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=Zeus_Bolt-Mark;oE=Zeus_Bolt-Strike} @PlayersInRadius{r=28}
 
 Zeus_Bolt-Mark:
@@ -160,6 +177,9 @@ Zeus_Thunderfall:
   - variableequals{var=caster.zs_busy;value=0} true
   - targetwithin{d=40} true
   Skills:
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/thunderfall"} @self   # 이펙트
   - totem{md=24;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=Zeus_Bolt-Mark;oE=Zeus_Bolt-Strike} @target
 
 # ---------------------------------------------------------------- 천둥 고리
@@ -171,6 +191,8 @@ Zeus_Nova:
   - variableequals{var=caster.zs_busy;value=0} true
   - targetwithin{d=9} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/nova"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=50;level=9} @self
   - potion{type=WEAKNESS;duration=50;level=9} @self
@@ -185,6 +207,8 @@ Zeus_Nova:
   - effect:particlering{p=dust;color=#FFE070;size=1.6;r=2;points=14;a=1;y=0.2} @self
   - sound{s=block.respawn_anchor.charge;v=2;p=1.4} @self
   - delay 6
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/nova_in"} @self   # 이펙트
   - effect:lightning @self
   - sound{s=entity.lightning_bolt.thunder;v=2;p=0.9} @self
   - sound{s=entity.generic.explode;v=2;p=0.7} @self
@@ -207,6 +231,8 @@ Zeus_Nova:
   - delay 6
   - potion{type=RESISTANCE;duration=8;level=4} @PlayersInRadius{r=6.5}
   - delay 2
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/nova_out"} @self   # 이펙트
   - sound{s=entity.lightning_bolt.thunder;v=2;p=1.2} @self
   - effect:particlering{p=electric_spark;r=8;points=56;a=3;y=0.4} @self
   - effect:particlering{p=electric_spark;r=11;points=77;a=3;y=0.4} @self
@@ -225,6 +251,8 @@ Zeus_Descend:
   - targetwithin{d=40} true
   - targetwithin{d=4} false
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/ascend"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=74;level=9} @self
   - potion{type=WEAKNESS;duration=74;level=9} @self
@@ -233,10 +261,15 @@ Zeus_Descend:
   - sound{s=item.trident.riptide_2;v=2;p=0.6} @self
   - effect:particlering{p=cloud;r=2.5;points=17;a=1;y=0.2} @self
   - delay 12
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/rise"} @self   # 이펙트
   - effect:lightning @self
   - sound{s=entity.lightning_bolt.thunder;v=2;p=1} @PlayersInRadius{r=48}
   - effect:particles{p=end_rod;a=80;hs=0.3;vs=8;y=8;s=0.02} @self
   - delay 6
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/descend"} @self   # 이펙트
   - totem{md=24;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=Zeus_Descend-Mark;oE=Zeus_Descend-Land} @target
   - delay 56
   - setvariable{var=caster.zs_busy;value=0;type=INTEGER} @self
@@ -253,6 +286,8 @@ Zeus_Descend-Land:
   - teleport{spreadh=0;spreadv=0} @origin
   - state{mid=zeus;s=descend;li=0;lo=3} @self
   - delay 7
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/land"} @self   # 이펙트
   - effect:lightning @self
   - effect:particles{p=end_rod;a=50;hs=0.15;vs=7;y=7;s=0.01} @self
   - effect:particles{p=electric_spark;a=40;hs=0.9;vs=0.4;y=0.4;s=0.4} @self
@@ -278,6 +313,8 @@ Zeus_Aegis:
   - variableequals{var=caster.zs_busy;value=0} true
   - targetwithin{d=20} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/aegis"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - setvariable{var=caster.zs_aegis;value=1;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=76;level=9} @self
@@ -305,6 +342,8 @@ Zeus_Aegis-Spark:
   Conditions:
   - variableequals{var=caster.zs_aegis;value=1} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/spark"} @self   # 이펙트
   - sound{s=entity.lightning_bolt.impact;v=1.5;p=1.5} @self
   - effect:particlering{p=electric_spark;r=3;points=21;a=3;y=1} @self
   - effect:particlering{p=electric_spark;r=6;points=42;a=3;y=1} @self
@@ -321,6 +360,8 @@ Zeus_Eagles:
   - mobsinradius{types=ZeusEagle;a=<3;r=48} true
   - targetwithin{d=40} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/eagles"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=38;level=9} @self
   - potion{type=WEAKNESS;duration=38;level=9} @self
@@ -361,6 +402,8 @@ Zeus_Storm:
   - variableequals{var=caster.zs_phase;value=0} true
   - variableequals{var=caster.zs_busy;value=0} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/storm"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - setvariable{var=caster.zs_phase;value=1;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=60;level=9} @self
@@ -372,6 +415,8 @@ Zeus_Storm:
   - sound{s=entity.lightning_bolt.thunder;v=2;p=0.5} @PlayersInRadius{r=96}
   - effect:particles{p=end_rod;a=80;hs=0.3;vs=8;y=8;s=0.03} @self
   - delay 20
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/roar"} @self   # 이펙트
   - effect:lightning @self
   - effect:particles{p=end_rod;a=50;hs=0.15;vs=7;y=7;s=0.01} @self
   - effect:particles{p=electric_spark;a=40;hs=0.9;vs=0.4;y=0.4;s=0.4} @self
@@ -395,6 +440,8 @@ Zeus_Wrath:
   - variableequals{var=caster.zs_phase;value=1} true
   - variableequals{var=caster.zs_busy;value=0} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/storm"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - setvariable{var=caster.zs_phase;value=2;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=60;level=9} @self
@@ -406,6 +453,8 @@ Zeus_Wrath:
   - sound{s=entity.lightning_bolt.thunder;v=2;p=0.5} @PlayersInRadius{r=96}
   - effect:particles{p=end_rod;a=100;hs=0.4;vs=10;y=10;s=0.03} @self
   - delay 20
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/roar"} @self   # 이펙트
   - effect:lightning @self
   - effect:particles{p=end_rod;a=50;hs=0.15;vs=7;y=7;s=0.01} @self
   - effect:particles{p=electric_spark;a=40;hs=0.9;vs=0.4;y=0.4;s=0.4} @self
@@ -431,6 +480,8 @@ Zeus_Verdict:
   - variableequals{var=caster.zs_busy;value=0} true
   - targetwithin{d=40} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/verdict"} @self   # 이펙트
   - setvariable{var=caster.zs_busy;value=1;type=INTEGER} @self
   - potion{type=SLOWNESS;duration=104;level=9} @self
   - potion{type=WEAKNESS;duration=104;level=9} @self
@@ -480,6 +531,8 @@ Zeus_Verdict:
   - delay 10
   - potion{type=RESISTANCE;duration=10;level=4} @PlayersInRadius{r=5.5}
   - delay 4
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:zeus/verdict_hit"} @self   # 이펙트
   - skill{s=Zeus_Verdict-Hit} @PlayersInRadius{r=40}
   - effect:lightning @self
   - effect:particles{p=end_rod;a=50;hs=0.15;vs=7;y=7;s=0.01} @self
@@ -535,6 +588,8 @@ Zeus_Ambient-Wrath:
 # 쓰러짐: 무릎을 꿇고 버티다가 번개가 되어 하늘로 돌아간다 (death 3.6초). 남은 독수리도 사라진다
 Zeus_Death:
   Skills:
+  - addtag{tag=bfx_d} @PlayersInRadius{r=64}   # 이펙트
+  - command{c="execute at @a[tag=bfx_d,limit=1] positioned <caster.l.x> <caster.l.y> <caster.l.z> run function bossfx:zeus/fall"} @self   # 이펙트
   - message{m="&e⚡ 제우스&7 »&f ...훌륭하다. 하늘은 오늘을 기억하리라."} @PlayersInRadius{r=96}
   - sound{s=entity.lightning_bolt.thunder;v=2;p=0.5} @PlayersInRadius{r=96}
   - sound{s=block.beacon.deactivate;v=2;p=0.5} @self
@@ -548,6 +603,8 @@ Zeus_Death:
   - sound{s=block.beacon.power_select;v=2;p=0.6} @PlayersInRadius{r=96}
   - effect:particlering{p=end_rod;r=3;points=21;a=3;y=0.2} @self
   - delay 8
+  - addtag{tag=bfx_d} @PlayersInRadius{r=64}   # 이펙트
+  - command{c="execute at @a[tag=bfx_d,limit=1] positioned <caster.l.x> <caster.l.y> <caster.l.z> run function bossfx:zeus/fallen"} @self   # 이펙트
   - effect:lightning @self
   - effect:particles{p=end_rod;a=50;hs=0.15;vs=7;y=7;s=0.01} @self
   - effect:particles{p=electric_spark;a=40;hs=0.9;vs=0.4;y=0.4;s=0.4} @self

@@ -6,6 +6,8 @@
 # 공허 아래에서 천천히 솟아올라 두 팔을 벌린다 (appear 3초)
 VoidSovereign_Appear:
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/appear"} @self   # 이펙트
   - state{mid=voidsovereign;s=appear;li=0;lo=3} @self
   - sound{s=entity.wither.spawn;v=2;p=0.5} @PlayersInRadius{r=96}
   - effect:particles{p=reverse_portal;a=300;hs=3;vs=3;y=1;s=0.1} @self
@@ -24,6 +26,8 @@ VoidSovereign_Appear:
   - effect:particlering{p=portal;r=7;points=60;a=4;y=0.5} @self
   - effect:particles{p=explosion_emitter;a=1;y=2} @self
   - delay 4
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/rise"} @self   # 이펙트
   - effect:particlering{p=dust;color=#B040F0;size=1.5;r=10;points=80;a=1;y=0.3} @self
   - message{m="&5☠ 공허의 군주&7 »&f ...알을 깨운 것이 너희냐. 끝의 끝을 보여 주마."} @PlayersInRadius{r=96}
 
@@ -34,6 +38,8 @@ VoidSovereign_Slash:
   - state{mid=voidsovereign;s=attack;li=0;lo=1} @self
   - sound{s=entity.player.attack.sweep;v=2;p=0.5} @self
   - delay 6
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/slash"} @self   # 이펙트
   - effect:particles{p=reverse_portal;a=30;hs=1.2;vs=0.4;y=2.5;s=0.02} @self
   - delay 2
   - sound{s=item.trident.riptide_1;v=1.5;p=0.6} @self
@@ -49,6 +55,8 @@ VoidSovereign_Slam:
   Conditions:
   - targetwithin{d=7} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/slam"} @self   # 이펙트
   - state{mid=voidsovereign;s=slam;li=0;lo=2} @self
   - sound{s=entity.ravager.roar;v=1.5;p=0.6} @self
   - effect:particlering{p=dust;color=#B040F0;size=1.5;r=6;points=48;a=1;y=0.2} @self
@@ -61,6 +69,8 @@ VoidSovereign_Slam:
   - effect:particlering{p=dust;color=#B040F0;size=1.5;r=2;points=16;a=1;y=0.2} @self
   - effect:particles{p=end_rod;a=10;hs=0.2;vs=0.6;y=4.5;s=0.01} @self
   - delay 8
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/slam_hit"} @self   # 이펙트
   - sound{s=entity.generic.explode;v=2;p=0.6} @self
   - sound{s=block.anvil.land;v=1.5;p=0.5} @self
   - sound{s=block.respawn_anchor.deplete;v=2;p=0.5} @self
@@ -87,6 +97,9 @@ VoidSovereign_Blink:
   - targetwithin{d=32} true
   - targetwithin{d=6} false
   Skills:
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/blink"} @self   # 이펙트
   - state{mid=voidsovereign;s=blink;li=0;lo=2} @self
   - effect:particles{p=portal;a=150;hs=1.5;vs=2;y=1.5} @self
   - effect:particlering{p=reverse_portal;r=3;points=30;a=3;y=0.2} @self
@@ -99,6 +112,8 @@ VoidSovereign_Blink:
   - effect:particlering{p=reverse_portal;r=3;points=30;a=3;y=0.2} @self
   - effect:particles{p=end_rod;a=20;hs=0.3;vs=2;y=2;s=0.02} @self
   - sound{s=entity.enderman.teleport;v=2;p=0.5} @self
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/blink_in"} @self   # 이펙트
   - delay 6
   - skill{s=VoidSovereign_Slash} @self
   - delay 8
@@ -117,6 +132,8 @@ VoidSovereign_Rift:
   - sound{s=entity.elder_guardian.curse;v=0.6;p=1.4} @PlayersInRadius{r=24}
   - effect:particles{p=reverse_portal;a=60;hs=0.3;vs=0.3;y=6;s=0.15} @self
   - delay 12
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/rift"} @self   # 이펙트
   - effect:particles{p=end_rod;a=30;hs=0.4;vs=2;y=7;s=0.05} @self
   - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=24}
 
@@ -150,6 +167,9 @@ VoidSovereign_Beam:
   - sound{s=block.beacon.power_select;v=1.5;p=0.6} @self
   - effect:particles{p=reverse_portal;a=40;hs=0.3;vs=0.3;y=2.5;s=0.1} @self
   - delay 8
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/beam"} @self   # 이펙트
   - sound{s=entity.shulker.shoot;v=2;p=0.5} @self
   - projectile{onTick=VoidSovereign_Beam-Tick;onHit=VoidSovereign_Beam-Hit;onEnd=VoidSovereign_Beam-End;v=18;i=1;hR=1;vR=1;md=30;syo=2.5;sE=false;g=0} @target
 
@@ -179,6 +199,8 @@ VoidSovereign_Vortex:
   - health{h=<1200} true
   - playerwithin{d=16} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/vortex"} @self   # 이펙트
   - state{mid=voidsovereign;s=vortex;li=0;lo=3} @self
   - message{m="&5☠ 공허의 군주&7 »&f 이리 오너라."} @PlayersInRadius{r=32}
   - sound{s=block.portal.trigger;v=2;p=0.5} @PlayersInRadius{r=24}
@@ -196,6 +218,8 @@ VoidSovereign_Vortex:
   - sound{s=block.beacon.power_select;v=2;p=0.5} @self
   - pull{velocity=1.5} @PlayersInRadius{r=16}
   - delay 10
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/vortex_hit"} @self   # 이펙트
   - sound{s=entity.generic.explode;v=2;p=0.5} @self
   - sound{s=entity.warden.sonic_boom;v=1.5;p=0.6} @self
   - effect:particles{p=explosion_emitter;a=1;y=1} @self
@@ -215,6 +239,8 @@ VoidSovereign_Shades:
   - health{h=<1000} true
   - mobsinradius{types=SovereignShade;a=<3;r=48} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/shades"} @self   # 이펙트
   - state{mid=voidsovereign;s=rift;li=0;lo=3} @self
   - sound{s=entity.evoker.prepare_summon;v=2;p=0.5} @self
   - delay 16
@@ -228,6 +254,8 @@ VoidSovereign_Awaken:
   - health{h=<750} true
   - variableequals{var=caster.vs_phase;value=0} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/awaken"} @self   # 이펙트
   - setvariable{var=caster.vs_phase;value=1;type=INTEGER} @self
   - state{mid=voidsovereign;s=awaken;li=0;lo=4} @self
   - potion{type=RESISTANCE;duration=60;level=4} @self
@@ -239,6 +267,8 @@ VoidSovereign_Awaken:
   - delay 10
   - effect:particlering{p=reverse_portal;r=3;points=30;a=4;y=3} @self
   - delay 10
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/awaken_hit"} @self   # 이펙트
   - throw{velocity=10;velocityY=3} @PlayersInRadius{r=8}
   - sound{s=entity.warden.sonic_boom;v=2;p=0.5} @self
   - sound{s=block.beacon.activate;v=2;p=0.4} @PlayersInRadius{r=64}
@@ -258,6 +288,8 @@ VoidSovereign_Doom:
   - health{h=<375} true
   - variableequals{var=caster.vs_phase;value=1} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/awaken"} @self   # 이펙트
   - setvariable{var=caster.vs_phase;value=2;type=INTEGER} @self
   - state{mid=voidsovereign;s=awaken;li=0;lo=4} @self
   - potion{type=RESISTANCE;duration=60;level=4} @self
@@ -269,6 +301,8 @@ VoidSovereign_Doom:
   - effect:particles{p=dust;color=#B040F0;size=1.5;a=400;hs=5;vs=3;y=2;s=0.05} @self
   - effect:particles{p=end_rod;a=80;hs=0.4;vs=10;y=10;s=0.03} @self
   - delay 20
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/awaken_hit"} @self   # 이펙트
   - sound{s=entity.warden.sonic_boom;v=2;p=0.4} @self
   - effect:particles{p=explosion_emitter;a=1;y=1} @self
   - throw{velocity=10;velocityY=3} @PlayersInRadius{r=8}
@@ -285,13 +319,19 @@ VoidSovereign_Cataclysm:
   - variableequals{var=caster.vs_phase;value=2} true
   - targetwithin{d=32} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/cataclysm"} @self   # 이펙트
   - state{mid=voidsovereign;s=rift;li=0;lo=3} @self
   - message{m="&5☠ 종말이 내린다!"} @PlayersInRadius{r=48}
   - sound{s=entity.ender_dragon.growl;v=2;p=0.7} @PlayersInRadius{r=48}
   - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=32}
   - delay 20
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/cataclysm"} @self   # 이펙트
   - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=32}
   - delay 20
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:void/cataclysm"} @self   # 이펙트
   - totem{md=30;i=2;hR=0.1;vR=0.1;hp=false;hnp=false;oT=VoidSovereign_Rift-Mark;oE=VoidSovereign_Rift-Strike} @PlayersInRadius{r=32}
   - delay 40
   - skill{s=VoidSovereign_Slam} @self
@@ -331,6 +371,8 @@ VoidSovereign_Ambient-Doom:
 # 쓰러짐: 고리가 멈추고 공허 속으로 가라앉는다. 남은 그림자도 사라진다
 VoidSovereign_Death:
   Skills:
+  - addtag{tag=bfx_d} @PlayersInRadius{r=64}   # 이펙트
+  - command{c="execute at @a[tag=bfx_d,limit=1] positioned <caster.l.x> <caster.l.y> <caster.l.z> run function bossfx:void/fall"} @self   # 이펙트
   - message{m="&5☠ 공허의 군주&7 »&f ...끝에도... 끝이 있었던가..."} @PlayersInRadius{r=96}
   - sound{s=entity.ender_dragon.death;v=1.5;p=0.8} @PlayersInRadius{r=96}
   - sound{s=block.beacon.deactivate;v=2;p=0.5} @self
@@ -345,6 +387,8 @@ VoidSovereign_Death:
   - effect:particles{p=end_rod;a=40;hs=1.5;vs=2;y=2;s=0.05} @self
   - effect:particlering{p=dust;color=#B040F0;size=1.5;r=7;points=56;a=1;y=0.3} @self
   - delay 24
+  - addtag{tag=bfx_d} @PlayersInRadius{r=64}   # 이펙트
+  - command{c="execute at @a[tag=bfx_d,limit=1] positioned <caster.l.x> <caster.l.y> <caster.l.z> run function bossfx:void/fallen"} @self   # 이펙트
   - sound{s=entity.generic.explode;v=2;p=0.5} @self
   - effect:particles{p=explosion_emitter;a=2;hs=1;vs=1;y=1} @self
   - effect:particles{p=reverse_portal;a=500;hs=4;vs=4;y=2;s=0.2} @self

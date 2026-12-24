@@ -1,0 +1,3 @@
+tag @s remove bfx
+summon minecraft:item_display ~ ~16 ~ {Tags:["bossfx"],brightness:{sky:15,block:15},view_range:3f,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"bossfx:storm_0","minecraft:custom_data":{k:"z_storm_p"}}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[17f,1f,17f],right_rotation:[0f,0f,0f,1f]}}
+summon minecraft:item_display ~ ~0.08 ~ {Tags:["bossfx"],brightness:{sky:15,block:15},view_range:3f,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"bossfx:circle_zeus_gold_0","minecraft:custom_data":{k:"z_circle_p"}}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[14f,1f,14f],right_rotation:[0f,0f,0f,1f]}}

@@ -1,0 +1,9 @@
+execute if score @s bossfx matches 1 run data merge entity @s {item:{components:{"minecraft:item_model":"bossfx:arc_void_1"}}}
+execute if score @s bossfx matches 2 run data merge entity @s {item:{components:{"minecraft:item_model":"bossfx:arc_void_2"}}}
+execute if score @s bossfx matches 3 run data merge entity @s {item:{components:{"minecraft:item_model":"bossfx:arc_void_3"}}}
+execute if score @s bossfx matches 4 run data merge entity @s {item:{components:{"minecraft:item_model":"bossfx:arc_void_4"}}}
+execute if score @s bossfx matches 5 run data merge entity @s {item:{components:{"minecraft:item_model":"bossfx:arc_void_5"}}}
+execute if score @s bossfx matches 6 run data merge entity @s {item:{components:{"minecraft:item_model":"bossfx:arc_void_6"}}}
+execute if score @s bossfx matches 1 run rotate @s ~24 ~
+execute if score @s bossfx matches 2.. run rotate @s ~-6.8571 ~
+execute if score @s bossfx matches 8.. run kill @s

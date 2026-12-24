@@ -1,0 +1,1 @@
+$function bossfx:fx/$(k)

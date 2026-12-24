@@ -5,6 +5,8 @@
 # 아래 공허에서 머리부터 솟아오른다 (appear 2초)
 EnderLeviathan_Appear:
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/appear"} @self   # 이펙트
   - state{mid=enderleviathan;s=appear;li=0;lo=3} @self
   - sound{s=entity.ender_dragon.growl;v=2;p=0.7} @self
   - effect:particles{p=portal;a=200;hs=3;vs=2;y=1} @self
@@ -21,14 +23,26 @@ EnderLeviathan_Breath:
   - state{mid=enderleviathan;s=breath;li=0;lo=2} @self
   - sound{s=entity.ender_dragon.growl;v=2;p=0.9} @self
   - delay 14
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/breath"} @self   # 이펙트
   - sound{s=entity.ender_dragon.shoot;v=2;p=0.7} @self
   - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
   - delay 8
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/breath"} @self   # 이펙트
   - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
   - delay 8
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/breath"} @self   # 이펙트
   - sound{s=entity.ender_dragon.shoot;v=2;p=0.6} @self
   - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
   - delay 8
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/breath"} @self   # 이펙트
   - projectile{onTick=EnderLeviathan_Breath-Tick;onHit=EnderLeviathan_Breath-Hit;v=16;i=1;hR=1.2;vR=1.2;md=18;syo=1;sE=false} @target
 
 EnderLeviathan_Breath-Tick:
@@ -52,8 +66,12 @@ EnderLeviathan_Dive:
   - state{mid=enderleviathan;s=dive;li=0;lo=1} @self
   - sound{s=entity.phantom.swoop;v=2;p=0.5} @self
   - delay 6
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/dive"} @self   # 이펙트
   - lunge{velocity=2.2;velocityY=0.1} @target
   - delay 8
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/dive_hit"} @self   # 이펙트
   - sound{s=entity.player.attack.knockback;v=2;p=0.5} @self
   - sound{s=entity.generic.explode;v=1;p=1.4} @self
   - damage{a=12} @PlayersInRadius{r=3.5}
@@ -70,6 +88,8 @@ EnderLeviathan_TailSweep:
   - state{mid=enderleviathan;s=tailsweep;li=0;lo=2} @self
   - sound{s=entity.ender_dragon.flap;v=2;p=0.7} @self
   - delay 16
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/tail"} @self   # 이펙트
   - sound{s=entity.player.attack.sweep;v=2;p=0.5} @self
   - damage{a=9} @PlayersInRadius{r=8}
   - throw{velocity=9;velocityY=5} @PlayersInRadius{r=8}
@@ -84,6 +104,8 @@ EnderLeviathan_Roar:
   Skills:
   - state{mid=enderleviathan;s=roar;li=1;lo=2} @self
   - delay 16
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/roar"} @self   # 이펙트
   - sound{s=entity.ender_dragon.growl;v=3;p=0.6} @self
   - sound{s=entity.warden.roar;v=2;p=1.2} @self
   - potion{type=DARKNESS;duration=100;level=0} @PlayersInRadius{r=16}
@@ -107,10 +129,14 @@ EnderLeviathan_Blink:
   Conditions:
   - targetwithin{d=32} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/blink"} @self   # 이펙트
   - effect:particles{p=portal;a=120;hs=2;vs=1.5;y=1} @self
   - sound{s=entity.enderman.teleport;v=2;p=0.5} @self
   - teleport{spreadh=6;spreadv=1} @target
   - delay 2
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:levi/blink_in"} @self   # 이펙트
   - effect:particles{p=reverse_portal;a=80;hs=2;vs=1.5;y=1} @self
   - sound{s=entity.enderman.teleport;v=2;p=0.6} @self
 

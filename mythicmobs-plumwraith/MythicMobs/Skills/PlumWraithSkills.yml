@@ -5,6 +5,8 @@
 # 꽃잎 속에서 땅 밑으로부터 솟아올라 칼을 뽑아 겨눈다 (appear 2.5초)
 PlumWraith_Appear:
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/appear"} @self   # 이펙트
   - state{mid=plumwraith;s=appear;li=0;lo=3} @self
   - sound{s=block.bell.resonate;v=2;p=0.7} @self
   - effect:particles{p=cherry_leaves;a=150;hs=2.5;vs=2;y=1;s=0.05} @self
@@ -21,6 +23,8 @@ PlumWraith_Slash:
   - state{mid=plumwraith;s=attack;li=0;lo=1} @self
   - sound{s=entity.player.attack.sweep;v=1.5;p=0.8} @self
   - delay 7
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/slash"} @self   # 이펙트
   - effect:particles{p=sweep_attack;a=1;y=1.2} @target
   - effect:particles{p=cherry_leaves;a=15;hs=0.6;vs=0.4;y=1.2;s=0.1} @target
 
@@ -35,9 +39,13 @@ PlumWraith_Dash:
   - sound{s=entity.breeze.charge;v=2;p=1.2} @self
   - effect:particles{p=cherry_leaves;a=30;hs=0.6;vs=0.2;y=0.2;s=0.05} @self
   - delay 10
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/dash"} @self   # 이펙트
   - lunge{velocity=2.6;velocityY=0.25} @target
   - effect:particles{p=cherry_leaves;a=40;hs=0.5;vs=0.5;y=1;s=0.2} @self
   - delay 6
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/dash_hit"} @self   # 이펙트
   - sound{s=entity.player.attack.sweep;v=2;p=0.6} @self
   - damage{a=10} @PlayersInRadius{r=3.5}
   - effect:particlering{p=sweep_attack;r=2.5;points=8;a=1;y=1} @self
@@ -51,9 +59,13 @@ PlumWraith_Whirl:
   - state{mid=plumwraith;s=whirl;li=0;lo=2} @self
   - sound{s=item.trident.riptide_3;v=1.5;p=1.2} @self
   - delay 8
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/whirl"} @self   # 이펙트
   - damage{a=7} @PlayersInRadius{r=5}
   - effect:particlering{p=cherry_leaves;r=4;points=30;a=2;y=1} @self
   - delay 8
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/whirl2"} @self   # 이펙트
   - damage{a=7} @PlayersInRadius{r=5}
   - throw{velocity=8;velocityY=3} @PlayersInRadius{r=5}
   - effect:particlering{p=sweep_attack;r=3;points=10;a=1;y=1} @self
@@ -65,6 +77,8 @@ PlumWraith_Rain:
   Conditions:
   - targetwithin{d=20} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/rain"} @self   # 이펙트
   - state{mid=plumwraith;s=rain;li=0;lo=3} @self
   - sound{s=block.amethyst_block.resonate;v=2;p=0.6} @self
   - sound{s=block.bell.use;v=1;p=1.6} @PlayersInRadius{r=20}
@@ -88,6 +102,8 @@ PlumWraith_Clone:
   Conditions:
   - health{h=<270} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/clone"} @self   # 이펙트
   - state{mid=plumwraith;s=clone;li=0;lo=3} @self
   - sound{s=entity.illusioner.mirror_move;v=2;p=0.8} @self
   - delay 16
@@ -100,6 +116,8 @@ PlumWraith_Enrage:
   Conditions:
   - health{h=<135} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:plum/enrage"} @self   # 이펙트
   - potion{type=SPEED;duration=99999;level=1} @self
   - potion{type=STRENGTH;duration=99999;level=0} @self
   - sound{s=entity.wither.spawn;v=1;p=1.6} @self
@@ -109,6 +127,8 @@ PlumWraith_Enrage:
 # 쓰러짐: 종소리와 함께 꽃잎으로 흩어지고, 남은 그림자도 사라진다
 PlumWraith_Death:
   Skills:
+  - addtag{tag=bfx_d} @PlayersInRadius{r=64}   # 이펙트
+  - command{c="execute at @a[tag=bfx_d,limit=1] positioned <caster.l.x> <caster.l.y> <caster.l.z> run function bossfx:plum/fall"} @self   # 이펙트
   - sound{s=block.bell.use;v=2;p=0.6} @self
   - sound{s=block.beacon.deactivate;v=2;p=0.8} @self
   - effect:particles{p=cherry_leaves;a=300;hs=3;vs=3;y=1.5;s=0.1} @self

@@ -5,6 +5,8 @@
 # 땅속 용암에서 천천히 솟아오른다 (appear 3초)
 VolcanoTortoise_Appear:
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/appear"} @self   # 이펙트
   - state{mid=volcanotortoise;s=appear;li=0;lo=3} @self
   - sound{s=block.lava.ambient;v=2;p=0.5} @self
   - sound{s=entity.ravager.roar;v=2;p=0.5} @self
@@ -24,12 +26,16 @@ VolcanoTortoise_Erupt:
   - state{mid=volcanotortoise;s=erupt;li=0;lo=2} @self
   - sound{s=entity.ravager.roar;v=2;p=0.6} @self
   - delay 16
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/erupt"} @self   # 이펙트
   - sound{s=entity.generic.explode;v=2;p=0.5} @self
   - sound{s=block.lava.pop;v=2;p=0.6} @self
   - effect:particles{p=lava;a=60;hs=0.6;vs=0.4;y=3.2;speed=0.4} @self
   - effect:particles{p=flame;a=60;hs=0.4;vs=2;y=4;speed=0.1} @self
   - skill{s=VolcanoTortoise_Meteor} @PlayerLocationsInRadius{r=20}
   - delay 12
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/erupt2"} @self   # 이펙트
   - effect:particles{p=lava;a=40;hs=0.6;vs=0.4;y=3.2;speed=0.4} @self
   - skill{s=VolcanoTortoise_Meteor} @PlayerLocationsInRadius{r=20}
 
@@ -58,16 +64,31 @@ VolcanoTortoise_Breath:
   - state{mid=volcanotortoise;s=breath;li=0;lo=2} @self
   - sound{s=entity.ravager.roar;v=1.5;p=0.8} @self
   - delay 16
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/breath"} @self   # 이펙트
   - sound{s=entity.blaze.shoot;v=2;p=0.5} @self
   - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
   - delay 6
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/breath"} @self   # 이펙트
   - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
   - delay 6
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/breath"} @self   # 이펙트
   - sound{s=entity.blaze.shoot;v=2;p=0.6} @self
   - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
   - delay 6
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/breath"} @self   # 이펙트
   - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
   - delay 6
+  - addtag{tag=bfx_t} @target   # 이펙트
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/breath"} @self   # 이펙트
   - sound{s=entity.blaze.shoot;v=2;p=0.5} @self
   - projectile{onTick=VolcanoTortoise_Breath-Tick;onHit=VolcanoTortoise_Breath-Hit;v=14;i=1;hR=1.2;vR=1.2;md=16;syo=1;sE=false} @target
 
@@ -89,9 +110,13 @@ VolcanoTortoise_Slam:
   Conditions:
   - targetwithin{d=7} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/slam"} @self   # 이펙트
   - state{mid=volcanotortoise;s=slam;li=0;lo=2} @self
   - sound{s=entity.ravager.stunned;v=2;p=0.5} @self
   - delay 18
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/slam_hit"} @self   # 이펙트
   - sound{s=entity.generic.explode;v=2;p=0.5} @self
   - sound{s=block.basalt.break;v=2;p=0.5} @self
   - damage{a=10} @PlayersInRadius{r=7}
@@ -109,6 +134,8 @@ VolcanoTortoise_Shell:
   - health{h=<300} true
   - targetwithin{d=24} true
   Skills:
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/shell"} @self   # 이펙트
   - state{mid=volcanotortoise;s=shell;li=0;lo=2} @self
   - sound{s=entity.turtle.egg_crack;v=2;p=0.5} @self
   - sound{s=block.lava.extinguish;v=2;p=0.6} @self
@@ -119,6 +146,8 @@ VolcanoTortoise_Shell:
   - delay 20
   - skill{s=VolcanoTortoise_Cubes} @self
   - delay 44
+  - addtag{tag=bfx} @self   # 이펙트
+  - command{c="execute as @e[tag=bfx] at @s run function bossfx:lava/shell_end"} @self   # 이펙트
   - sound{s=entity.ravager.roar;v=2;p=0.7} @self
   - effect:particlering{p=flame;r=4;points=40;a=1;y=0.3} @self
 
