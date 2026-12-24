@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "차원 유적 - 거목 성소 (relic:elder_tree), 공허의 고리 (relic:void_ring)",
+    "description": "차원 유적 - 거목 성소 (relic:elder_tree), 태양 대신전 (relic:sun_temple), 공허의 고리 (relic:void_ring)",
     "pack_format": 121,
     "supported_formats": {
       "min_inclusive": 121,

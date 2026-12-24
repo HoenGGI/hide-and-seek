@@ -23,7 +23,8 @@ CROSS = {"short_grass": GREEN, "fern": GREEN, "poppy": None, "dandelion": None, 
          "wildflowers": None}
 ALIAS = {"smooth_quartz": "quartz_block_bottom", "smooth_sandstone": "sandstone_top", "quartz_block": "quartz_block_side", "snow_block": "snow",
          "waxed_oxidized_cut_copper": "oxidized_cut_copper", "waxed_weathered_cut_copper": "weathered_cut_copper",
-         "waxed_exposed_cut_copper": "exposed_cut_copper", "waxed_cut_copper": "cut_copper", "water_cauldron": "cauldron_side", "lava_cauldron": "cauldron_side",
+         "waxed_exposed_cut_copper": "exposed_cut_copper", "waxed_cut_copper": "cut_copper", "waxed_copper_block": "copper_block", "waxed_chiseled_copper": "chiseled_copper",
+         "smooth_red_sandstone": "red_sandstone_top", "ochre_froglight": "ochre_froglight_side", "water_cauldron": "cauldron_side", "lava_cauldron": "cauldron_side",
          "smooth_stone_slab": "smooth_stone", "iron_chain": "chain", "chain": "chain", "campfire": "campfire_log_lit", "hay_block": "hay_block_side",
          "enchanting_table": "enchanting_table_side", "lectern": "lectern_sides", "grindstone": "grindstone_side", "chest": "oak_planks",
          "brewing_stand": "brewing_stand", "bell": "gold_block", "smooth_stone": "smooth_stone", "decorated_pot": "terracotta", "smooth_quartz_block": "quartz_block_bottom", "composter": "composter_side"}
@@ -87,6 +88,8 @@ def model(T, st):
     one = lambda t, tint=None: [T.get(t, tint)] * 6
     if n in CROSS:
         return 3, [((0, 0, 0, 16, 16, 16), one("short_grass" if n == "bush" and not T.has("bush") else n, CROSS[n]), 0)], 0
+    if n == "sunflower":
+        return 3, [((0, 0, 0, 16, 16, 16), one("sunflower_front" if p.get("half") == "upper" else "sunflower_bottom"), 0)], 0
     if n in ("wheat", "carrots", "potatoes", "beetroots"):
         return 3, [((0, 0, 0, 16, 16, 16), one({"wheat": "wheat_stage7"}.get(n, n + "_stage3")), 0)], 0
     if n.startswith("potted_"):
@@ -223,7 +226,7 @@ def model(T, st):
     s, e, a = T.get(side), T.get(end), p.get("axis", "y")
     tx = {"y": [s, s, e, e, s, s], "x": [e, e, s, s, s, s], "z": [s, s, s, s, e, e]}[a]
     rot = {"y": 0, "x": 0b110, "z": 0b001}[a]
-    glow = 1 if n in ("glowstone", "sea_lantern", "shroomlight", "magma_block") else 0
+    glow = 1 if n in ("ochre_froglight", "glowstone", "sea_lantern", "shroomlight", "magma_block") else 0
     solid = T.data[s][..., 3].min() > 0.99
     return (1 if solid else 2), [((0, 0, 0, 16, 16, 16), tx, rot)], glow
 

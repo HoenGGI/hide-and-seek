@@ -1,11 +1,13 @@
 # 차원의 조각 유적 넷
 
+> 오버월드의 **태양 대신전과 신전 마을**도 같은 데이터팩(`차원유적_데이터팩.zip`)에 들어 있습니다. 설명은 [`structure-sun-temple/README.md`](../structure-sun-temple/README.md).
+
 세계마다 하나씩, **차원의 조각**이 나오는 유적입니다. 큰 상자에서 그 세계의 조각이 반드시 하나 나오고, 작은 상자에는 잡동사니가 있습니다.
 조각 설명은 `custom-items/fragments/README.md`.
 
 | 유적 | 세계 | 크기 | 조각 | 찾기 (오피) | 간격 |
 |---|---|---|---|---|---|
-| 거목 성소 | 오버월드 (평원·숲·초원·사바나·타이가) | 35 x 37 x 35 | 대지의 조각 | `/minecraft:locate structure relic:elder_tree` | 32청크 (최소 12) |
+| 거목 성소 | 오버월드 (평원·숲·초원·사바나·타이가) | 35 x 37 x 35 | 대지의 조각 | `/minecraft:locate structure relic:elder_tree` | 32청크 (최소 12)마다 태양 대신전과 한 자리에 하나 |
 | 업화의 용광로 | 네더 | 31 x 35 x 31 | 업화의 조각 | `/minecraft:locate structure hell:furnace` | 20청크마다 지옥 신전과 반반 |
 | 별의 천문대 | 천국 섬 | 27 x 36 x 27 | 천상의 조각 | `/minecraft:locate structure heaven:observatory` | 30청크마다 천상 신전과 반반 |
 | 공허의 고리 | 엔드 바깥 섬 (고지대) | 37 x 37 x 25 | 공허의 조각 | `/minecraft:locate structure relic:void_ring` | 22청크 (최소 9) |

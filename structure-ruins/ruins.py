@@ -654,6 +654,21 @@ LOOT = {
                     item("shulker_shell", 4, 1, 2), item("dragon_breath", 4, 1, 3), item("end_crystal", 3),
                     ench("diamond_chestplate", 3, 20, 35), ench("diamond_sword", 3, 20, 35),
                     item("enchanted_golden_apple", 1), item("totem_of_undying", 1)])),
+    "sun_temple": table(                                  # 태양 대신전 보물방의 큰 상자
+        FR.loot_pool("earth"),
+        pool(5, 7, [item("gold_ingot", 10, 4, 10), item("emerald", 9, 3, 9), item("diamond", 6, 1, 4),
+                    item("golden_apple", 6, 1, 2), item("experience_bottle", 6, 4, 10), item("golden_carrot", 5, 3, 8),
+                    item("glowstone_dust", 5, 6, 16), ench("golden_helmet", 3, 20, 35), ench("diamond_sword", 2, 15, 30),
+                    ench("diamond_chestplate", 2, 15, 30), item("book", 4, extra=[{"type": "minecraft:enchant_randomly"}]),
+                    item("enchanted_golden_apple", 1), item("totem_of_undying", 1)])),
+    "sun_temple_small": table(
+        pool(3, 5, [item("gold_nugget", 9, 6, 18), item("gold_ingot", 6, 1, 4), item("emerald", 5, 1, 3), item("sunflower", 5, 1, 4),
+                    item("candle", 5, 2, 6), item("bread", 6, 2, 5), item("book", 4, 1, 3), item("honeycomb", 4, 2, 6),
+                    item("glass_bottle", 4, 1, 4), item("lapis_lazuli", 4, 2, 8)])),
+    "sun_village": table(
+        pool(2, 5, [item("bread", 10, 1, 4), item("apple", 8, 1, 4), item("wheat", 7, 2, 8), item("carrot", 6, 1, 5), item("potato", 6, 1, 5),
+                    item("emerald", 4, 1, 3), item("iron_ingot", 4, 1, 3), item("gold_nugget", 5, 2, 8), item("sunflower", 4, 1, 3),
+                    item("oak_sapling", 3, 1, 2), item("clay_ball", 4, 2, 6)])),
     "void_ring_small": table(
         pool(3, 5, [item("chorus_fruit", 9, 3, 9), item("ender_pearl", 7, 1, 4), item("end_rod", 7, 2, 6),
                     item("purpur_block", 6, 6, 16), item("iron_ingot", 6, 2, 6), item("gold_ingot", 6, 1, 4)])),

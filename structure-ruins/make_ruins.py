@@ -3,6 +3,7 @@
 
   relic:elder_tree   거목 성소    오버월드 초원·숲
   relic:void_ring    공허의 고리   엔드 고지대
+  relic:sun_temple   태양 대신전과 마을  평원·사막·사바나 (모양은 structure-sun-temple/)
 
 네더의 업화의 용광로는 make_hell_temple.py, 천국의 별의 천문대는 make_heaven.py 가 각자의 데이터팩에 넣는다.
 모양은 ruins.py, 상자에서 나오는 조각은 custom-items/tools/fragments.py.
@@ -17,7 +18,9 @@ import zipfile
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "structure-sun-temple"))
 import ruins as R  # noqa: E402
+import make_sun_temple as SUN  # noqa: E402
 
 PACK = os.path.join(HERE, "datapack")
 ZIP = os.path.join(HERE, "차원유적_데이터팩.zip")
@@ -31,6 +34,13 @@ def struct_set(name, spacing, sep, salt, other, chunks):
                           "exclusion_zone": {"other_set": other, "chunk_count": chunks}}}
 
 
+def overworld_set():
+    """거목 성소와 태양 대신전은 한 자리에 하나씩 (서로 192칸 넘게 떨어진다). 보통 마을과는 160칸 넘게 띄운다."""
+    s = struct_set("elder_tree", 32, 12, 918273641, "minecraft:villages", 10)
+    s["structures"].append({"structure": f"{NS}:sun_temple", "weight": 2})
+    return s
+
+
 def tag(*names):
     return {"values": ["minecraft:" + n for n in names]}
 
@@ -40,19 +50,20 @@ def files():
                "project_start_to_heightmap": "WORLD_SURFACE_WG"}
     out = {
         "pack.mcmeta": {"pack": {
-            "description": "차원 유적 - 거목 성소 (relic:elder_tree), 공허의 고리 (relic:void_ring)",
+            "description": "차원 유적 - 거목 성소 (relic:elder_tree), 태양 대신전 (relic:sun_temple), 공허의 고리 (relic:void_ring)",
             "pack_format": FORMAT, "supported_formats": {"min_inclusive": FORMAT, "max_inclusive": 999},
             "min_format": FORMAT, "max_format": 999}},
         f"data/{NS}/tags/worldgen/biome/has_elder_tree.json": tag(
             "plains", "sunflower_plains", "forest", "flower_forest", "birch_forest", "meadow", "savanna", "taiga"),
         f"data/{NS}/worldgen/structure_set/elder_tree.json":
-            struct_set("elder_tree", 32, 12, 918273641, "minecraft:villages", 5),
+            overworld_set(),
         f"data/{NS}/worldgen/structure_set/void_ring.json":
             struct_set("void_ring", 22, 9, 377104259, "minecraft:end_cities", 5),
     }
     out.update(R.parts(NS, "elder_tree", R.elder_tree, dict(surface, biomes=f"#{NS}:has_elder_tree")))
     out.update(R.parts(NS, "void_ring", R.void_ring, dict(
         surface, biomes="minecraft:end_highlands", dimension_padding={"bottom": 30, "top": 4})))
+    out.update(SUN.files())
     return out
 
 

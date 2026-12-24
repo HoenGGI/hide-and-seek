@@ -1,0 +1,14 @@
+{
+  "fallback": "relic:sun_village/house",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "relic:sun_village/shop_2",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

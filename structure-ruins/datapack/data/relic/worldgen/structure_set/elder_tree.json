@@ -3,6 +3,10 @@
     {
       "structure": "relic:elder_tree",
       "weight": 1
+    },
+    {
+      "structure": "relic:sun_temple",
+      "weight": 2
     }
   ],
   "placement": {
@@ -12,7 +16,7 @@
     "salt": 918273641,
     "exclusion_zone": {
       "other_set": "minecraft:villages",
-      "chunk_count": 5
+      "chunk_count": 10
     }
   }
 }
